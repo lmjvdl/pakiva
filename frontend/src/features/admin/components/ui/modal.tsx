@@ -28,7 +28,7 @@ export function Modal({ open, onClose, title, children, wide }: ModalProps) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
-      <div onClick={onClose} className="absolute inset-0 animate-fade-up bg-fg/40 backdrop-blur-sm" />
+      <div onClick={onClose} className="absolute inset-0 animate-fade-up bg-scrim backdrop-blur-sm" />
       <section role="dialog" aria-modal="true" aria-label={title} className={cn("animate-fade-up relative flex max-h-[92dvh] w-full flex-col rounded-t-3xl border border-border bg-surface-raised shadow-card sm:rounded-3xl", wide ? "sm:max-w-3xl" : "sm:max-w-lg")}>
         <header className="flex items-center justify-between border-b border-border px-5 py-3">
           <h2 className="font-bold">{title}</h2>

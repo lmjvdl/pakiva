@@ -71,7 +71,7 @@ export function AdminShell({ children, username }: { children: ReactNode; userna
       </aside>
 
       <div className={cn("fixed inset-0 z-40 lg:hidden", !open && "pointer-events-none")}>
-        <div onClick={() => setOpen(false)} className={cn("transition-smooth absolute inset-0 bg-fg/40 opacity-0 backdrop-blur-sm", open && "opacity-100")} />
+        <div onClick={() => setOpen(false)} className={cn("transition-smooth absolute inset-0 bg-scrim opacity-0 backdrop-blur-sm", open && "opacity-100")} />
         <aside className={cn("transition-smooth absolute inset-y-0 start-0 w-72 translate-x-full overflow-y-auto bg-surface-raised p-4 shadow-card", open && "translate-x-0")}>
           <button type="button" aria-label="بستن" onClick={() => setOpen(false)} className="mb-3 rounded-full p-2 hover:bg-surface-sunken"><X className="size-5" /></button>
           <Sidebar onNavigate={() => setOpen(false)} />

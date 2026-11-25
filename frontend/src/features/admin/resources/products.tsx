@@ -173,7 +173,7 @@ function ImagesManager({ productId, row, onChanged }: { productId: string; row: 
           {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of arbitrary backend media */}
           <img src={mediaUrl(str(image, "image")) ?? ""} alt="" className="size-full object-cover" />
           {index === 0 && <span className="absolute inset-x-0 bottom-0 bg-primary py-0.5 text-center text-[0.65rem] text-primary-fg">تصویر اصلی</span>}
-          <button type="button" aria-label="حذف تصویر" onClick={async () => { const r = await adminAction("DELETE", `catalog/products/${productId}/images/${num(image, "id")}/`); if (r.ok) onChanged(); }} className="absolute end-1 top-1 rounded-full bg-fg/70 p-1 text-surface"><Trash2 className="size-3.5" /></button>
+          <button type="button" aria-label="حذف تصویر" onClick={async () => { const r = await adminAction("DELETE", `catalog/products/${productId}/images/${num(image, "id")}/`); if (r.ok) onChanged(); }} className="absolute end-1 top-1 rounded-full bg-scrim p-1 text-surface"><Trash2 className="size-3.5" /></button>
         </div>
       ))}
       <label className="transition-smooth flex size-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-xs text-fg-muted hover:border-primary hover:text-primary">

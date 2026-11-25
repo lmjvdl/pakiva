@@ -5,7 +5,7 @@ import { CartProvider } from "@/features/cart/components/cart-provider";
 import { getBrands, getCategoryTree } from "@/features/catalog/api";
 import { BottomNav } from "@/features/layout/bottom-nav";
 import { DrawerNav } from "@/features/layout/drawer-nav";
-import { Footer } from "@/features/layout/footer";
+import { Footer } from "@/features/layout/footer/footer";
 import { Header } from "@/features/layout/header";
 
 /** Page chrome: header, desktop right drawer, mobile glass bar, footer. */
@@ -22,7 +22,7 @@ export async function ShopShell({ children }: { children: ReactNode }) {
         </aside>
         <main className="animate-fade-up min-w-0 pb-4">{children}</main>
       </div>
-      <Footer />
+      <Footer categories={categories} brands={brands} />
       <BottomNav />
     </CartProvider>
   );

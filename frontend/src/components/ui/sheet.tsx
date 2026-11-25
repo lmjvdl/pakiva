@@ -29,7 +29,7 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
     <div className={cn("fixed inset-0 z-50", !open && "pointer-events-none")} aria-hidden={!open}>
       <div
         onClick={onClose}
-        className={cn("transition-smooth absolute inset-0 bg-fg/40 opacity-0 backdrop-blur-sm", open && "opacity-100")}
+        className={cn("transition-smooth absolute inset-0 bg-scrim opacity-0 backdrop-blur-sm", open && "opacity-100")}
       />
       <section
         role="dialog"

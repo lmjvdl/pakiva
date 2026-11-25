@@ -14,6 +14,17 @@ export const pageAlternates = (path: string): NonNullable<Metadata["alternates"]
 
 export const absoluteUrl = (path: string): string => new URL(path, publicEnv.NEXT_PUBLIC_SITE_URL).toString();
 
+/** Optional contact/sameAs fields, included only when configured. */
+function organizationContact(): Record<string, unknown> {
+  const { NEXT_PUBLIC_CONTACT_PHONE: phone, NEXT_PUBLIC_CONTACT_EMAIL: email, NEXT_PUBLIC_CONTACT_ADDRESS: address } = publicEnv;
+  const sameAs = [publicEnv.NEXT_PUBLIC_SOCIAL_INSTAGRAM, publicEnv.NEXT_PUBLIC_SOCIAL_TELEGRAM, publicEnv.NEXT_PUBLIC_SOCIAL_LINKEDIN].filter(Boolean);
+  return {
+    ...(phone || email ? { contactPoint: { "@type": "ContactPoint", contactType: "customer service", availableLanguage: "fa", ...(phone ? { telephone: phone } : {}), ...(email ? { email } : {}) } } : {}),
+    ...(address ? { address: { "@type": "PostalAddress", streetAddress: address, addressCountry: "IR" } } : {}),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
+  };
+}
+
 /** Organization + WebSite JSON-LD for the home page. */
 export function siteJsonLd(): Record<string, unknown>[] {
   const name = publicEnv.NEXT_PUBLIC_SITE_NAME;
@@ -24,6 +35,7 @@ export function siteJsonLd(): Record<string, unknown>[] {
       name,
       url: absoluteUrl("/"),
       logo: absoluteUrl("/brand/logo-1024.png"),
+      ...organizationContact(),
     },
     {
       "@context": "https://schema.org",

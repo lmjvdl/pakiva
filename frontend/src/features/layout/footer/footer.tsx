@@ -1,0 +1,47 @@
+import { ShieldCheck } from "lucide-react";
+
+import { publicEnv } from "@/lib/env/public";
+import type { BrandMini, CategoryNode } from "@/features/catalog/schemas";
+import { BackToTop } from "@/features/layout/footer/back-to-top";
+import { FooterBrand } from "@/features/layout/footer/footer-brand";
+import { FooterColumn } from "@/features/layout/footer/footer-column";
+import { buildFooterColumns } from "@/features/layout/footer/footer-data";
+import { FooterTrust } from "@/features/layout/footer/footer-trust";
+
+const yearFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric" });
+
+interface FooterProps {
+  categories: CategoryNode[];
+  brands: BrandMini[];
+}
+
+/** Site footer: value props, brand/contact, category/brand/service links, legal bar. */
+export function Footer({ categories, brands }: FooterProps) {
+  const columns = buildFooterColumns(categories, brands);
+  const enamad = publicEnv.NEXT_PUBLIC_ENAMAD_URL;
+  return (
+    <footer className="mt-16 border-t border-border bg-surface-raised">
+      <div className="mx-auto flex max-w-7xl flex-col gap-10 px-4 pt-10 pb-28 lg:pb-8">
+        <FooterTrust />
+        <div className="grid gap-8 lg:grid-cols-[1.5fr_3fr] lg:gap-14">
+          <FooterBrand />
+          <nav aria-label="پیوندهای فروشگاه" className="grid md:grid-cols-4 md:gap-6">
+            {columns.map((column) => <FooterColumn key={column.id} column={column} />)}
+          </nav>
+        </div>
+        <div className="flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-xs text-fg-muted sm:flex-row">
+          <p>© {yearFormat.format(new Date())} {publicEnv.NEXT_PUBLIC_SITE_NAME} — تمامی حقوق محفوظ است.</p>
+          <div className="flex items-center gap-3">
+            {enamad && (
+              <a href={enamad} target="_blank" rel="noopener noreferrer" className="transition-smooth flex items-center gap-1.5 rounded-full border border-border px-3 py-2 hover:border-primary hover:text-primary">
+                <ShieldCheck className="size-4" />
+                نماد اعتماد الکترونیکی
+              </a>
+            )}
+            <BackToTop />
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

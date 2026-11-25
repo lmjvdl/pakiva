@@ -32,7 +32,7 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
           className="transition-smooth group-hover:scale-105"
         />
         {!product.in_stock && (
-          <span className="absolute inset-x-0 bottom-0 bg-fg/70 py-1 text-center text-xs text-surface">{strings.outOfStock}</span>
+          <span className="absolute inset-x-0 bottom-0 bg-scrim py-1 text-center text-xs text-surface">{strings.outOfStock}</span>
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-3">

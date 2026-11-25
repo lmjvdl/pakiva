@@ -43,7 +43,7 @@ export function HeroSlider({ slides: heroSlides }: { slides: HeroSlide[] }) {
               {slide.image && (
                 <>
                   <MediaImage src={slide.image} alt={slide.title} sizes="(min-width: 1280px) 1100px, 100vw" priority />
-                  <span className="absolute inset-0 bg-fg/45" aria-hidden />
+                  <span className="absolute inset-0 bg-scrim" aria-hidden />
                 </>
               )}
               <h2 className="relative text-2xl font-black sm:text-4xl">{slide.title}</h2>
