@@ -38,7 +38,7 @@ backend/
 └── entrypoint.sh      migrate + collectstatic + (اختیاری) seed
 ```
 
-هر app همان ساختار استاندارد را دارد: `models/ selectors/ serializers/ services/ views/ signals/ validators/ tests/ urls.py codenames.py`.
+هر app فقط پوشه‌هایی دارد که واقعاً محتوا دارند (مثلاً `models/ selectors/ serializers/ services/ views/ tests/ urls.py codenames.py`)؛ `signals/`، `managers/`، `validators/`، `filters/`، `management/commands/` فقط وقتی وجود دارند که چیزی داخلشان باشد و هیچ پوشه‌ی خالی و بی‌محتوا ساخته نمی‌شود.
 
 ## ۳. احراز هویت و دسترسی
 

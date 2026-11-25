@@ -17,4 +17,5 @@ Detailed rules live in `.claude/skills/*/SKILL.md` — read the relevant one bef
 9. Every feature ships with tests (backend pytest, frontend vitest + testing-library; e2e with playwright for key flows).
 10. Both projects must build with zero errors/warnings-as-errors before a phase is closed.
 11. Security headers and hardening on both sides (see security skill).
-12. Mobile-first, responsive at every size; light + dark themes; minimal look; GPU-friendly CSS transitions only (transform/opacity), respect prefers-reduced-motion.
+12. Backend apps contain only sub-folders that have real content (no empty placeholder packages). Frontend: no image files inside `src/app` (images/icons live in `public/`).
+13. Mobile-first, responsive at every size; light + dark themes; minimal look; GPU-friendly CSS transitions only (transform/opacity), respect prefers-reduced-motion.

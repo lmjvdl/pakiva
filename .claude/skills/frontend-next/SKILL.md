@@ -11,3 +11,4 @@ description: Frontend architecture and conventions (Next.js, TS strict, Tailwind
 - Components small (<~80 lines), reusable, props typed, no inline magic numbers.
 - Fonts: Vazirmatn via next/font. `<html lang="fa" dir="rtl">`. Use logical properties (`ms-`, `pe-`, `start-`), never left/right.
 - Tests: vitest + testing-library, playwright for e2e.
+- **No image files under `src/app`** (not even Next's `icon.png`/`apple-icon.png` convention files): all images/icons live in `public/` and are referenced via metadata (`icons`) or `next/image`.

@@ -23,6 +23,15 @@ export const metadata: Metadata = {
   description:
     "خرید آنلاین لوازم یکبار مصرف و پلاستیکی: لیوان، ظرف، قاشق و چنگال، سفره و بسته‌بندی با بهترین قیمت.",
   applicationName: publicEnv.NEXT_PUBLIC_SITE_NAME,
+  // Icons live in /public (never in src/app).
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/favicon-16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   openGraph: {
     type: "website",
     locale: "fa_IR",
