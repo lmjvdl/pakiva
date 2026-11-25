@@ -5,21 +5,25 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Children, type ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
+import { useAutoplay } from "@/lib/hooks/use-autoplay";
 
 interface SliderProps {
   children: ReactNode;
   slideClassName: string;
   className?: string;
+  /** Auto-advance interval in ms (pauses on hover/touch/focus; off for reduced motion). */
+  autoplayMs?: number;
 }
 
 /** RTL-aware free-scroll carousel with desktop arrows. */
-export function Slider({ children, slideClassName, className }: SliderProps) {
+export function Slider({ children, slideClassName, className, autoplayMs = 4500 }: SliderProps) {
   const [viewportRef, embla] = useEmblaCarousel({
     direction: "rtl",
     align: "start",
     dragFree: true,
     containScroll: "trimSnaps",
   });
+  useAutoplay(embla, autoplayMs);
   return (
     <div className={cn("group/slider relative", className)}>
       <div ref={viewportRef} className="overflow-hidden">

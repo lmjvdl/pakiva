@@ -9,7 +9,7 @@ export function BrandsSection({ brands }: { brands: BrandMini[] }) {
   return (
     <section>
       <SectionHeader title={strings.brands} />
-      <Slider slideClassName="w-auto">
+      <Slider slideClassName="w-auto" autoplayMs={3000}>
         {brands.map((brand) => (
           <BrandChip key={brand.id} brand={brand} />
         ))}

@@ -9,7 +9,7 @@ export function BestSellersSection({ products }: { products: ProductListItem[] }
   return (
     <section>
       <SectionHeader title={strings.bestSellers} href="/products?ordering=-sold_count" />
-      <Slider slideClassName="w-40 sm:w-48">
+      <Slider slideClassName="w-40 sm:w-48" autoplayMs={5000}>
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}

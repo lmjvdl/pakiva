@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
 import { cn } from "@/lib/cn";
+import { useAutoplay } from "@/lib/hooks/use-autoplay";
 import { MediaImage } from "@/components/ui/media-image";
 import type { HeroSlide } from "@/features/home/hero-slides";
 
@@ -20,12 +21,11 @@ export function HeroSlider({ slides: heroSlides }: { slides: HeroSlide[] }) {
   useEffect(() => {
     if (!embla) return;
     embla.on("select", onSelect);
-    const timer = setInterval(() => !document.hidden && embla.scrollNext(), AUTOPLAY_MS);
     return () => {
-      clearInterval(timer);
       embla.off("select", onSelect);
     };
   }, [embla, onSelect]);
+  useAutoplay(embla, AUTOPLAY_MS);
 
   return (
     <section aria-roledescription="carousel" className="relative">

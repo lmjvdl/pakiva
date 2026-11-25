@@ -15,7 +15,7 @@ export function AmazingSection({ products }: { products: ProductListItem[] }) {
         <Zap className="size-5 fill-current" />
         {strings.amazing}
       </h2>
-      <Slider slideClassName="w-40 sm:w-48">
+      <Slider slideClassName="w-40 sm:w-48" autoplayMs={4000}>
         {[
           ...products.map((product) => <ProductCard key={product.id} product={product} className="text-fg" />),
           <Link
