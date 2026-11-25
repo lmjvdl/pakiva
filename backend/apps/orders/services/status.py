@@ -1,0 +1,79 @@
+from datetime import timedelta
+
+from django.conf import settings
+from django.db import transaction
+from django.db.models import F
+from django.utils import timezone
+
+from apps.cart.services.cart import clear as clear_cart
+from apps.catalog.models import Product
+from apps.common import messages
+from apps.common.exceptions import DomainError
+from apps.orders.models import Order, OrderStatus
+from apps.sms.services.send import send_template
+
+ALLOWED_TRANSITIONS: dict[str, set[str]] = {
+    OrderStatus.PAID: {OrderStatus.PROCESSING, OrderStatus.SHIPPED, OrderStatus.CANCELLED},
+    OrderStatus.PROCESSING: {OrderStatus.SHIPPED, OrderStatus.CANCELLED},
+    OrderStatus.SHIPPED: {OrderStatus.DELIVERED},
+}
+
+
+def _restock(order: Order) -> None:
+    for item in order.items.select_related("product"):
+        if item.product_id:
+            Product.objects.filter(pk=item.product_id).update(stock=F("stock") + item.quantity)
+
+
+@transaction.atomic
+def mark_order_paid(order_id: int) -> Order:
+    """Idempotently mark an order paid, update sales counters, clear the cart, notify."""
+    order = Order.objects.select_for_update().get(pk=order_id)
+    if order.status != OrderStatus.PENDING_PAYMENT:
+        return order
+    order.status, order.paid_at = OrderStatus.PAID, timezone.now()
+    order.save(update_fields=["status", "paid_at", "updated_at"])
+    for item in order.items.all():
+        if item.product_id:
+            Product.objects.filter(pk=item.product_id).update(sold_count=F("sold_count") + item.quantity)
+    clear_cart(order.user)
+    send_template("order_paid", order.receiver_mobile, order_number=order.number, total=order.total)
+    return order
+
+
+@transaction.atomic
+def cancel_pending_order(order_id: int) -> Order:
+    """Cancel an unpaid order and release reserved stock (idempotent)."""
+    order = Order.objects.select_for_update().get(pk=order_id)
+    if order.status == OrderStatus.PENDING_PAYMENT:
+        _restock(order)
+        order.status = OrderStatus.CANCELLED
+        order.save(update_fields=["status", "updated_at"])
+    return order
+
+
+@transaction.atomic
+def change_status(order: Order, new_status: str, tracking_code: str | None = None) -> Order:
+    """Admin status change following the allowed transitions."""
+    order = Order.objects.select_for_update().get(pk=order.pk)
+    if new_status != order.status:
+        if new_status not in ALLOWED_TRANSITIONS.get(order.status, set()):
+            raise DomainError(messages.INVALID_TRANSITION)
+        if new_status == OrderStatus.CANCELLED:
+            _restock(order)
+        order.status = new_status
+    if tracking_code is not None:
+        order.tracking_code = tracking_code
+    order.save()
+    if new_status == OrderStatus.SHIPPED:
+        send_template("order_shipped", order.receiver_mobile, order_number=order.number, tracking_code=order.tracking_code)
+    return order
+
+
+def expire_pending_orders() -> int:
+    """Cancel pending orders past the expiry window. Returns how many were cancelled."""
+    cutoff = timezone.now() - timedelta(minutes=settings.ORDER_PENDING_EXPIRE_MINUTES)
+    ids = list(Order.objects.filter(status=OrderStatus.PENDING_PAYMENT, created_at__lt=cutoff).values_list("pk", flat=True))
+    for order_id in ids:
+        cancel_pending_order(order_id)
+    return len(ids)

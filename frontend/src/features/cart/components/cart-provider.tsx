@@ -1,0 +1,112 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+
+import { notify, requestJson } from "@/lib/api/client";
+import { publicEnv } from "@/lib/env/public";
+import {
+  addGuestItem, loadGuestItems, saveGuestItems, setGuestQuantity,
+} from "@/features/cart/lib/guest-cart";
+import { cartSchema, emptyCart, type Cart } from "@/features/cart/schemas";
+
+interface CartContextValue {
+  cart: Cart;
+  loading: boolean;
+  authenticated: boolean;
+  add: (productId: number, quantity?: number) => Promise<void>;
+  setQuantity: (productId: number, quantity: number) => Promise<void>;
+  quantityOf: (productId: number) => number;
+  reload: () => Promise<void>;
+}
+
+const CartContext = createContext<CartContextValue | null>(null);
+
+export function useCart(): CartContextValue {
+  const value = useContext(CartContext);
+  if (!value) throw new Error("useCart must be used inside CartProvider");
+  return value;
+}
+
+/** Cart state: server cart for signed-in users, localStorage + price preview for guests. */
+export function CartProvider({ authenticated, children }: { authenticated: boolean; children: ReactNode }) {
+  const [cart, setCart] = useState<Cart>(emptyCart);
+  const [loading, setLoading] = useState(true);
+
+  const previewGuest = useCallback(async (): Promise<Cart> => {
+    const items = loadGuestItems();
+    if (items.length === 0) return emptyCart;
+    const result = await requestJson({
+      method: "POST", path: "/cart/guest-preview/", body: { items }, schema: cartSchema, base: publicEnv.NEXT_PUBLIC_API_URL,
+    });
+    return result.ok ? result.data : emptyCart;
+  }, []);
+
+  const load = useCallback(async (): Promise<Cart> => {
+    if (!authenticated) return previewGuest();
+    const result = await requestJson({ method: "GET", path: "/cart/", schema: cartSchema });
+    return result.ok ? result.data : emptyCart;
+  }, [authenticated, previewGuest]);
+
+  const reload = useCallback(async () => {
+    setCart(await load());
+    setLoading(false);
+  }, [load]);
+
+  useEffect(() => {
+    let active = true;
+    void load().then((next) => {
+      if (!active) return;
+      setCart(next);
+      setLoading(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [load]);
+
+  const setQuantity = useCallback(
+    async (productId: number, quantity: number) => {
+      if (authenticated) {
+        const result = await requestJson({
+          method: "PATCH", path: `/cart/items/${productId}/`, body: { quantity }, schema: cartSchema,
+        });
+        notify(result);
+        if (result.ok) setCart(result.data);
+        return;
+      }
+      saveGuestItems(setGuestQuantity(loadGuestItems(), productId, quantity));
+      setCart(await previewGuest());
+    },
+    [authenticated, previewGuest],
+  );
+
+  const add = useCallback(
+    async (productId: number, quantity = 1) => {
+      if (authenticated) {
+        const result = await requestJson({
+          method: "POST", path: "/cart/items/", body: { product_id: productId, quantity }, schema: cartSchema,
+        });
+        notify(result);
+        if (result.ok) setCart(result.data);
+        return;
+      }
+      saveGuestItems(addGuestItem(loadGuestItems(), productId, quantity));
+      const preview = await requestJson({
+        method: "POST", path: "/cart/guest-preview/", body: { items: loadGuestItems() }, schema: cartSchema,
+        base: publicEnv.NEXT_PUBLIC_API_URL,
+      });
+      notify(preview);
+      if (preview.ok) setCart(preview.data);
+    },
+    [authenticated],
+  );
+
+  const value = useMemo<CartContextValue>(
+    () => ({
+      cart, loading, authenticated, add, setQuantity, reload,
+      quantityOf: (id) => cart.items.find((line) => line.product_id === id)?.quantity ?? 0,
+    }),
+    [cart, loading, authenticated, add, setQuantity, reload],
+  );
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}

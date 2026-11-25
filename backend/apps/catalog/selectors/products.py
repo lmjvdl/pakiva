@@ -1,0 +1,42 @@
+from django.db.models import BigIntegerField, BooleanField, Case, ExpressionWrapper, F, Q, QuerySet, Value, When
+from django.utils import timezone
+
+from apps.catalog.models import Product
+
+
+def discount_active_q() -> Q:
+    """Q matching products whose discount is currently in effect."""
+    now = timezone.now()
+    return (
+        Q(discount_percent__gt=0)
+        & (Q(discount_starts_at__isnull=True) | Q(discount_starts_at__lte=now))
+        & (Q(discount_ends_at__isnull=True) | Q(discount_ends_at__gt=now))
+    )
+
+
+def with_pricing(queryset: QuerySet[Product]) -> QuerySet[Product]:
+    """Annotate `is_discounted` and `final_price` (integer Rials)."""
+    active = discount_active_q()
+    discounted_price = ExpressionWrapper(
+        F("price") - (F("price") * F("discount_percent")) / 100, output_field=BigIntegerField()
+    )
+    return queryset.annotate(
+        is_discounted=Case(When(active, then=Value(True)), default=Value(False), output_field=BooleanField()),
+        final_price=Case(When(active, then=discounted_price), default=F("price"), output_field=BigIntegerField()),
+    )
+
+
+def public_products() -> QuerySet[Product]:
+    """Active products of active brands, ready for storefront listing."""
+    queryset = Product.objects.filter(is_active=True, brand__is_active=True, category__is_active=True)
+    return with_pricing(queryset.select_related("brand", "category").prefetch_related("images"))
+
+
+def amazing_offers(limit: int) -> QuerySet[Product]:
+    """Discounted in-stock products, biggest discount first."""
+    return public_products().filter(is_discounted=True, stock__gt=0).order_by("-discount_percent", "-created_at")[:limit]
+
+
+def best_sellers(limit: int) -> QuerySet[Product]:
+    """Top products by units sold."""
+    return public_products().filter(sold_count__gt=0).order_by("-sold_count")[:limit]

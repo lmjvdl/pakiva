@@ -1,0 +1,84 @@
+from decimal import Decimal, InvalidOperation
+
+import django_filters
+from django.db.models import Q, QuerySet
+from rest_framework.filters import BaseFilterBackend, SearchFilter
+from rest_framework.request import Request
+
+from apps.catalog.models import AttributeDefinition, AttributeKind, Category, Product
+from apps.utils.helper_functions import normalize_persian
+
+ATTR_PREFIX = "attr."
+
+
+class CharInFilter(django_filters.BaseInFilter, django_filters.CharFilter):
+    """Comma-separated list filter."""
+
+
+class ProductFilterSet(django_filters.FilterSet):
+    """Standard product filters. Prices apply to the effective (discounted) price."""
+
+    category = django_filters.CharFilter(method="filter_category")
+    brand = CharInFilter(field_name="brand__slug", lookup_expr="in")
+    min_price = django_filters.NumberFilter(field_name="final_price", lookup_expr="gte")
+    max_price = django_filters.NumberFilter(field_name="final_price", lookup_expr="lte")
+    in_stock = django_filters.BooleanFilter(method="filter_in_stock")
+    has_discount = django_filters.BooleanFilter(field_name="is_discounted")
+    is_featured = django_filters.BooleanFilter(field_name="is_featured")
+    slugs = CharInFilter(field_name="slug", lookup_expr="in")
+
+    class Meta:
+        model = Product
+        fields: list[str] = []
+
+    def filter_category(self, queryset: QuerySet[Product], name: str, value: str) -> QuerySet[Product]:
+        category = Category.objects.filter(slug=value).first()
+        if category is None:
+            return queryset.none()
+        return queryset.filter(category__path__startswith=category.path)
+
+    def filter_in_stock(self, queryset: QuerySet[Product], name: str, value: bool) -> QuerySet[Product]:
+        return queryset.filter(stock__gt=0) if value else queryset.filter(stock=0)
+
+
+class NormalizedSearchFilter(SearchFilter):
+    """Search that normalizes Persian/Arabic letter and digit variants."""
+
+    def get_search_terms(self, request: Request) -> list[str]:
+        return [normalize_persian(term) for term in super().get_search_terms(request)]
+
+
+class AttributeFilterBackend(BaseFilterBackend):
+    """Filter by dynamic attributes: attr.<slug>=a,b | attr.<slug>.min | attr.<slug>.max | attr.<slug>=true."""
+
+    def filter_queryset(self, request: Request, queryset: QuerySet[Product], view) -> QuerySet[Product]:
+        params = {k[len(ATTR_PREFIX):]: v for k, v in request.query_params.items() if k.startswith(ATTR_PREFIX)}
+        if not params:
+            return queryset
+        slugs = {key.split(".")[0] for key in params}
+        definitions = {d.slug: d for d in AttributeDefinition.objects.filter(slug__in=slugs)}
+        for slug, definition in definitions.items():
+            queryset = self._apply(queryset, definition, slug, params)
+        unknown = slugs - definitions.keys()
+        return queryset.none() if unknown else queryset
+
+    def _apply(self, queryset: QuerySet[Product], definition: AttributeDefinition, slug: str, params: dict[str, str]) -> QuerySet[Product]:
+        base = Q(attribute_values__attribute=definition)
+        if definition.kind == AttributeKind.NUMBER:
+            for suffix, lookup in (("min", "gte"), ("max", "lte")):
+                raw = params.get(f"{slug}.{suffix}")
+                if raw is not None:
+                    try:
+                        number = Decimal(raw)
+                    except InvalidOperation:
+                        return queryset.none()
+                    queryset = queryset.filter(base, **{f"attribute_values__value_number__{lookup}": number})
+            return queryset
+        raw = params.get(slug)
+        if raw is None:
+            return queryset
+        if definition.kind == AttributeKind.BOOLEAN:
+            return queryset.filter(base, attribute_values__value_bool=raw.lower() in {"1", "true", "yes"})
+        values = [normalize_persian(v) for v in raw.split(",") if v]
+        field = "attribute_values__option__value__in" if definition.kind == AttributeKind.CHOICE else "attribute_values__value_text__in"
+        return queryset.filter(base, **{field: values})

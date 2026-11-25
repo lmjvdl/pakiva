@@ -1,0 +1,39 @@
+import { Headset } from "lucide-react";
+import Link from "next/link";
+
+import { getAccessToken } from "@/features/auth/lib/session";
+import { ticketSummarySchema } from "@/features/tickets/schemas";
+import { apiGet } from "@/lib/api/server";
+import { formatNumber } from "@/lib/format";
+import { strings } from "@/lib/strings";
+
+/** Dashboard entry to the ticket system; shows counters for signed-in users. */
+export async function SupportSection() {
+  const token = await getAccessToken();
+  const summary = token
+    ? await apiGet("/support/summary/", ticketSummarySchema, { token, revalidate: false }).catch(() => null)
+    : null;
+  return (
+    <section className="flex flex-col items-start gap-3 rounded-card border border-border bg-surface-raised p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex items-center gap-3">
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+          <Headset className="size-6" />
+        </span>
+        <div>
+          <h2 className="font-bold">{strings.support}</h2>
+          <p className="text-sm text-fg-muted">{strings.supportHint}</p>
+          {summary && summary.open > 0 && (
+            <p className="mt-1 text-xs text-primary">
+              {formatNumber(summary.open)} {strings.openTickets}
+              {summary.answered > 0 && ` · ${formatNumber(summary.answered)} ${strings.newReplies}`}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="flex gap-2">
+        <Link href="/tickets/new" className="transition-smooth rounded-xl bg-primary px-4 py-2 text-sm text-primary-fg hover:bg-primary-strong">{strings.newTicket}</Link>
+        <Link href="/tickets" className="transition-smooth rounded-xl bg-primary-soft px-4 py-2 text-sm text-primary hover:bg-surface-sunken">{strings.myTickets}</Link>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,240 @@
+"use client";
+
+import { Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { notify } from "@/lib/api/client";
+import { formatNumber, formatRial } from "@/lib/format";
+import { mediaUrl } from "@/lib/media";
+import { ResourceForm } from "@/features/admin/components/forms/resource-form";
+import { ResourceList } from "@/features/admin/components/forms/resource-list";
+import { Card } from "@/features/admin/components/ui/card";
+import type { Column } from "@/features/admin/components/ui/data-table";
+import { FilterSelect } from "@/features/admin/components/ui/filter-select";
+import { PageHeader } from "@/features/admin/components/ui/page-header";
+import { StatCard } from "@/features/admin/components/ui/stat-card";
+import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
+import { adminAction, adminGet, adminList, withQuery, type Row } from "@/features/admin/lib/api";
+import type { FieldDef } from "@/features/admin/lib/fields";
+import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
+import { useOptions } from "@/features/admin/lib/use-options";
+
+const productFields: FieldDef[] = [
+  { name: "title", label: "عنوان محصول", kind: "text", required: true, span: 2 },
+  { name: "slug", label: "نامک (slug)", kind: "text", required: true, ltr: true },
+  { name: "sku", label: "کد کالا (SKU)", kind: "text", required: true, ltr: true },
+  { name: "brand", label: "برند", kind: "select", required: true, optionsFrom: { path: "catalog/brands/", labelKey: "name" } },
+  { name: "category", label: "دسته‌بندی", kind: "select", required: true, optionsFrom: { path: "catalog/categories/tree/", labelKey: "name", tree: true } },
+  { name: "price", label: "قیمت فروش (ریال)", kind: "number", required: true },
+  { name: "discount_percent", label: "درصد تخفیف", kind: "number", hint: "۰ تا ۱۰۰" },
+  { name: "discount_starts_at", label: "شروع تخفیف", kind: "datetime" },
+  { name: "discount_ends_at", label: "پایان تخفیف", kind: "datetime" },
+  { name: "cost_price", label: "قیمت فاکتور خرید (ریال) — محرمانه", kind: "number", required: true, hint: "برای گزارش سود؛ هرگز به کاربران نمایش داده نمی‌شود." },
+  { name: "insurance_cost", label: "هزینه‌ی بیمه (ریال)", kind: "number" },
+  { name: "weight_grams", label: "وزن (گرم)", kind: "number", hint: "برای محاسبه‌ی هزینه‌ی ارسال" },
+  { name: "stock", label: "موجودی", kind: "number", required: true },
+  { name: "is_active", label: "فعال (قابل نمایش)", kind: "checkbox" },
+  { name: "is_featured", label: "محصول ویژه", kind: "checkbox" },
+  { name: "short_description", label: "توضیح کوتاه", kind: "text", span: 2 },
+  { name: "description", label: "توضیحات کامل", kind: "textarea", span: 2 },
+  { name: "meta_title", label: "عنوان سئو", kind: "text", span: 2 },
+  { name: "meta_description", label: "توضیحات سئو", kind: "textarea", span: 2 },
+];
+
+export function ProductsScreen({ initialLow }: { initialLow: boolean }) {
+  const router = useRouter();
+  const [brand, setBrand] = useState("");
+  const [category, setCategory] = useState("");
+  const [active, setActive] = useState("");
+  const [low, setLow] = useState(initialLow);
+  const brands = useOptions({ path: "catalog/brands/", labelKey: "name" });
+  const categories = useOptions({ path: "catalog/categories/tree/", labelKey: "name", tree: true });
+  const params = { brand: brand || undefined, category: category || undefined, is_active: active || undefined, stock__lte: low ? "5" : undefined };
+
+  const columns: Column[] = [
+    { key: "title", label: "محصول", render: (r) => <span className="font-medium">{str(r, "title")}</span> },
+    { key: "sku", label: "SKU", className: "font-mono text-xs" },
+    { key: "price", label: "قیمت", render: (r) => formatRial(num(r, "price")) },
+    { key: "final_price", label: "قیمت نهایی", render: (r) => formatRial(num(r, "final_price")) },
+    { key: "unit_profit", label: "سود واحد", render: (r) => <span className={num(r, "unit_profit") < 0 ? "text-danger" : "text-success"}>{formatRial(num(r, "unit_profit"))}</span> },
+    { key: "stock", label: "موجودی", render: (r) => <ToneBadge tone={num(r, "stock") === 0 ? "danger" : num(r, "stock") <= 5 ? "warning" : "neutral"}>{formatNumber(num(r, "stock"))}</ToneBadge> },
+    { key: "is_active", label: "وضعیت", render: (r) => <ToneBadge tone={bool(r, "is_active") ? "success" : "neutral"}>{bool(r, "is_active") ? "فعال" : "غیرفعال"}</ToneBadge> },
+  ];
+  const resetKey = [brand, category, active, low].join("|");
+
+  return (
+    <div>
+      <PageHeader title="محصولات" actions={<Link href="/admin/products/new" className="transition-smooth flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-medium text-primary-fg hover:bg-primary-strong"><Plus className="size-4" />محصول جدید</Link>} />
+      <ResourceList
+        endpoint="catalog/products/"
+        columns={columns}
+        params={params}
+        searchable
+        resetKey={resetKey}
+        onRowClick={(row) => router.push(`/admin/products/${str(row, "id")}`)}
+        filters={
+          <>
+            <FilterSelect label="برند" value={brand} options={brands} onChange={setBrand} />
+            <FilterSelect label="دسته" value={category} options={categories} onChange={setCategory} />
+            <FilterSelect label="وضعیت" value={active} options={[{ value: "true", label: "فعال" }, { value: "false", label: "غیرفعال" }]} onChange={setActive} />
+            <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={low} onChange={(e) => setLow(e.target.checked)} className="size-4 accent-primary" />کم‌موجود</label>
+          </>
+        }
+      />
+    </div>
+  );
+}
+
+interface AttributeDef {
+  id: number;
+  name: string;
+  kind: string;
+  unit: string;
+  options: { id: number; value: string }[];
+}
+
+function toAttributeDef(row: Row): AttributeDef {
+  return { id: num(row, "id"), name: str(row, "name"), kind: str(row, "kind"), unit: str(row, "unit"), options: rowsOf(row, "options").map((o) => ({ id: num(o, "id"), value: str(o, "value") })) };
+}
+
+function AttributesEditor({ productId, row, onSaved }: { productId: string; row: Row; onSaved: () => void }) {
+  const [defs, setDefs] = useState<AttributeDef[]>([]);
+  const [values, setValues] = useState<Record<number, string>>(() => {
+    const initial: Record<number, string> = {};
+    for (const v of rowsOf(row, "attribute_values")) {
+      const id = num(v, "attribute");
+      initial[id] = v.option ? String(v.option) : v.value_number !== null && v.value_number !== undefined && str(v, "value_number") !== "" ? String(Number(v.value_number)) : v.value_bool === true ? "true" : v.value_bool === false ? "false" : str(v, "value_text");
+    }
+    return initial;
+  });
+  useEffect(() => {
+    let active = true;
+    void adminList(withQuery("catalog/attributes/", { page_size: "100" })).then((r) => active && r.ok && setDefs(r.data.results.map(toAttributeDef)));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const save = async () => {
+    const attributes = defs.flatMap<Record<string, number | string | boolean>>((def) => {
+      const value = values[def.id] ?? "";
+      if (value === "") return [];
+      if (def.kind === "choice") return [{ attribute: def.id, option: Number(value) }];
+      if (def.kind === "number") return [{ attribute: def.id, value_number: Number(value) }];
+      if (def.kind === "boolean") return [{ attribute: def.id, value_bool: value === "true" }];
+      return [{ attribute: def.id, value_text: value }];
+    });
+    const result = await adminAction("PATCH", `catalog/products/${productId}/`, { attributes });
+    if (result.ok) onSaved();
+  };
+
+  if (defs.length === 0) return <p className="text-sm text-fg-muted">ویژگی‌ای تعریف نشده است. از بخش «ویژگی‌ها» اضافه کنید.</p>;
+  const input = "h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary";
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {defs.map((def) => (
+        <label key={def.id} className="text-xs text-fg-muted">
+          {def.name}{def.unit && ` (${def.unit})`}
+          {def.kind === "choice" ? (
+            <select className={input} value={values[def.id] ?? ""} onChange={(e) => setValues({ ...values, [def.id]: e.target.value })}>
+              <option value="">—</option>
+              {def.options.map((o) => <option key={o.id} value={o.id}>{o.value}</option>)}
+            </select>
+          ) : def.kind === "boolean" ? (
+            <select className={input} value={values[def.id] ?? ""} onChange={(e) => setValues({ ...values, [def.id]: e.target.value })}>
+              <option value="">—</option><option value="true">بله</option><option value="false">خیر</option>
+            </select>
+          ) : (
+            <input className={input} dir={def.kind === "number" ? "ltr" : undefined} inputMode={def.kind === "number" ? "decimal" : undefined} value={values[def.id] ?? ""} onChange={(e) => setValues({ ...values, [def.id]: e.target.value })} />
+          )}
+        </label>
+      ))}
+      <div className="sm:col-span-2"><Button onClick={save}>ذخیره‌ی ویژگی‌ها</Button></div>
+    </div>
+  );
+}
+
+function ImagesManager({ productId, row, onChanged }: { productId: string; row: Row; onChanged: () => void }) {
+  const images = rowsOf(row, "images");
+  const upload = async (file: File | undefined) => {
+    if (!file) return;
+    const form = new FormData();
+    form.set("image", file);
+    const result = await adminAction("POST", `catalog/products/${productId}/images/`, form);
+    if (result.ok) onChanged();
+  };
+  return (
+    <div className="flex flex-wrap gap-3">
+      {images.map((image, index) => (
+        <div key={num(image, "id")} className="relative size-24 overflow-hidden rounded-xl border border-border">
+          {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of arbitrary backend media */}
+          <img src={mediaUrl(str(image, "image")) ?? ""} alt="" className="size-full object-cover" />
+          {index === 0 && <span className="absolute inset-x-0 bottom-0 bg-primary py-0.5 text-center text-[0.65rem] text-primary-fg">تصویر اصلی</span>}
+          <button type="button" aria-label="حذف تصویر" onClick={async () => { const r = await adminAction("DELETE", `catalog/products/${productId}/images/${num(image, "id")}/`); if (r.ok) onChanged(); }} className="absolute end-1 top-1 rounded-full bg-fg/70 p-1 text-surface"><Trash2 className="size-3.5" /></button>
+        </div>
+      ))}
+      <label className="transition-smooth flex size-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-xs text-fg-muted hover:border-primary hover:text-primary">
+        <Plus className="size-5" />افزودن تصویر
+        <input type="file" accept="image/*" className="sr-only" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} />
+      </label>
+    </div>
+  );
+}
+
+/** Create/edit page for a product (id === null creates a new one). */
+export function ProductEditor({ id }: { id: string | null }) {
+  const router = useRouter();
+  const [row, setRow] = useState<Row | null>(null);
+  const [version, setVersion] = useState(0);
+
+  useEffect(() => {
+    if (!id) return;
+    let active = true;
+    void adminGet(`catalog/products/${id}/`).then((r) => {
+      if (!active) return;
+      if (r.ok) setRow(r.data);
+      else notify(r);
+    });
+    return () => {
+      active = false;
+    };
+  }, [id, version]);
+
+  const refresh = useCallback(() => setVersion((v) => v + 1), []);
+  const loaded = id === null || row !== null;
+  const summary = row ?? {};
+
+  return (
+    <div className="flex flex-col gap-4">
+      <PageHeader title={id ? "ویرایش محصول" : "محصول جدید"} description={id ? str(summary, "title") : undefined} actions={<Link href="/admin/products" className="text-sm text-primary">بازگشت به لیست</Link>} />
+      {id && row && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <StatCard label="قیمت نهایی" value={formatRial(num(summary, "final_price"))} />
+          <StatCard label="قیمت خرید" value={formatRial(num(summary, "cost_price"))} />
+          <StatCard label="سود هر واحد" value={formatRial(num(summary, "unit_profit"))} />
+          <StatCard label="تعداد فروش" value={formatNumber(num(summary, "sold_count"))} />
+        </div>
+      )}
+      {loaded && (
+        <Card title="اطلاعات محصول">
+          <ResourceForm
+            key={`${id}-${version}`}
+            fields={productFields}
+            endpoint="catalog/products/"
+            row={row}
+            onSaved={(saved) => (id ? refresh() : router.replace(`/admin/products/${str(saved, "id")}`))}
+          />
+        </Card>
+      )}
+      {id && row && (
+        <>
+          <Card title="تصاویر"><ImagesManager productId={id} row={summary} onChanged={refresh} /></Card>
+          <Card title="ویژگی‌ها (برای فیلتر و جدول مشخصات)"><AttributesEditor key={version} productId={id} row={summary} onSaved={refresh} /></Card>
+        </>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,57 @@
+from django.conf import settings
+from django.db import models
+
+from apps.common.models import TimeStampedModel
+
+
+class OrderStatus(models.TextChoices):
+    PENDING_PAYMENT = "pending_payment", "در انتظار پرداخت"
+    PAID = "paid", "پرداخت‌شده"
+    PROCESSING = "processing", "در حال پردازش"
+    SHIPPED = "shipped", "ارسال‌شده"
+    DELIVERED = "delivered", "تحویل‌شده"
+    CANCELLED = "cancelled", "لغو‌شده"
+
+
+class Order(TimeStampedModel):
+    """A purchase with price/address snapshots so later catalog edits never change history."""
+
+    number = models.CharField(max_length=20, unique=True, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="orders")
+    status = models.CharField(max_length=20, choices=OrderStatus.choices, default=OrderStatus.PENDING_PAYMENT, db_index=True)
+
+    receiver_name = models.CharField(max_length=100)
+    receiver_mobile = models.CharField(max_length=11)
+    province = models.CharField(max_length=60)
+    city = models.CharField(max_length=60)
+    postal_code = models.CharField(max_length=10)
+    address_line = models.TextField()
+
+    items_total = models.BigIntegerField()
+    insurance_total = models.BigIntegerField(default=0)
+    shipping_cost = models.BigIntegerField(default=0)
+    shipping_provider = models.CharField(max_length=100, blank=True)
+    total = models.BigIntegerField()
+
+    tracking_code = models.CharField(max_length=60, blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+        indexes = [models.Index(fields=["status", "paid_at"], name="order_status_paid_idx")]
+
+
+class OrderItem(models.Model):
+    """Snapshot of a purchased product line (includes cost price for profit reports)."""
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
+    product = models.ForeignKey("catalog.Product", on_delete=models.SET_NULL, null=True, related_name="+")
+    title = models.CharField(max_length=200)
+    sku = models.CharField(max_length=60)
+    brand_name = models.CharField(max_length=100)
+    quantity = models.PositiveIntegerField()
+    original_price = models.BigIntegerField()
+    discount_percent = models.PositiveSmallIntegerField(default=0)
+    unit_price = models.BigIntegerField()
+    cost_price = models.BigIntegerField(default=0)
+    insurance_cost = models.BigIntegerField(default=0)

@@ -1,0 +1,226 @@
+"use client";
+
+import { ResourceCrud } from "@/features/admin/components/forms/resource-crud";
+import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
+import type { Column } from "@/features/admin/components/ui/data-table";
+import { bool, num, str } from "@/features/admin/lib/row";
+import type { FieldDef } from "@/features/admin/lib/fields";
+import { formatDateTime, formatNumber, formatRial } from "@/lib/format";
+import { adminGet, type Row } from "@/features/admin/lib/api";
+import { ResourceForm } from "@/features/admin/components/forms/resource-form";
+import { Card } from "@/features/admin/components/ui/card";
+import { useEffect, useState } from "react";
+
+const active = (row: Row) => <ToneBadge tone={bool(row, "is_active") ? "success" : "neutral"}>{bool(row, "is_active") ? "فعال" : "غیرفعال"}</ToneBadge>;
+const dateCell = (key: string) => (row: Row) => (str(row, key) ? formatDateTime(str(row, key)) : "—");
+
+const providerKinds = [
+  { value: "console", label: "کنسول (آزمایشی)" }, { value: "kavenegar", label: "کاوه‌نگار" }, { value: "melipayamak", label: "ملی‌پیامک" },
+];
+const gatewayKinds = [
+  { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
+];
+const shippingKinds = [{ value: "fixed", label: "نرخ ثابت / وزنی" }, { value: "http_json", label: "وب‌سرویس (اداره پست و ...)" }];
+
+export function BrandsScreen() {
+  const fields: FieldDef[] = [
+    { name: "name", label: "نام برند", kind: "text", required: true },
+    { name: "english_name", label: "نام انگلیسی", kind: "text", ltr: true },
+    { name: "slug", label: "نامک (slug)", kind: "text", required: true, ltr: true },
+    { name: "icon", label: "آیکون برند", kind: "image" },
+    { name: "sort_order", label: "ترتیب نمایش", kind: "number" },
+    { name: "is_active", label: "فعال", kind: "checkbox" },
+    { name: "description", label: "توضیحات", kind: "textarea", span: 2 },
+    { name: "meta_title", label: "عنوان سئو", kind: "text", span: 2 },
+    { name: "meta_description", label: "توضیحات سئو", kind: "textarea", span: 2 },
+  ];
+  const columns: Column[] = [
+    { key: "name", label: "برند" }, { key: "slug", label: "نامک", className: "text-fg-muted" },
+    { key: "sort_order", label: "ترتیب" }, { key: "is_active", label: "وضعیت", render: active },
+  ];
+  return <ResourceCrud title="برندها" description="برندها در اسلایدر داشبورد و فیلتر محصولات نمایش داده می‌شوند." endpoint="catalog/brands/" columns={columns} fields={fields} searchable />;
+}
+
+export function BannersScreen() {
+  const fields: FieldDef[] = [
+    { name: "title", label: "عنوان", kind: "text", required: true },
+    { name: "subtitle", label: "زیرعنوان", kind: "text" },
+    { name: "href", label: "لینک مقصد", kind: "text", required: true, ltr: true, hint: "مثلاً /amazing یا /category/cups" },
+    { name: "tone", label: "رنگ پس‌زمینه (بدون تصویر)", kind: "select", required: true, options: [{ value: "primary", label: "رنگ اصلی" }, { value: "accent", label: "رنگ تأکیدی" }] },
+    { name: "image", label: "تصویر بنر", kind: "image", span: 2 },
+    { name: "sort_order", label: "ترتیب", kind: "number" },
+    { name: "is_active", label: "فعال", kind: "checkbox" },
+    { name: "starts_at", label: "شروع نمایش", kind: "datetime" },
+    { name: "ends_at", label: "پایان نمایش", kind: "datetime" },
+  ];
+  const columns: Column[] = [
+    { key: "title", label: "عنوان" }, { key: "href", label: "لینک", className: "text-fg-muted" },
+    { key: "sort_order", label: "ترتیب" }, { key: "is_active", label: "وضعیت", render: active },
+  ];
+  return <ResourceCrud title="بنرهای صفحه اصلی" description="اسلایدهای بالای داشبورد؛ بدون بنر فعال، اسلایدهای پیش‌فرض نمایش داده می‌شود." endpoint="content/banners/" columns={columns} fields={fields} />;
+}
+
+export function DepartmentsScreen() {
+  const fields: FieldDef[] = [
+    { name: "name", label: "نام دپارتمان", kind: "text", required: true },
+    { name: "slug", label: "نامک", kind: "text", required: true, ltr: true },
+    { name: "response_sla_hours", label: "مهلت پاسخ (ساعت)", kind: "number", required: true, hint: "برای محاسبه‌ی تیکت‌های خارج از SLA" },
+    { name: "sort_order", label: "ترتیب", kind: "number" },
+    { name: "is_active", label: "فعال", kind: "checkbox" },
+    { name: "description", label: "توضیحات", kind: "text", span: 2 },
+  ];
+  const columns: Column[] = [
+    { key: "name", label: "دپارتمان" }, { key: "response_sla_hours", label: "SLA (ساعت)", render: (r) => formatNumber(num(r, "response_sla_hours")) },
+    { key: "is_active", label: "وضعیت", render: active },
+  ];
+  return <ResourceCrud title="دپارتمان‌های پشتیبانی" endpoint="support/departments/" columns={columns} fields={fields} />;
+}
+
+export function SmsProvidersScreen() {
+  const fields: FieldDef[] = [
+    { name: "title", label: "عنوان", kind: "text", required: true },
+    { name: "kind", label: "ارائه‌دهنده", kind: "select", required: true, options: providerKinds },
+    { name: "api_key", label: "کلید API", kind: "password", secret: true, ltr: true },
+    { name: "username", label: "نام کاربری", kind: "text", ltr: true },
+    { name: "password", label: "رمز عبور", kind: "password", secret: true },
+    { name: "sender", label: "شماره/خط ارسال", kind: "text", ltr: true },
+    { name: "is_active", label: "فعال", kind: "checkbox" },
+    { name: "is_default", label: "ارائه‌دهنده‌ی پیش‌فرض", kind: "checkbox" },
+  ];
+  const columns: Column[] = [
+    { key: "title", label: "عنوان" }, { key: "kind", label: "نوع" },
+    { key: "is_default", label: "پیش‌فرض", render: (r) => (bool(r, "is_default") ? <ToneBadge tone="primary">پیش‌فرض</ToneBadge> : "—") },
+    { key: "has_api_key", label: "کلید API", render: (r) => (bool(r, "has_api_key") ? "ثبت‌شده" : "—") },
+    { key: "is_active", label: "وضعیت", render: active },
+  ];
+  return <ResourceCrud title="سرویس پیامک" description="کلیدها فقط نوشتنی‌اند و پس از ذخیره نمایش داده نمی‌شوند." endpoint="sms/providers/" columns={columns} fields={fields} />;
+}
+
+export function SmsTemplatesScreen() {
+  const fields: FieldDef[] = [
+    { name: "key", label: "کلید قالب", kind: "text", required: true, ltr: true, hint: "order_paid، order_shipped، ticket_reply" },
+    { name: "title", label: "عنوان", kind: "text", required: true },
+    { name: "body", label: "متن پیامک", kind: "textarea", required: true, span: 2, hint: "متغیرها: {order_number} {total} {tracking_code} {ticket_number}" },
+    { name: "is_active", label: "فعال", kind: "checkbox" },
+  ];
+  const columns: Column[] = [
+    { key: "key", label: "کلید", className: "font-mono text-xs" }, { key: "title", label: "عنوان" },
+    { key: "body", label: "متن", className: "max-w-sm truncate text-fg-muted" }, { key: "is_active", label: "وضعیت", render: active },
+  ];
+  return <ResourceCrud title="قالب‌های پیامک" endpoint="sms/templates/" columns={columns} fields={fields} />;
+}
+
+export function SmsLogsScreen() {
+  const columns: Column[] = [
+    { key: "created_at", label: "زمان", render: dateCell("created_at") }, { key: "mobile", label: "موبایل", className: "font-mono" },
+    { key: "text", label: "متن", className: "max-w-sm truncate" }, { key: "provider", label: "ارائه‌دهنده" },
+    { key: "success", label: "نتیجه", render: (r) => <ToneBadge tone={bool(r, "success") ? "success" : "danger"}>{bool(r, "success") ? "ارسال شد" : "ناموفق"}</ToneBadge> },
+  ];
+  return <ResourceCrud title="گزارش پیامک‌ها" endpoint="sms/logs/" columns={columns} fields={[]} readOnly searchable />;
+}
+
+export function GatewaysScreen() {
+  const fields: FieldDef[] = [
+    { name: "title", label: "عنوان", kind: "text", required: true },
+    { name: "kind", label: "درگاه", kind: "select", required: true, options: gatewayKinds },
+    { name: "merchant_id", label: "مرچنت‌کد", kind: "password", secret: true, ltr: true },
+    { name: "sandbox", label: "حالت آزمایشی (sandbox)", kind: "checkbox" },
+    { name: "is_active", label: "فعال", kind: "checkbox" },
+    { name: "is_default", label: "درگاه پیش‌فرض", kind: "checkbox" },
+  ];
+  const columns: Column[] = [
+    { key: "title", label: "عنوان" }, { key: "kind", label: "نوع" },
+    { key: "sandbox", label: "آزمایشی", render: (r) => (bool(r, "sandbox") ? "بله" : "خیر") },
+    { key: "is_default", label: "پیش‌فرض", render: (r) => (bool(r, "is_default") ? <ToneBadge tone="primary">پیش‌فرض</ToneBadge> : "—") },
+    { key: "is_active", label: "وضعیت", render: active },
+  ];
+  return <ResourceCrud title="درگاه‌های پرداخت" description="مرچنت‌کد پس از ذخیره نمایش داده نمی‌شود. درگاه آزمایشی در محیط production غیرفعال است." endpoint="payments/gateways/" columns={columns} fields={fields} />;
+}
+
+export function PaymentsScreen() {
+  const columns: Column[] = [
+    { key: "created_at", label: "زمان", render: dateCell("created_at") }, { key: "order_number", label: "سفارش", className: "font-mono" },
+    { key: "gateway_title", label: "درگاه" }, { key: "amount", label: "مبلغ", render: (r) => formatRial(num(r, "amount")) },
+    { key: "status", label: "وضعیت", render: (r) => <ToneBadge tone={str(r, "status") === "paid" ? "success" : str(r, "status") === "failed" ? "danger" : "warning"}>{{ paid: "موفق", failed: "ناموفق", pending: "در انتظار" }[str(r, "status")] ?? str(r, "status")}</ToneBadge> },
+    { key: "ref_id", label: "کد پیگیری", className: "font-mono text-xs" },
+  ];
+  return <ResourceCrud title="پرداخت‌ها" endpoint="payments/payments/" columns={columns} fields={[]} readOnly searchable />;
+}
+
+const originFields: FieldDef[] = [
+  { name: "province", label: "استان مبدأ", kind: "text" },
+  { name: "city", label: "شهر مبدأ", kind: "text" },
+  { name: "postal_code", label: "کد پستی مبدأ", kind: "text", ltr: true },
+];
+
+function ShippingOriginCard() {
+  const [origin, setOrigin] = useState<Row | null>(null);
+  useEffect(() => {
+    let active = true;
+    void adminGet("shipping/origin/").then((r) => active && r.ok && setOrigin(r.data));
+    return () => {
+      active = false;
+    };
+  }, []);
+  if (!origin) return null;
+  return (
+    <Card title="مبدأ ارسال مرسوله‌ها" className="mb-4">
+      <ResourceForm fields={originFields} endpoint="shipping/origin/" row={null} defaults={origin} submit={{ method: "PUT", path: "shipping/origin/" }} onSaved={setOrigin} />
+    </Card>
+  );
+}
+
+export function ShippingProvidersScreen() {
+  const fields: FieldDef[] = [
+    { name: "title", label: "عنوان", kind: "text", required: true },
+    { name: "kind", label: "نوع", kind: "select", required: true, options: shippingKinds },
+    { name: "base_cost", label: "هزینه‌ی پایه (ریال)", kind: "number" },
+    { name: "per_kg_cost", label: "هزینه به‌ازای هر کیلو (ریال)", kind: "number" },
+    { name: "free_over", label: "ارسال رایگان بالای (ریال)", kind: "number", hint: "۰ = غیرفعال" },
+    { name: "fallback_cost", label: "هزینه‌ی جایگزین هنگام خطای وب‌سرویس", kind: "number", hint: "۰ = توقف پرداخت" },
+    { name: "endpoint", label: "آدرس وب‌سرویس", kind: "text", ltr: true, span: 2 },
+    { name: "token", label: "توکن", kind: "password", secret: true, ltr: true },
+    { name: "username", label: "نام کاربری وب‌سرویس", kind: "text", ltr: true },
+    { name: "password", label: "رمز وب‌سرویس", kind: "password", secret: true },
+    { name: "is_active", label: "فعال", kind: "checkbox" },
+    { name: "is_default", label: "پیش‌فرض", kind: "checkbox" },
+  ];
+  const columns: Column[] = [
+    { key: "title", label: "عنوان" }, { key: "kind", label: "نوع" },
+    { key: "base_cost", label: "پایه", render: (r) => formatRial(num(r, "base_cost")) },
+    { key: "per_kg_cost", label: "هر کیلو", render: (r) => formatRial(num(r, "per_kg_cost")) },
+    { key: "is_default", label: "پیش‌فرض", render: (r) => (bool(r, "is_default") ? <ToneBadge tone="primary">پیش‌فرض</ToneBadge> : "—") },
+    { key: "is_active", label: "وضعیت", render: active },
+  ];
+  return <ResourceCrud title="روش‌های ارسال" description="هزینه‌ی ارسال هنگام تأیید سفارش از روش پیش‌فرض محاسبه می‌شود." endpoint="shipping/providers/" columns={columns} fields={fields} wide header={<ShippingOriginCard />} />;
+}
+
+export function UsersScreen() {
+  const fields: FieldDef[] = [
+    { name: "first_name", label: "نام", kind: "text" },
+    { name: "last_name", label: "نام خانوادگی", kind: "text" },
+    { name: "email", label: "ایمیل", kind: "text", ltr: true },
+    { name: "is_active", label: "حساب فعال", kind: "checkbox" },
+  ];
+  const columns: Column[] = [
+    { key: "mobile", label: "موبایل", className: "font-mono" },
+    { key: "name", label: "نام", render: (r) => [str(r, "first_name"), str(r, "last_name")].filter(Boolean).join(" ") || "—" },
+    { key: "orders_count", label: "سفارش‌ها", render: (r) => formatNumber(num(r, "orders_count")) },
+    { key: "date_joined", label: "عضویت", render: dateCell("date_joined") },
+    { key: "is_active", label: "وضعیت", render: active },
+  ];
+  return <ResourceCrud title="کاربران" endpoint="users/" columns={columns} fields={fields} searchable canCreate={false} canDelete={false} />;
+}
+
+export function RolesScreen() {
+  const fields: FieldDef[] = [
+    { name: "title", label: "عنوان نقش", kind: "text", required: true },
+    { name: "slug", label: "نامک", kind: "text", required: true, ltr: true },
+    { name: "permissions", label: "دسترسی‌ها", kind: "multiselect", span: 2, optionsFrom: { path: "rbac/permissions/", valueKey: "codename", labelKey: "description" } },
+  ];
+  const columns: Column[] = [
+    { key: "title", label: "نقش" }, { key: "slug", label: "نامک", className: "font-mono text-xs" },
+    { key: "permissions", label: "تعداد دسترسی", render: (r) => formatNumber(Array.isArray(r.permissions) ? r.permissions.length : 0) },
+  ];
+  return <ResourceCrud title="نقش‌ها و دسترسی‌ها" description="نقش‌هایی مثل پشتیبان یا کارشناس محتوا بسازید و دسترسی‌هایشان را مشخص کنید. سوپریوزر همیشه دسترسی کامل دارد." endpoint="rbac/roles/" columns={columns} fields={fields} wide />;
+}

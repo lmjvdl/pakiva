@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+
+import Link from "next/link";
+
+import { Button } from "@/components/ui/button";
+import { getAccessToken } from "@/features/auth/lib/session";
+import { userSchema } from "@/features/auth/schemas";
+import { ApiError, apiGet } from "@/lib/api/server";
+import { strings } from "@/lib/strings";
+
+export const metadata: Metadata = { title: strings.profile, robots: { index: false } };
+
+export default async function ProfilePage() {
+  const token = await getAccessToken();
+  if (!token) redirect("/login");
+  const user = await apiGet("/accounts/me/", userSchema, { token, revalidate: false }).catch((error: unknown) => {
+    if (error instanceof ApiError && error.status === 401) redirect("/login");
+    throw error;
+  });
+  return (
+    <div className="mx-auto flex max-w-md flex-col gap-4 py-8">
+      <h1 className="text-xl font-black">{strings.profile}</h1>
+      <div className="rounded-card border border-border bg-surface-raised p-4 text-sm">
+        <p dir="ltr" className="text-start font-medium">{user.mobile}</p>
+        <p className="mt-1 text-fg-muted">{[user.first_name, user.last_name].filter(Boolean).join(" ")}</p>
+      </div>
+      <Link href="/orders" className="transition-smooth rounded-card border border-border bg-surface-raised p-4 text-sm font-medium hover:shadow-card">
+        {strings.myOrders}
+      </Link>
+      <Link href="/tickets" className="transition-smooth rounded-card border border-border bg-surface-raised p-4 text-sm font-medium hover:shadow-card">
+        {strings.myTickets}
+      </Link>
+      <form action="/session/logout" method="post">
+        <Button type="submit" variant="soft" className="w-full">{strings.logout}</Button>
+      </form>
+    </div>
+  );
+}

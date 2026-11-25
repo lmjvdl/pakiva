@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+
+import { CheckoutView } from "@/features/checkout/components/checkout-view";
+import { addressSchema } from "@/features/checkout/schemas";
+import { getAccessToken } from "@/features/auth/lib/session";
+import { ApiError, apiGet } from "@/lib/api/server";
+import { strings } from "@/lib/strings";
+
+export const metadata: Metadata = { title: strings.checkout, robots: { index: false } };
+
+export default async function CheckoutPage() {
+  const token = await getAccessToken();
+  if (!token) redirect("/login?next=/checkout");
+  const addresses = await apiGet("/accounts/addresses/", z.array(addressSchema), { token, revalidate: false }).catch((error: unknown) => {
+    if (error instanceof ApiError && error.status === 401) redirect("/login?next=/checkout");
+    throw error;
+  });
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-xl font-black">{strings.checkout}</h1>
+      <CheckoutView initialAddresses={addresses} />
+    </div>
+  );
+}

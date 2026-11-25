@@ -1,0 +1,89 @@
+from rest_framework import serializers
+
+from apps.catalog.models import Product, ProductImage
+from apps.catalog.selectors.categories import breadcrumbs
+
+
+class ProductImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductImage
+        fields = ("id", "image", "alt", "sort_order")
+
+
+class _BrandMiniSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    slug = serializers.CharField()
+    icon = serializers.ImageField()
+
+
+class _CategoryMiniSerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    slug = serializers.CharField()
+
+
+class ProductListSerializer(serializers.ModelSerializer):
+    """Storefront card data. Never includes cost_price."""
+
+    brand = _BrandMiniSerializer()
+    category = _CategoryMiniSerializer()
+    cover = serializers.SerializerMethodField()
+    final_price = serializers.IntegerField()
+    discount_percent = serializers.SerializerMethodField()
+    has_discount = serializers.BooleanField(source="is_discounted")
+    in_stock = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Product
+        fields = (
+            "id", "title", "slug", "brand", "category", "cover", "price", "final_price",
+            "discount_percent", "has_discount", "in_stock", "sold_count",
+        )
+
+    def get_cover(self, obj: Product) -> str | None:
+        image = next(iter(obj.images.all()), None)
+        request = self.context.get("request")
+        if image is None:
+            return None
+        return request.build_absolute_uri(image.image.url) if request else image.image.url
+
+    def get_discount_percent(self, obj: Product) -> int:
+        return obj.discount_percent if obj.is_discounted else 0
+
+    def get_in_stock(self, obj: Product) -> bool:
+        return obj.stock > 0
+
+
+class ProductDetailSerializer(ProductListSerializer):
+    """Full storefront product page data."""
+
+    images = ProductImageSerializer(many=True)
+    attributes = serializers.SerializerMethodField()
+    breadcrumbs = serializers.SerializerMethodField()
+    discount_ends_at = serializers.SerializerMethodField()
+
+    class Meta(ProductListSerializer.Meta):
+        fields = (
+            *ProductListSerializer.Meta.fields, "sku", "short_description", "description", "insurance_cost",
+            "stock", "images", "attributes", "breadcrumbs", "discount_ends_at", "meta_title", "meta_description",
+        )
+
+    def get_attributes(self, obj: Product) -> list[dict]:
+        rows = []
+        for item in obj.attribute_values.select_related("attribute", "option"):
+            kind = item.attribute.kind
+            value = {
+                "choice": item.option.value if item.option else None,
+                "text": item.value_text,
+                "number": float(item.value_number) if item.value_number is not None else None,
+                "boolean": item.value_bool,
+            }[kind]
+            rows.append({"name": item.attribute.name, "slug": item.attribute.slug, "unit": item.attribute.unit, "value": value})
+        return rows
+
+    def get_breadcrumbs(self, obj: Product) -> list[dict[str, str]]:
+        return breadcrumbs(obj.category)
+
+    def get_discount_ends_at(self, obj: Product):
+        return obj.discount_ends_at if obj.is_discounted else None

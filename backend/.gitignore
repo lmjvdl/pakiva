@@ -1,0 +1,10 @@
+.venv
+__pycache__
+*.pyc
+.env
+db.sqlite3
+staticfiles
+media
+.pytest_cache
+private_media
+run.sqlite3

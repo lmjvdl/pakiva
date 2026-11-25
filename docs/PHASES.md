@@ -1,0 +1,64 @@
+# Project Phases — Pakiva
+
+Status legend: [ ] todo, [~] in progress, [x] done. A phase closes only when its tests pass and both builds are green.
+
+## Phase 0 — Foundation
+- [x] Monorepo layout, CLAUDE.md, skills, git ignore, editorconfig
+- [x] Brand: Pakiva / پاکیوا — SVG logo, favicons, PWA icons, OG/Twitter images; palette driven by hue tokens in theme.css
+- [x] Backend skeleton in the requested structure (apps/, config/settings split, celery_tasks/, Dockerfiles, entrypoint.sh, requirements)
+- [x] Frontend skeleton (Next.js latest, TS strict, Tailwind v4 theme tokens, RTL, Vazirmatn font, env validation)
+- [x] docker-compose (postgres, redis, backend, celery worker+beat, frontend, nginx), dev + prod
+
+## Phase 1 — Core backend platform
+- [x] apps/common (base models, pagination, response envelope with `message`, exception handler)
+- [x] apps/accounts (custom user, OTP login by mobile via SMS, JWT, addresses, profile), superuser javad/1234 (seed command)
+- [x] apps/rbac + apps/permissions (roles, codenames, per-app permissions), admin login restricted to superuser (API: POST /api/admin/auth/login/; the /admin/login page itself is built in Phase 7)
+- [x] apps/utils (date_converter Jalali, helpers)
+
+## Phase 2 — Catalog
+- [x] Unlimited-depth category tree (icon, image, slug, SEO fields), Brand model (icon)
+- [x] Product (no variants yet; brand FK, category FK, price, discount, cost price [admin only], insurance cost, stock, SEO), images, dynamic attributes/specs, variants
+- [x] Product API: dynamic filtering on all attributes, search, ordering, pagination (django-filter + Postgres full-text/trigram)
+- [x] Selectors for: discounted (amazing offers), best sellers, by brand and category (via product filters)
+
+## Phase 3 — Storefront frontend
+- [x] Layout: desktop right-side drawer with nested categories; mobile glass bottom bar (Home, Categories, Cart, Profile)
+- [x] Home: hero slider (placeholder slides; admin-managed banners in Phase 7), category square cards, brand mini-slider, "شگفت‌انگیز" slider (20 + show-all), best sellers slider, (articles + tickets entry added in their own phases)
+- [x] Category/brand browse, product list with filters/search/pagination (SSR), product detail (SSR, JSON-LD)
+- [x] Toast system (backend-driven messages), dark/light theme switch
+
+## Phase 4 — Cart, checkout, payments, shipping
+- [x] Cart (server-side for logged-in users), insurance cost lines, totals
+- [x] Shipping-cost provider interface (flat/weight table + generic JSON HTTP adapter; real Iran Post contract mapping pending credentials), order creation
+- [x] Payment gateway abstraction + admin-configurable gateways (Zarinpal etc.), callbacks, verification
+- [x] SMS provider abstraction + admin-configurable providers, templates, logs
+- [x] 43-2 guest cart flow (spec item was left empty; implemented: guest cart in localStorage priced via /api/cart/guest-preview/, merged on login)
+
+## Phase 5 — Tickets
+- [x] Ticket/message/attachments, departments, priority, status workflow, SLA timestamps, assignment, notifications
+- [x] User ticket UI + dashboard entry (done); admin handling UI (API done; screens in Phase 7)
+
+## Phase 6 — Articles (SEO)
+- [x] Article model; admin uploads a JSX/TSX file; the restricted-JSX subset is parsed and validated on the backend into a JSON tree (source is never executed), rendered by whitelisted frontend components
+- [x] Article list/detail SSR, structured data
+
+## Phase 7 — Admin panel (/admin, superuser only)
+- [x] Shell UI (clean, fast), dashboard KPIs
+- [x] CRUD: categories (tree editor), brands, attributes, products (cost price, discount, images, attributes), orders, users, tickets, articles (JSX editor), banners, payment/SMS/shipping settings, roles, departments (marketplace settings: Phase 8; general site settings not built yet)
+- [x] Reports (charts + tables + export CSV; XLSX not built): sales, profit (by range/sub-range using cost price), products, categories, brands, customers, inventory, discounts, payments, tickets
+
+## Phase 8 — Marketplace integration (Torob, Snapp etc.)
+- [x] Token-protected product feeds (JSON with Torob-style field names, XML RSS 2.0/Google Merchant, CSV) per marketplace; exact Torob/Snapp specs still to be verified against their official docs/seller panels
+- [x] Admin settings: enable per marketplace, price unit/markup, stock and category rules, feed tokens (regenerate), feed/push logs (per-field mapping not built); UTM-tagged product URLs in feeds (order-level attribution not built); push webhook with HMAC signature and logs
+
+## Phase 9 — SEO, security, performance hardening
+- [x] Metadata API, sitemap, robots, canonical, hreflang fa-IR (+x-default), JSON-LD (Organization, WebSite, Product, Breadcrumb, Article, FAQ), product price meta tags. Not built: per-product generated OG images (Persian font for ImageResponse), sitemap splitting beyond 50k URLs
+- [x] Security: CSP with per-request nonce (strict-dynamic), API CSP/Permissions-Policy/no-store on private endpoints, real-client-IP handling behind the proxy, admin login lockout (per IP+username), nginx auth rate limit, private ticket attachments (authenticated download, magic-byte checks). Not done: antivirus scan, HSTS/TLS config (template only), 2FA for admin
+- [x] Admin edits invalidate storefront cache on demand; remaining: invalidation after backend-originated changes (orders/stock)
+- [x] DB indexes on hot filters; trigram GIN indexes for search (PostgreSQL-only migration, NOT yet run on a real PostgreSQL); query-count regression tests; cached category tree
+- [x] Backend test suite verified on real PostgreSQL 18 (migrations, trigram indexes, JSON tag filter). Not done: the Docker Compose stack was never built/run (Docker Desktop could not start: disk 99% full); reduce baseline client JS (~230 KB gzip per page)
+
+## Phase 10 — QA, docs, release
+- [x] Full test suites (backend 171 + 1 PostgreSQL-only, frontend 48) and a live end-to-end smoke test (scripts/smoke_test.py, 48 checks)
+- [x] Persian docs: README.md, docs/backend.md, frontend.md, admin-guide.md, deployment.md
+- [x] Production builds of both projects without errors (next build standalone; Django check)

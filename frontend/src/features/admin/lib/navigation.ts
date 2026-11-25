@@ -1,0 +1,83 @@
+import { BarChart3, FileText, Headset, LayoutDashboard, Package, Receipt, Settings, Store, type LucideIcon } from "lucide-react";
+
+export interface NavItem {
+  href: string;
+  label: string;
+}
+
+export interface NavGroup {
+  label: string;
+  icon: LucideIcon;
+  /** A group with a single href renders as a direct link. */
+  href?: string;
+  items?: NavItem[];
+}
+
+export const adminNavigation: NavGroup[] = [
+  { label: "داشبورد", icon: LayoutDashboard, href: "/admin" },
+  {
+    label: "کاتالوگ", icon: Package,
+    items: [
+      { href: "/admin/products", label: "محصولات" },
+      { href: "/admin/categories", label: "دسته‌بندی‌ها" },
+      { href: "/admin/brands", label: "برندها" },
+      { href: "/admin/attributes", label: "ویژگی‌ها" },
+    ],
+  },
+  {
+    label: "فروش", icon: Receipt,
+    items: [
+      { href: "/admin/orders", label: "سفارش‌ها" },
+      { href: "/admin/payments", label: "پرداخت‌ها" },
+      { href: "/admin/users", label: "کاربران" },
+    ],
+  },
+  {
+    label: "پشتیبانی", icon: Headset,
+    items: [
+      { href: "/admin/tickets", label: "تیکت‌ها" },
+      { href: "/admin/departments", label: "دپارتمان‌ها" },
+    ],
+  },
+  {
+    label: "محتوا", icon: FileText,
+    items: [
+      { href: "/admin/articles", label: "مقالات" },
+      { href: "/admin/banners", label: "بنرهای صفحه اصلی" },
+    ],
+  },
+  {
+    label: "گزارش‌ها", icon: BarChart3,
+    items: [
+      { href: "/admin/reports/sales", label: "فروش و سود" },
+      { href: "/admin/reports/products", label: "سود به تفکیک محصول" },
+      { href: "/admin/reports/categories", label: "سود به تفکیک دسته" },
+      { href: "/admin/reports/brands", label: "سود به تفکیک برند" },
+      { href: "/admin/reports/discounts", label: "تخفیف‌ها" },
+      { href: "/admin/reports/customers", label: "مشتریان" },
+      { href: "/admin/reports/inventory", label: "موجودی انبار" },
+      { href: "/admin/reports/payments", label: "پرداخت‌ها" },
+      { href: "/admin/reports/orders", label: "سفارش‌ها و استان‌ها" },
+      { href: "/admin/reports/tickets", label: "پشتیبانی" },
+    ],
+  },
+  {
+    label: "مارکت‌پلیس‌ها", icon: Store,
+    items: [
+      { href: "/admin/marketplaces", label: "ترب، اسنپ و ..." },
+      { href: "/admin/marketplace-logs/feed", label: "لاگ دریافت فید" },
+      { href: "/admin/marketplace-logs/push", label: "لاگ وب‌هوک" },
+    ],
+  },
+  {
+    label: "تنظیمات", icon: Settings,
+    items: [
+      { href: "/admin/settings/payment", label: "درگاه‌های پرداخت" },
+      { href: "/admin/settings/sms", label: "سرویس پیامک" },
+      { href: "/admin/settings/sms-templates", label: "قالب‌های پیامک" },
+      { href: "/admin/settings/sms-logs", label: "گزارش پیامک‌ها" },
+      { href: "/admin/settings/shipping", label: "روش‌های ارسال" },
+      { href: "/admin/roles", label: "نقش‌ها و دسترسی‌ها" },
+    ],
+  },
+];

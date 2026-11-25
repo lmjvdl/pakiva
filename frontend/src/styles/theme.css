@@ -1,0 +1,116 @@
+/*
+ * Single source of truth for design tokens.
+ * Change --brand-hue / --accent-hue (or the lightness/chroma steps) to re-theme the whole site.
+ * This is the ONLY file allowed to contain color literals.
+ */
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --brand-hue: 185;
+  --accent-hue: 70;
+  --neutral-hue: 200;
+
+  /* Semantic tokens (light) */
+  --surface: oklch(0.985 0.004 var(--neutral-hue));
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.955 0.006 var(--neutral-hue));
+  --border: oklch(0.9 0.008 var(--neutral-hue));
+  --fg: oklch(0.24 0.02 var(--neutral-hue));
+  --fg-muted: oklch(0.52 0.02 var(--neutral-hue));
+  --primary: oklch(0.55 0.11 var(--brand-hue));
+  --primary-fg: oklch(0.99 0 0);
+  --accent: oklch(0.78 0.15 var(--accent-hue));
+  --accent-fg: oklch(0.25 0.04 var(--accent-hue));
+  --danger: oklch(0.58 0.2 25);
+  --success: oklch(0.62 0.15 150);
+  --warning: oklch(0.78 0.15 80);
+  --glass: oklch(1 0 0 / 0.65);
+  --shadow-color: oklch(0.3 0.03 var(--neutral-hue) / 0.12);
+}
+
+.dark {
+  --surface: oklch(0.2 0.015 var(--neutral-hue));
+  --surface-raised: oklch(0.245 0.017 var(--neutral-hue));
+  --surface-sunken: oklch(0.17 0.014 var(--neutral-hue));
+  --border: oklch(0.32 0.018 var(--neutral-hue));
+  --fg: oklch(0.95 0.005 var(--neutral-hue));
+  --fg-muted: oklch(0.72 0.015 var(--neutral-hue));
+  --primary: oklch(0.72 0.12 var(--brand-hue));
+  --primary-fg: oklch(0.18 0.03 var(--brand-hue));
+  --glass: oklch(0.25 0.017 var(--neutral-hue) / 0.6);
+  --shadow-color: oklch(0 0 0 / 0.4);
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-primary: var(--primary);
+  --color-primary-fg: var(--primary-fg);
+  --color-primary-soft: color-mix(in oklab, var(--primary) 14%, var(--surface));
+  --color-primary-strong: color-mix(in oklab, var(--primary) 82%, black);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-glass: var(--glass);
+
+  --font-sans: var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 1.25rem;
+  --shadow-card: 0 6px 24px -8px var(--shadow-color);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    background: var(--surface);
+    color: var(--fg);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    font-family: var(--font-sans);
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .transition-smooth {
+    transition-property: transform, opacity, background-color, color, border-color, box-shadow;
+    transition-duration: 220ms;
+    transition-timing-function: var(--ease-smooth);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@theme inline {
+  --animate-fade-up: fade-up 350ms var(--ease-smooth) both;
+}

@@ -1,0 +1,42 @@
+import pytest
+from unittest.mock import MagicMock, patch
+
+from apps.payments.models import GatewayKind, Payment, PaymentGateway
+from apps.payments.selectors.gateway import active_gateway
+from apps.payments.services.gateways import ZarinpalGateway
+
+
+@pytest.mark.django_db
+def test_fake_gateway_blocked_unless_allowed(settings) -> None:
+    PaymentGateway.objects.create(kind=GatewayKind.FAKE, title="f", is_default=True)
+    settings.PAYMENTS_ALLOW_FAKE = False
+    assert active_gateway() is None
+    settings.PAYMENTS_ALLOW_FAKE = True
+    assert active_gateway() is not None
+
+
+@pytest.mark.django_db
+def test_zarinpal_start_and_verify() -> None:
+    gateway = PaymentGateway.objects.create(kind=GatewayKind.ZARINPAL, title="z", merchant_id="m", sandbox=True)
+    payment = MagicMock(amount=1000, authority="A1")
+    payment.order.number, payment.order.receiver_mobile = "PK1", "09120000000"
+    started = MagicMock()
+    started.json.return_value = {"data": {"code": 100, "authority": "A1"}, "errors": []}
+    with patch("apps.payments.services.gateways.httpx.post", return_value=started):
+        result = ZarinpalGateway(gateway).start(payment, "http://cb")
+    assert result.redirect_url.endswith("/pg/StartPay/A1") and "sandbox" in result.redirect_url
+    verified = MagicMock()
+    verified.json.return_value = {"data": {"code": 100, "ref_id": 99, "card_pan": "6037"}}
+    with patch("apps.payments.services.gateways.httpx.post", return_value=verified):
+        assert ZarinpalGateway(gateway).verify(payment, {"Status": "OK"}).ref_id == "99"
+    assert not ZarinpalGateway(gateway).verify(payment, {"Status": "NOK"}).ok
+
+
+@pytest.mark.django_db
+def test_admin_gateway_hides_merchant_id() -> None:
+    from apps.accounts.models import User
+    from rest_framework.test import APIClient
+    api = APIClient()
+    api.force_authenticate(User.objects.create_superuser(username="root", password="pw-123456"))
+    response = api.post("/api/admin/payments/gateways/", {"kind": "zarinpal", "title": "Z", "merchant_id": "SECRET-ID"}, format="json")
+    assert response.status_code == 201 and "SECRET-ID" not in response.content.decode()

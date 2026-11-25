@@ -1,0 +1,108 @@
+"use client";
+
+import { Controller, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
+
+import { cn } from "@/lib/cn";
+import type { FieldDef, FormValues } from "@/features/admin/lib/fields";
+import { useOptions } from "@/features/admin/lib/use-options";
+
+const inputClass =
+  "w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none transition-smooth focus:border-primary disabled:opacity-50";
+
+interface FieldRendererProps {
+  field: FieldDef;
+  register: UseFormRegister<FormValues>;
+  control: Control<FormValues>;
+  errors: FieldErrors<FormValues>;
+  currentImage?: string | null;
+}
+
+/** Renders one field definition with label, hint and error. */
+export function FieldRenderer({ field, register, control, errors, currentImage }: FieldRendererProps) {
+  const error = errors[field.name]?.message;
+  const id = `f-${field.name}`;
+  const fetched = useOptions(field.optionsFrom);
+  const options = field.options ?? fetched;
+
+  let control_: React.ReactNode;
+  switch (field.kind) {
+    case "textarea":
+    case "lines":
+      control_ = <textarea id={id} rows={field.kind === "lines" ? 4 : 3} dir={field.ltr ? "ltr" : undefined} {...register(field.name)} className={inputClass} />;
+      break;
+    case "checkbox":
+      control_ = (
+        <label className="flex cursor-pointer items-center gap-2 text-sm">
+          <input id={id} type="checkbox" {...register(field.name)} className="size-4 accent-primary" />
+          {field.label}
+        </label>
+      );
+      break;
+    case "select":
+      control_ = (
+        <select id={id} {...register(field.name)} className={inputClass}>
+          {!field.required && <option value="">—</option>}
+          {field.required && <option value="" disabled>انتخاب کنید</option>}
+          {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        </select>
+      );
+      break;
+    case "multiselect":
+      control_ = (
+        <Controller
+          control={control}
+          name={field.name}
+          render={({ field: { value, onChange } }) => {
+            const selected = Array.isArray(value) ? (value as string[]) : [];
+            return (
+              <div className="flex max-h-40 flex-col gap-1.5 overflow-y-auto rounded-xl border border-border p-2.5">
+                {options.map((option) => (
+                  <label key={option.value} className="flex cursor-pointer items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-primary"
+                      checked={selected.includes(option.value)}
+                      onChange={(event) => onChange(event.target.checked ? [...selected, option.value] : selected.filter((v) => v !== option.value))}
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+            );
+          }}
+        />
+      );
+      break;
+    case "image":
+      control_ = (
+        <div className="flex items-center gap-3">
+          {currentImage && <span className="text-xs text-fg-muted">فایل فعلی ثبت شده است</span>}
+          <input id={id} type="file" accept="image/*" {...register(field.name)} className={inputClass} />
+        </div>
+      );
+      break;
+    case "file":
+      control_ = <input id={id} type="file" accept=".jsx,.tsx,.js,.txt" {...register(field.name)} className={inputClass} />;
+      break;
+    case "datetime":
+      control_ = <input id={id} type="datetime-local" dir="ltr" {...register(field.name)} className={inputClass} />;
+      break;
+    case "number":
+      control_ = <input id={id} inputMode="decimal" dir="ltr" {...register(field.name)} className={inputClass} />;
+      break;
+    case "password":
+      control_ = <input id={id} type="password" autoComplete="new-password" dir="ltr" placeholder={field.secret ? "برای حفظ مقدار فعلی خالی بگذارید" : undefined} {...register(field.name)} className={inputClass} />;
+      break;
+    default:
+      control_ = <input id={id} dir={field.ltr ? "ltr" : undefined} {...register(field.name)} className={inputClass} />;
+  }
+
+  return (
+    <div className={cn(field.span === 2 && "sm:col-span-2")}>
+      {field.kind !== "checkbox" && <label htmlFor={id} className="mb-1 block text-xs text-fg-muted">{field.label}{field.required && " *"}</label>}
+      {control_}
+      {field.hint && <p className="mt-1 text-xs text-fg-muted">{field.hint}</p>}
+      {typeof error === "string" && <p className="mt-1 text-xs text-danger">{error}</p>}
+    </div>
+  );
+}

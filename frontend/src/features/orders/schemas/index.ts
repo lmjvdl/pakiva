@@ -1,0 +1,37 @@
+import { z } from "zod";
+
+export const orderItemSchema = z.object({
+  id: z.number(),
+  slug: z.string().nullable(),
+  title: z.string(),
+  sku: z.string(),
+  brand_name: z.string(),
+  quantity: z.number(),
+  original_price: z.number(),
+  discount_percent: z.number(),
+  unit_price: z.number(),
+  insurance_cost: z.number(),
+  line_total: z.number(),
+});
+
+export const orderSchema = z.object({
+  number: z.string(),
+  status: z.enum(["pending_payment", "paid", "processing", "shipped", "delivered", "cancelled"]),
+  status_label: z.string(),
+  status_message: z.string(),
+  receiver_name: z.string(),
+  province: z.string(),
+  city: z.string(),
+  address_line: z.string(),
+  items_total: z.number(),
+  insurance_total: z.number(),
+  shipping_cost: z.number(),
+  shipping_provider: z.string(),
+  total: z.number(),
+  tracking_code: z.string(),
+  paid_at: z.string().nullable(),
+  created_at: z.string(),
+  items: z.array(orderItemSchema),
+});
+
+export type Order = z.infer<typeof orderSchema>;

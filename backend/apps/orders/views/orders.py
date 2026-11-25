@@ -1,0 +1,82 @@
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from apps.common import messages
+from apps.common.responses import success_response
+from apps.orders.codenames import ORDER_MANAGE, ORDER_VIEW
+from apps.orders.models import Order
+from apps.orders.serializers.order import (
+    AddressChoiceSerializer, AdminOrderSerializer, AdminOrderUpdateSerializer, OrderSerializer,
+)
+from apps.orders.services.checkout import create_order, quote_checkout
+from apps.orders.services.status import change_status
+from apps.payments.services.payment import start_payment
+from apps.rbac.mixins import PermissionByActionMixin
+from apps.rbac.permissions import has_permission
+
+
+class CheckoutQuoteView(APIView):
+    """Totals including the shipping cost fetched for the chosen address."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request) -> Response:
+        serializer = AddressChoiceSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        quote = quote_checkout(request.user, serializer.validated_data["address_id"])
+        return success_response({
+            "items_total": quote.cart["items_total"], "insurance_total": quote.cart["insurance_total"],
+            "shipping_cost": quote.shipping.amount, "shipping_provider": quote.shipping.provider, "total": quote.total,
+        })
+
+
+class CheckoutView(APIView):
+    """Create the order and return the payment gateway URL."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request) -> Response:
+        serializer = AddressChoiceSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        order = create_order(request.user, serializer.validated_data["address_id"])
+        payment_url = start_payment(order)
+        return success_response({"order_number": order.number, "payment_url": payment_url}, "در حال انتقال به درگاه پرداخت...", status.HTTP_201_CREATED)
+
+
+class MyOrderViewSet(viewsets.ReadOnlyModelViewSet):
+    """The current user's orders."""
+
+    serializer_class = OrderSerializer
+    permission_classes = [IsAuthenticated]
+    lookup_field = "number"
+
+    def get_queryset(self):
+        return Order.objects.filter(user=self.request.user).prefetch_related("items__product")
+
+
+class AdminOrderViewSet(PermissionByActionMixin, viewsets.ReadOnlyModelViewSet):
+    """Admin order list/detail and status changes."""
+
+    serializer_class = AdminOrderSerializer
+    permission_classes = [has_permission(ORDER_VIEW)]
+    permission_map = {"update_status": [has_permission(ORDER_MANAGE)]}
+    filterset_fields = ("status",)
+    search_fields = ("number", "receiver_mobile", "receiver_name", "user__mobile")
+    ordering_fields = ("created_at", "total")
+
+    def get_queryset(self):
+        return Order.objects.select_related("user").prefetch_related("items__product")
+
+    @action(detail=True, methods=["patch"], url_path="status")
+    def update_status(self, request: Request, pk: str | None = None) -> Response:
+        """Change status and/or tracking code."""
+        serializer = AdminOrderUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        order = self.get_object()
+        data = serializer.validated_data
+        updated = change_status(order, data.get("status", order.status), data.get("tracking_code"))
+        return success_response(AdminOrderSerializer(updated).data, messages.ORDER_UPDATED)

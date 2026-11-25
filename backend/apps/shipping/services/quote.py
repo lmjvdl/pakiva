@@ -1,0 +1,61 @@
+import math
+from dataclasses import dataclass
+
+import httpx
+from django.conf import settings
+
+from apps.accounts.models import Address
+from apps.common.exceptions import DomainError
+from apps.shipping.models import ShippingOrigin, ShippingProvider, ShippingProviderKind
+
+SHIPPING_UNAVAILABLE = "محاسبه هزینه ارسال در حال حاضر ممکن نیست. لطفاً بعداً تلاش کنید."
+
+
+@dataclass(frozen=True)
+class ShippingQuote:
+    provider: str
+    amount: int
+
+
+def _active_provider() -> ShippingProvider:
+    queryset = ShippingProvider.objects.filter(is_active=True)
+    provider = queryset.filter(is_default=True).first() or queryset.first()
+    if provider is None:
+        raise DomainError(SHIPPING_UNAVAILABLE, 503)
+    return provider
+
+
+def _fixed(provider: ShippingProvider, items_total: int, weight_grams: int) -> int:
+    if provider.free_over and items_total >= provider.free_over:
+        return 0
+    return provider.base_cost + math.ceil(weight_grams / 1000) * provider.per_kg_cost
+
+
+def _external(provider: ShippingProvider, address: Address, items_total: int, weight_grams: int) -> int:
+    origin = ShippingOrigin.load()
+    payload = {
+        "origin": {"province": origin.province, "city": origin.city, "postal_code": origin.postal_code},
+        "destination": {"province": address.province, "city": address.city, "postal_code": address.postal_code},
+        "weight_grams": weight_grams,
+        "declared_value": items_total,
+    }
+    headers = {"Authorization": f"Bearer {provider.token}"} if provider.token else {}
+    auth = (provider.username, provider.password) if provider.username else None
+    try:
+        response = httpx.post(provider.endpoint, json=payload, headers=headers, auth=auth, timeout=settings.EXTERNAL_HTTP_TIMEOUT)
+        response.raise_for_status()
+        return int(response.json()["price"])
+    except (httpx.HTTPError, KeyError, ValueError, TypeError):
+        if provider.fallback_cost:
+            return provider.fallback_cost
+        raise DomainError(SHIPPING_UNAVAILABLE, 503) from None
+
+
+def quote_shipping(address: Address, items_total: int, weight_grams: int) -> ShippingQuote:
+    """Return the shipping cost (Rial) for an address using the active provider."""
+    provider = _active_provider()
+    if provider.kind == ShippingProviderKind.HTTP_JSON:
+        amount = _external(provider, address, items_total, weight_grams)
+    else:
+        amount = _fixed(provider, items_total, weight_grams)
+    return ShippingQuote(provider=provider.title, amount=amount)

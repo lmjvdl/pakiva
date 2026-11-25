@@ -1,0 +1,85 @@
+from django.conf import settings
+from django.contrib.auth import authenticate
+from django.core.cache import cache
+from rest_framework import status
+from rest_framework.permissions import AllowAny
+from rest_framework.request import Request
+from rest_framework.response import Response
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework.views import APIView
+
+from apps.accounts.serializers.auth import AdminLoginSerializer, OtpRequestSerializer, OtpVerifySerializer
+from apps.accounts.serializers.profile import ProfileSerializer
+from apps.accounts.services import otp
+from apps.accounts.services.tokens import issue_tokens
+from apps.common import messages
+from apps.common.responses import success_response
+
+
+def _otp_error(error: otp.OtpError) -> Response:
+    return Response(
+        {"success": False, "message": error.message, "data": None, "errors": None}, status=error.http_status
+    )
+
+
+class OtpRequestView(APIView):
+    """Send a login code to a mobile number."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
+
+    def post(self, request: Request) -> Response:
+        serializer = OtpRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            otp.request_otp(serializer.validated_data["mobile"])
+        except otp.OtpError as error:
+            return _otp_error(error)
+        return success_response(message=messages.OTP_SENT)
+
+
+class OtpVerifyView(APIView):
+    """Verify a code and return JWT tokens."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
+
+    def post(self, request: Request) -> Response:
+        serializer = OtpVerifySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            user = otp.verify_otp(serializer.validated_data["mobile"], serializer.validated_data["code"])
+        except otp.OtpError as error:
+            return _otp_error(error)
+        data = {**issue_tokens(user), "user": ProfileSerializer(user).data}
+        return success_response(data, messages.LOGIN_OK)
+
+
+class AdminLoginView(APIView):
+    """Username/password login restricted to superusers (admin panel)."""
+
+    permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "login"
+
+    def post(self, request: Request) -> Response:
+        serializer = AdminLoginSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        lock_key = f"adminlock:{request.META.get('REMOTE_ADDR', '')}:{serializer.validated_data['username'].lower()}"
+        if cache.get(lock_key, 0) >= settings.ADMIN_LOGIN_MAX_FAILURES:
+            return Response(
+                {"success": False, "message": messages.ADMIN_LOCKED, "data": None, "errors": None},
+                status=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+        user = authenticate(request, **serializer.validated_data)
+        if user is None or not user.is_superuser:
+            cache.set(lock_key, cache.get(lock_key, 0) + 1, settings.ADMIN_LOGIN_LOCK_SECONDS)
+            return Response(
+                {"success": False, "message": messages.LOGIN_FAILED, "data": None, "errors": None},
+                status=status.HTTP_401_UNAUTHORIZED,
+            )
+        cache.delete(lock_key)
+        data = {**issue_tokens(user), "user": ProfileSerializer(user).data}
+        return success_response(data, messages.LOGIN_OK)

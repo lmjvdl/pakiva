@@ -1,0 +1,125 @@
+import type { Metadata } from "next";
+
+import { publicEnv } from "@/lib/env/public";
+import { mediaUrl } from "@/lib/media";
+import type { ArticleDetail } from "@/features/articles/schemas";
+import type { FaqEntry } from "@/features/articles/lib/tree";
+import type { ProductDetail } from "@/features/catalog/schemas";
+
+/** canonical + hreflang (single-language site: fa-IR and x-default point to the same URL). */
+export const pageAlternates = (path: string): NonNullable<Metadata["alternates"]> => ({
+  canonical: path,
+  languages: { "fa-IR": path, "x-default": path },
+});
+
+export const absoluteUrl = (path: string): string => new URL(path, publicEnv.NEXT_PUBLIC_SITE_URL).toString();
+
+/** Organization + WebSite JSON-LD for the home page. */
+export function siteJsonLd(): Record<string, unknown>[] {
+  const name = publicEnv.NEXT_PUBLIC_SITE_NAME;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      name,
+      url: absoluteUrl("/"),
+      logo: absoluteUrl("/brand/logo-1024.png"),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name,
+      url: absoluteUrl("/"),
+      inLanguage: "fa-IR",
+      potentialAction: {
+        "@type": "SearchAction",
+        target: { "@type": "EntryPoint", urlTemplate: `${absoluteUrl("/search")}?search={search_term_string}` },
+        "query-input": "required name=search_term_string",
+      },
+    },
+  ];
+}
+
+export function breadcrumbJsonLd(items: { name: string; path: string }[]): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: absoluteUrl(item.path),
+    })),
+  };
+}
+
+export function productJsonLd(product: ProductDetail): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.title,
+    sku: product.sku,
+    description: product.short_description || product.description.slice(0, 300),
+    image: product.images.map((i) => mediaUrl(i.image)).filter(Boolean),
+    brand: { "@type": "Brand", name: product.brand.name },
+    offers: {
+      "@type": "Offer",
+      url: absoluteUrl(`/product/${product.slug}`),
+      priceCurrency: "IRR",
+      price: product.final_price,
+      availability: product.in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      ...(product.discount_ends_at ? { priceValidUntil: product.discount_ends_at } : {}),
+    },
+  };
+}
+
+/** Metadata for filtered/paginated listings: canonical to the base URL, noindex when filtered. */
+export function listingMetadata(
+  title: string,
+  description: string,
+  path: string,
+  filtered: boolean,
+  robots?: Metadata["robots"],
+): Metadata {
+  return {
+    title,
+    description,
+    alternates: pageAlternates(path),
+    robots: robots ?? (filtered ? { index: false, follow: true } : undefined),
+    openGraph: { title, description, url: absoluteUrl(path) },
+  };
+}
+
+export function articleJsonLd(article: ArticleDetail): Record<string, unknown> {
+  const image = mediaUrl(article.cover);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.meta_description || article.excerpt,
+    inLanguage: "fa-IR",
+    ...(image ? { image: [image] } : {}),
+    datePublished: article.published_at,
+    dateModified: article.updated_at,
+    keywords: article.tags.join(", "),
+    mainEntityOfPage: absoluteUrl(`/articles/${article.slug}`),
+    author: { "@type": "Organization", name: publicEnv.NEXT_PUBLIC_SITE_NAME },
+    publisher: {
+      "@type": "Organization",
+      name: publicEnv.NEXT_PUBLIC_SITE_NAME,
+      logo: { "@type": "ImageObject", url: absoluteUrl("/brand/logo-1024.png") },
+    },
+  };
+}
+
+export function faqJsonLd(faqs: FaqEntry[]): Record<string, unknown> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: { "@type": "Answer", text: faq.answer },
+    })),
+  };
+}

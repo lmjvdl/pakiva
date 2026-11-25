@@ -1,0 +1,47 @@
+import Link from "next/link";
+
+import { MediaImage } from "@/components/ui/media-image";
+import { Price } from "@/components/ui/price";
+import { cn } from "@/lib/cn";
+import { strings } from "@/lib/strings";
+import type { ProductListItem } from "@/features/catalog/schemas";
+
+interface ProductCardProps {
+  product: ProductListItem;
+  priority?: boolean;
+  className?: string;
+}
+
+/** Storefront product card: image, brand, title, original/discounted price. */
+export function ProductCard({ product, priority, className }: ProductCardProps) {
+  return (
+    <Link
+      href={`/product/${product.slug}`}
+      className={cn(
+        "transition-smooth group flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface-raised",
+        "hover:-translate-y-1 hover:shadow-card",
+        className,
+      )}
+    >
+      <div className="relative aspect-square overflow-hidden">
+        <MediaImage
+          src={product.cover}
+          alt={product.title}
+          sizes="(min-width: 1024px) 220px, 45vw"
+          priority={priority}
+          className="transition-smooth group-hover:scale-105"
+        />
+        {!product.in_stock && (
+          <span className="absolute inset-x-0 bottom-0 bg-fg/70 py-1 text-center text-xs text-surface">{strings.outOfStock}</span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-3">
+        <span className="text-xs text-fg-muted">{product.brand.name}</span>
+        <h3 className="line-clamp-2 min-h-10 text-sm leading-5 font-medium">{product.title}</h3>
+        <div className="mt-auto">
+          <Price price={product.price} finalPrice={product.final_price} discountPercent={product.discount_percent} />
+        </div>
+      </div>
+    </Link>
+  );
+}

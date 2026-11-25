@@ -1,0 +1,70 @@
+import pytest
+from rest_framework.test import APIClient
+
+from apps.accounts.models import User
+from apps.catalog.models import AttributeKind
+from apps.catalog.tests.factories import AttributeFactory, BrandFactory, CategoryFactory, ProductFactory
+
+BASE = "/api/admin/catalog/"
+
+
+@pytest.mark.django_db
+def test_admin_requires_permission(client) -> None:
+    assert client.get(BASE + "products/").status_code in (401, 403)
+    user = User.objects.create_user(username="u", password="pw-123456")
+    api = APIClient()
+    api.force_authenticate(user)
+    assert api.get(BASE + "products/").status_code == 403
+
+
+@pytest.mark.django_db
+def test_create_product_with_attributes_and_cost(admin_client) -> None:
+    color = AttributeFactory(kind=AttributeKind.BOOLEAN)
+    payload = {
+        "title": "لیوان", "slug": "glass", "sku": "G1", "brand": BrandFactory().pk, "category": CategoryFactory().pk,
+        "price": 200_000, "cost_price": 120_000, "discount_percent": 10, "insurance_cost": 5000, "stock": 3,
+        "attributes": [{"attribute": color.pk, "value_bool": True}],
+    }
+    response = admin_client.post(BASE + "products/", payload, format="json")
+    assert response.status_code == 201, response.json()
+    data = response.json()["data"]
+    assert data["final_price"] == 180_000 and data["unit_profit"] == 60_000 and data["cost_price"] == 120_000
+    assert len(data["attribute_values"]) == 1
+
+
+@pytest.mark.django_db
+def test_attribute_value_must_match_kind(admin_client) -> None:
+    attr = AttributeFactory(kind=AttributeKind.NUMBER)
+    payload = {
+        "title": "x", "slug": "x", "sku": "X", "brand": BrandFactory().pk, "category": CategoryFactory().pk,
+        "price": 1, "attributes": [{"attribute": attr.pk, "value_text": "abc"}],
+    }
+    assert admin_client.post(BASE + "products/", payload, format="json").status_code == 400
+
+
+@pytest.mark.django_db
+def test_invalid_discount_rejected(admin_client) -> None:
+    payload = {"title": "x", "slug": "x", "sku": "X", "brand": BrandFactory().pk, "category": CategoryFactory().pk, "price": 1, "discount_percent": 150}
+    assert admin_client.post(BASE + "products/", payload, format="json").status_code == 400
+
+
+@pytest.mark.django_db
+def test_attribute_with_options_crud(admin_client) -> None:
+    response = admin_client.post(
+        BASE + "attributes/", {"name": "رنگ", "slug": "rang", "kind": "choice", "options": [{"value": "آبی"}, {"value": "سبز"}]}, format="json"
+    )
+    assert response.status_code == 201 and len(response.json()["data"]["options"]) == 2
+
+
+@pytest.mark.django_db
+def test_brand_admin_and_public(admin_client, client) -> None:
+    assert admin_client.post(BASE + "brands/", {"name": "نوین", "slug": "novin"}, format="json").status_code == 201
+    assert len(client.get("/api/catalog/brands/").json()["data"]) == 1
+
+
+@pytest.mark.django_db
+def test_product_requires_brand_fk_protect(admin_client) -> None:
+    product = ProductFactory()
+    from django.db.models import ProtectedError
+    with pytest.raises(ProtectedError):
+        product.brand.delete()

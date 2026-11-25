@@ -1,0 +1,70 @@
+from django.db import models
+from django.db.models import Q
+
+from apps.common.models import SeoModel, TimeStampedModel
+
+
+class Product(SeoModel, TimeStampedModel):
+    """A sellable product. Prices are integer Rials; cost_price is admin-only."""
+
+    title = models.CharField(max_length=200)
+    slug = models.SlugField(max_length=220, unique=True, allow_unicode=True)
+    sku = models.CharField(max_length=60, unique=True)
+    brand = models.ForeignKey("brands.Brand", on_delete=models.PROTECT, related_name="products")
+    category = models.ForeignKey("catalog.Category", on_delete=models.PROTECT, related_name="products")
+    short_description = models.CharField(max_length=300, blank=True)
+    description = models.TextField(blank=True)
+
+    price = models.BigIntegerField()
+    discount_percent = models.PositiveSmallIntegerField(default=0)
+    discount_starts_at = models.DateTimeField(null=True, blank=True)
+    discount_ends_at = models.DateTimeField(null=True, blank=True)
+    cost_price = models.BigIntegerField(default=0, help_text="Purchase invoice price. Never exposed publicly.")
+    insurance_cost = models.BigIntegerField(default=0)
+    weight_grams = models.PositiveIntegerField(default=0)
+
+    stock = models.PositiveIntegerField(default=0)
+    sold_count = models.PositiveIntegerField(default=0, db_index=True)
+    is_active = models.BooleanField(default=True, db_index=True)
+    is_featured = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ("-created_at",)
+        indexes = [
+            models.Index(fields=["is_active", "category"], name="product_active_category_idx"),
+            models.Index(fields=["is_active", "brand"], name="product_active_brand_idx"),
+            models.Index(fields=["is_active", "stock"], name="product_active_stock_idx"),
+        ]
+        constraints = [
+            models.CheckConstraint(condition=Q(discount_percent__lte=100), name="discount_percent_max_100"),
+            models.CheckConstraint(condition=Q(price__gte=0), name="price_non_negative"),
+        ]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class ProductImage(models.Model):
+    """Gallery image; the first by sort_order is the cover."""
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images")
+    image = models.ImageField(upload_to="products/")
+    alt = models.CharField(max_length=200, blank=True)
+    sort_order = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ("sort_order", "id")
+
+
+class ProductAttributeValue(models.Model):
+    """A product's value for one attribute (stored in the column matching the kind)."""
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="attribute_values")
+    attribute = models.ForeignKey("catalog.AttributeDefinition", on_delete=models.CASCADE, related_name="values")
+    option = models.ForeignKey("catalog.AttributeOption", null=True, blank=True, on_delete=models.PROTECT)
+    value_text = models.CharField(max_length=255, blank=True)
+    value_number = models.DecimalField(max_digits=14, decimal_places=3, null=True, blank=True)
+    value_bool = models.BooleanField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["product", "attribute"], name="uniq_product_attribute")]

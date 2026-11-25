@@ -1,0 +1,40 @@
+import { z } from "zod";
+
+import { toAsciiDigits } from "@/features/auth/schemas";
+
+export const addressSchema = z.object({
+  id: z.number(),
+  title: z.string(),
+  receiver_name: z.string(),
+  receiver_mobile: z.string(),
+  province: z.string(),
+  city: z.string(),
+  postal_code: z.string(),
+  address_line: z.string(),
+  is_default: z.boolean(),
+});
+export type Address = z.infer<typeof addressSchema>;
+
+const digits = (value: string) => toAsciiDigits(value).trim();
+
+export const addressFormSchema = z.object({
+  title: z.string().trim().min(1, "عنوان را وارد کنید."),
+  receiver_name: z.string().trim().min(2, "نام گیرنده را وارد کنید."),
+  receiver_mobile: z.string().transform(digits).pipe(z.string().regex(/^09\d{9}$/, "شماره موبایل معتبر نیست.")),
+  province: z.string().trim().min(2, "استان را وارد کنید."),
+  city: z.string().trim().min(2, "شهر را وارد کنید."),
+  postal_code: z.string().transform(digits).pipe(z.string().regex(/^\d{10}$/, "کد پستی باید ۱۰ رقم باشد.")),
+  address_line: z.string().trim().min(8, "نشانی کامل را وارد کنید."),
+});
+export type AddressFormInput = z.input<typeof addressFormSchema>;
+export type AddressFormValues = z.output<typeof addressFormSchema>;
+
+export const quoteSchema = z.object({
+  items_total: z.number(),
+  insurance_total: z.number(),
+  shipping_cost: z.number(),
+  shipping_provider: z.string(),
+  total: z.number(),
+});
+
+export const checkoutResultSchema = z.object({ order_number: z.string(), payment_url: z.string() });

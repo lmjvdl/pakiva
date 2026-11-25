@@ -1,0 +1,50 @@
+from django.db import models
+
+from apps.common.models import TimeStampedModel
+
+
+class GatewayKind(models.TextChoices):
+    ZARINPAL = "zarinpal", "زرین‌پال"
+    ZIBAL = "zibal", "زیبال"
+    FAKE = "fake", "درگاه آزمایشی"
+
+
+class PaymentGateway(TimeStampedModel):
+    """Configurable payment gateway; merchant id is write-only in the admin API."""
+
+    kind = models.CharField(max_length=20, choices=GatewayKind.choices)
+    title = models.CharField(max_length=100)
+    merchant_id = models.CharField(max_length=255, blank=True)
+    sandbox = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+    is_default = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["is_default"], condition=models.Q(is_default=True), name="uniq_default_gateway")
+        ]
+
+    def __str__(self) -> str:
+        return self.title
+
+
+class PaymentStatus(models.TextChoices):
+    PENDING = "pending", "در انتظار"
+    PAID = "paid", "موفق"
+    FAILED = "failed", "ناموفق"
+
+
+class Payment(TimeStampedModel):
+    """One payment attempt for an order."""
+
+    order = models.ForeignKey("orders.Order", on_delete=models.PROTECT, related_name="payments")
+    gateway = models.ForeignKey(PaymentGateway, on_delete=models.PROTECT, related_name="payments")
+    amount = models.BigIntegerField()
+    status = models.CharField(max_length=10, choices=PaymentStatus.choices, default=PaymentStatus.PENDING, db_index=True)
+    authority = models.CharField(max_length=100, blank=True, db_index=True)
+    ref_id = models.CharField(max_length=100, blank=True)
+    card_pan = models.CharField(max_length=30, blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ("-created_at",)

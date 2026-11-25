@@ -1,0 +1,127 @@
+# مستندات بک‌اند پاکیوا
+
+بک‌اند پاکیوا یک API مبتنی بر **Django 6 + Django REST Framework** است که با **PostgreSQL**، **Redis** و **Celery** کار می‌کند. همه‌ی کد، کامنت‌ها و docstringها انگلیسی‌اند؛ پیام‌های کاربر فارسی هستند و **فقط از بک‌اند** می‌آیند.
+
+## ۱. اصول طراحی
+
+- **لایه‌بندی:** `views` (نازک) ← `services` (نوشتن و منطق کسب‌وکار) ← `selectors` (خواندن و queryها) ← `models`. منطق در view یا serializer نیست.
+- **پاسخ یکدست:** هر پاسخ JSON به شکل `{ "success", "message", "data", "errors" }` است. فرانت‌اند فقط `message` را در toast نشان می‌دهد.
+- **پول:** همه‌ی مبلغ‌ها عدد صحیح و به **ریال** (`BigIntegerField`) هستند.
+- **قیمت خرید (فاکتور) محرمانه است:** فقط در serializerهای ادمین و گزارش‌ها وجود دارد؛ در هیچ پاسخ عمومی، فید یا سبد نیست (تست دارد).
+- **تنظیمات از env:** همه‌ی مقادیر استقرار از متغیرهای محیطی خوانده می‌شوند (`config/settings/base.py`).
+
+## ۲. ساختار پوشه‌ها
+
+```
+backend/
+├── apps/
+│   ├── accounts/      کاربر، OTP، آدرس‌ها، ورود ادمین
+│   ├── rbac/          نقش‌ها و اتصال به کاربر
+│   ├── permissions/   مدل Permission و همگام‌سازی codenameها
+│   ├── common/        envelope، pagination، پیام‌ها، middleware، storage
+│   ├── utils/         تاریخ شمسی و توابع کمکی
+│   ├── brands/        برندها
+│   ├── catalog/       دسته‌بندی (درخت)، محصول، ویژگی‌ها، فیلترها
+│   ├── cart/          سبد خرید (کاربر و مهمان)
+│   ├── orders/        سفارش، checkout، وضعیت‌ها
+│   ├── payments/      درگاه‌ها (زرین‌پال، زیبال، آزمایشی)
+│   ├── shipping/      روش‌های ارسال و محاسبه‌ی هزینه
+│   ├── sms/           ارائه‌دهنده‌ها، قالب‌ها، لاگ
+│   ├── tickets/       تیکت پشتیبانی
+│   ├── articles/      مقالات سئو (JSX محدود)
+│   ├── banners/       بنرهای صفحه‌ی اصلی
+│   ├── reports/       گزارش‌ها
+│   └── marketplace/   فید ترب/اسنپ/... و وب‌هوک
+├── celery_tasks/      taskها (پیامک، انقضای سفارش، push مارکت‌پلیس)
+├── config/            settings (base/dev/stage/prod/test)، urls، celery، wsgi/asgi
+├── Dockerfile / Dockerfile.stage / Dockerfile.prod
+└── entrypoint.sh      migrate + collectstatic + (اختیاری) seed
+```
+
+هر app همان ساختار استاندارد را دارد: `models/ selectors/ serializers/ services/ views/ signals/ validators/ tests/ urls.py codenames.py`.
+
+## ۳. احراز هویت و دسترسی
+
+| بخش | روش |
+|---|---|
+| مشتری | ورود با **OTP موبایل** (`/api/accounts/otp/request|verify/`)، توکن JWT (۱۵ دقیقه) + refresh چرخشی |
+| ادمین | `POST /api/admin/auth/login/` با نام‌کاربری/رمز؛ **فقط سوپریوزر**؛ بعد از ۵ تلاش ناموفق برای هر جفت IP+نام‌کاربری، ۱۵ دقیقه قفل |
+| دسترسی | هر app فایل `codenames.py` دارد؛ بعد از `migrate` به‌صورت خودکار در جدول `Permission` ثبت می‌شود. نقش‌ها (`Role`) مجموعه‌ای از codenameها هستند. سوپریوزر همه‌چیز را دارد. |
+
+OTP: کد ۵ رقمی، hash شده در cache، TTL ۱۲۰ ثانیه، فاصله‌ی ۶۰ ثانیه بین دو درخواست، حداکثر ۵ درخواست در ساعت و ۵ تلاش تأیید (همه از env).
+
+## ۴. کاتالوگ و فروشگاه
+
+- **دسته‌بندی:** درخت با عمق نامحدود (`parent` + `path` ذخیره‌شده)؛ جابه‌جایی دسته مسیر فرزندان را به‌روز می‌کند و حلقه رد می‌شود. درخت عمومی cache می‌شود و با هر تغییر دسته تازه می‌شود.
+- **محصول:** برند (کلید خارجی `PROTECT`)، دسته، قیمت، **درصد تخفیف با بازه‌ی زمانی**، `cost_price` (محرمانه)، هزینه‌ی بیمه، وزن، موجودی، `sold_count`.
+- **ویژگی‌های دینامیک:** متن/عدد/بله‌خیر/انتخابی؛ برای هر ویژگی می‌توان دسته‌های مرتبط تعیین کرد.
+- **فیلتر و جستجو** (`GET /api/catalog/products/`):
+  `category` (با زیرمجموعه‌ها)، `brand=a,b`، `min_price/max_price` (روی قیمت نهایی بعد از تخفیف)، `in_stock`، `has_discount`، `attr.<slug>=a,b`، `attr.<slug>.min/.max`، `search` (نرمال‌سازی ی/ک و ارقام)، `ordering`، `page/page_size`. مسیرهای `amazing/` (شگفت‌انگیز)، `best-sellers/` و `/api/catalog/facets/` (فیلترهای در دسترس).
+- **سبد:** سرور برای کاربر لاگین‌شده؛ مهمان در مرورگر نگه‌داری می‌شود و با `guest-preview/` قیمت می‌گیرد و بعد از ورود با `merge/` ادغام می‌شود.
+- **Checkout:** `quote` (هزینه‌ی ارسال برای آدرس) ← `checkout` (ساخت سفارش، رزرو موجودی، شروع پرداخت). سفارش snapshot قیمت، آدرس و **قیمت خرید** را نگه می‌دارد. پرداخت ناموفق/منقضی (پیش‌فرض ۳۰ دقیقه، Celery beat) موجودی را برمی‌گرداند. callback درگاه idempotent است.
+
+## ۵. پرداخت، ارسال، پیامک
+
+- **درگاه‌ها** (قابل تنظیم از پنل): زرین‌پال و زیبال (طبق مستندات، با mock تست شده‌اند) و درگاه آزمایشی که فقط با `PAYMENTS_ALLOW_FAKE=true` فعال است. مرچنت‌کد فقط نوشتنی است.
+- **ارسال:** نرخ ثابت/وزنی (پایه + هر کیلو + آستانه‌ی ارسال رایگان) یا آداپتور وب‌سرویس JSON (آدرس، توکن، هزینه‌ی جایگزین هنگام خطا). نگاشت دقیق API اداره‌ی پست پس از دریافت مستندات قرارداد اضافه می‌شود.
+- **پیامک:** ارائه‌دهنده‌ها (کنسول، کاوه‌نگار، ملی‌پیامک)، قالب‌ها با `{placeholder}` و لاگ ارسال؛ ارسال از طریق Celery.
+
+## ۶. تیکت
+
+دپارتمان با SLA، وضعیت‌ها (باز، پاسخ داده شد، پاسخ مشتری، بسته)، اولویت، ارجاع، یادداشت داخلی (برای مشتری نامرئی)، امتیاز، بازگشایی تا ۷ روز، سقف تیکت باز. **پیوست‌ها خصوصی‌اند**: خارج از `MEDIA_ROOT` ذخیره می‌شوند و فقط با دانلود احرازشده می‌رسند؛ نوع فایل با هدر واقعی (magic bytes) کنترل می‌شود.
+
+## ۷. مقالات (JSX امن)
+
+ادمین فایل `.jsx/.tsx` آپلود می‌کند. بک‌اند با یک parser اختصاصی فقط زیرمجموعه‌ی مجاز را می‌پذیرد و به **درخت JSON** تبدیل می‌کند؛ کد هرگز اجرا نمی‌شود. مجاز: `h2–h4 p ul ol li a img table blockquote code pre ...` و کامپوننت‌های `Callout`، `ProductCard slug="..."`، `FaqItem question="..."`. رد می‌شود: `script`، `iframe`، `h1`، `import`، `style`، همه‌ی `on*`، آدرس‌های `javascript:`/`data:`، هر عبارت جاوااسکریپت. خطا با شماره‌ی خط فارسی برمی‌گردد.
+
+## ۸. گزارش‌ها
+
+`/api/admin/reports/<نام>/` با پارامترهای `start/end` (میلادی) یا `start_j/end_j` (شمسی `1403-01-15`) و `granularity=day|week|month|year` (ماه/سال شمسی). خروجی CSV با `?export=csv` (سازگار با اکسل فارسی و ضد formula-injection).
+**سود ناخالص = فروش کالا − قیمت فاکتور خرید**؛ بیمه و ارسال جزو سود نیستند. گزارش‌های دارای بهای خرید به مجوز `reports.profit.view` وابسته‌اند.
+گزارش‌ها: `overview sales products categories brands discounts customers inventory payments orders tickets`.
+
+## ۹. مارکت‌پلیس‌ها
+
+برای هر مارکت‌پلیس یک فید با توکن: `GET /api/marketplace/feed/<slug>/?format=json|xml|csv&page=&page_size=` (هدر `X-Feed-Token` یا `Authorization: Bearer` یا `?token=`). تنظیمات: واحد قیمت، درصد تعدیل، حداقل موجودی، دسته‌ها، UTM، وب‌هوک امضاشده (HMAC). نام فیلدها شبیه فرمت ترب است ولی با مستندات رسمی تأیید نشده؛ قبل از معرفی باید با مشخصات رسمی هر مارکت‌پلیس تطبیق داده شود.
+
+## ۱۰. امنیت
+
+DRF throttling، CORS allowlist، هدرهای امنیتی (CSP محدود برای API، `Permissions-Policy`، `no-store` برای مسیرهای خصوصی)، `RealIpMiddleware` (فقط با `TRUST_PROXY_HEADERS=true`)، HSTS و کوکی امن در `prod`، کلیدها/توکن‌های ادمین فقط نوشتنی، آپلود با اعتبارسنجی.
+
+## ۱۱. متغیرهای محیطی مهم
+
+| متغیر | توضیح |
+|---|---|
+| `DJANGO_SETTINGS_MODULE` | `config.settings.prod` / `stage` / `dev` |
+| `DJANGO_SECRET_KEY` | کلید بلند تصادفی (الزامی) |
+| `DJANGO_ALLOWED_HOSTS` | هاست‌های مجاز |
+| `DATABASE_URL` | آدرس PostgreSQL |
+| `REDIS_URL` / `CELERY_BROKER_URL` | Redis |
+| `CORS_ALLOWED_ORIGINS` / `CSRF_TRUSTED_ORIGINS` | مبدأهای مجاز |
+| `FRONTEND_URL` / `BACKEND_PUBLIC_URL` | آدرس‌های عمومی (بازگشت درگاه، لینک فید) |
+| `TRUST_PROXY_HEADERS` | پشت nginx: `true` |
+| `PAYMENTS_ALLOW_FAKE` | درگاه آزمایشی (فقط توسعه) |
+| `SEED_SUPERUSER_USERNAME/PASSWORD` + `DJANGO_SEED_ON_START` | ساخت سوپریوزر اولیه |
+| `OTP_*`, `THROTTLE_*`, `JWT_*`, `TICKET_*`, `ARTICLE_*`, `REPORT_*`, `LOW_STOCK_THRESHOLD`, `ADMIN_LOGIN_*` | حدها و زمان‌ها |
+
+فهرست کامل با مقدار نمونه: `backend/.env.example`.
+
+## ۱۲. دستورها
+
+```bash
+python manage.py migrate
+python manage.py seed_superuser     # از SEED_SUPERUSER_* می‌خواند
+python manage.py seed_defaults      # قالب پیامک، ارسال پیش‌فرض، دپارتمان‌ها
+python manage.py seed_demo          # داده‌ی نمونه (فقط توسعه)
+```
+
+## ۱۳. تست
+
+```bash
+cd backend && python -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt
+pytest -q                                   # SQLite (سریع)
+TEST_DATABASE_URL=postgres://user:pw@localhost:5432/db pytest -q   # PostgreSQL واقعی
+```
+
+۱۷۲ تست شامل مدل، سرویس، API، دسترسی، امنیت (قیمت خرید، قفل ورود، پیوست خصوصی)، parser مقالات، گزارش‌ها، فید مارکت‌پلیس و تعداد queryها. روی PostgreSQL ۱۸ هم گذرانده شده‌اند.

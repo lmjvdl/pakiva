@@ -1,0 +1,22 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+
+import { getAccessToken } from "@/features/auth/lib/session";
+import { NewTicketForm } from "@/features/tickets/components/new-ticket-form";
+import { departmentSchema } from "@/features/tickets/schemas";
+import { apiGet } from "@/lib/api/server";
+import { strings } from "@/lib/strings";
+
+export const metadata: Metadata = { title: strings.newTicket, robots: { index: false } };
+
+export default async function NewTicketPage() {
+  if (!(await getAccessToken())) redirect("/login?next=/tickets/new");
+  const departments = await apiGet("/support/departments/", z.array(departmentSchema));
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-4">
+      <h1 className="text-xl font-black">{strings.newTicket}</h1>
+      <NewTicketForm departments={departments} />
+    </div>
+  );
+}
