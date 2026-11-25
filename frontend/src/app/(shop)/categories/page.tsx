@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import type { Metadata } from "next";
 
 import { pageAlternates } from "@/lib/seo";
@@ -15,6 +16,7 @@ export default async function CategoriesPage() {
   const [categories, brands] = await Promise.all([getCategoryTree(), getBrands()]);
   return (
     <div className="flex flex-col gap-4">
+      <Breadcrumbs items={[{ name: strings.categories, href: "/categories" }]} structuredData />
       <h1 className="text-xl font-black">{strings.categories}</h1>
       <DrawerNav categories={categories} brands={brands} />
     </div>

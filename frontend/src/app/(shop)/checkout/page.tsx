@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -19,6 +20,7 @@ export default async function CheckoutPage() {
   });
   return (
     <div className="flex flex-col gap-4">
+      <Breadcrumbs items={[{ name: strings.cart, href: "/cart" }, { name: strings.checkout, href: "/checkout" }]} />
       <h1 className="text-xl font-black">{strings.checkout}</h1>
       <CheckoutView initialAddresses={addresses} />
     </div>

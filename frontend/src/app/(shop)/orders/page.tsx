@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -21,6 +22,7 @@ export default async function OrdersPage() {
   });
   return (
     <div className="flex flex-col gap-4">
+      <Breadcrumbs items={[{ name: strings.profile, href: "/profile" }, { name: strings.myOrders, href: "/orders" }]} />
       <h1 className="text-xl font-black">{strings.myOrders}</h1>
       {orders.results.length === 0 ? (
         <p className="text-fg-muted">{strings.noOrders}</p>

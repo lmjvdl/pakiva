@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { JsonLd } from "@/components/ui/json-ld";
 import { getCategoryTree } from "@/features/catalog/api";
 import { CategoryTile } from "@/features/catalog/components/category-tile";
 import { ProductListing } from "@/features/catalog/components/product-listing";
 import { findCategoryPath } from "@/features/catalog/lib/category-path";
 import { hasActiveFilters, pickListingParams, type RawSearchParams } from "@/features/catalog/lib/listing-params";
 import { publicEnv } from "@/lib/env/public";
-import { breadcrumbJsonLd, listingMetadata } from "@/lib/seo";
+import { listingMetadata } from "@/lib/seo";
+import { strings } from "@/lib/strings";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -39,8 +39,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   const crumbs = trail.map((node) => ({ name: node.name, href: `/category/${node.slug}` }));
   const header = (
     <div className="flex flex-col gap-3">
-      <JsonLd data={breadcrumbJsonLd(crumbs.map((c) => ({ name: c.name, path: c.href })))} />
-      <Breadcrumbs items={crumbs} />
+      <Breadcrumbs items={[{ name: strings.categories, href: "/categories" }, ...crumbs]} structuredData />
       <h1 className="text-xl font-black">{category.name}</h1>
       {category.children.length > 0 && (
         <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6 xl:grid-cols-8">

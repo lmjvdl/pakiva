@@ -8,6 +8,7 @@ import { useState, type ReactNode } from "react";
 
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/cn";
+import { AdminBreadcrumbs } from "@/features/admin/components/admin-breadcrumbs";
 import { adminNavigation, type NavGroup } from "@/features/admin/lib/navigation";
 
 function isActive(pathname: string, href: string): boolean {
@@ -88,7 +89,10 @@ export function AdminShell({ children, username }: { children: ReactNode; userna
             <button type="submit" aria-label="خروج" className="rounded-full p-2 hover:bg-surface-sunken"><LogOut className="size-5" /></button>
           </form>
         </header>
-        <main className="animate-fade-up mx-auto max-w-7xl p-4 sm:p-6">{children}</main>
+        <main className="animate-fade-up mx-auto max-w-7xl p-4 sm:p-6">
+          <AdminBreadcrumbs />
+          {children}
+        </main>
       </div>
     </div>
   );

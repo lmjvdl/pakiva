@@ -13,7 +13,7 @@ import { getProducts } from "@/features/catalog/api";
 import { ProductGrid } from "@/features/catalog/components/product-grid";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
-import { absoluteUrl, articleJsonLd, breadcrumbJsonLd, faqJsonLd, pageAlternates } from "@/lib/seo";
+import { absoluteUrl, articleJsonLd, faqJsonLd, pageAlternates } from "@/lib/seo";
 import { strings } from "@/lib/strings";
 
 interface PageProps {
@@ -69,9 +69,8 @@ export default async function ArticlePage({ params }: PageProps) {
   return (
     <article className="mx-auto flex max-w-3xl flex-col gap-4">
       <JsonLd data={articleJsonLd(article)} />
-      <JsonLd data={breadcrumbJsonLd(crumbs.map((c) => ({ name: c.name, path: c.href })))} />
       {faqs.length > 0 && <JsonLd data={faqJsonLd(faqs)} />}
-      <Breadcrumbs items={crumbs} />
+      <Breadcrumbs items={crumbs} structuredData />
       <h1 className="text-2xl leading-10 font-black">{article.title}</h1>
       <p className="text-xs text-fg-muted">
         {article.published_at && <time dateTime={article.published_at}>{formatDateTime(article.published_at)}</time>} · {formatNumber(article.reading_minutes)} دقیقه مطالعه

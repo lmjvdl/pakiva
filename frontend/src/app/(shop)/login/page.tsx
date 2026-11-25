@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -13,6 +14,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await getAccessToken()) redirect(next);
   return (
     <div className="flex flex-col gap-6 py-10">
+      <Breadcrumbs items={[{ name: strings.login, href: "/login" }]} />
       <h1 className="text-center text-xl font-black">{strings.login}</h1>
       <LoginForm next={next} />
     </div>

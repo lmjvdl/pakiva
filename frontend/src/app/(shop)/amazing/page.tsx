@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import type { Metadata } from "next";
 import { Zap } from "lucide-react";
 
@@ -24,6 +25,7 @@ export default async function AmazingPage({ searchParams }: PageProps) {
   const categories = await getCategoryTree();
   const header = (
     <div className="flex flex-col gap-3">
+      <Breadcrumbs items={[{ name: strings.amazing, href: "/amazing" }]} structuredData />
       <h1 className="flex items-center gap-2 text-xl font-black">
         <Zap className="size-5 fill-current text-accent" />
         {strings.amazing}

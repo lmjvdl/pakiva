@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -15,6 +16,7 @@ export default async function NewTicketPage() {
   const departments = await apiGet("/support/departments/", z.array(departmentSchema));
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
+      <Breadcrumbs items={[{ name: strings.profile, href: "/profile" }, { name: strings.myTickets, href: "/tickets" }, { name: strings.newTicket, href: "/tickets/new" }]} />
       <h1 className="text-xl font-black">{strings.newTicket}</h1>
       <NewTicketForm departments={departments} />
     </div>

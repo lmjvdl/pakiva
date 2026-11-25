@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -21,6 +22,7 @@ export default async function TicketsPage() {
   });
   return (
     <div className="flex flex-col gap-4">
+      <Breadcrumbs items={[{ name: strings.profile, href: "/profile" }, { name: strings.myTickets, href: "/tickets" }]} />
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-black">{strings.myTickets}</h1>
         <Link href="/tickets/new" className="transition-smooth rounded-xl bg-primary px-4 py-2 text-sm text-primary-fg hover:bg-primary-strong">{strings.newTicket}</Link>

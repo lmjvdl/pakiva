@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -20,6 +21,7 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
   });
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4">
+      <Breadcrumbs items={[{ name: strings.profile, href: "/profile" }, { name: strings.myOrders, href: "/orders" }, { name: number, href: `/orders/${number}` }]} />
       <h1 className="text-xl font-black">{strings.orderDetails}</h1>
       <OrderDetail order={order} />
     </div>

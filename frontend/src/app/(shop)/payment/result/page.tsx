@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { CheckCircle2, XCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -27,6 +28,7 @@ export default async function PaymentResultPage({ searchParams }: PageProps) {
   const Icon = failed ? XCircle : CheckCircle2;
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6 py-6">
+      <Breadcrumbs items={[{ name: strings.myOrders, href: "/orders" }, { name: strings.paymentResult, href: "/payment/result" }]} />
       <div className="flex flex-col items-center gap-2 text-center">
         <Icon className={failed ? "size-16 text-danger" : "size-16 text-success"} strokeWidth={1.5} />
         <h1 className="text-lg font-black">{order.status_message}</h1>

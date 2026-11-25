@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
@@ -23,6 +24,7 @@ export default async function TicketPage({ params }: { params: Promise<{ number:
   });
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
+      <Breadcrumbs items={[{ name: strings.profile, href: "/profile" }, { name: strings.myTickets, href: "/tickets" }, { name: ticket.number, href: `/tickets/${ticket.number}` }]} />
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-lg font-black">{ticket.subject}</h1>

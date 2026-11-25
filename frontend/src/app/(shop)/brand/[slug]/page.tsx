@@ -6,6 +6,7 @@ import { getBrands } from "@/features/catalog/api";
 import { ProductListing } from "@/features/catalog/components/product-listing";
 import { hasActiveFilters, pickListingParams, type RawSearchParams } from "@/features/catalog/lib/listing-params";
 import { listingMetadata } from "@/lib/seo";
+import { strings } from "@/lib/strings";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -34,7 +35,7 @@ export default async function BrandPage({ params, searchParams }: PageProps) {
   if (!brand) notFound();
   const header = (
     <div className="flex flex-col gap-3">
-      <Breadcrumbs items={[{ name: brand.name, href: `/brand/${slug}` }]} />
+      <Breadcrumbs items={[{ name: strings.products, href: "/products" }, { name: brand.name, href: `/brand/${slug}` }]} structuredData />
       <h1 className="text-xl font-black">{brand.name}</h1>
       {brand.description && <p className="text-sm text-fg-muted">{brand.description}</p>}
     </div>

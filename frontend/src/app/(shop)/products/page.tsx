@@ -28,7 +28,7 @@ export default async function ProductsPage({ searchParams }: PageProps) {
   const [categories, brands, raw] = await Promise.all([getCategoryTree(), getBrands(), searchParams]);
   const header = (
     <div className="flex flex-col gap-3">
-      <Breadcrumbs items={[{ name: strings.products, href: "/products" }]} />
+      <Breadcrumbs items={[{ name: strings.products, href: "/products" }]} structuredData />
       <h1 className="text-xl font-black">{strings.products}</h1>
     </div>
   );

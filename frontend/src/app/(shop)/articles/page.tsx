@@ -30,7 +30,7 @@ export default async function ArticlesPage({ searchParams }: PageProps) {
   const page = Math.max(1, Number(params.page ?? 1) || 1);
   return (
     <div className="flex flex-col gap-4">
-      <Breadcrumbs items={[{ name: strings.articles, href: "/articles" }]} />
+      <Breadcrumbs items={[{ name: strings.articles, href: "/articles" }]} structuredData />
       <h1 className="text-xl font-black">{strings.articles}</h1>
       {articles.results.length === 0 ? (
         <p className="text-fg-muted">{strings.noArticles}</p>

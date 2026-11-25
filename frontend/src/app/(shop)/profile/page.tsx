@@ -1,3 +1,4 @@
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -20,6 +21,7 @@ export default async function ProfilePage() {
   });
   return (
     <div className="mx-auto flex max-w-md flex-col gap-4 py-8">
+      <Breadcrumbs items={[{ name: strings.profile, href: "/profile" }]} />
       <h1 className="text-xl font-black">{strings.profile}</h1>
       <div className="rounded-card border border-border bg-surface-raised p-4 text-sm">
         <p dir="ltr" className="text-start font-medium">{user.mobile}</p>

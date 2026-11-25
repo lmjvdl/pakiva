@@ -11,7 +11,7 @@ import { AddToCart } from "@/features/cart/components/add-to-cart";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { ProductGrid } from "@/features/catalog/components/product-grid";
 import { ProductSpecs } from "@/features/catalog/components/product-specs";
-import { absoluteUrl, breadcrumbJsonLd, pageAlternates, productJsonLd } from "@/lib/seo";
+import { absoluteUrl, pageAlternates, productJsonLd } from "@/lib/seo";
 import { formatRial } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
 import { strings } from "@/lib/strings";
@@ -64,8 +64,7 @@ export default async function ProductPage({ params }: PageProps) {
   return (
     <article className="flex flex-col gap-8">
       <JsonLd data={productJsonLd(product)} />
-      <JsonLd data={breadcrumbJsonLd(crumbs.map((c) => ({ name: c.name, path: c.href })))} />
-      <Breadcrumbs items={crumbs} />
+      <Breadcrumbs items={[{ name: strings.categories, href: "/categories" }, ...crumbs]} structuredData />
       <div className="grid gap-6 md:grid-cols-2">
         <ProductGallery images={product.images} title={product.title} />
         <div className="flex flex-col gap-4">
