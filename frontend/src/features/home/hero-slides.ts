@@ -10,5 +10,5 @@ export interface HeroSlide {
 export const defaultHeroSlides: HeroSlide[] = [
   { title: "همه‌چیز برای مهمانی بعدی شما", subtitle: "لیوان، بشقاب و ظروف یکبار مصرف با کیفیت", href: "/categories", tone: "primary" },
   { title: "پیشنهادهای شگفت‌انگیز", subtitle: "تخفیف‌های ویژه روی پرفروش‌ترین کالاها", href: "/amazing", tone: "accent" },
-  { title: "خرید عمده با قیمت مناسب", subtitle: "مناسب رستوران‌ها، کافه‌ها و مجالس", href: "/search", tone: "primary" },
+  { title: "خرید عمده با قیمت مناسب", subtitle: "مناسب رستوران‌ها، کافه‌ها و مجالس", href: "/products", tone: "primary" },
 ];

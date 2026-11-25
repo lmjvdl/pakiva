@@ -8,7 +8,7 @@ export function BestSellersSection({ products }: { products: ProductListItem[] }
   if (products.length === 0) return null;
   return (
     <section>
-      <SectionHeader title={strings.bestSellers} />
+      <SectionHeader title={strings.bestSellers} href="/products?ordering=-sold_count" />
       <Slider slideClassName="w-40 sm:w-48">
         {products.map((product) => (
           <ProductCard key={product.id} product={product} />

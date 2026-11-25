@@ -17,10 +17,12 @@ interface ProductListingProps {
   params: Record<string, string>;
   header?: ReactNode;
   hideDiscountToggle?: boolean;
+  /** Tailwind classes for the grid columns at large widths (use fewer columns when a side drawer is present). */
+  gridClassName?: string;
 }
 
 /** SSR listing: filters, sorting, grid and pagination driven entirely by the URL. */
-export async function ProductListing({ basePath, fixedParams, params, header, hideDiscountToggle }: ProductListingProps) {
+export async function ProductListing({ basePath, fixedParams, params, header, hideDiscountToggle, gridClassName }: ProductListingProps) {
   const query = { ...params, ...fixedParams };
   const facetQuery = { category: query.category };
   const [products, facets] = await Promise.all([getProducts(query), getFacets(facetQuery)]);
@@ -46,7 +48,7 @@ export async function ProductListing({ basePath, fixedParams, params, header, hi
           <p className="text-sm text-fg-muted">{formatNumber(products.count)} کالا</p>
         </div>
         <SortTabs basePath={basePath} params={params} />
-        <ProductGrid products={products.results} />
+        <ProductGrid products={products.results} className={gridClassName} />
         <Pagination page={page} totalPages={totalPages} basePath={basePath} params={params} />
       </div>
     </div>

@@ -184,3 +184,7 @@ TRUST_PROXY_HEADERS = env.bool("TRUST_PROXY_HEADERS", default=False)
 ADMIN_LOGIN_MAX_FAILURES = env.int("ADMIN_LOGIN_MAX_FAILURES", default=5)
 ADMIN_LOGIN_LOCK_SECONDS = env.int("ADMIN_LOGIN_LOCK_SECONDS", default=900)
 PRIVATE_MEDIA_ROOT = Path(env("PRIVATE_MEDIA_ROOT", default=str(BASE_DIR / "private_media")))
+
+# Test-only login mode: no SMS is sent and OTP_FAKE_CODE is accepted. NEVER enable on a real, public deployment.
+OTP_FAKE_MODE = env.bool("OTP_FAKE_MODE", default=False)
+OTP_FAKE_CODE = env("OTP_FAKE_CODE", default="12345")

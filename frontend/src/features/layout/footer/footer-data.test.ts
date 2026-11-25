@@ -10,8 +10,9 @@ describe("footer data", () => {
   it("links the first 8 categories and brands plus the all-categories page", () => {
     const columns = buildFooterColumns(Array.from({ length: 12 }, (_, i) => category(i + 1)), Array.from({ length: 12 }, (_, i) => brand(i + 1)));
     const categories = columns.find((c) => c.id === "categories");
-    expect(categories?.links).toHaveLength(9);
-    expect(categories?.links[0]).toEqual({ label: "دسته 1", href: "/category/c1" });
+    expect(categories?.links).toHaveLength(10);
+    expect(categories?.links[0]).toEqual({ label: "همه محصولات", href: "/products" });
+    expect(categories?.links[1]).toEqual({ label: "دسته 1", href: "/category/c1" });
     expect(categories?.links.at(-1)?.href).toBe("/categories");
     expect(columns.find((c) => c.id === "brands")?.links).toHaveLength(8);
     expect(columns.map((c) => c.id)).toEqual(["categories", "brands", "service", "account"]);

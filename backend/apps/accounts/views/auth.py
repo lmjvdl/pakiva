@@ -33,9 +33,11 @@ class OtpRequestView(APIView):
         serializer = OtpRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         try:
-            otp.request_otp(serializer.validated_data["mobile"])
+            fake_code = otp.request_otp(serializer.validated_data["mobile"])
         except otp.OtpError as error:
             return _otp_error(error)
+        if fake_code:
+            return success_response({"fake_code": fake_code}, messages.OTP_FAKE_MODE)
         return success_response(message=messages.OTP_SENT)
 
 

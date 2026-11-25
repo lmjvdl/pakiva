@@ -18,6 +18,7 @@ export function Header() {
           <span className="hidden text-lg font-black text-primary sm:block">{publicEnv.NEXT_PUBLIC_SITE_NAME}</span>
         </Link>
         <SearchBox />
+        <Link href="/products" className="transition-smooth hidden rounded-full px-3 py-2 text-sm hover:bg-surface-sunken lg:block">{strings.products}</Link>
         <Link href="/articles" className="transition-smooth hidden rounded-full px-3 py-2 text-sm hover:bg-surface-sunken lg:block">{strings.articles}</Link>
         <ThemeToggle />
         <Link href="/profile" aria-label={strings.profile} className="transition-smooth hidden size-10 items-center justify-center rounded-full hover:bg-surface-sunken lg:flex">

@@ -32,7 +32,7 @@ export function AdminLoginForm() {
     <form onSubmit={onSubmit} noValidate className="flex w-full max-w-sm flex-col gap-4 rounded-card border border-border bg-surface-raised p-6 shadow-card">
       <div>
         <label htmlFor="username" className="mb-1 block text-xs text-fg-muted">نام کاربری</label>
-        <input id="username" dir="ltr" autoComplete="username" {...register("username")} className={inputClass} />
+        <input id="username" dir="ltr" autoComplete="username" autoFocus {...register("username")} className={inputClass} />
         {formState.errors.username && <p className="mt-1 text-xs text-danger">{formState.errors.username.message}</p>}
       </div>
       <div>

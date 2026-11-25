@@ -1,5 +1,8 @@
 /** Static UI labels (Persian). Feedback messages always come from the backend. */
 export const strings = {
+  networkError: "ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید.",
+  products: "محصولات",
+  allProductsLink: "مشاهده‌ی همه‌ی محصولات",
   home: "خانه",
   categories: "دسته‌بندی",
   cart: "سبد خرید",

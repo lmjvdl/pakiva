@@ -3,6 +3,7 @@ import { toast } from "sonner";
 
 import { messageEnvelopeSchema, type ApiResult } from "@/lib/api/envelope";
 import { publicEnv } from "@/lib/env/public";
+import { strings } from "@/lib/strings";
 
 type Method = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
 
@@ -23,17 +24,24 @@ export async function requestJson<T extends z.ZodType>({
   body,
   base = "/bff",
 }: RequestOptions<T>): Promise<ApiResult<z.infer<T>>> {
-  const response = await fetch(`${base}${path}`, {
-    method,
-    headers: body instanceof FormData ? undefined : { "Content-Type": "application/json" },
-    credentials: "include",
-    body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
-  });
-  const envelope = messageEnvelopeSchema.parse(await response.json());
-  if (!response.ok || !envelope.success) {
-    return { ok: false, message: envelope.message, errors: envelope.errors, status: response.status };
+  try {
+    const response = await fetch(`${base}${path}`, {
+      method,
+      headers: body instanceof FormData ? undefined : { "Content-Type": "application/json" },
+      // Same-origin only: cookies go to our BFF; direct calls to the API origin must not send credentials
+      // (a wildcard CORS response is rejected by browsers when credentials are included).
+      credentials: "same-origin",
+      body: body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body),
+    });
+    const envelope = messageEnvelopeSchema.parse(await response.json());
+    if (!response.ok || !envelope.success) {
+      return { ok: false, message: envelope.message, errors: envelope.errors, status: response.status };
+    }
+    return { ok: true, message: envelope.message, data: schema.parse(envelope.data) };
+  } catch {
+    // Network failure or a non-API response (e.g. a proxy error page): never leave the user with a silent button.
+    return { ok: false, message: strings.networkError, errors: null, status: 0 };
   }
-  return { ok: true, message: envelope.message, data: schema.parse(envelope.data) };
 }
 
 /** POST JSON to the backend directly (public endpoints) or to a same-origin route (`base = ""`). */

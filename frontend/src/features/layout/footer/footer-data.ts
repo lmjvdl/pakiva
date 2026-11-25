@@ -41,6 +41,7 @@ export function buildFooterColumns(categories: CategoryNode[], brands: BrandMini
       id: "categories",
       title: "دسته‌بندی‌ها",
       links: [
+        { label: "همه محصولات", href: "/products" },
         ...categories.slice(0, TOP_CATEGORIES).map((c) => ({ label: c.name, href: `/category/${c.slug}` })),
         { label: "همه دسته‌بندی‌ها", href: "/categories" },
       ],

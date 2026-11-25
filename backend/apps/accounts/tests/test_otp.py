@@ -49,3 +49,34 @@ def test_persian_digits_accepted(client) -> None:
 @pytest.mark.django_db
 def test_invalid_mobile_rejected(client) -> None:
     assert client.post("/api/accounts/otp/request/", {"mobile": "123"}).status_code == 400
+
+
+@pytest.mark.django_db
+def test_fake_mode_skips_sms_limits_and_accepts_only_the_test_code(client, settings) -> None:
+    settings.OTP_FAKE_MODE, settings.OTP_FAKE_CODE = True, "12345"
+    with patch("apps.accounts.services.otp.send_sms") as send:
+        first = client.post("/api/accounts/otp/request/", {"mobile": MOBILE})
+        second = client.post("/api/accounts/otp/request/", {"mobile": MOBILE})  # no cooldown in fake mode
+    assert first.status_code == second.status_code == 200 and not send.called
+    assert first.json()["data"] == {"fake_code": "12345"} and first.json()["message"]
+    assert client.post("/api/accounts/otp/verify/", {"mobile": MOBILE, "code": "54321"}).status_code == 400
+    ok = client.post("/api/accounts/otp/verify/", {"mobile": MOBILE, "code": "12345"})
+    assert ok.status_code == 200 and "access" in ok.json()["data"] and User.objects.filter(mobile=MOBILE).exists()
+
+
+@pytest.mark.django_db
+def test_real_mode_never_exposes_a_code(client, settings) -> None:
+    settings.OTP_FAKE_MODE = False
+    with patch("apps.accounts.services.otp.send_sms"):
+        response = client.post("/api/accounts/otp/request/", {"mobile": MOBILE})
+    assert response.json()["data"] is None
+    assert client.post("/api/accounts/otp/verify/", {"mobile": MOBILE, "code": "12345"}).status_code == 400
+
+
+def test_system_check_flags_fake_otp_outside_debug(settings) -> None:
+    from apps.accounts.checks import fake_otp_in_production
+
+    settings.OTP_FAKE_MODE, settings.DEBUG = True, False
+    assert [w.id for w in fake_otp_in_production(None)] == ["accounts.W001"]
+    settings.DEBUG = True
+    assert fake_otp_in_production(None) == []

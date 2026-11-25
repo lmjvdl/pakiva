@@ -18,9 +18,14 @@ export function parseGuestItems(raw: string | null): GuestItem[] {
   }
 }
 
+/** Set a line's quantity in place (0 removes it); existing lines keep their position so the cart never reshuffles. */
 export function setGuestQuantity(items: GuestItem[], productId: number, quantity: number): GuestItem[] {
-  const others = items.filter((item) => item.product_id !== productId);
-  return quantity <= 0 ? others : [...others, { product_id: productId, quantity: Math.min(quantity, 100) }];
+  const capped = Math.min(quantity, 100);
+  if (quantity <= 0) return items.filter((item) => item.product_id !== productId);
+  if (items.some((item) => item.product_id === productId)) {
+    return items.map((item) => (item.product_id === productId ? { ...item, quantity: capped } : item));
+  }
+  return [...items, { product_id: productId, quantity: capped }];
 }
 
 export function addGuestItem(items: GuestItem[], productId: number, quantity: number): GuestItem[] {

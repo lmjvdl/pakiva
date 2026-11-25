@@ -26,9 +26,15 @@ def _digest(mobile: str, code: str) -> str:
     return hmac.new(settings.SECRET_KEY.encode(), f"{mobile}:{code}".encode(), hashlib.sha256).hexdigest()
 
 
-def request_otp(mobile: str) -> None:
-    """Generate and send a code, enforcing cooldown and hourly limits."""
+def request_otp(mobile: str) -> str | None:
+    """Generate and send a code, enforcing cooldown and hourly limits.
+
+    In fake mode nothing is sent or limited and the fixed test code is returned so the UI can show it.
+    """
     from apps.common import messages
+
+    if settings.OTP_FAKE_MODE:
+        return settings.OTP_FAKE_CODE
 
     if cache.get(_key("cooldown", mobile)):
         raise OtpError(messages.OTP_COOLDOWN, 429)
@@ -41,11 +47,17 @@ def request_otp(mobile: str) -> None:
     cache.set(_key("cooldown", mobile), True, settings.OTP_COOLDOWN_SECONDS)
     cache.set(_key("count", mobile), count + 1, 3600)
     send_sms(mobile, f"کد ورود شما: {code}")
+    return None
 
 
 def verify_otp(mobile: str, code: str) -> User:
     """Validate the code and return the (possibly new) user."""
     from apps.common import messages
+
+    if settings.OTP_FAKE_MODE:
+        if not hmac.compare_digest(code, settings.OTP_FAKE_CODE):
+            raise OtpError(messages.OTP_INVALID)
+        return _get_or_create_user(mobile)
 
     stored = cache.get(_key("code", mobile))
     attempts = cache.get(_key("attempts", mobile), 0)
@@ -55,6 +67,10 @@ def verify_otp(mobile: str, code: str) -> User:
         cache.set(_key("attempts", mobile), attempts + 1, settings.OTP_TTL_SECONDS)
         raise OtpError(messages.OTP_INVALID)
     cache.delete_many([_key("code", mobile), _key("attempts", mobile)])
+    return _get_or_create_user(mobile)
+
+
+def _get_or_create_user(mobile: str) -> User:
     user, created = User.objects.get_or_create(mobile=mobile, defaults={"username": mobile})
     if created:
         user.set_unusable_password()

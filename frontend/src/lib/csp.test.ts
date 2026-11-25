@@ -14,7 +14,8 @@ describe("buildCsp", () => {
     expect(csp).toContain("upgrade-insecure-requests");
     expect(csp).toContain("connect-src 'self' https://shop.example");
   });
-  it("never allows unsafe-inline for scripts", () => {
+  it("allows inline styles but never inline scripts", () => {
+    expect(buildCsp(base).match(/style-src[^;]*/)?.[0]).toContain("'unsafe-inline'");
     expect(buildCsp(base).match(/script-src[^;]*/)?.[0]).not.toContain("unsafe-inline");
   });
   it("relaxes only what dev tooling needs", () => {

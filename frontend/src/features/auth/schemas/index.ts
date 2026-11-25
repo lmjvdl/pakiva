@@ -38,3 +38,6 @@ export const userSchema = z.object({
 
 export const sessionResponseSchema = z.object({ user: userSchema });
 export type User = z.infer<typeof userSchema>;
+
+/** `data` of the OTP-request response: only present in the backend's test-only fake mode. */
+export const otpRequestResponseSchema = z.object({ fake_code: z.string() }).nullable();

@@ -12,6 +12,7 @@ describe("Footer", () => {
     expect(container.querySelector("footer")).not.toBeNull();
     expect(screen.getByRole("link", { name: "لیوان" })).toHaveAttribute("href", "/category/cups");
     expect(screen.getByRole("link", { name: "آریا" })).toHaveAttribute("href", "/brand/arya");
+    expect(screen.getByRole("link", { name: "همه محصولات" })).toHaveAttribute("href", "/products");
     expect(screen.getByRole("link", { name: "پیگیری سفارش" })).toHaveAttribute("href", "/orders");
     expect(container.querySelector('a[href^="tel:"]')).toBeNull();
     expect(container.querySelector('a[href^="mailto:"]')).toBeNull();

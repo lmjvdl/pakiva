@@ -12,8 +12,8 @@ export function buildCsp({ nonce, isDev, apiOrigin, mediaOrigin, upgradeInsecure
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
     "script-src": ["'self'", `'nonce-${nonce}'`, "'strict-dynamic'", ...(isDev ? ["'unsafe-eval'"] : [])],
-    "style-src": ["'self'", `'nonce-${nonce}'`],
-    "style-src-attr": ["'unsafe-inline'"],
+    // Styles stay permissive: Sonner, Embla and React style props inject inline styles; scripts remain strictly nonce-based.
+    "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", "https:", mediaOrigin],
     "font-src": ["'self'"],
     "connect-src": ["'self'", apiOrigin, ...(isDev ? ["ws:", "wss:"] : [])],
