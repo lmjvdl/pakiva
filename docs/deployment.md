@@ -118,7 +118,8 @@ npm run dev
 ## ۹. تست دودی (smoke test) روی سیستم در حال اجرا
 
 ```bash
-backend/.venv/bin/python scripts/smoke_test.py --front http://localhost:3100 --api http://localhost:8000/api
+backend/.venv/bin/python scripts/smoke_test.py --front http://localhost:3100 --api http://localhost:8000/api   # اجرای بدون Docker
+backend/.venv/bin/python scripts/smoke_test.py --front http://localhost:8080 --api http://localhost:8080/api   # پشته‌ی Docker
 ```
 
 ۴۸ بررسی انتها‌به‌انتها: صفحه‌ها، CSP، ورود OTP، سبد، checkout، پرداخت با درگاه آزمایشی، تیکت، گزارش‌ها، فید مارکت‌پلیس و مقاله‌ی JSX. فقط روی نمونه‌ی توسعه/آزمایشی اجرا کنید (داده می‌سازد).

@@ -56,7 +56,7 @@ Status legend: [ ] todo, [~] in progress, [x] done. A phase closes only when its
 - [x] Security: CSP with per-request nonce (strict-dynamic), API CSP/Permissions-Policy/no-store on private endpoints, real-client-IP handling behind the proxy, admin login lockout (per IP+username), nginx auth rate limit, private ticket attachments (authenticated download, magic-byte checks). Not done: antivirus scan, HSTS/TLS config (template only), 2FA for admin
 - [x] Admin edits invalidate storefront cache on demand; remaining: invalidation after backend-originated changes (orders/stock)
 - [x] DB indexes on hot filters; trigram GIN indexes for search (PostgreSQL-only migration, NOT yet run on a real PostgreSQL); query-count regression tests; cached category tree
-- [x] Backend test suite verified on real PostgreSQL 18 (migrations, trigram indexes, JSON tag filter). Not done: the Docker Compose stack was never built/run (Docker Desktop could not start: disk 99% full); reduce baseline client JS (~230 KB gzip per page)
+- [x] Backend test suite verified on real PostgreSQL 18 (migrations, trigram indexes, JSON tag filter). Docker Compose stack built and run (PostgreSQL 18, Redis, gunicorn, Celery worker+beat, Next.js standalone, nginx) and the 48-check smoke test passes against it. Not done: reduce baseline client JS (~230 KB gzip per page)
 
 ## Phase 10 — QA, docs, release
 - [x] Full test suites (backend 171 + 1 PostgreSQL-only, frontend 48) and a live end-to-end smoke test (scripts/smoke_test.py, 48 checks)
