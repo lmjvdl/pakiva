@@ -16,8 +16,8 @@ interface PageProps {
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const params = pickListingParams(await searchParams);
   return listingMetadata(
-    "خرید آنلاین لوازم خانگی و تجهیزات دیجیتال",
-    `همه‌ی محصولات ${publicEnv.NEXT_PUBLIC_SITE_NAME}: لوازم خانگی، آشپزخانه و تجهیزات دیجیتال با فیلتر برند، قیمت و ویژگی‌ها.`,
+    "خرید آنلاین لوازم خانگی و لوازم جانبی دیجیتال",
+    `همه‌ی محصولات ${publicEnv.NEXT_PUBLIC_SITE_NAME}: لوازم خانگی، آشپزخانه و لوازم جانبی دیجیتال با فیلتر برند، قیمت و ویژگی‌ها.`,
     "/products",
     hasActiveFilters(params),
   );

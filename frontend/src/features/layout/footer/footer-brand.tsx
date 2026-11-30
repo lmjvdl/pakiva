@@ -27,8 +27,8 @@ export function FooterBrand() {
         <span className="text-xl font-black text-primary">{name}</span>
       </Link>
       <p className="max-w-md text-sm leading-7 text-fg-muted">
-        {name}، فروشگاه اینترنتی لوازم خانگی و تجهیزات دیجیتال؛ خرید آنلاین یخچال، ماشین لباسشویی، اجاق گاز،
-        تلویزیون، موبایل و لپ‌تاپ از برندهای معتبر، با نمایش شفاف قیمت و تخفیف و ارسال به سراسر کشور.
+        {name}، فروشگاه اینترنتی لوازم خانگی و لوازم جانبی دیجیتال؛ خرید آنلاین یخچال، ماشین لباسشویی، اجاق گاز،
+        تلویزیون و لوازم جانبی موبایل و لپ‌تاپ از برندهای معتبر، با نمایش شفاف قیمت و تخفیف و ارسال به سراسر کشور.
       </p>
       <address className="flex flex-col gap-2.5 text-sm not-italic">
         {phone && (
