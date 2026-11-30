@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "drf_spectacular",
     "apps.common",
+    "apps.geo",
     "apps.accounts",
     "apps.rbac",
     "apps.permissions",

@@ -36,8 +36,8 @@ class ShippingProvider(TimeStampedModel):
 class ShippingOrigin(models.Model):
     """Singleton: where parcels are sent from."""
 
-    province = models.CharField(max_length=60, blank=True)
-    city = models.CharField(max_length=60, blank=True)
+    province = models.ForeignKey("geo.Province", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    city = models.ForeignKey("geo.City", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     postal_code = models.CharField(max_length=10, blank=True)
 
     @classmethod

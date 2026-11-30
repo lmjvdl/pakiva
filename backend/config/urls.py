@@ -16,6 +16,7 @@ from apps.tickets.urls import admin_urlpatterns as tickets_admin_urls
 
 urlpatterns = [
     path("api/", include("apps.common.urls")),
+    path("api/geo/", include("apps.geo.urls")),
     path("api/accounts/", include("apps.accounts.urls")),
     path("api/catalog/", include("apps.catalog.urls")),
     path("api/catalog/", include("apps.brands.urls")),

@@ -6,8 +6,9 @@ import type { Column } from "@/features/admin/components/ui/data-table";
 import { bool, num, str } from "@/features/admin/lib/row";
 import type { FieldDef } from "@/features/admin/lib/fields";
 import { formatDateTime, formatNumber, formatRial } from "@/lib/format";
-import { adminGet, type Row } from "@/features/admin/lib/api";
-import { ResourceForm } from "@/features/admin/components/forms/resource-form";
+import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
+import { Button } from "@/components/ui/button";
+import { LocationSelect } from "@/features/geo/components/location-select";
 import { Card } from "@/features/admin/components/ui/card";
 import { useEffect, useState } from "react";
 
@@ -39,6 +40,20 @@ export function BrandsScreen() {
     { key: "sort_order", label: "ترتیب" }, { key: "is_active", label: "وضعیت", render: active },
   ];
   return <ResourceCrud title="برندها" description="برندها در اسلایدر داشبورد و فیلتر محصولات نمایش داده می‌شوند." endpoint="catalog/brands/" columns={columns} fields={fields} searchable />;
+}
+
+export function OwnersScreen() {
+  const fields: FieldDef[] = [
+    { name: "name", label: "نام مالک", kind: "text", required: true },
+    { name: "mobile", label: "موبایل", kind: "text", ltr: true },
+    { name: "is_active", label: "فعال", kind: "checkbox" },
+    { name: "note", label: "یادداشت", kind: "textarea", span: 2 },
+  ];
+  const columns: Column[] = [
+    { key: "name", label: "مالک" }, { key: "mobile", label: "موبایل", className: "font-mono" },
+    { key: "is_active", label: "وضعیت", render: active },
+  ];
+  return <ResourceCrud title="مالکان" description="هر محصول به یک مالک تعلق دارد و فروش و سود هر مالک در گزارش‌ها نمایش داده می‌شود." endpoint="catalog/owners/" columns={columns} fields={fields} searchable />;
 }
 
 export function BannersScreen() {
@@ -147,25 +162,40 @@ export function PaymentsScreen() {
   return <ResourceCrud title="پرداخت‌ها" endpoint="payments/payments/" columns={columns} fields={[]} readOnly searchable />;
 }
 
-const originFields: FieldDef[] = [
-  { name: "province", label: "استان مبدأ", kind: "text" },
-  { name: "city", label: "شهر مبدأ", kind: "text" },
-  { name: "postal_code", label: "کد پستی مبدأ", kind: "text", ltr: true },
-];
-
 function ShippingOriginCard() {
-  const [origin, setOrigin] = useState<Row | null>(null);
+  const [location, setLocation] = useState<{ province: string; city: string } | null>(null);
+  const [postalCode, setPostalCode] = useState("");
   useEffect(() => {
     let active = true;
-    void adminGet("shipping/origin/").then((r) => active && r.ok && setOrigin(r.data));
+    void adminGet("shipping/origin/").then((r) => {
+      if (!active || !r.ok) return;
+      setLocation({ province: r.data.province ? String(r.data.province) : "", city: r.data.city ? String(r.data.city) : "" });
+      setPostalCode(str(r.data, "postal_code"));
+    });
     return () => {
       active = false;
     };
   }, []);
-  if (!origin) return null;
+  if (!location) return null;
+  const save = () =>
+    adminAction("PUT", "shipping/origin/", {
+      province: location.province ? Number(location.province) : null,
+      city: location.city ? Number(location.city) : null,
+      postal_code: postalCode,
+    });
   return (
     <Card title="مبدأ ارسال مرسوله‌ها" className="mb-4">
-      <ResourceForm fields={originFields} endpoint="shipping/origin/" row={null} defaults={origin} submit={{ method: "PUT", path: "shipping/origin/" }} onSaved={setOrigin} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <LocationSelect province={location.province} city={location.city} onChange={setLocation} />
+        <div>
+          <label htmlFor="origin-postal" className="mb-1 block text-xs text-fg-muted">کد پستی مبدأ</label>
+          <input
+            id="origin-postal" dir="ltr" value={postalCode} onChange={(event) => setPostalCode(event.target.value)}
+            className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none transition-smooth focus:border-primary"
+          />
+        </div>
+        <div className="flex items-end justify-end sm:col-span-2"><Button onClick={() => void save()}>ذخیره</Button></div>
+      </div>
     </Card>
   );
 }

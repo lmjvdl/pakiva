@@ -59,6 +59,8 @@ export const strings = {
   receiverMobile: "موبایل گیرنده",
   province: "استان",
   city: "شهر",
+  selectProvince: "استان را انتخاب کنید",
+  selectCity: "شهر را انتخاب کنید",
   postalCode: "کد پستی",
   addressLine: "نشانی کامل",
   payNow: "پرداخت",

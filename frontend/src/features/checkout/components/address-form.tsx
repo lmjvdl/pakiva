@@ -1,10 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { notify, requestJson } from "@/lib/api/client";
+import { LocationSelect } from "@/features/geo/components/location-select";
 import { strings } from "@/lib/strings";
 import {
   addressFormSchema, addressSchema, type Address, type AddressFormInput, type AddressFormValues,
@@ -14,8 +15,6 @@ const fields: { name: keyof AddressFormInput; label: string; dir?: "ltr"; area?:
   { name: "title", label: strings.addressTitle },
   { name: "receiver_name", label: strings.receiverName },
   { name: "receiver_mobile", label: strings.receiverMobile, dir: "ltr" },
-  { name: "province", label: strings.province },
-  { name: "city", label: strings.city },
   { name: "postal_code", label: strings.postalCode, dir: "ltr" },
   { name: "address_line", label: strings.addressLine, area: true },
 ];
@@ -25,7 +24,7 @@ const inputClass =
 
 /** New-address form (RHF + zod); success/error text comes from the backend. */
 export function AddressForm({ onCreated }: { onCreated: (address: Address) => void }) {
-  const { register, handleSubmit, reset, formState } = useForm<AddressFormInput, unknown, AddressFormValues>({
+  const { register, handleSubmit, reset, control, setValue, formState } = useForm<AddressFormInput, unknown, AddressFormValues>({
     resolver: zodResolver(addressFormSchema),
     defaultValues: Object.fromEntries(fields.map((f) => [f.name, ""])) as AddressFormInput,
   });
@@ -37,8 +36,19 @@ export function AddressForm({ onCreated }: { onCreated: (address: Address) => vo
       onCreated(result.data);
     }
   });
+  const [province, city] = useWatch({ control, name: ["province", "city"] });
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-3 sm:grid-cols-2">
+      <LocationSelect
+        province={province}
+        city={city}
+        onChange={(value) => {
+          setValue("province", value.province, { shouldValidate: formState.isSubmitted });
+          setValue("city", value.city, { shouldValidate: formState.isSubmitted });
+        }}
+        provinceError={formState.errors.province?.message}
+        cityError={formState.errors.city?.message}
+      />
       {fields.map(({ name, label, dir, area }) => (
         <div key={name} className={area ? "sm:col-span-2" : undefined}>
           <label htmlFor={name} className="mb-1 block text-xs text-fg-muted">{label}</label>

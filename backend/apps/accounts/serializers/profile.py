@@ -15,10 +15,19 @@ class ProfileSerializer(serializers.ModelSerializer):
 class AddressSerializer(serializers.ModelSerializer):
     receiver_mobile = serializers.CharField(validators=[validate_iranian_mobile])
     postal_code = serializers.CharField(validators=[validate_postal_code])
+    province_name = serializers.CharField(source="province.name", read_only=True)
+    city_name = serializers.CharField(source="city.name", read_only=True)
 
     class Meta:
         model = Address
         fields = (
-            "id", "title", "receiver_name", "receiver_mobile", "province", "city",
+            "id", "title", "receiver_name", "receiver_mobile", "province", "province_name", "city", "city_name",
             "postal_code", "address_line", "latitude", "longitude", "is_default",
         )
+
+    def validate(self, attrs: dict) -> dict:
+        province = attrs.get("province", getattr(self.instance, "province", None))
+        city = attrs.get("city", getattr(self.instance, "city", None))
+        if province and city and city.province_id != province.pk:
+            raise serializers.ValidationError({"city": "شهر انتخاب‌شده متعلق به این استان نیست."})
+        return attrs

@@ -23,7 +23,7 @@ class CheckoutQuote:
 
 
 def _user_address(user: User, address_id: int) -> Address:
-    address = Address.objects.filter(user=user, pk=address_id).first()
+    address = Address.objects.filter(user=user, pk=address_id).select_related("province", "city").first()
     if address is None:
         raise DomainError(messages.ADDRESS_REQUIRED)
     return address
@@ -61,7 +61,7 @@ def create_order(user: User, address_id: int) -> Order:
     products = priced_products(ids)
     order = Order.objects.create(
         number=_new_number(), user=user, receiver_name=address.receiver_name, receiver_mobile=address.receiver_mobile,
-        province=address.province, city=address.city, postal_code=address.postal_code, address_line=address.address_line,
+        province=address.province.name, city=address.city.name, postal_code=address.postal_code, address_line=address.address_line,
         items_total=cart["items_total"], insurance_total=cart["insurance_total"], shipping_cost=shipping.amount,
         shipping_provider=shipping.provider, total=cart["total"] + shipping.amount,
     )

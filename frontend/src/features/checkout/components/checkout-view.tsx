@@ -66,7 +66,7 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
                 <input type="radio" name="address" checked={selected === address.id} onChange={() => setSelected(address.id)} className="mt-1 accent-primary" />
                 <span>
                   <b>{address.title}</b> — {address.receiver_name}
-                  <span className="block text-fg-muted">{address.province}، {address.city}، {address.address_line}</span>
+                  <span className="block text-fg-muted">{address.province_name}، {address.city_name}، {address.address_line}</span>
                 </span>
               </label>
             </li>

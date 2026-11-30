@@ -6,6 +6,7 @@ from django.conf import settings
 
 from apps.accounts.models import Address
 from apps.common.exceptions import DomainError
+from apps.geo.models import City, Province
 from apps.shipping.models import ShippingOrigin, ShippingProvider, ShippingProviderKind
 
 SHIPPING_UNAVAILABLE = "محاسبه هزینه ارسال در حال حاضر ممکن نیست. لطفاً بعداً تلاش کنید."
@@ -31,11 +32,20 @@ def _fixed(provider: ShippingProvider, items_total: int, weight_grams: int) -> i
     return provider.base_cost + math.ceil(weight_grams / 1000) * provider.per_kg_cost
 
 
+def _location(province: Province | None, city: City | None, postal_code: str) -> dict:
+    """Place description with names plus the official division codes carriers map their own ids from."""
+    return {
+        "province": province.name if province else "", "province_code": province.code if province else None,
+        "city": city.name if city else "", "city_code": city.code if city else None,
+        "postal_code": postal_code,
+    }
+
+
 def _external(provider: ShippingProvider, address: Address, items_total: int, weight_grams: int) -> int:
     origin = ShippingOrigin.load()
     payload = {
-        "origin": {"province": origin.province, "city": origin.city, "postal_code": origin.postal_code},
-        "destination": {"province": address.province, "city": address.city, "postal_code": address.postal_code},
+        "origin": _location(origin.province, origin.city, origin.postal_code),
+        "destination": _location(address.province, address.city, address.postal_code),
         "weight_grams": weight_grams,
         "declared_value": items_total,
     }

@@ -22,3 +22,9 @@ class ShippingOriginSerializer(serializers.ModelSerializer):
     class Meta:
         model = ShippingOrigin
         fields = ("province", "city", "postal_code")
+
+    def validate(self, attrs: dict) -> dict:
+        province, city = attrs.get("province"), attrs.get("city")
+        if city and (not province or city.province_id != province.pk):
+            raise serializers.ValidationError({"city": "شهر انتخاب‌شده متعلق به این استان نیست."})
+        return attrs

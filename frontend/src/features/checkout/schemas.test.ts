@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { addressFormSchema } from "./schemas";
 
 const valid = {
-  title: "خانه", receiver_name: "علی رضایی", receiver_mobile: "۰۹۱۲۳۴۵۶۷۸۹", province: "تهران",
-  city: "تهران", postal_code: "۱۲۳۴۵۶۷۸۹۰", address_line: "خیابان ولیعصر، پلاک ۱",
+  title: "خانه", receiver_name: "علی رضایی", receiver_mobile: "۰۹۱۲۳۴۵۶۷۸۹", province: "8",
+  city: "120", postal_code: "۱۲۳۴۵۶۷۸۹۰", address_line: "خیابان ولیعصر، پلاک ۱",
 };
 
 describe("addressFormSchema", () => {

@@ -4,14 +4,16 @@ import httpx
 
 from apps.accounts.models import Address, User
 from apps.common.exceptions import DomainError
+from apps.geo.tests.helpers import tehran_city
 from apps.shipping.models import ShippingProvider, ShippingProviderKind
 from apps.shipping.services.quote import quote_shipping
 
 
 @pytest.fixture
 def address(db) -> Address:
+    city = tehran_city()
     user = User.objects.create(username="u", mobile="09120000001")
-    return Address.objects.create(user=user, title="t", receiver_name="r", receiver_mobile="09120000001", province="p", city="c", postal_code="1234567890", address_line="a")
+    return Address.objects.create(user=user, title="t", receiver_name="r", receiver_mobile="09120000001", province=city.province, city=city, postal_code="1234567890", address_line="a")
 
 
 @pytest.mark.django_db
