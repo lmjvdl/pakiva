@@ -1,3 +1,6 @@
+/** All dates are shown in Iran time so server and browser renders agree. */
+const TEHRAN = "Asia/Tehran";
+
 const numberFormat = new Intl.NumberFormat("fa-IR");
 
 /** Format a number with Persian digits and grouping. */
@@ -6,13 +9,13 @@ export const formatNumber = (value: number): string => numberFormat.format(value
 /** Format an integer Rial amount for display. */
 export const formatRial = (value: number): string => `${formatNumber(value)} ریال`;
 
-const dateFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" });
+const dateFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TEHRAN });
 
 /** Format an ISO timestamp as a Jalali date and time. */
 export const formatDateTime = (iso: string): string => dateFormat.format(new Date(iso));
 
-const dayFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric" });
-const timeFormat = new Intl.DateTimeFormat("fa-IR", { hour: "2-digit", minute: "2-digit" });
+const dayFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric", timeZone: TEHRAN });
+const timeFormat = new Intl.DateTimeFormat("fa-IR", { hour: "2-digit", minute: "2-digit", timeZone: TEHRAN });
 
 /** Jalali calendar day, e.g. «۱۵ آبان ۱۴۰۵». */
 export const formatDay = (iso: string): string => dayFormat.format(new Date(iso));

@@ -8,7 +8,7 @@ import { FooterColumn } from "@/features/layout/footer/footer-column";
 import { buildFooterColumns } from "@/features/layout/footer/footer-data";
 import { FooterTrust } from "@/features/layout/footer/footer-trust";
 
-const yearFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric" });
+const yearFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", timeZone: "Asia/Tehran" });
 
 interface FooterProps {
   categories: CategoryNode[];
