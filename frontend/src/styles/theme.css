@@ -8,8 +8,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --brand-hue: 185;
-  --accent-hue: 70;
+  --brand-hue: 50;
+  --accent-hue: 250;
   --neutral-hue: 200;
 
   /* Semantic tokens (light) */
