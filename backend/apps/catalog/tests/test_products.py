@@ -72,9 +72,9 @@ def test_price_range_uses_final_price(client) -> None:
 
 @pytest.mark.django_db
 def test_search_normalizes_persian_letters(client) -> None:
-    ProductFactory(title="لیوان کاغذی")
-    ProductFactory(title="بشقاب")
-    assert len(results(client.get(URL, {"search": "ليوان"}))) == 1
+    ProductFactory(title="یخچال ساید")
+    ProductFactory(title="فریزر")
+    assert len(results(client.get(URL, {"search": "يخچال"}))) == 1
 
 
 @pytest.mark.django_db

@@ -7,8 +7,8 @@ const el = (tag: string, children: ArticleNode[] = [], props: Record<string, str
 const text = (value: string): ArticleNode => ({ type: "text", value });
 
 const tree: ArticleNode[] = [
-  el("h2", [text("معرفی لیوان")]),
-  el("h2", [text("معرفی لیوان")]),
+  el("h2", [text("معرفی یخچال")]),
+  el("h2", [text("معرفی یخچال")]),
   el("h3", [text("جنس")], { id: "material" }),
   el("ProductCard", [], { slug: "demo-1" }),
   el("ProductCard", [], { slug: "demo-1" }),
@@ -17,10 +17,10 @@ const tree: ArticleNode[] = [
 
 describe("article tree helpers", () => {
   it("slugifies Persian headings", () => {
-    expect(slugifyHeading("معرفی  لیوان؟!")).toBe("معرفی-لیوان");
+    expect(slugifyHeading("معرفی  یخچال؟!")).toBe("معرفی-یخچال");
   });
   it("collects headings with unique ids and honours explicit ids", () => {
-    expect(collectHeadings(tree).map((h) => h.id)).toEqual(["معرفی-لیوان", "معرفی-لیوان-2", "material"]);
+    expect(collectHeadings(tree).map((h) => h.id)).toEqual(["معرفی-یخچال", "معرفی-یخچال-2", "material"]);
   });
   it("collects unique product slugs and faqs", () => {
     expect(collectProductSlugs(tree)).toEqual(["demo-1"]);

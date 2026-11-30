@@ -5,8 +5,8 @@ import type { ProductListItem } from "@/features/catalog/schemas";
 import { ProductCard } from "./product-card";
 
 const product: ProductListItem = {
-  id: 1, title: "لیوان کاغذی", slug: "glass", brand: { id: 1, name: "آریا", slug: "arya", icon: null },
-  category: { id: 1, name: "لیوان", slug: "cups" }, cover: null, price: 100000, final_price: 90000,
+  id: 1, title: "یخچال ساید", slug: "glass", brand: { id: 1, name: "آریا", slug: "arya", icon: null },
+  category: { id: 1, name: "یخچال", slug: "cups" }, cover: null, price: 100000, final_price: 90000,
   discount_percent: 10, has_discount: true, in_stock: false, sold_count: 3,
 };
 

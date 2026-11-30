@@ -22,12 +22,13 @@ export function FooterBrand() {
   return (
     <div className="flex flex-col gap-4">
       <Link href="/" className="flex items-center gap-2.5" aria-label={name}>
-        <Image src="/brand/logo.svg" alt="" width={44} height={44} />
+        <Image src="/brand/logo.png" alt="" width={48} height={48} className="dark:hidden" />
+        <Image src="/brand/logo-on-dark.png" alt="" width={48} height={48} className="hidden dark:block" />
         <span className="text-xl font-black text-primary">{name}</span>
       </Link>
       <p className="max-w-md text-sm leading-7 text-fg-muted">
-        {name}، فروشگاه اینترنتی لوازم یکبار مصرف و پلاستیکی؛ خرید آنلاین لیوان، بشقاب، ظروف غذا، قاشق و چنگال،
-        سفره و لوازم بسته‌بندی از برندهای مختلف، با نمایش شفاف قیمت و تخفیف و ارسال به سراسر کشور.
+        {name}، فروشگاه اینترنتی لوازم خانگی و تجهیزات دیجیتال؛ خرید آنلاین یخچال، ماشین لباسشویی، اجاق گاز،
+        تلویزیون، موبایل و لپ‌تاپ از برندهای معتبر، با نمایش شفاف قیمت و تخفیف و ارسال به سراسر کشور.
       </p>
       <address className="flex flex-col gap-2.5 text-sm not-italic">
         {phone && (

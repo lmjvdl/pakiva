@@ -15,7 +15,7 @@ def admin(db) -> APIClient:
     return client
 
 
-def make_order(user: User, *, paid_at, status=OrderStatus.PAID, qty=3, unit=80_000, original=100_000, cost=50_000, number=None, province="تهران", sku="S1", title="لیوان", brand="آریا") -> Order:
+def make_order(user: User, *, paid_at, status=OrderStatus.PAID, qty=3, unit=80_000, original=100_000, cost=50_000, number=None, province="تهران", sku="S1", title="یخچال", brand="آریا") -> Order:
     order = Order.objects.create(
         number=number or f"PK{Order.objects.count() + 1:09d}", user=user, status=status, receiver_name="ع", receiver_mobile="09120000000",
         province=province, city="c", postal_code="1234567890", address_line="a", items_total=unit * qty, insurance_total=5_000,

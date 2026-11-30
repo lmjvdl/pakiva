@@ -15,8 +15,8 @@ import { publicEnv } from "@/lib/env/public";
 import { pageAlternates, siteJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: { absolute: `${publicEnv.NEXT_PUBLIC_SITE_NAME} | خرید آنلاین لوازم یکبار مصرف و پلاستیکی` },
-  description: `${publicEnv.NEXT_PUBLIC_SITE_NAME}؛ فروشگاه اینترنتی لیوان، بشقاب، ظروف و لوازم یکبار مصرف با بهترین قیمت و ارسال سریع.`,
+  title: { absolute: `${publicEnv.NEXT_PUBLIC_SITE_NAME} | خرید آنلاین لوازم خانگی و تجهیزات دیجیتال` },
+  description: `${publicEnv.NEXT_PUBLIC_SITE_NAME}؛ فروشگاه اینترنتی لوازم خانگی، لوازم آشپزخانه و تجهیزات دیجیتال با بهترین قیمت و ارسال سریع.`,
   alternates: pageAlternates("/"),
 };
 
@@ -34,7 +34,7 @@ export default async function HomePage() {
       {siteJsonLd().map((data, index) => (
         <JsonLd key={index} data={data} />
       ))}
-      <h1 className="sr-only">{publicEnv.NEXT_PUBLIC_SITE_NAME} | فروشگاه لوازم یکبار مصرف</h1>
+      <h1 className="sr-only">{publicEnv.NEXT_PUBLIC_SITE_NAME} | فروشگاه لوازم خانگی و تجهیزات دیجیتال</h1>
       <HeroSlider slides={banners.length > 0 ? banners : defaultHeroSlides} />
       <CategoriesSection categories={categories} />
       <AmazingSection products={amazing} />

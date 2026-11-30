@@ -17,7 +17,7 @@ def admin(db) -> APIClient:
 
 
 def create(admin, **extra):
-    payload = {"title": "راهنمای خرید لیوان", "slug": "cup-guide", "source": GOOD, **extra}
+    payload = {"title": "راهنمای خرید یخچال", "slug": "cup-guide", "source": GOOD, **extra}
     return admin.post("/api/admin/content/articles/", payload, format="json")
 
 
@@ -112,9 +112,9 @@ def test_tag_filter_on_postgres(admin) -> None:
 
     if connection.vendor != "postgresql":
         pytest.skip("JSON containment filter needs PostgreSQL")
-    first = create(admin, tags=["لیوان", "راهنما"]).json()["data"]["id"]
-    second = create(admin, slug="other", tags=["بشقاب"]).json()["data"]["id"]
+    first = create(admin, tags=["یخچال", "راهنما"]).json()["data"]["id"]
+    second = create(admin, slug="other", tags=["فریزر"]).json()["data"]["id"]
     for pk in (first, second):
         admin.post(f"/api/admin/content/articles/{pk}/publish/")
-    found = APIClient().get("/api/content/articles/", {"tag": "لیوان"}).json()["data"]["results"]
+    found = APIClient().get("/api/content/articles/", {"tag": "یخچال"}).json()["data"]["results"]
     assert [a["slug"] for a in found] == ["cup-guide"]

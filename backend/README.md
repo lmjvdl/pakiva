@@ -1,4 +1,4 @@
-# Backend (Pakiva)
+# Backend (HomePlus)
 
 Django API. See `docs/backend.md` (written at the end of the project).
 

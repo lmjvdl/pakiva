@@ -8,7 +8,7 @@ export interface HeroSlide {
 
 /** Fallback slides shown while no banner is configured in the admin panel. */
 export const defaultHeroSlides: HeroSlide[] = [
-  { title: "همه‌چیز برای مهمانی بعدی شما", subtitle: "لیوان، بشقاب و ظروف یکبار مصرف با کیفیت", href: "/categories", tone: "primary" },
+  { title: "همه‌چیز برای خانه‌ی شما", subtitle: "لوازم خانگی و تجهیزات دیجیتال با گارانتی معتبر", href: "/categories", tone: "primary" },
   { title: "پیشنهادهای شگفت‌انگیز", subtitle: "تخفیف‌های ویژه روی پرفروش‌ترین کالاها", href: "/amazing", tone: "accent" },
-  { title: "خرید عمده با قیمت مناسب", subtitle: "مناسب رستوران‌ها، کافه‌ها و مجالس", href: "/products", tone: "primary" },
+  { title: "خرید مطمئن با قیمت مناسب", subtitle: "مناسب خانه، آشپزخانه و محل کار", href: "/products", tone: "primary" },
 ];

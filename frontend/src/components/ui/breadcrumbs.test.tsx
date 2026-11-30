@@ -5,11 +5,11 @@ import { Breadcrumbs } from "./breadcrumbs";
 
 describe("Breadcrumbs", () => {
   it("starts at Home, links ancestors and marks the current page", () => {
-    render(<Breadcrumbs items={[{ name: "دسته‌بندی‌ها", href: "/categories" }, { name: "لیوان", href: "/category/cups" }]} />);
+    render(<Breadcrumbs items={[{ name: "دسته‌بندی‌ها", href: "/categories" }, { name: "یخچال", href: "/category/cups" }]} />);
     expect(screen.getByRole("link", { name: "خانه" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "دسته‌بندی‌ها" })).toHaveAttribute("href", "/categories");
-    expect(screen.queryByRole("link", { name: "لیوان" })).toBeNull();
-    expect(screen.getByText("لیوان")).toHaveAttribute("aria-current", "page");
+    expect(screen.queryByRole("link", { name: "یخچال" })).toBeNull();
+    expect(screen.getByText("یخچال")).toHaveAttribute("aria-current", "page");
   });
   it("emits BreadcrumbList JSON-LD with absolute URLs when asked", () => {
     const { container } = render(<Breadcrumbs structuredData items={[{ name: "محصولات", href: "/products" }]} />);

@@ -66,7 +66,7 @@ export function AdminShell({ children, username }: { children: ReactNode; userna
     <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
       <aside className="hidden border-e border-border bg-surface-raised lg:block">
         <div className="sticky top-0 flex max-h-dvh flex-col gap-4 overflow-y-auto p-4">
-          <Link href="/admin" className="flex items-center gap-2 px-2 py-1"><Image src="/brand/logo.svg" alt="" width={32} height={32} /><span className="font-black text-primary">پنل مدیریت</span></Link>
+          <Link href="/admin" className="flex items-center gap-2 px-2 py-1"><Image src="/brand/logo.png" alt="" width={32} height={32} className="dark:hidden" /><Image src="/brand/logo-on-dark.png" alt="" width={32} height={32} className="hidden dark:block" /><span className="font-black text-primary">پنل مدیریت</span></Link>
           <Sidebar onNavigate={() => undefined} />
         </div>
       </aside>

@@ -16,8 +16,8 @@ interface PageProps {
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const { page } = pickListingParams(await searchParams);
   return listingMetadata(
-    "مقالات و راهنمای خرید لوازم یکبار مصرف",
-    "مقالات آموزشی، راهنمای خرید و نکات کاربردی درباره لیوان، ظروف و لوازم یکبار مصرف.",
+    "مقالات و راهنمای خرید لوازم خانگی و دیجیتال",
+    "مقالات آموزشی، راهنمای خرید و نکات کاربردی درباره لوازم خانگی، آشپزخانه و تجهیزات دیجیتال.",
     "/articles",
     false,
     page ? { index: false, follow: true } : undefined,

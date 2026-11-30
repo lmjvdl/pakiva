@@ -14,7 +14,7 @@ def test_function_wrapper_fragment_and_whitespace() -> None:
         <>
           <h2 id="intro">معرفی</h2>
           <p>
-            لیوان <strong>کاغذی</strong>
+            یخچال <strong>ساید</strong>
             مناسب مهمانی است.
           </p>
         </>
@@ -23,7 +23,7 @@ def test_function_wrapper_fragment_and_whitespace() -> None:
     """)
     assert [n["tag"] for n in tree] == ["h2", "p"]
     assert tree[0]["props"] == {"id": "intro"}
-    assert extract_text(tree[1:]) == "لیوان کاغذی مناسب مهمانی است."
+    assert extract_text(tree[1:]) == "یخچال ساید مناسب مهمانی است."
 
 
 def test_bare_jsx_and_arrow_wrapper() -> None:
@@ -41,7 +41,7 @@ def test_components_and_attrs() -> None:
       <Callout type="info"><p>نکته</p></Callout>
       <ProductCard slug="demo-1" />
       <FaqItem question="چند روز؟"><p>سه روز</p></FaqItem>
-      <img src="https://cdn.example.com/a.jpg" alt="لیوان" width="300" />
+      <img src="https://cdn.example.com/a.jpg" alt="یخچال" width="300" />
       <a href="/category/cups" rel="nofollow">لینک</a>
     </div>""")
     tags = [n["tag"] for n in tree[0]["children"]]

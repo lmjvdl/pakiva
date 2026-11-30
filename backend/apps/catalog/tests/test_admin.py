@@ -21,7 +21,7 @@ def test_admin_requires_permission(client) -> None:
 def test_create_product_with_attributes_and_cost(admin_client) -> None:
     color = AttributeFactory(kind=AttributeKind.BOOLEAN)
     payload = {
-        "title": "لیوان", "slug": "glass", "sku": "G1", "brand": BrandFactory().pk, "category": CategoryFactory().pk,
+        "title": "یخچال", "slug": "glass", "sku": "G1", "brand": BrandFactory().pk, "category": CategoryFactory().pk,
         "price": 200_000, "cost_price": 120_000, "discount_percent": 10, "insurance_cost": 5000, "stock": 3,
         "attributes": [{"attribute": color.pk, "value_bool": True}],
     }

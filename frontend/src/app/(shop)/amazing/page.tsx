@@ -15,7 +15,7 @@ interface PageProps {
 
 export const metadata: Metadata = listingMetadata(
   "پیشنهادهای شگفت‌انگیز",
-  "تخفیف‌دارترین لوازم یکبار مصرف و پلاستیکی با قیمت ویژه.",
+  "تخفیف‌دارترین لوازم خانگی و تجهیزات دیجیتال با قیمت ویژه.",
   "/amazing",
   false,
 );

@@ -11,14 +11,14 @@ from apps.catalog.models import AttributeDefinition, AttributeKind, AttributeOpt
 from apps.catalog.services.category import refresh_category_path
 
 TREE = {
-    "لیوان و فنجان": {"لیوان کاغذی": ["لیوان تک‌جداره", "لیوان دو‌جداره"], "لیوان پلاستیکی": []},
-    "ظروف غذا": {"بشقاب": ["بشقاب یکبار مصرف", "بشقاب فوم"], "جعبه غذا": []},
-    "قاشق و چنگال": {"قاشق": [], "چنگال": [], "کارد": []},
-    "سفره و دستمال": {"سفره یکبار مصرف": [], "دستمال کاغذی": []},
-    "بسته‌بندی": {"کیسه فریزر": [], "نایلون و سلفون": []},
-    "لوازم مهمانی": {},
+    "یخچال و فریزر": {"یخچال": ["یخچال ساید بای ساید", "یخچال فریزر بالا"], "فریزر": []},
+    "لباسشویی و ظرفشویی": {"ماشین لباسشویی": [], "ماشین ظرفشویی": []},
+    "لوازم آشپزخانه": {"اجاق گاز": [], "مایکروویو": [], "هود": []},
+    "تلویزیون و صوتی تصویری": {"تلویزیون": [], "ساندبار": []},
+    "موبایل و تبلت": {"گوشی موبایل": [], "تبلت": []},
+    "لپ‌تاپ و کامپیوتر": {},
 }
-BRANDS = ["پاک‌پلاست", "آریا کاپ", "نوین ظرف", "سپید", "گلبرگ", "ماهان پک"]
+BRANDS = ["اسنوا", "ایکس‌ویژن", "سامسونگ", "ال‌جی", "بوش", "شیائومی"]
 
 
 def make_category(name: str, parent: Category | None) -> Category:
@@ -43,9 +43,9 @@ class Command(BaseCommand):
                 child = make_category(child_name, root)
                 leaves.append(child) if not grandchildren else None
                 leaves.extend(make_category(g, child) for g in grandchildren)
-        volume, _ = AttributeDefinition.objects.get_or_create(slug="volume", defaults={"name": "حجم", "kind": AttributeKind.NUMBER, "unit": "میلی‌لیتر"})
+        volume, _ = AttributeDefinition.objects.get_or_create(slug="volume", defaults={"name": "ظرفیت", "kind": AttributeKind.NUMBER, "unit": "لیتر"})
         color, _ = AttributeDefinition.objects.get_or_create(slug="color", defaults={"name": "رنگ", "kind": AttributeKind.CHOICE})
-        options = [AttributeOption.objects.get_or_create(attribute=color, value=v)[0] for v in ["سفید", "قرمز", "آبی", "مشکی"]]
+        options = [AttributeOption.objects.get_or_create(attribute=color, value=v)[0] for v in ["سفید", "نقره‌ای", "مشکی", "طوسی"]]
         now = timezone.now()
         for i in range(1, 61):
             leaf = random.choice(leaves)
@@ -63,7 +63,7 @@ class Command(BaseCommand):
                 },
             )
             if created:
-                ProductAttributeValue.objects.create(product=product, attribute=volume, value_number=random.choice([150, 200, 250, 300, 500]))
+                ProductAttributeValue.objects.create(product=product, attribute=volume, value_number=random.choice([7, 10, 14, 18, 24]))
                 ProductAttributeValue.objects.create(product=product, attribute=color, option=random.choice(options))
         self.seed_orders(now)
         self.stdout.write(self.style.SUCCESS("demo data ready"))

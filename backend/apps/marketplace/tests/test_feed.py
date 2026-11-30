@@ -30,7 +30,7 @@ def test_inactive_marketplace_is_hidden(mp) -> None:
 def test_json_item_shape_prices_and_no_cost(mp) -> None:
     product = ProductFactory(price=100_000, discount_percent=20, cost_price=55_555, stock=4, short_description="کوتاه")
     ProductImage.objects.create(product=product, image="products/a.jpg")
-    attribute = AttributeFactory(name="حجم", kind=AttributeKind.NUMBER)
+    attribute = AttributeFactory(name="ظرفیت", kind=AttributeKind.NUMBER)
     ProductAttributeValue.objects.create(product=product, attribute=attribute, value_number=250)
     response = feed(APIClient(), mp)
     body = response.content.decode()
@@ -39,7 +39,7 @@ def test_json_item_shape_prices_and_no_cost(mp) -> None:
     assert data["count"] == 1 and data["page"] == 1 and data["max_pages"] == 1
     assert item["current_price"] == 8_000 and item["old_price"] == 10_000 and item["currency"] == "IRT"
     assert item["availability"] == "instock" and item["page_unique"] == str(product.pk)
-    assert item["spec"] == {"حجم": 250.0} and item["image_link"].endswith("/media/products/a.jpg")
+    assert item["spec"] == {"ظرفیت": 250.0} and item["image_link"].endswith("/media/products/a.jpg")
     assert "utm_source=torob" in item["page_url"] and f"/product/{product.slug}" in item["page_url"]
     assert "cost_price" not in body and "55555" not in body
 
@@ -101,13 +101,13 @@ def test_pagination_and_limits(mp, settings) -> None:
 
 @pytest.mark.django_db
 def test_xml_feed_is_valid_google_merchant(mp) -> None:
-    ProductFactory(title="لیوان & فنجان", price=100_000, discount_percent=10)
+    ProductFactory(title="یخچال & فنجان", price=100_000, discount_percent=10)
     response = feed(APIClient(), mp, format="xml")
     assert response["Content-Type"].startswith("application/xml")
     root = ET.fromstring(response.content)
     ns = {"g": "http://base.google.com/ns/1.0"}
     item = root.find("channel/item")
-    assert item is not None and item.findtext("title") == "لیوان & فنجان"
+    assert item is not None and item.findtext("title") == "یخچال & فنجان"
     assert item.findtext("g:availability", namespaces=ns) == "in stock"
     assert item.findtext("g:price", namespaces=ns) == "10000 IRT" and item.findtext("g:sale_price", namespaces=ns) == "9000 IRT"
 
