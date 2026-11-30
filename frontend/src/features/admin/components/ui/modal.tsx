@@ -2,6 +2,7 @@
 
 import { X } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/cn";
 
@@ -13,7 +14,10 @@ interface ModalProps {
   wide?: boolean;
 }
 
-/** Centered dialog with backdrop; Esc and backdrop click close it. */
+/**
+ * Centered dialog with backdrop; Esc and backdrop click close it.
+ * Rendered in a portal: an animated ancestor (transform) would otherwise become the containing block of `fixed`.
+ */
 export function Modal({ open, onClose, title, children, wide }: ModalProps) {
   useEffect(() => {
     if (!open) return;
@@ -26,7 +30,7 @@ export function Modal({ open, onClose, title, children, wide }: ModalProps) {
     };
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
       <div onClick={onClose} className="absolute inset-0 animate-fade-up bg-scrim backdrop-blur-sm" />
       <section role="dialog" aria-modal="true" aria-label={title} className={cn("animate-fade-up relative flex max-h-[92dvh] w-full flex-col rounded-t-3xl border border-border bg-surface-raised shadow-card sm:rounded-3xl", wide ? "sm:max-w-3xl" : "sm:max-w-lg")}>
@@ -36,6 +40,7 @@ export function Modal({ open, onClose, title, children, wide }: ModalProps) {
         </header>
         <div className="overflow-y-auto p-5">{children}</div>
       </section>
-    </div>
+    </div>,
+    document.body,
   );
 }

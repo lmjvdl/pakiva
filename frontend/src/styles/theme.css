@@ -138,5 +138,5 @@
 }
 
 @theme inline {
-  --animate-fade-up: fade-up 350ms var(--ease-smooth) both;
+  --animate-fade-up: fade-up 350ms var(--ease-smooth) backwards;
 }
