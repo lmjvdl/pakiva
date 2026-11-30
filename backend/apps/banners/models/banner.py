@@ -1,6 +1,7 @@
 from django.db import models
 from django.utils import timezone
 
+from apps.common.fields import WebPImageField
 from apps.common.models import TimeStampedModel
 
 
@@ -14,7 +15,7 @@ class Banner(TimeStampedModel):
 
     title = models.CharField(max_length=100)
     subtitle = models.CharField(max_length=200, blank=True)
-    image = models.ImageField(upload_to="banners/", blank=True)
+    image = WebPImageField(upload_to="banners/", blank=True)
     href = models.CharField(max_length=300, default="/")
     tone = models.CharField(max_length=10, choices=BannerTone.choices, default=BannerTone.PRIMARY)
     sort_order = models.PositiveIntegerField(default=0)

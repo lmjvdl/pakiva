@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 
+from apps.common.fields import WebPImageField
 from apps.common.models import SeoModel, TimeStampedModel
 
 
@@ -15,7 +16,7 @@ class Article(SeoModel, TimeStampedModel):
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True, allow_unicode=True)
     excerpt = models.CharField(max_length=300, blank=True)
-    cover = models.ImageField(upload_to="articles/", blank=True)
+    cover = WebPImageField(upload_to="articles/", blank=True)
     cover_alt = models.CharField(max_length=200, blank=True)
     source = models.TextField()
     content = models.JSONField(default=list)

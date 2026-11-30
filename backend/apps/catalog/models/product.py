@@ -1,6 +1,7 @@
 from django.db import models
 from django.db.models import Q
 
+from apps.common.fields import WebPImageField
 from apps.common.models import SeoModel, TimeStampedModel
 
 
@@ -49,7 +50,7 @@ class ProductImage(models.Model):
     """Gallery image; the first by sort_order is the cover."""
 
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images")
-    image = models.ImageField(upload_to="products/")
+    image = WebPImageField(upload_to="products/")
     alt = models.CharField(max_length=200, blank=True)
     sort_order = models.PositiveIntegerField(default=0)
 

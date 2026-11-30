@@ -1,5 +1,6 @@
 from django.db import models
 
+from apps.common.fields import WebPImageField
 from apps.common.models import SeoModel, TimeStampedModel
 
 
@@ -9,7 +10,7 @@ class Brand(SeoModel, TimeStampedModel):
     name = models.CharField(max_length=100, unique=True)
     english_name = models.CharField(max_length=100, blank=True)
     slug = models.SlugField(max_length=120, unique=True, allow_unicode=True)
-    icon = models.ImageField(upload_to="brands/", blank=True)
+    icon = WebPImageField(upload_to="brands/", blank=True)
     description = models.TextField(blank=True)
     is_active = models.BooleanField(default=True, db_index=True)
     sort_order = models.PositiveIntegerField(default=0)

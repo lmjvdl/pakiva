@@ -1,5 +1,6 @@
 from django.db import models
 
+from apps.common.fields import WebPImageField
 from apps.common.models import SeoModel, TimeStampedModel
 
 
@@ -9,8 +10,8 @@ class Category(SeoModel, TimeStampedModel):
     name = models.CharField(max_length=100)
     slug = models.SlugField(max_length=120, unique=True, allow_unicode=True)
     parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.CASCADE, related_name="children")
-    icon = models.ImageField(upload_to="categories/icons/", blank=True)
-    image = models.ImageField(upload_to="categories/images/", blank=True)
+    icon = WebPImageField(upload_to="categories/icons/", blank=True)
+    image = WebPImageField(upload_to="categories/images/", blank=True)
     description = models.TextField(blank=True)
     path = models.CharField(max_length=500, db_index=True, editable=False, default="")
     depth = models.PositiveSmallIntegerField(default=0, editable=False)
