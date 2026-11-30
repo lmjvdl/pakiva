@@ -9,14 +9,14 @@ import { BestSellersSection } from "@/features/home/components/best-sellers-sect
 import { BrandsSection } from "@/features/home/components/brands-section";
 import { CategoriesSection } from "@/features/home/components/categories-section";
 import { SupportSection } from "@/features/home/components/support-section";
-import { HeroSlider } from "@/features/home/components/hero-slider";
+import { HeroSection } from "@/features/home/components/hero-section";
 import { defaultHeroSlides } from "@/features/home/hero-slides";
 import { publicEnv } from "@/lib/env/public";
 import { pageAlternates, siteJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: { absolute: `${publicEnv.NEXT_PUBLIC_SITE_NAME} | خرید آنلاین لوازم خانگی و تجهیزات دیجیتال` },
-  description: `${publicEnv.NEXT_PUBLIC_SITE_NAME}؛ فروشگاه اینترنتی لوازم خانگی، لوازم آشپزخانه و تجهیزات دیجیتال با بهترین قیمت و ارسال سریع.`,
+  title: { absolute: `${publicEnv.NEXT_PUBLIC_SITE_NAME} | خرید آنلاین لوازم خانگی و لوازم جانبی دیجیتال` },
+  description: `${publicEnv.NEXT_PUBLIC_SITE_NAME}؛ فروشگاه اینترنتی لوازم خانگی، لوازم آشپزخانه و لوازم جانبی دیجیتال با بهترین قیمت و ارسال سریع.`,
   alternates: pageAlternates("/"),
 };
 
@@ -34,8 +34,8 @@ export default async function HomePage() {
       {siteJsonLd().map((data, index) => (
         <JsonLd key={index} data={data} />
       ))}
-      <h1 className="sr-only">{publicEnv.NEXT_PUBLIC_SITE_NAME} | فروشگاه لوازم خانگی و تجهیزات دیجیتال</h1>
-      <HeroSlider slides={banners.length > 0 ? banners : defaultHeroSlides} />
+      <h1 className="sr-only">{publicEnv.NEXT_PUBLIC_SITE_NAME} | فروشگاه لوازم خانگی و لوازم جانبی دیجیتال</h1>
+      <HeroSection slides={banners.length > 0 ? banners : defaultHeroSlides} />
       <CategoriesSection categories={categories} />
       <AmazingSection products={amazing} />
       <BrandsSection brands={brands} />
