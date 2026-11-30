@@ -10,7 +10,7 @@
 :root {
   --brand-hue: 50;
   --accent-hue: 250;
-  --neutral-hue: 200;
+  --neutral-hue: 70;
 
   /* Semantic tokens (light) */
   --surface: oklch(0.985 0.004 var(--neutral-hue));
@@ -33,31 +33,32 @@
 }
 
 /*
- * Dark theme: a soft, blue-tinted "twilight slate" instead of near-black.
- * - Surfaces sit at L≈0.27–0.33 and get LIGHTER with elevation (depth without heavy shadows).
- * - Text is off-white (not pure white) to avoid glare; muted text keeps ≥ 4.5:1.
- * - Brand teal is lifted and slightly more chromatic; status colors are re-tuned for dark backgrounds.
+ * Dark theme: warm charcoal that echoes the orange brand mark.
+ * - Surfaces sit at L≈0.23-0.31 with a faint warm tint and get LIGHTER with elevation.
+ * - Text is warm off-white; muted text keeps >= 4.5:1.
+ * - Primary is a vivid, lifted orange; the accent is a cool blue for contrast.
  */
 .dark {
-  --dark-hue: 235;
-  --surface: oklch(0.275 0.028 var(--dark-hue));
-  --surface-raised: oklch(0.325 0.03 var(--dark-hue));
-  --surface-sunken: oklch(0.235 0.026 var(--dark-hue));
-  --border: oklch(0.43 0.03 var(--dark-hue));
-  --fg: oklch(0.94 0.012 var(--dark-hue));
-  --fg-muted: oklch(0.77 0.025 var(--dark-hue));
-  --primary: oklch(0.78 0.125 var(--brand-hue));
-  --primary-fg: oklch(0.22 0.04 var(--brand-hue));
-  --accent: oklch(0.82 0.145 var(--accent-hue));
-  --accent-fg: oklch(0.26 0.05 var(--accent-hue));
-  --danger: oklch(0.73 0.17 22);
+  --dark-hue: 60;
+  --surface: oklch(0.26 0.014 var(--dark-hue));
+  --surface-raised: oklch(0.31 0.016 var(--dark-hue));
+  --surface-sunken: oklch(0.225 0.012 var(--dark-hue));
+  --border: oklch(0.4 0.02 var(--dark-hue));
+  --fg: oklch(0.95 0.01 var(--dark-hue));
+  --fg-muted: oklch(0.76 0.02 var(--dark-hue));
+  --primary: oklch(0.75 0.17 var(--brand-hue));
+  --primary-fg: oklch(0.2 0.04 var(--brand-hue));
+  --accent: oklch(0.78 0.12 var(--accent-hue));
+  --accent-fg: oklch(0.22 0.05 var(--accent-hue));
+  --danger: oklch(0.72 0.17 22);
   --success: oklch(0.77 0.15 152);
   --warning: oklch(0.83 0.14 82);
-  --glass: oklch(0.34 0.03 var(--dark-hue) / 0.62);
-  --scrim: oklch(0.14 0.025 var(--dark-hue) / 0.62);
+  --glass: oklch(0.31 0.016 var(--dark-hue) / 0.7);
+  --scrim: oklch(0.1 0.01 var(--dark-hue) / 0.65);
   --on-scrim: oklch(0.98 0.005 var(--dark-hue));
-  --shadow-color: oklch(0.12 0.03 var(--dark-hue) / 0.45);
+  --shadow-color: oklch(0.05 0.01 var(--dark-hue) / 0.55);
 }
+
 
 @theme inline {
   --color-surface: var(--surface);
