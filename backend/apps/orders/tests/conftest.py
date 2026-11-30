@@ -4,6 +4,7 @@ from rest_framework.test import APIClient
 
 from apps.accounts.models import Address, User
 from apps.catalog.tests.factories import ProductFactory
+from apps.geo.tests.helpers import tehran_city
 from apps.payments.models import GatewayKind, PaymentGateway
 from apps.shipping.models import ShippingProvider, ShippingProviderKind
 from apps.sms.models import SmsTemplate
@@ -28,9 +29,10 @@ def api(user) -> APIClient:
 
 @pytest.fixture
 def address(user) -> Address:
+    tehran = tehran_city()
     return Address.objects.create(
-        user=user, title="خانه", receiver_name="علی", receiver_mobile="09120000000", province="تهران",
-        city="تهران", postal_code="1234567890", address_line="خیابان ولیعصر", is_default=True,
+        user=user, title="خانه", receiver_name="علی", receiver_mobile="09120000000", province=tehran.province,
+        city=tehran, postal_code="1234567890", address_line="خیابان ولیعصر", is_default=True,
     )
 
 

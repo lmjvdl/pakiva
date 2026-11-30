@@ -5,6 +5,7 @@ import factory
 from apps.brands.models import Brand
 from apps.catalog.models import AttributeDefinition, Category, Product
 from apps.catalog.services.category import refresh_category_path
+from apps.owners.models import Owner
 
 _seq = itertools.count(1)
 
@@ -15,6 +16,13 @@ class BrandFactory(factory.django.DjangoModelFactory):
 
     name = factory.Sequence(lambda n: f"برند {n}")
     slug = factory.Sequence(lambda n: f"brand-{n}")
+
+
+class OwnerFactory(factory.django.DjangoModelFactory):
+    class Meta:
+        model = Owner
+
+    name = factory.Sequence(lambda n: f"مالک {n}")
 
 
 class CategoryFactory(factory.django.DjangoModelFactory):
@@ -46,6 +54,7 @@ class ProductFactory(factory.django.DjangoModelFactory):
     slug = factory.Sequence(lambda n: f"product-{n}")
     sku = factory.Sequence(lambda n: f"SKU{n}")
     brand = factory.SubFactory(BrandFactory)
+    owner = factory.SubFactory(OwnerFactory)
     category = factory.SubFactory(CategoryFactory)
     price = 100_000
     cost_price = 60_000

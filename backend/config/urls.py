@@ -9,6 +9,7 @@ from apps.brands.urls import admin_urlpatterns as brands_admin_urls
 from apps.catalog.urls import admin_urlpatterns as catalog_admin_urls
 from apps.marketplace.urls import admin_urlpatterns as marketplace_admin_urls
 from apps.orders.urls import admin_urlpatterns as orders_admin_urls
+from apps.owners.urls import admin_urlpatterns as owners_admin_urls
 from apps.payments.urls import admin_urlpatterns as payments_admin_urls
 from apps.shipping.urls import admin_urlpatterns as shipping_admin_urls
 from apps.sms.urls import admin_urlpatterns as sms_admin_urls
@@ -31,6 +32,7 @@ urlpatterns = [
     path("api/admin/rbac/", include("apps.rbac.urls")),
     path("api/admin/catalog/", include(catalog_admin_urls)),
     path("api/admin/catalog/", include(brands_admin_urls)),
+    path("api/admin/catalog/", include(owners_admin_urls)),
     path("api/admin/orders/", include(orders_admin_urls)),
     path("api/admin/payments/", include(payments_admin_urls)),
     path("api/admin/shipping/", include(shipping_admin_urls)),

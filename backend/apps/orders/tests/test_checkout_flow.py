@@ -33,6 +33,7 @@ def test_full_paid_flow(api, address, product, shipping, gateway, paid_template,
     assert order.status == OrderStatus.PENDING_PAYMENT and Product.objects.get(pk=product.pk).stock == 7
     item = order.items.get()
     assert item.cost_price == 50_000 and item.unit_price == 80_000 and item.discount_percent == 20
+    assert item.owner_name == product.owner.name
 
     callback = api.get(url.replace("http://localhost:8000", ""))
     assert callback.status_code == 302 and number in callback["Location"]

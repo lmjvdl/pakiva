@@ -62,3 +62,8 @@ Status legend: [ ] todo, [~] in progress, [x] done. A phase closes only when its
 - [x] Full test suites (backend 171 + 1 PostgreSQL-only, frontend 48) and a live end-to-end smoke test (scripts/smoke_test.py, 48 checks)
 - [x] Persian docs: README.md, docs/backend.md, frontend.md, admin-guide.md, deployment.md
 - [x] Production builds of both projects without errors (next build standalone; Django check)
+
+## Post-release additions
+- [x] `geo` app: official Iranian divisions (Ministry of Interior list through 1404, via the open dataset sajaddp/list-of-cities-in-Iran v3.1.2: 31 provinces, 484 counties, 1481 real cities). Loaded by a data migration; `python manage.py load_geo` re-syncs by official `code`. Addresses and the shipping origin now use province/city foreign keys, validated to be consistent; the checkout form uses cascading selects (`/api/geo/provinces/`, `/api/geo/provinces/<id>/cities/`). External shipping requests carry `province_code`/`city_code` so carrier adapters (Post, Tipax) can map their own ids. The dataset repo is GPL-3.0 and GeoNames-free; keep attribution if redistributed.
+- [x] `owners` app: product owners (admin CRUD under catalog), required on every product, snapshotted on order lines (`owner_name`), new report "فروش و سود به تفکیک مالک" (`/api/admin/reports/owners/`). Existing products were assigned to a default owner "فروشگاه".
+- [x] Admin modals render in a portal and the `fade-up` animation no longer leaves a transform on `<main>` (it trapped `position: fixed` dialogs).

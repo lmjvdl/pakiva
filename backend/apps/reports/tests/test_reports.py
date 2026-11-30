@@ -70,6 +70,15 @@ def test_breakdowns_and_discount_report(admin, customer) -> None:
 
 
 @pytest.mark.django_db
+def test_owners_report_splits_sales_and_profit(admin, customer) -> None:
+    make_order(customer, paid_at=at(1), sku="A", owner="مالک الف", qty=2, unit=100_000, cost=60_000)
+    make_order(customer, paid_at=at(1), sku="B", owner="مالک ب", qty=1, unit=50_000, cost=20_000)
+    rows = {r["owner_name"]: r for r in admin.get("/api/admin/reports/owners/", RANGE).json()["data"]["table"]["rows"]}
+    assert rows["مالک الف"]["revenue"] == 200_000 and rows["مالک الف"]["profit"] == 80_000
+    assert rows["مالک ب"]["revenue"] == 50_000 and rows["مالک ب"]["profit"] == 30_000
+
+
+@pytest.mark.django_db
 def test_overview_has_deltas_and_live_counters(admin, customer) -> None:
     make_order(customer, paid_at=at(1))
     data = admin.get("/api/admin/reports/overview/", RANGE).json()["data"]

@@ -49,6 +49,7 @@ class OrderItem(models.Model):
     title = models.CharField(max_length=200)
     sku = models.CharField(max_length=60)
     brand_name = models.CharField(max_length=100)
+    owner_name = models.CharField(max_length=100, blank=True)
     quantity = models.PositiveIntegerField()
     original_price = models.BigIntegerField()
     discount_percent = models.PositiveSmallIntegerField(default=0)

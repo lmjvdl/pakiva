@@ -26,6 +26,7 @@ const productFields: FieldDef[] = [
   { name: "title", label: "عنوان محصول", kind: "text", required: true, span: 2 },
   { name: "slug", label: "نامک (slug)", kind: "text", required: true, ltr: true },
   { name: "sku", label: "کد کالا (SKU)", kind: "text", required: true, ltr: true },
+  { name: "owner", label: "مالک", kind: "select", required: true, optionsFrom: { path: "catalog/owners/", labelKey: "name" } },
   { name: "brand", label: "برند", kind: "select", required: true, optionsFrom: { path: "catalog/brands/", labelKey: "name" } },
   { name: "category", label: "دسته‌بندی", kind: "select", required: true, optionsFrom: { path: "catalog/categories/tree/", labelKey: "name", tree: true } },
   { name: "price", label: "قیمت فروش (ریال)", kind: "price", required: true },

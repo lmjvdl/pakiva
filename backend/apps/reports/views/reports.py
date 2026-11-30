@@ -109,6 +109,12 @@ class BrandsReportView(_BreakdownView):
     label_columns = [{"key": "brand_name", "label": "برند"}]
 
 
+class OwnersReportView(_BreakdownView):
+    filename = "owners"
+    fields = ("owner_name",)
+    label_columns = [{"key": "owner_name", "label": "مالک"}]
+
+
 class DiscountsReportView(ProfitReportView):
     filename = "discounts"
 

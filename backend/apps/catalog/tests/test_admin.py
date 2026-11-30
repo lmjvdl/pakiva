@@ -3,7 +3,7 @@ from rest_framework.test import APIClient
 
 from apps.accounts.models import User
 from apps.catalog.models import AttributeKind
-from apps.catalog.tests.factories import AttributeFactory, BrandFactory, CategoryFactory, ProductFactory
+from apps.catalog.tests.factories import AttributeFactory, BrandFactory, CategoryFactory, OwnerFactory, ProductFactory
 
 BASE = "/api/admin/catalog/"
 
@@ -21,7 +21,7 @@ def test_admin_requires_permission(client) -> None:
 def test_create_product_with_attributes_and_cost(admin_client) -> None:
     color = AttributeFactory(kind=AttributeKind.BOOLEAN)
     payload = {
-        "title": "یخچال", "slug": "glass", "sku": "G1", "brand": BrandFactory().pk, "category": CategoryFactory().pk,
+        "title": "یخچال", "slug": "glass", "sku": "G1", "brand": BrandFactory().pk, "category": CategoryFactory().pk, "owner": OwnerFactory().pk,
         "price": 200_000, "cost_price": 120_000, "discount_percent": 10, "insurance_cost": 5000, "stock": 3,
         "attributes": [{"attribute": color.pk, "value_bool": True}],
     }
@@ -40,6 +40,13 @@ def test_attribute_value_must_match_kind(admin_client) -> None:
         "price": 1, "attributes": [{"attribute": attr.pk, "value_text": "abc"}],
     }
     assert admin_client.post(BASE + "products/", payload, format="json").status_code == 400
+
+
+@pytest.mark.django_db
+def test_product_requires_an_owner(admin_client) -> None:
+    payload = {"title": "x", "slug": "x", "sku": "X1", "brand": BrandFactory().pk, "category": CategoryFactory().pk, "price": 1_000}
+    response = admin_client.post(BASE + "products/", payload, format="json")
+    assert response.status_code == 400 and "owner" in response.json()["errors"]
 
 
 @pytest.mark.django_db

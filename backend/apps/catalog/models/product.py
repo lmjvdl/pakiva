@@ -12,6 +12,7 @@ class Product(SeoModel, TimeStampedModel):
     sku = models.CharField(max_length=60, unique=True)
     brand = models.ForeignKey("brands.Brand", on_delete=models.PROTECT, related_name="products")
     category = models.ForeignKey("catalog.Category", on_delete=models.PROTECT, related_name="products")
+    owner = models.ForeignKey("owners.Owner", on_delete=models.PROTECT, related_name="products")
     short_description = models.CharField(max_length=300, blank=True)
     description = models.TextField(blank=True)
 

@@ -8,6 +8,7 @@ urlpatterns = [
     path("products/", v.ProductsReportView.as_view()),
     path("categories/", v.CategoriesReportView.as_view()),
     path("brands/", v.BrandsReportView.as_view()),
+    path("owners/", v.OwnersReportView.as_view()),
     path("discounts/", v.DiscountsReportView.as_view()),
     path("customers/", v.CustomersReportView.as_view()),
     path("inventory/", v.InventoryReportView.as_view()),

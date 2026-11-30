@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.brands.models import Brand
+from apps.owners.models import Owner
 from apps.orders.models import Order, OrderItem, OrderStatus
 from apps.catalog.models import AttributeDefinition, AttributeKind, AttributeOption, Category, Product, ProductAttributeValue
 from apps.catalog.services.category import refresh_category_path
@@ -46,6 +47,7 @@ class Command(BaseCommand):
         volume, _ = AttributeDefinition.objects.get_or_create(slug="volume", defaults={"name": "ظرفیت", "kind": AttributeKind.NUMBER, "unit": "لیتر"})
         color, _ = AttributeDefinition.objects.get_or_create(slug="color", defaults={"name": "رنگ", "kind": AttributeKind.CHOICE})
         options = [AttributeOption.objects.get_or_create(attribute=color, value=v)[0] for v in ["سفید", "نقره‌ای", "مشکی", "طوسی"]]
+        owners = [Owner.objects.get_or_create(name=n)[0] for n in OWNERS]
         now = timezone.now()
         for i in range(1, 61):
             leaf = random.choice(leaves)
@@ -54,7 +56,7 @@ class Command(BaseCommand):
             product, created = Product.objects.get_or_create(
                 sku=f"DEMO{i:03d}",
                 defaults={
-                    "title": f"{leaf.name} مدل {i}", "slug": f"demo-{i}", "brand": random.choice(brands), "category": leaf,
+                    "title": f"{leaf.name} مدل {i}", "slug": f"demo-{i}", "brand": random.choice(brands), "owner": random.choice(owners), "category": leaf,
                     "price": price, "cost_price": int(price * 0.65), "discount_percent": discount,
                     "discount_ends_at": now + timedelta(days=7) if discount else None,
                     "insurance_cost": random.choice([0, 5000, 10000]), "stock": random.choice([0, 5, 40, 200]),
@@ -72,7 +74,7 @@ class Command(BaseCommand):
         """Create ~90 days of paid demo orders so the reports have data."""
         if Order.objects.filter(number__startswith="DM").exists():
             return
-        products = list(Product.objects.filter(sku__startswith="DEMO").select_related("brand"))
+        products = list(Product.objects.filter(sku__startswith="DEMO").select_related("brand", "owner"))
         users = [User.objects.get_or_create(username=f"0912000{i:04d}", defaults={"mobile": f"0912000{i:04d}"})[0] for i in range(12)]
         provinces = ["تهران", "اصفهان", "فارس", "خراسان رضوی", "آذربایجان شرقی"]
         for n in range(1, 121):
@@ -89,7 +91,7 @@ class Command(BaseCommand):
                 unit = product.price - product.price * product.discount_percent // 100
                 items_total += unit * qty
                 OrderItem.objects.create(
-                    order=order, product=product, title=product.title, sku=product.sku, brand_name=product.brand.name, quantity=qty,
+                    order=order, product=product, title=product.title, sku=product.sku, brand_name=product.brand.name, owner_name=product.owner.name, quantity=qty,
                     original_price=product.price, discount_percent=product.discount_percent, unit_price=unit, cost_price=product.cost_price,
                 )
             order.items_total, order.shipping_cost = items_total, 300_000

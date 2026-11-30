@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "apps.rbac",
     "apps.permissions",
     "apps.brands",
+    "apps.owners",
     "apps.catalog",
     "apps.sms",
     "apps.shipping",

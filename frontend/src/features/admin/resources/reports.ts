@@ -24,6 +24,7 @@ export const reportConfigs: Record<string, ReportConfig> = {
   sales: { id: "sales", title: "گزارش فروش و سود", description: "سود = فروش کالا − قیمت فاکتور خرید. هزینه‌ی بیمه و ارسال جزو سود محاسبه نمی‌شود.", summary: [...money, { key: "discount", label: "مجموع تخفیف داده‌شده", format: "rial" }], chart: "timeseries", granularity: true },
   products: { id: "products", title: "سود به تفکیک محصول", description: "پرفروش‌ترین و پرسودترین کالاها در بازه.", summary: money },
   categories: { id: "categories", title: "سود به تفکیک دسته‌بندی", description: "عملکرد هر دسته‌بندی.", summary: money },
+  owners: { id: "owners", title: "فروش و سود به تفکیک مالک", description: "فروش و سود هر مالک محصول در بازه.", summary: money },
   brands: { id: "brands", title: "سود به تفکیک برند", description: "عملکرد هر برند.", summary: money },
   discounts: { id: "discounts", title: "گزارش تخفیف‌ها", description: "فروش کالاهای تخفیف‌دار و میزان تخفیف داده‌شده.", summary: [
     { key: "discount_given", label: "مجموع تخفیف", format: "rial" }, { key: "discounted_revenue", label: "فروش کالاهای تخفیف‌دار", format: "rial" },
