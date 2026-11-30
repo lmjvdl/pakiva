@@ -1,10 +1,11 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
+import { PriceInput } from "@/components/ui/price-input";
 import { strings } from "@/lib/strings";
 
 const schema = z
@@ -24,7 +25,7 @@ interface PriceRangeFormProps {
 
 /** Min/max price inputs (Rial). */
 export function PriceRangeForm({ defaultMin, defaultMax, onApply }: PriceRangeFormProps) {
-  const { register, handleSubmit, formState } = useForm<PriceRangeValues>({
+  const { control, handleSubmit, formState } = useForm<PriceRangeValues>({
     resolver: zodResolver(schema),
     defaultValues: { min: defaultMin, max: defaultMax },
   });
@@ -33,8 +34,12 @@ export function PriceRangeForm({ defaultMin, defaultMax, onApply }: PriceRangeFo
   return (
     <form onSubmit={handleSubmit(({ min, max }) => onApply(min, max))} className="flex flex-col gap-2">
       <div className="flex gap-2">
-        <input {...register("min")} inputMode="numeric" placeholder={strings.minPrice} aria-label={strings.minPrice} className={field} />
-        <input {...register("max")} inputMode="numeric" placeholder={strings.maxPrice} aria-label={strings.maxPrice} className={field} />
+        <Controller control={control} name="min" render={({ field: { value, onChange } }) => (
+          <PriceInput value={value} onValueChange={onChange} placeholder={strings.minPrice} aria-label={strings.minPrice} className={field} />
+        )} />
+        <Controller control={control} name="max" render={({ field: { value, onChange } }) => (
+          <PriceInput value={value} onValueChange={onChange} placeholder={strings.maxPrice} aria-label={strings.maxPrice} className={field} />
+        )} />
       </div>
       {!formState.isValid && formState.isSubmitted && <p className="text-xs text-danger">بازه قیمت نامعتبر است.</p>}
       <Button type="submit" variant="soft" className="h-9">

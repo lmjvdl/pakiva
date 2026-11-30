@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Row } from "@/features/admin/lib/api";
 
 export type FieldKind =
-  | "text" | "textarea" | "number" | "checkbox" | "select" | "multiselect" | "image" | "file" | "datetime" | "tags" | "lines" | "password";
+  | "text" | "textarea" | "number" | "price" | "checkbox" | "select" | "multiselect" | "image" | "file" | "datetime" | "tags" | "lines" | "password";
 
 export interface OptionsSource {
   path: string;
@@ -42,6 +42,9 @@ export function buildSchema(fields: FieldDef[], isEdit: boolean) {
       case "multiselect": shape[field.name] = z.array(z.string()); break;
       case "image":
       case "file": shape[field.name] = z.unknown(); break;
+      case "price":
+        shape[field.name] = required ? z.string().regex(/^\d+$/, "مبلغ معتبر وارد کنید.") : z.string().regex(/^\d*$/, "مبلغ معتبر وارد کنید.");
+        break;
       case "number":
         shape[field.name] = required
           ? z.string().regex(/^-?\d+(\.\d+)?$/, "عدد معتبر وارد کنید.")
@@ -104,6 +107,7 @@ export function toPayload(fields: FieldDef[], values: FormValues, isEdit: boolea
         if (file) files[key] = file;
         break;
       }
+      case "price":
       case "number": {
         const text = String(value ?? "");
         if (text !== "") data[key] = Number(text);

@@ -2,6 +2,7 @@
 
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
 
+import { PriceInput } from "@/components/ui/price-input";
 import { cn } from "@/lib/cn";
 import type { FieldDef, FormValues } from "@/features/admin/lib/fields";
 import { useOptions } from "@/features/admin/lib/use-options";
@@ -86,6 +87,15 @@ export function FieldRenderer({ field, register, control, errors, currentImage }
       break;
     case "datetime":
       control_ = <input id={id} type="datetime-local" dir="ltr" {...register(field.name)} className={inputClass} />;
+      break;
+    case "price":
+      control_ = (
+        <Controller
+          control={control}
+          name={field.name}
+          render={({ field: { value, onChange } }) => <PriceInput id={id} value={String(value ?? "")} onValueChange={onChange} className={inputClass} />}
+        />
+      );
       break;
     case "number":
       control_ = <input id={id} inputMode="decimal" dir="ltr" {...register(field.name)} className={inputClass} />;
