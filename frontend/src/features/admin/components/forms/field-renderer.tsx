@@ -2,6 +2,7 @@
 
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
 
+import { JalaliDateTimePicker } from "@/components/ui/jalali-datetime-picker";
 import { PriceInput } from "@/components/ui/price-input";
 import { cn } from "@/lib/cn";
 import type { FieldDef, FormValues } from "@/features/admin/lib/fields";
@@ -86,7 +87,13 @@ export function FieldRenderer({ field, register, control, errors, currentImage }
       control_ = <input id={id} type="file" accept=".jsx,.tsx,.js,.txt" {...register(field.name)} className={inputClass} />;
       break;
     case "datetime":
-      control_ = <input id={id} type="datetime-local" dir="ltr" {...register(field.name)} className={inputClass} />;
+      control_ = (
+        <Controller
+          control={control}
+          name={field.name}
+          render={({ field: { value, onChange } }) => <JalaliDateTimePicker id={id} value={String(value ?? "")} onChange={onChange} />}
+        />
+      );
       break;
     case "price":
       control_ = (
