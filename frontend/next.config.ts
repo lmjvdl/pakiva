@@ -20,7 +20,8 @@ const nextConfig: NextConfig = {
   compress: true,
   images: {
     formats: ["image/avif", "image/webp"],
-    dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production",
+    // Blocked in production (SSRF guard) unless the media host intentionally resolves to a private address.
+    dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production" || process.env.IMAGE_ALLOW_PRIVATE_HOST === "true",
     remotePatterns: [
       {
         protocol: mediaUrl.protocol.replace(":", "") as "http" | "https",

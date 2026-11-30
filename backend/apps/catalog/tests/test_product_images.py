@@ -1,0 +1,49 @@
+import io
+
+import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
+from PIL import Image
+
+from apps.catalog.models import ProductImage
+from apps.catalog.tests.factories import ProductFactory
+
+BASE = "/api/admin/catalog/"
+
+
+def make_image(name: str, fmt: str) -> SimpleUploadedFile:
+    buffer = io.BytesIO()
+    Image.new("RGB", (40, 30), "white").save(buffer, fmt)
+    return SimpleUploadedFile(name, buffer.getvalue(), content_type=f"image/{fmt.lower()}")
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("name", "fmt"), [("a.jpg", "JPEG"), ("b.png", "PNG"), ("c.webp", "WEBP")])
+def test_upload_accepts_common_formats_and_returns_media_path(admin_client, settings, tmp_path, name, fmt) -> None:
+    settings.MEDIA_ROOT = tmp_path
+    product = ProductFactory()
+    response = admin_client.post(BASE + f"products/{product.pk}/images/", {"image": make_image(name, fmt)}, format="multipart")
+    assert response.status_code == 201, response.json()
+    assert response.json()["data"]["image"].startswith("/media/products/")
+    assert any(tmp_path.rglob(name.split(".")[0] + "*"))
+
+
+@pytest.mark.django_db
+def test_upload_rejects_non_image_content(admin_client, settings, tmp_path) -> None:
+    settings.MEDIA_ROOT = tmp_path
+    product = ProductFactory()
+    fake = SimpleUploadedFile("evil.jpg", b"not an image", content_type="image/jpeg")
+    response = admin_client.post(BASE + f"products/{product.pk}/images/", {"image": fake}, format="multipart")
+    assert response.status_code == 400
+    assert ProductImage.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_public_product_exposes_uploaded_image_and_delete_removes_it(admin_client, client, settings, tmp_path) -> None:
+    settings.MEDIA_ROOT = tmp_path
+    product = ProductFactory()
+    uploaded = admin_client.post(BASE + f"products/{product.pk}/images/", {"image": make_image("a.jpg", "JPEG")}, format="multipart")
+    image_id = uploaded.json()["data"]["id"]
+    public = client.get(f"/api/catalog/products/{product.slug}/").json()["data"]
+    assert public["images"][0]["image"].endswith(uploaded.json()["data"]["image"])
+    assert admin_client.delete(BASE + f"products/{product.pk}/images/{image_id}/").status_code in (200, 204)
+    assert ProductImage.objects.count() == 0
