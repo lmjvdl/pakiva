@@ -1,6 +1,6 @@
-# Pakiva (پاکیوا) — Project Rules
+# HomePlus (هوم‌پلاس) — Project Rules
 
-Persian-only, RTL, mobile-first e-commerce for disposable/plastic goods (Digikala-like).
+Persian-only, RTL, mobile-first e-commerce for home appliances and digital equipment (Digikala-like).
 Monorepo: `backend/` (Django), `frontend/` (Next.js), `infra/` (nginx, postgres, redis, compose), `docs/`.
 Phases and status live in `docs/PHASES.md`. Always work phase by phase and update it.
 Detailed rules live in `.claude/skills/*/SKILL.md` — read the relevant one before coding.

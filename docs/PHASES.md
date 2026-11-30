@@ -1,10 +1,10 @@
-# Project Phases — Pakiva
+# Project Phases — HomePlus
 
 Status legend: [ ] todo, [~] in progress, [x] done. A phase closes only when its tests pass and both builds are green.
 
 ## Phase 0 — Foundation
 - [x] Monorepo layout, CLAUDE.md, skills, git ignore, editorconfig
-- [x] Brand: Pakiva / پاکیوا — SVG logo, favicons, PWA icons, OG/Twitter images; palette driven by hue tokens in theme.css
+- [x] Brand: HomePlus / هوم‌پلاس — PNG logo, favicons, PWA icons, OG/Twitter images; palette driven by hue tokens in theme.css
 - [x] Backend skeleton in the requested structure (apps/, config/settings split, celery_tasks/, Dockerfiles, entrypoint.sh, requirements)
 - [x] Frontend skeleton (Next.js latest, TS strict, Tailwind v4 theme tokens, RTL, Vazirmatn font, env validation)
 - [x] docker-compose (postgres, redis, backend, celery worker+beat, frontend, nginx), dev + prod

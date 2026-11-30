@@ -1,4 +1,4 @@
-# مستندات فرانت‌اند پاکیوا
+# مستندات فرانت‌اند هوم‌پلاس
 
 فرانت‌اند با **Next.js 16 (App Router) + React 19 + TypeScript (strict) + Tailwind CSS 4** ساخته شده است. همه‌ی صفحه‌ها فارسی و RTL و mobile-first هستند. استفاده از `any` در ESLint خطاست و TypeScript با `strict` و `noUncheckedIndexedAccess` کار می‌کند.
 

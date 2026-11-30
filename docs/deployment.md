@@ -25,7 +25,7 @@ cp postgres.env.example postgres.env
 `infra/.env`
 ```
 NEXT_PUBLIC_SITE_URL=http://localhost:8080
-NEXT_PUBLIC_SITE_NAME=پاکیوا
+NEXT_PUBLIC_SITE_NAME=هوم‌پلاس
 NEXT_PUBLIC_API_URL=http://localhost:8080/api
 NEXT_PUBLIC_MEDIA_URL=http://localhost:8080
 NGINX_HTTP_PORT=8080
@@ -81,7 +81,7 @@ docker compose exec -T postgres pg_dump -U $POSTGRES_USER $POSTGRES_DB | gzip > 
 # بازیابی
 gunzip -c backup-YYYY-MM-DD.sql.gz | docker compose exec -T postgres psql -U $POSTGRES_USER $POSTGRES_DB
 # فایل‌ها
-docker run --rm -v pakiva_media:/m -v pakiva_private:/p -v "$PWD":/b alpine tar czf /b/files-$(date +%F).tgz /m /p
+docker run --rm -v homeplus_media:/m -v homeplus_private:/p -v "$PWD":/b alpine tar czf /b/files-$(date +%F).tgz /m /p
 ```
 
 ## ۶. به‌روزرسانی

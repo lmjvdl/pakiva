@@ -47,7 +47,7 @@ def main() -> int:
     nonce = re.search(r"'nonce-([^']+)'", csp)
     scripts = [s for s in re.findall(r"<script\b([^>]*)>", home.text) if "ld+json" not in s]
     check("CSP nonce on every executable script", bool(nonce) and all(f'nonce="{nonce.group(1)}"' in s for s in scripts))
-    check("home has the amazing slider and brand name", "شگفت" in home.text and "پاکیوا" in home.text)
+    check("home has the amazing slider and brand name", "شگفت" in home.text and "هوم‌پلاس" in home.text)
     product = anon.get(f"{api}/catalog/products/demo-1/").text
     check("cost price never public", "cost_price" not in product and "unit_profit" not in product)
     check("filters + search work", anon.get(f"{api}/catalog/products/", params={"search": "ليوان", "ordering": "final_price", "has_discount": "true"}).status_code == 200)
