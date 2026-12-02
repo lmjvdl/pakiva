@@ -1,11 +1,6 @@
 name: homeplus
 
 x-backend: &backend
-  build:
-    context: ../backend
-    dockerfile: Dockerfile.prod
-    args:
-      APT_MIRROR: ${APT_MIRROR:-deb.debian.org}
   image: ${IMAGE_REPO:-homeplus}-backend:${IMAGE_TAG:-local}
   env_file: ./backend.env
   depends_on:
@@ -36,6 +31,11 @@ services:
 
   backend:
     <<: *backend
+    build:
+      context: ../backend
+      dockerfile: Dockerfile.prod
+      args:
+        APT_MIRROR: ${APT_MIRROR:-deb.debian.org}
     volumes: [static:/app/staticfiles, media:/app/media, private:/app/private_media]
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS -H 'Host: backend' http://localhost:8000/api/health/ >/dev/null"]
