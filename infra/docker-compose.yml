@@ -82,7 +82,11 @@ services:
     ports: ["${NGINX_HTTP_PORT:-80}:80", "${NGINX_HTTPS_PORT:-443}:443"]
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/${NGINX_SITE:-site-http.conf}:/etc/nginx/sites/active.conf:ro
+      - ./nginx/app-locations.conf:/etc/nginx/app-locations.conf:ro
+      - ./nginx/arvan-real-ip.conf:/etc/nginx/arvan-real-ip.conf:ro
       - ./nginx/certs:/etc/nginx/certs:ro
+      - ./nginx/acme:/var/www/certbot:ro
       - static:/var/www/static:ro
       - media:/var/www/media:ro
     depends_on: [backend, frontend]
