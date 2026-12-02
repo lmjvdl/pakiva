@@ -17,6 +17,8 @@ export function buildCsp({ nonce, isDev, apiOrigin, mediaOrigin, upgradeInsecure
     "img-src": ["'self'", "data:", "blob:", "https:", mediaOrigin],
     "font-src": ["'self'"],
     "connect-src": ["'self'", apiOrigin, ...(isDev ? ["ws:", "wss:"] : [])],
+    "worker-src": ["'self'"],
+    "manifest-src": ["'self'"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],

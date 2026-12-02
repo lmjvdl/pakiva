@@ -25,3 +25,19 @@ for (const [name, h] of [["og-image", 630], ["twitter-image", 600]]) {
   await sharp(canvas(h)).composite([{ input: mark, gravity: "center" }]).png().toFile(`${out}/${name}.png`);
 }
 console.log("brand assets generated");
+
+// PWA: maskable icon (logo inside the 80% safe zone on a solid canvas) and app-shortcut icons.
+const maskableCanvas = { create: { width: 512, height: 512, channels: 4, background: "#fafafa" } };
+const safeMark = await sharp(logo).resize(332, 332).png().toBuffer();
+await sharp(maskableCanvas).composite([{ input: safeMark, gravity: "center" }]).png().toFile("public/icons/maskable-512.png");
+
+const shortcutGlyphs = {
+  cart: '<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2l2.4 11h11l2-8H6.2"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  amazing: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  orders: '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+};
+for (const [name, glyph] of Object.entries(shortcutGlyphs)) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#fafafa"/><g transform="translate(4.8 4.8) scale(0.6)" fill="none" stroke="#8a6a00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${glyph}</g></svg>`;
+  await sharp(Buffer.from(svg)).png().toFile(`public/icons/shortcut-${name}.png`);
+}
