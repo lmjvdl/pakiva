@@ -12,25 +12,26 @@
   --accent-hue: 250;
   --neutral-hue: 85;
 
-  /* Semantic tokens (light) */
-  --surface: oklch(0.985 0.004 var(--neutral-hue));
-  --surface-raised: oklch(1 0 0);
-  --surface-sunken: oklch(0.955 0.006 var(--neutral-hue));
-  --border: oklch(0.9 0.008 var(--neutral-hue));
-  --fg: oklch(0.24 0.02 var(--neutral-hue));
-  --fg-muted: oklch(0.52 0.02 var(--neutral-hue));
-  --primary: oklch(0.76 0.15 var(--brand-hue));
-  --primary-fg: oklch(0.24 0.04 var(--brand-hue));
-  --primary-ink: oklch(0.46 0.1 var(--brand-hue));
-  --accent: oklch(0.78 0.15 var(--accent-hue));
-  --accent-fg: oklch(0.25 0.04 var(--accent-hue));
+  /* Semantic tokens (light): warm paper canvas, bright cards that lift off it, cool indigo ink for text. */
+  --ink-hue: 265;
+  --surface: oklch(0.965 0.01 var(--neutral-hue));
+  --surface-raised: oklch(0.997 0.003 var(--neutral-hue));
+  --surface-sunken: oklch(0.935 0.014 var(--neutral-hue));
+  --border: oklch(0.885 0.016 var(--neutral-hue));
+  --fg: oklch(0.26 0.03 var(--ink-hue));
+  --fg-muted: oklch(0.5 0.025 var(--ink-hue));
+  --primary: oklch(0.78 0.155 var(--brand-hue));
+  --primary-fg: oklch(0.22 0.045 var(--brand-hue));
+  --primary-ink: oklch(0.48 0.11 var(--brand-hue));
+  --accent: oklch(0.72 0.13 var(--accent-hue));
+  --accent-fg: oklch(0.2 0.05 var(--accent-hue));
   --danger: oklch(0.58 0.2 25);
-  --success: oklch(0.62 0.15 150);
+  --success: oklch(0.6 0.15 150);
   --warning: oklch(0.78 0.15 80);
-  --glass: oklch(1 0 0 / 0.65);
-  --scrim: oklch(0.22 0.02 var(--neutral-hue) / 0.5);
+  --glass: oklch(0.997 0.003 var(--neutral-hue) / 0.72);
+  --scrim: oklch(0.22 0.03 var(--ink-hue) / 0.5);
   --on-scrim: oklch(0.99 0 0);
-  --shadow-color: oklch(0.3 0.03 var(--neutral-hue) / 0.12);
+  --shadow-color: oklch(0.3 0.05 var(--ink-hue) / 0.14);
 }
 
 /*
@@ -115,6 +116,13 @@
     }
   }
 
+  /* Soft gold wash behind the top of light pages. */
+  :root:not(.dark) body {
+    background-image:
+      radial-gradient(60rem 24rem at 50% -10rem, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%),
+      radial-gradient(36rem 20rem at 0% 40%, color-mix(in oklab, var(--accent) 7%, transparent), transparent 70%);
+    background-repeat: no-repeat;
+  }
   /* Faint brand glow at the top of dark pages adds depth. */
   .dark body {
     background-image:
