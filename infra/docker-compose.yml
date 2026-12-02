@@ -4,6 +4,8 @@ x-backend: &backend
   build:
     context: ../backend
     dockerfile: Dockerfile.prod
+    args:
+      APT_MIRROR: ${APT_MIRROR:-deb.debian.org}
   env_file: ./backend.env
   depends_on:
     postgres: { condition: service_healthy }
