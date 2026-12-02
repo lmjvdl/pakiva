@@ -124,9 +124,9 @@ function ArticleForm({ id, row, onChanged, onCreated }: { id: string | null; row
         description={row ? `زمان مطالعه: ${formatNumber(num(row, "reading_minutes"))} دقیقه` : undefined}
         actions={
           <>
-            <Link href="/admin/articles" className="text-sm text-primary">بازگشت</Link>
+            <Link href="/admin/articles" className="text-sm text-primary-ink">بازگشت</Link>
             {isEdit && <Button variant="soft" onClick={togglePublish}>{str(row ?? {}, "status") === "published" ? "لغو انتشار" : "انتشار مقاله"}</Button>}
-            {isEdit && str(row ?? {}, "status") === "published" && <Link href={`/articles/${str(row ?? {}, "slug")}`} target="_blank" className="text-sm text-primary">مشاهده در سایت</Link>}
+            {isEdit && str(row ?? {}, "status") === "published" && <Link href={`/articles/${str(row ?? {}, "slug")}`} target="_blank" className="text-sm text-primary-ink">مشاهده در سایت</Link>}
           </>
         }
       />

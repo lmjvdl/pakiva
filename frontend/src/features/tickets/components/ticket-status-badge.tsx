@@ -4,7 +4,7 @@ import type { TicketListItem } from "@/features/tickets/schemas";
 const tones: Record<TicketListItem["status"], string> = {
   open: "bg-warning/20 text-fg",
   answered: "bg-success/20 text-fg",
-  customer_reply: "bg-primary-soft text-primary",
+  customer_reply: "bg-primary-soft text-primary-ink",
   closed: "bg-surface-sunken text-fg-muted",
 };
 

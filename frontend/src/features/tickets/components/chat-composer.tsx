@@ -55,7 +55,7 @@ export function ChatComposer({ disabled, onSend }: ChatComposerProps) {
       {files.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {files.map((file, index) => (
-            <li key={`${file.name}-${index}`} className="flex items-center gap-1.5 rounded-full bg-primary-soft py-1 ps-3 pe-1 text-xs text-primary">
+            <li key={`${file.name}-${index}`} className="flex items-center gap-1.5 rounded-full bg-primary-soft py-1 ps-3 pe-1 text-xs text-primary-ink">
               <span className="max-w-32 truncate">{file.name}</span>
               <span className="text-fg-muted">{formatFileSize(file.size)}</span>
               <button type="button" aria-label="حذف پیوست" onClick={() => setFiles((list) => list.filter((_, i) => i !== index))} className="rounded-full p-1 hover:bg-surface-raised">
@@ -71,7 +71,7 @@ export function ChatComposer({ disabled, onSend }: ChatComposerProps) {
           aria-label={strings.attachments}
           disabled={disabled || files.length >= MAX_FILES}
           onClick={() => picker.current?.click()}
-          className="transition-smooth flex size-11 shrink-0 items-center justify-center rounded-full text-fg-muted hover:bg-surface-sunken hover:text-primary disabled:opacity-40"
+          className="transition-smooth flex size-11 shrink-0 items-center justify-center rounded-full text-fg-muted hover:bg-surface-sunken hover:text-primary-ink disabled:opacity-40"
         >
           <Paperclip className="size-5" />
         </button>

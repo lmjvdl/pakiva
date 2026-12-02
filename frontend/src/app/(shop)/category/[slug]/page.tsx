@@ -42,7 +42,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
       <Breadcrumbs items={[{ name: strings.categories, href: "/categories" }, ...crumbs]} structuredData />
       <h1 className="text-xl font-black">{category.name}</h1>
       {category.children.length > 0 && (
-        <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6 xl:grid-cols-8">
+        <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6 xl:grid-cols-8 2xl:grid-cols-10">
           {category.children.map((child) => (
             <CategoryTile key={child.id} category={child} />
           ))}

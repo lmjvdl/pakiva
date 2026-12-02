@@ -17,11 +17,11 @@ const vazirmatn = Vazirmatn({
 export const metadata: Metadata = {
   metadataBase: new URL(publicEnv.NEXT_PUBLIC_SITE_URL),
   title: {
-    default: `${publicEnv.NEXT_PUBLIC_SITE_NAME} | فروشگاه لوازم خانگی و لوازم جانبی دیجیتال`,
+    default: `${publicEnv.NEXT_PUBLIC_SITE_NAME} | فروشگاه لوازم خانگی`,
     template: `%s | ${publicEnv.NEXT_PUBLIC_SITE_NAME}`,
   },
   description:
-    "خرید آنلاین لوازم خانگی و لوازم جانبی دیجیتال: یخچال، ماشین لباسشویی، اجاق گاز، شارژر، هدفون و لوازم جانبی موبایل و لپ‌تاپ با بهترین قیمت و گارانتی معتبر.",
+    "خرید آنلاین لوازم خانگی: یخچال، فریزر، ماشین لباسشویی، ظرفشویی، اجاق گاز، مایکروویو و لوازم آشپزخانه با بهترین قیمت و گارانتی معتبر.",
   applicationName: publicEnv.NEXT_PUBLIC_SITE_NAME,
   // Icons live in /public (never in src/app).
   icons: {

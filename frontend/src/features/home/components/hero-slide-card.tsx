@@ -1,11 +1,11 @@
-import { ChevronLeft, Headphones, Refrigerator, Sparkles, type LucideIcon } from "lucide-react";
+import { ChevronLeft, CookingPot, Refrigerator, Sparkles, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
 import { MediaImage } from "@/components/ui/media-image";
 import { cn } from "@/lib/cn";
 import type { HeroIconName, HeroSlide } from "@/features/home/hero-slides";
 
-const icons: Record<HeroIconName, LucideIcon> = { appliance: Refrigerator, offer: Sparkles, accessory: Headphones };
+const icons: Record<HeroIconName, LucideIcon> = { appliance: Refrigerator, offer: Sparkles, kitchen: CookingPot };
 
 const tones = {
   primary: "bg-[linear-gradient(135deg,var(--primary),color-mix(in_oklab,var(--primary)_60%,var(--accent)))] text-primary-fg",

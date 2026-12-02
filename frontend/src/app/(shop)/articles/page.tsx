@@ -16,8 +16,8 @@ interface PageProps {
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const { page } = pickListingParams(await searchParams);
   return listingMetadata(
-    "مقالات و راهنمای خرید لوازم خانگی و جانبی دیجیتال",
-    "مقالات آموزشی، راهنمای خرید و نکات کاربردی درباره لوازم خانگی، آشپزخانه و لوازم جانبی دیجیتال.",
+    "مقالات و راهنمای خرید لوازم خانگی",
+    "مقالات آموزشی، راهنمای خرید و نکات کاربردی درباره لوازم خانگی و آشپزخانه.",
     "/articles",
     false,
     page ? { index: false, follow: true } : undefined,
@@ -35,7 +35,7 @@ export default async function ArticlesPage({ searchParams }: PageProps) {
       {articles.results.length === 0 ? (
         <p className="text-fg-muted">{strings.noArticles}</p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {articles.results.map((article) => <ArticleCard key={article.slug} article={article} />)}
         </div>
       )}

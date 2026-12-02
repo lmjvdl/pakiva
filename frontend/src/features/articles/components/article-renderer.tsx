@@ -25,7 +25,7 @@ const tagClasses: Record<string, string> = {
   blockquote: "my-4 border-s-4 border-primary bg-primary-soft p-4 rounded-e-xl",
   code: "rounded bg-surface-sunken px-1.5 py-0.5 text-sm",
   pre: "my-4 overflow-x-auto rounded-xl bg-surface-sunken p-4 text-sm",
-  a: "text-primary underline underline-offset-4",
+  a: "text-primary-ink underline underline-offset-4",
   hr: "my-8 border-border",
   th: "border border-border bg-surface-sunken p-2 text-start",
   td: "border border-border p-2",

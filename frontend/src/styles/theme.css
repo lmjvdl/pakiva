@@ -8,9 +8,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --brand-hue: 50;
+  --brand-hue: 85;
   --accent-hue: 250;
-  --neutral-hue: 70;
+  --neutral-hue: 85;
 
   /* Semantic tokens (light) */
   --surface: oklch(0.985 0.004 var(--neutral-hue));
@@ -19,8 +19,9 @@
   --border: oklch(0.9 0.008 var(--neutral-hue));
   --fg: oklch(0.24 0.02 var(--neutral-hue));
   --fg-muted: oklch(0.52 0.02 var(--neutral-hue));
-  --primary: oklch(0.52 0.11 var(--brand-hue));
-  --primary-fg: oklch(0.99 0 0);
+  --primary: oklch(0.76 0.15 var(--brand-hue));
+  --primary-fg: oklch(0.24 0.04 var(--brand-hue));
+  --primary-ink: oklch(0.46 0.1 var(--brand-hue));
   --accent: oklch(0.78 0.15 var(--accent-hue));
   --accent-fg: oklch(0.25 0.04 var(--accent-hue));
   --danger: oklch(0.58 0.2 25);
@@ -33,20 +34,21 @@
 }
 
 /*
- * Dark theme: warm charcoal that echoes the orange brand mark.
+ * Dark theme: warm charcoal that echoes the gold brand mark.
  * - Surfaces sit at L≈0.23-0.31 with a faint warm tint and get LIGHTER with elevation.
  * - Text is warm off-white; muted text keeps >= 4.5:1.
- * - Primary is a vivid, lifted orange; the accent is a cool blue for contrast.
+ * - Primary is a vivid, lifted gold; the accent is a cool blue for contrast.
  */
 .dark {
-  --dark-hue: 60;
+  --dark-hue: 85;
   --surface: oklch(0.26 0.014 var(--dark-hue));
   --surface-raised: oklch(0.31 0.016 var(--dark-hue));
   --surface-sunken: oklch(0.225 0.012 var(--dark-hue));
   --border: oklch(0.4 0.02 var(--dark-hue));
   --fg: oklch(0.95 0.01 var(--dark-hue));
   --fg-muted: oklch(0.76 0.02 var(--dark-hue));
-  --primary: oklch(0.75 0.17 var(--brand-hue));
+  --primary: oklch(0.8 0.15 var(--brand-hue));
+  --primary-ink: oklch(0.84 0.14 var(--brand-hue));
   --primary-fg: oklch(0.2 0.04 var(--brand-hue));
   --accent: oklch(0.78 0.12 var(--accent-hue));
   --accent-fg: oklch(0.22 0.05 var(--accent-hue));
@@ -69,6 +71,7 @@
   --color-fg-muted: var(--fg-muted);
   --color-primary: var(--primary);
   --color-primary-fg: var(--primary-fg);
+  --color-primary-ink: var(--primary-ink);
   --color-primary-soft: color-mix(in oklab, var(--primary) 14%, var(--surface));
   --color-primary-strong: color-mix(in oklab, var(--primary) 82%, black);
   --color-accent: var(--accent);
@@ -81,6 +84,7 @@
   --color-on-scrim: var(--on-scrim);
 
   --font-sans: var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
+  --container-page: 108rem;
   --radius-card: 1.25rem;
   --shadow-card: 0 6px 24px -8px var(--shadow-color);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
@@ -110,6 +114,13 @@
 }
 
 @layer utilities {
+  /* Shared page gutter: fluid side padding and a wide cap so large monitors are used without stretching lines forever. */
+  .page-container {
+    margin-inline: auto;
+    width: 100%;
+    max-width: var(--container-page);
+    padding-inline: clamp(1rem, 3vw, 3rem);
+  }
   .transition-smooth {
     transition-property: transform, opacity, background-color, color, border-color, box-shadow;
     transition-duration: 220ms;

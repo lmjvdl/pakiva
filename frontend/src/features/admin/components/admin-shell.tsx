@@ -30,7 +30,7 @@ function Group({ group, pathname, onNavigate }: { group: NavGroup; pathname: str
   }
   return (
     <div>
-      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={cn(row, hasActive ? "font-bold text-primary" : "hover:bg-surface-sunken")}>
+      <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={cn(row, hasActive ? "font-bold text-primary-ink" : "hover:bg-surface-sunken")}>
         <Icon className="size-5" />
         <span className="flex-1 text-start">{group.label}</span>
         <ChevronDown className={cn("transition-smooth size-4", open && "rotate-180")} />
@@ -39,7 +39,7 @@ function Group({ group, pathname, onNavigate }: { group: NavGroup; pathname: str
         <ul className="overflow-hidden">
           {group.items?.map((item) => (
             <li key={item.href}>
-              <Link href={item.href} onClick={onNavigate} className={cn("transition-smooth ms-8 block rounded-lg px-3 py-2 text-sm", isActive(pathname, item.href) ? "bg-primary-soft font-medium text-primary" : "text-fg-muted hover:text-fg")}>
+              <Link href={item.href} onClick={onNavigate} className={cn("transition-smooth ms-8 block rounded-lg px-3 py-2 text-sm", isActive(pathname, item.href) ? "bg-primary-soft font-medium text-primary-ink" : "text-fg-muted hover:text-fg")}>
                 {item.label}
               </Link>
             </li>
@@ -66,7 +66,7 @@ export function AdminShell({ children, username }: { children: ReactNode; userna
     <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
       <aside className="hidden border-e border-border bg-surface-raised lg:block">
         <div className="sticky top-0 flex max-h-dvh flex-col gap-4 overflow-y-auto p-4">
-          <Link href="/admin" className="flex items-center gap-2 px-2 py-1"><Image src="/brand/logo.png" alt="" width={32} height={32} className="dark:hidden" /><Image src="/brand/logo-on-dark.png" alt="" width={32} height={32} className="hidden dark:block" /><span className="font-black text-primary">پنل مدیریت</span></Link>
+          <Link href="/admin" className="flex items-center gap-2 px-2 py-1"><Image src="/brand/logo.png" alt="" width={32} height={32} className="dark:hidden" /><Image src="/brand/logo-on-dark.png" alt="" width={32} height={32} className="hidden dark:block" /><span className="font-black text-primary-ink">پنل مدیریت</span></Link>
           <Sidebar onNavigate={() => undefined} />
         </div>
       </aside>
@@ -83,13 +83,13 @@ export function AdminShell({ children, username }: { children: ReactNode; userna
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-glass px-4 backdrop-blur-xl">
           <button type="button" aria-label="منو" onClick={() => setOpen(true)} className="rounded-full p-2 hover:bg-surface-sunken lg:hidden"><Menu className="size-5" /></button>
           <span className="flex-1 text-sm text-fg-muted">{username}</span>
-          <Link href="/" target="_blank" className="text-sm text-primary">مشاهده فروشگاه</Link>
+          <Link href="/" target="_blank" className="text-sm text-primary-ink">مشاهده فروشگاه</Link>
           <ThemeToggle />
           <form action="/admin-session/logout" method="post">
             <button type="submit" aria-label="خروج" className="rounded-full p-2 hover:bg-surface-sunken"><LogOut className="size-5" /></button>
           </form>
         </header>
-        <main className="animate-fade-up mx-auto max-w-7xl p-4 sm:p-6">
+        <main className="animate-fade-up mx-auto max-w-[120rem] p-4 sm:p-6">
           <AdminBreadcrumbs />
           {children}
         </main>

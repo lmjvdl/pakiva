@@ -12,11 +12,11 @@ import { SearchBox } from "@/features/layout/search-box";
 export function Header() {
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-glass backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
+      <div className="page-container flex h-16 items-center gap-3">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={publicEnv.NEXT_PUBLIC_SITE_NAME}>
           <Image src="/brand/logo.png" alt="" width={40} height={40} priority className="dark:hidden" />
           <Image src="/brand/logo-on-dark.png" alt="" width={40} height={40} priority className="hidden dark:block" />
-          <span className="hidden text-lg font-black text-primary sm:block">{publicEnv.NEXT_PUBLIC_SITE_NAME}</span>
+          <span className="hidden text-lg font-black text-primary-ink sm:block">{publicEnv.NEXT_PUBLIC_SITE_NAME}</span>
         </Link>
         <SearchBox />
         <Link href="/products" className="transition-smooth hidden rounded-full px-3 py-2 text-sm hover:bg-surface-sunken lg:block">{strings.products}</Link>

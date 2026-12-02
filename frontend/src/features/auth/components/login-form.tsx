@@ -92,7 +92,7 @@ function CodeStep({ mobile, fakeCode, next, onEdit }: { mobile: string; fakeCode
     <form onSubmit={onSubmit} className="mx-auto flex w-full max-w-sm animate-fade-up flex-col gap-4" noValidate>
       <p dir="ltr" className="text-center text-sm text-fg-muted">{mobile}</p>
       {fakeCode && (
-        <p role="note" className="rounded-xl bg-primary-soft p-3 text-center text-xs leading-6 text-primary">
+        <p role="note" className="rounded-xl bg-primary-soft p-3 text-center text-xs leading-6 text-primary-ink">
           حالت آزمایشی: پیامکی ارسال نمی‌شود. کد تأیید <b dir="ltr">{fakeCode}</b> به‌طور خودکار وارد شده است؛ فقط «ورود» را بزنید.
         </p>
       )}
@@ -100,7 +100,7 @@ function CodeStep({ mobile, fakeCode, next, onEdit }: { mobile: string; fakeCode
         <input id="code" {...register("code")} inputMode="numeric" autoComplete="one-time-code" dir="ltr" autoFocus className={inputClass} />
       </Field>
       <Button type="submit" disabled={formState.isSubmitting} className="h-12">{strings.confirmCode}</Button>
-      <button type="button" onClick={onEdit} className="text-sm text-primary">{strings.editNumber}</button>
+      <button type="button" onClick={onEdit} className="text-sm text-primary-ink">{strings.editNumber}</button>
     </form>
   );
 }

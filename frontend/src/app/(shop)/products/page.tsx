@@ -16,8 +16,8 @@ interface PageProps {
 export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
   const params = pickListingParams(await searchParams);
   return listingMetadata(
-    "خرید آنلاین لوازم خانگی و لوازم جانبی دیجیتال",
-    `همه‌ی محصولات ${publicEnv.NEXT_PUBLIC_SITE_NAME}: لوازم خانگی، آشپزخانه و لوازم جانبی دیجیتال با فیلتر برند، قیمت و ویژگی‌ها.`,
+    "خرید آنلاین لوازم خانگی",
+    `همه‌ی محصولات ${publicEnv.NEXT_PUBLIC_SITE_NAME}: لوازم خانگی و لوازم آشپزخانه با فیلتر برند، قیمت و ویژگی‌ها.`,
     "/products",
     hasActiveFilters(params),
   );
@@ -45,7 +45,7 @@ export default async function ProductsPage({ searchParams }: PageProps) {
           fixedParams={{}}
           params={pickListingParams(raw)}
           header={header}
-          gridClassName="xl:grid-cols-3 2xl:grid-cols-4"
+          gridClassName="xl:grid-cols-3 2xl:grid-cols-5"
         />
       </div>
     </div>

@@ -73,7 +73,7 @@ function FeedLinksButton({ row, reload }: { row: Row; reload: () => void }) {
   };
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="rounded-lg px-2 py-1 text-xs text-primary hover:bg-primary-soft">لینک فید</button>
+      <button type="button" onClick={() => setOpen(true)} className="rounded-lg px-2 py-1 text-xs text-primary-ink hover:bg-primary-soft">لینک فید</button>
       <Modal open={open} onClose={() => { setOpen(false); setPreview(null); }} title={`فید ${str(row, "name")}`} wide>
         <div className="flex flex-col gap-4">
           <p className="text-xs leading-6 text-fg-muted">این آدرس‌ها را به مارکت‌پلیس بدهید. توکن مثل رمز است؛ با «توکن جدید» آدرس قبلی از کار می‌افتد. ترجیحاً توکن را در هدر <code dir="ltr">X-Feed-Token</code> یا <code dir="ltr">Authorization: Bearer</code> بفرستید.</p>

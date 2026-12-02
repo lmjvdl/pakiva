@@ -59,7 +59,7 @@ export function ThemeToggle() {
               }}
               className={cn(
                 "transition-smooth flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm hover:bg-surface-sunken",
-                preference === value && "bg-primary-soft font-medium text-primary",
+                preference === value && "bg-primary-soft font-medium text-primary-ink",
               )}
             >
               <Icon className="size-4" />

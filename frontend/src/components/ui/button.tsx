@@ -6,7 +6,7 @@ type Variant = "primary" | "soft" | "ghost";
 
 const variants: Record<Variant, string> = {
   primary: "bg-primary text-primary-fg hover:bg-primary-strong",
-  soft: "bg-primary-soft text-primary hover:bg-surface-sunken",
+  soft: "bg-primary-soft text-primary-ink hover:bg-surface-sunken",
   ghost: "text-fg hover:bg-surface-sunken",
 };
 

@@ -17,7 +17,7 @@ export function ChatBubble({ message, own, pending }: ChatBubbleProps) {
   return (
     <li className={cn("flex items-end gap-2", own ? "flex-row" : "flex-row-reverse")}>
       {!own && (
-        <span aria-hidden className="mb-1 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary">
+        <span aria-hidden className="mb-1 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary-ink">
           <Headset className="size-4" />
         </span>
       )}
@@ -28,7 +28,7 @@ export function ChatBubble({ message, own, pending }: ChatBubbleProps) {
           pending && "opacity-70",
         )}
       >
-        {!own && <span className="text-xs font-bold text-primary">پشتیبانی</span>}
+        {!own && <span className="text-xs font-bold text-primary-ink">پشتیبانی</span>}
         {message.body && <p className="leading-7 break-words whitespace-pre-line">{message.body}</p>}
         <ChatAttachments attachments={message.attachments} />
         <span className={cn("flex items-center gap-1 self-end text-[0.68rem]", own ? "text-primary-fg/80" : "text-fg-muted")}>

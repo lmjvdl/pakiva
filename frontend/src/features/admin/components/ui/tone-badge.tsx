@@ -5,7 +5,7 @@ const tones = {
   success: "bg-success/20 text-fg",
   warning: "bg-warning/20 text-fg",
   danger: "bg-danger/15 text-danger",
-  primary: "bg-primary-soft text-primary",
+  primary: "bg-primary-soft text-primary-ink",
 } as const;
 
 export type Tone = keyof typeof tones;

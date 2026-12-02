@@ -41,7 +41,7 @@ export function ReportPage({ config }: { config: ReportConfig }) {
         title={config.title}
         description={config.description}
         actions={
-          <a href={downloadUrl(`reports/${config.id}/`, { ...params, export: "csv" })} className="transition-smooth flex h-11 items-center gap-2 rounded-xl bg-primary-soft px-4 text-sm font-medium text-primary hover:bg-surface-sunken">
+          <a href={downloadUrl(`reports/${config.id}/`, { ...params, export: "csv" })} className="transition-smooth flex h-11 items-center gap-2 rounded-xl bg-primary-soft px-4 text-sm font-medium text-primary-ink hover:bg-surface-sunken">
             <Download className="size-4" />خروجی CSV
           </a>
         }

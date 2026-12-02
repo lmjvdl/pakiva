@@ -31,7 +31,7 @@ export function Breadcrumbs({ items, structuredData }: BreadcrumbsProps) {
               {last ? (
                 <span aria-current="page" className="max-w-[16rem] truncate font-medium text-fg">{item.name}</span>
               ) : (
-                <Link href={item.href} className="transition-smooth whitespace-nowrap hover:text-primary">{item.name}</Link>
+                <Link href={item.href} className="transition-smooth whitespace-nowrap hover:text-primary-ink">{item.name}</Link>
               )}
             </li>
           );

@@ -2,7 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import { Sparkles, WashingMachine } from "lucide-react";
 
 /** Serializable icon keys so slides can cross the server/client boundary. */
-export type HeroIconName = "appliance" | "offer" | "accessory";
+export type HeroIconName = "appliance" | "offer" | "kitchen";
 
 export interface HeroSlide {
   title: string;
@@ -30,7 +30,7 @@ export interface HeroPromo {
 export const defaultHeroSlides: HeroSlide[] = [
   { eyebrow: "لوازم خانگی", title: "همه‌چیز برای خانه‌ی شما", subtitle: "یخچال، لباسشویی و لوازم آشپزخانه با گارانتی معتبر", href: "/categories", tone: "primary", cta: "مشاهده دسته‌بندی‌ها", icon: "appliance" },
   { eyebrow: "شگفت‌انگیز", title: "پیشنهادهای شگفت‌انگیز", subtitle: "تخفیف‌های ویژه روی پرفروش‌ترین کالاها", href: "/amazing", tone: "accent", cta: "دیدن تخفیف‌ها", icon: "offer" },
-  { eyebrow: "لوازم جانبی دیجیتال", title: "لوازم جانبی موبایل و لپ‌تاپ", subtitle: "شارژر، هدفون، پاوربانک، کیف و کاور با کیفیت اصل", href: "/products", tone: "primary", cta: "خرید محصولات", icon: "accessory" },
+  { eyebrow: "لوازم آشپزخانه", title: "آشپزخانه‌ای کامل و مدرن", subtitle: "اجاق گاز، مایکروویو، هود و ظرفشویی از برندهای معتبر", href: "/products", tone: "primary", cta: "خرید محصولات", icon: "kitchen" },
 ];
 
 /** Side tiles shown next to the main slider on larger screens. */

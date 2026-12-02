@@ -16,14 +16,14 @@ export async function SupportSection() {
   return (
     <section className="flex flex-col items-start gap-3 rounded-card border border-border bg-surface-raised p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-3">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-primary-soft text-primary">
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink">
           <Headset className="size-6" />
         </span>
         <div>
           <h2 className="font-bold">{strings.support}</h2>
           <p className="text-sm text-fg-muted">{strings.supportHint}</p>
           {summary && summary.open > 0 && (
-            <p className="mt-1 text-xs text-primary">
+            <p className="mt-1 text-xs text-primary-ink">
               {formatNumber(summary.open)} {strings.openTickets}
               {summary.answered > 0 && ` · ${formatNumber(summary.answered)} ${strings.newReplies}`}
             </p>
@@ -32,7 +32,7 @@ export async function SupportSection() {
       </div>
       <div className="flex gap-2">
         <Link href="/tickets/new" className="transition-smooth rounded-xl bg-primary px-4 py-2 text-sm text-primary-fg hover:bg-primary-strong">{strings.newTicket}</Link>
-        <Link href="/tickets" className="transition-smooth rounded-xl bg-primary-soft px-4 py-2 text-sm text-primary hover:bg-surface-sunken">{strings.myTickets}</Link>
+        <Link href="/tickets" className="transition-smooth rounded-xl bg-primary-soft px-4 py-2 text-sm text-primary-ink hover:bg-surface-sunken">{strings.myTickets}</Link>
       </div>
     </section>
   );

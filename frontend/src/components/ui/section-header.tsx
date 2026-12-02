@@ -18,7 +18,7 @@ export function SectionHeader({ title, icon, href }: SectionHeaderProps) {
         {title}
       </h2>
       {href && (
-        <Link href={href} className="transition-smooth text-sm font-medium text-primary hover:opacity-70">
+        <Link href={href} className="transition-smooth text-sm font-medium text-primary-ink hover:opacity-70">
           {strings.showAll}
         </Link>
       )}

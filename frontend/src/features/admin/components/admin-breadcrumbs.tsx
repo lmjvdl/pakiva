@@ -19,7 +19,7 @@ export function AdminBreadcrumbs() {
             <li key={`${crumb.label}-${index}`} className="flex items-center gap-1">
               {index > 0 && <ChevronLeft aria-hidden className="size-3 shrink-0" />}
               {crumb.href && !last ? (
-                <Link href={crumb.href} className="transition-smooth whitespace-nowrap hover:text-primary">{crumb.label}</Link>
+                <Link href={crumb.href} className="transition-smooth whitespace-nowrap hover:text-primary-ink">{crumb.label}</Link>
               ) : (
                 <span aria-current={last ? "page" : undefined} className={last ? "font-medium text-fg" : undefined}>{crumb.label}</span>
               )}

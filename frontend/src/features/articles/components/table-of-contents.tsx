@@ -11,7 +11,7 @@ export function TableOfContents({ headings }: { headings: Heading[] }) {
       <ul className="flex flex-col gap-1 text-sm">
         {items.map((heading) => (
           <li key={heading.id} className={cn(heading.level === 3 && "ms-4")}>
-            <a href={`#${heading.id}`} className="text-fg-muted transition-colors hover:text-primary">{heading.text}</a>
+            <a href={`#${heading.id}`} className="text-fg-muted transition-colors hover:text-primary-ink">{heading.text}</a>
           </li>
         ))}
       </ul>

@@ -17,7 +17,7 @@ export function ChatAttachments({ attachments }: { attachments: TicketMessage["a
               <img src={attachmentHref(file.id)} alt={file.original_name} loading="lazy" className="h-28 max-w-48 rounded-xl border border-border/60 object-cover" />
             ) : (
               <span className="flex items-center gap-2 rounded-xl border border-border/60 bg-surface/60 px-3 py-2 text-xs text-fg">
-                <FileText className="size-5 shrink-0 text-primary" />
+                <FileText className="size-5 shrink-0 text-primary-ink" />
                 <span className="flex min-w-0 flex-col">
                   <span className="max-w-40 truncate font-medium">{file.original_name}</span>
                   <span className="text-fg-muted">{formatFileSize(file.size)}</span>

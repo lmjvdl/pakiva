@@ -8,6 +8,8 @@ import type { FieldDef } from "@/features/admin/lib/fields";
 import { formatDateTime, formatNumber, formatRial } from "@/lib/format";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
 import { Button } from "@/components/ui/button";
+import { MediaImage } from "@/components/ui/media-image";
+import { ColorDot } from "@/components/ui/color-dot";
 import { LocationSelect } from "@/features/geo/components/location-select";
 import { Card } from "@/features/admin/components/ui/card";
 import { useEffect, useState } from "react";
@@ -28,7 +30,7 @@ export function BrandsScreen() {
     { name: "name", label: "نام برند", kind: "text", required: true },
     { name: "english_name", label: "نام انگلیسی", kind: "text", ltr: true },
     { name: "slug", label: "نامک (slug)", kind: "text", required: true, ltr: true },
-    { name: "icon", label: "آیکون برند", kind: "image" },
+    { name: "icon", label: "لوگوی برند", kind: "image", hint: "تصویر لوگو را انتخاب کنید (PNG، JPG یا WebP)؛ خودکار به WebP تبدیل می‌شود." },
     { name: "sort_order", label: "ترتیب نمایش", kind: "number" },
     { name: "is_active", label: "فعال", kind: "checkbox" },
     { name: "description", label: "توضیحات", kind: "textarea", span: 2 },
@@ -36,10 +38,26 @@ export function BrandsScreen() {
     { name: "meta_description", label: "توضیحات سئو", kind: "textarea", span: 2 },
   ];
   const columns: Column[] = [
+    { key: "icon", label: "لوگو", render: (r) => <span className="relative block size-10 overflow-hidden rounded-lg border border-border bg-surface-sunken"><MediaImage src={str(r, "icon") || null} alt="" sizes="40px" fit="contain" /></span> },
     { key: "name", label: "برند" }, { key: "slug", label: "نامک", className: "text-fg-muted" },
     { key: "sort_order", label: "ترتیب" }, { key: "is_active", label: "وضعیت", render: active },
   ];
   return <ResourceCrud title="برندها" description="برندها در اسلایدر داشبورد و فیلتر محصولات نمایش داده می‌شوند." endpoint="catalog/brands/" columns={columns} fields={fields} searchable />;
+}
+
+export function ColorsScreen() {
+  const fields: FieldDef[] = [
+    { name: "name", label: "نام رنگ", kind: "text", required: true },
+    { name: "hex_code", label: "کد رنگ", kind: "color", required: true, hint: "رنگ نمایشی دایره‌ی رنگ در فروشگاه" },
+    { name: "sort_order", label: "ترتیب نمایش", kind: "number" },
+    { name: "is_active", label: "فعال", kind: "checkbox" },
+  ];
+  const columns: Column[] = [
+    { key: "hex_code", label: "نمونه", render: (r) => <ColorDot hex={str(r, "hex_code")} className="size-6" /> },
+    { key: "name", label: "رنگ" }, { key: "hex_code_text", label: "کد", className: "font-mono text-xs", render: (r) => <span dir="ltr">{str(r, "hex_code")}</span> },
+    { key: "sort_order", label: "ترتیب" }, { key: "is_active", label: "وضعیت", render: active },
+  ];
+  return <ResourceCrud title="رنگ‌ها" description="فهرست رنگ‌های اصلی که هنگام ثبت محصول می‌توانید برای آن انتخاب کنید و برای هر رنگ موجودی جدا بزنید." endpoint="catalog/colors/" columns={columns} fields={fields} searchable />;
 }
 
 export function OwnersScreen() {

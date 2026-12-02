@@ -8,7 +8,7 @@ export function ArticlesSection({ articles }: { articles: ArticleListItem[] }) {
   return (
     <section>
       <SectionHeader title={strings.articles} href="/articles" />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-5">
         {articles.map((article) => <ArticleCard key={article.slug} article={article} />)}
       </div>
     </section>

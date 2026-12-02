@@ -33,7 +33,7 @@ export function BottomNav() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "transition-smooth flex flex-col items-center gap-0.5 rounded-full py-2 text-[0.7rem] active:scale-90",
-                  active ? "bg-primary-soft font-bold text-primary" : "text-fg-muted",
+                  active ? "bg-primary-soft font-bold text-primary-ink" : "text-fg-muted",
                 )}
               >
                 <span className="relative">
