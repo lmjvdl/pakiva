@@ -23,7 +23,7 @@ export function HeroPromoTiles() {
           )}
         >
           <span aria-hidden className="absolute -end-8 -top-8 size-28 rounded-full bg-[var(--tile)] opacity-15" />
-          <span className="relative flex size-11 items-center justify-center rounded-2xl bg-[var(--tile)] text-surface">
+          <span className="relative flex size-11 items-center justify-center rounded-2xl bg-[var(--tile)] text-surface shadow-card">
             <Icon className="size-6" aria-hidden />
           </span>
           <span className="relative flex items-end justify-between gap-2">

@@ -76,6 +76,7 @@ export const strings = {
   paymentResult: "نتیجه پرداخت",
   orderDetails: "جزئیات سفارش",
   quantity: "تعداد",
+  back: "بازگشت",
   backToShop: "بازگشت به فروشگاه",
   support: "پشتیبانی و تیکت",
   supportHint: "سؤال یا مشکلی دارید؟ با ثبت تیکت، پشتیبانان ما در کنار شما هستند.",

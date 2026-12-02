@@ -2,6 +2,7 @@ import { ShieldCheck } from "lucide-react";
 
 import { publicEnv } from "@/lib/env/public";
 import type { CategoryNode, ProductListItem } from "@/features/catalog/schemas";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { BackToTop } from "@/features/layout/footer/back-to-top";
 import { FooterBrand } from "@/features/layout/footer/footer-brand";
 import { FooterColumn } from "@/features/layout/footer/footer-column";
@@ -38,6 +39,9 @@ export function Footer({ categories, bestSellers }: FooterProps) {
                 نماد اعتماد الکترونیکی
               </a>
             )}
+            <div className="lg:hidden">
+              <ThemeToggle />
+            </div>
             <BackToTop />
           </div>
         </div>
