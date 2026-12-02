@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from apps.catalog.models import Product, ProductImage
 from apps.catalog.selectors.categories import breadcrumbs
+from apps.catalog.serializers.color import ProductVariantPublicSerializer
 
 
 class ProductImageSerializer(serializers.ModelSerializer):
@@ -33,13 +34,18 @@ class ProductListSerializer(serializers.ModelSerializer):
     discount_percent = serializers.SerializerMethodField()
     has_discount = serializers.BooleanField(source="is_discounted")
     in_stock = serializers.SerializerMethodField()
+    colors = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
         fields = (
             "id", "title", "slug", "brand", "category", "cover", "price", "final_price",
-            "discount_percent", "has_discount", "in_stock", "sold_count",
+            "discount_percent", "has_discount", "in_stock", "sold_count", "colors",
         )
+
+    def get_colors(self, obj: Product) -> list[dict[str, str]]:
+        """Swatches of the colors currently in stock (empty for products without colors)."""
+        return [{"name": v.color.name, "hex_code": v.color.hex_code} for v in obj.variants.all() if v.stock > 0]
 
     def get_cover(self, obj: Product) -> str | None:
         image = next(iter(obj.images.all()), None)
@@ -59,6 +65,7 @@ class ProductDetailSerializer(ProductListSerializer):
     """Full storefront product page data."""
 
     images = ProductImageSerializer(many=True)
+    variants = ProductVariantPublicSerializer(many=True)
     attributes = serializers.SerializerMethodField()
     breadcrumbs = serializers.SerializerMethodField()
     discount_ends_at = serializers.SerializerMethodField()
@@ -66,7 +73,7 @@ class ProductDetailSerializer(ProductListSerializer):
     class Meta(ProductListSerializer.Meta):
         fields = (
             *ProductListSerializer.Meta.fields, "sku", "short_description", "description", "insurance_cost",
-            "stock", "images", "attributes", "breadcrumbs", "discount_ends_at", "meta_title", "meta_description",
+            "stock", "images", "variants", "attributes", "breadcrumbs", "discount_ends_at", "meta_title", "meta_description",
         )
 
     def get_attributes(self, obj: Product) -> list[dict]:

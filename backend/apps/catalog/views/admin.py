@@ -5,14 +5,17 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.catalog.codenames import ATTRIBUTE_MANAGE, CATEGORY_MANAGE, PRODUCT_MANAGE, PRODUCT_VIEW
-from apps.catalog.models import AttributeDefinition, Category, Product, ProductImage
+from apps.catalog.models import AttributeDefinition, Category, Color, Product, ProductImage
 from apps.catalog.selectors.categories import category_tree
 from apps.catalog.selectors.products import with_pricing
 from apps.catalog.serializers.attribute import AttributeAdminSerializer
 from apps.catalog.serializers.category import CategoryAdminSerializer
+from apps.catalog.serializers.color import ColorAdminSerializer
 from apps.catalog.serializers.product_admin import ProductAdminSerializer
 from apps.catalog.serializers.product_public import ProductImageSerializer
 from apps.catalog.services.category import refresh_category_path
+from apps.common import messages
+from apps.common.exceptions import DomainError
 from apps.common.responses import success_response
 from apps.rbac.mixins import PermissionByActionMixin
 from apps.rbac.permissions import has_permission
@@ -51,6 +54,22 @@ class AttributeAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
     permission_map = {"list": [has_permission(PRODUCT_VIEW)], "retrieve": [has_permission(PRODUCT_VIEW)]}
 
 
+class ColorAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
+    """Admin CRUD for the shared color palette."""
+
+    queryset = Color.objects.all()
+    serializer_class = ColorAdminSerializer
+    search_fields = ("name",)
+    filterset_fields = ("is_active",)
+    permission_classes = [has_permission(PRODUCT_MANAGE)]
+    permission_map = {"list": [has_permission(PRODUCT_VIEW)], "retrieve": [has_permission(PRODUCT_VIEW)]}
+
+    def perform_destroy(self, instance: Color) -> None:
+        if instance.variants.exists():
+            raise DomainError(messages.COLOR_IN_USE)
+        instance.delete()
+
+
 class ProductAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
     """Admin CRUD for products, including cost price and gallery upload."""
 
@@ -63,7 +82,7 @@ class ProductAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
     permission_map = {"list": [has_permission(PRODUCT_VIEW)], "retrieve": [has_permission(PRODUCT_VIEW)]}
 
     def get_queryset(self):
-        return with_pricing(Product.objects.select_related("brand", "category").prefetch_related("images", "attribute_values"))
+        return with_pricing(Product.objects.select_related("brand", "category").prefetch_related("images", "attribute_values", "variants__color"))
 
     @action(detail=True, methods=["post"], url_path="images")
     def upload_image(self, request: Request, pk: str | None = None) -> Response:

@@ -12,9 +12,13 @@ def get_cart(user: User) -> Cart:
     return Cart.objects.get_or_create(user=user)[0]
 
 
-def cart_pairs(user: User) -> list[tuple[int, int]]:
-    """(product_id, quantity) pairs of a user's cart."""
-    return list(get_cart(user).items.values_list("product_id", "quantity"))
+CartLine = tuple[int, int | None, int]
+"""(product_id, variant_id, quantity); variant_id is None for products sold without colors."""
+
+
+def cart_pairs(user: User) -> list[CartLine]:
+    """Lines of a user's cart."""
+    return list(get_cart(user).items.values_list("product_id", "variant_id", "quantity"))
 
 
 def priced_products(product_ids: list[int]) -> dict[int, Product]:
@@ -22,29 +26,51 @@ def priced_products(product_ids: list[int]) -> dict[int, Product]:
     return {p.pk: p for p in public_products().filter(pk__in=product_ids)}
 
 
-def build_cart_view(pairs: list[tuple[int, int]], context: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Compute lines and totals for (product_id, quantity) pairs. Used for users and guests."""
-    products = priced_products([pid for pid, _ in pairs])
+def resolve_variant(product: Product, variant_id: int | None):
+    """The variant a line refers to, or None when the line is valid without one.
+
+    Raises LookupError when the product needs a color that was not chosen or does not belong to it.
+    """
+    variants = {v.pk: v for v in product.variants.all()}
+    if not variants:
+        if variant_id is not None:
+            raise LookupError
+        return None
+    if variant_id not in variants:
+        raise LookupError
+    return variants[variant_id]
+
+
+def build_cart_view(pairs: list[CartLine], context: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Compute lines and totals for cart lines. Used for users and guests."""
+    products = priced_products([pid for pid, _, _ in pairs])
     lines: list[dict[str, Any]] = []
     items_total = insurance_total = weight = 0
-    for product_id, quantity in pairs:
+    for product_id, variant_id, quantity in pairs:
         product = products.get(product_id)
+        try:
+            variant = resolve_variant(product, variant_id) if product else None
+        except LookupError:
+            product = None
         if product is None:
-            lines.append({"product_id": product_id, "available": False})
+            lines.append({"product_id": product_id, "variant_id": variant_id, "variant": None, "available": False})
             continue
-        quantity = min(quantity, product.stock) if product.stock else quantity
+        stock = variant.stock if variant else product.stock
+        quantity = min(quantity, stock) if stock else quantity
         line_total = product.final_price * quantity
         line_insurance = product.insurance_cost * quantity
-        available = product.stock >= quantity > 0
+        available = stock >= quantity > 0
         lines.append({
             "product_id": product_id,
+            "variant_id": variant.pk if variant else None,
+            "variant": {"id": variant.pk, "name": variant.color.name, "hex_code": variant.color.hex_code} if variant else None,
             "product": ProductListSerializer(product, context=context or {}).data,
             "quantity": quantity,
             "unit_price": product.final_price,
             "insurance_cost": product.insurance_cost,
             "line_total": line_total,
             "line_insurance": line_insurance,
-            "max_quantity": product.stock,
+            "max_quantity": stock,
             "available": available,
         })
         if available:

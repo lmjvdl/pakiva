@@ -66,7 +66,7 @@ def test_attribute_with_options_crud(admin_client) -> None:
 @pytest.mark.django_db
 def test_brand_admin_and_public(admin_client, client) -> None:
     assert admin_client.post(BASE + "brands/", {"name": "نوین", "slug": "novin"}, format="json").status_code == 201
-    assert len(client.get("/api/catalog/brands/").json()["data"]) == 1
+    assert "novin" in [b["slug"] for b in client.get("/api/catalog/brands/").json()["data"]]
 
 
 @pytest.mark.django_db

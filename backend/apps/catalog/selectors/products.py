@@ -29,7 +29,7 @@ def with_pricing(queryset: QuerySet[Product]) -> QuerySet[Product]:
 def public_products() -> QuerySet[Product]:
     """Active products of active brands, ready for storefront listing."""
     queryset = Product.objects.filter(is_active=True, brand__is_active=True, category__is_active=True)
-    return with_pricing(queryset.select_related("brand", "category").prefetch_related("images"))
+    return with_pricing(queryset.select_related("brand", "category").prefetch_related("images", "variants__color"))
 
 
 def amazing_offers(limit: int) -> QuerySet[Product]:

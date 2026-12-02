@@ -26,6 +26,7 @@ class ProductFilterSet(django_filters.FilterSet):
     has_discount = django_filters.BooleanFilter(field_name="is_discounted")
     is_featured = django_filters.BooleanFilter(field_name="is_featured")
     slugs = CharInFilter(field_name="slug", lookup_expr="in")
+    color = CharInFilter(method="filter_color")
 
     class Meta:
         model = Product
@@ -36,6 +37,11 @@ class ProductFilterSet(django_filters.FilterSet):
         if category is None:
             return queryset.none()
         return queryset.filter(category__path__startswith=category.path)
+
+    def filter_color(self, queryset: QuerySet[Product], name: str, value: list[str]) -> QuerySet[Product]:
+        """Products offered in any of the given color ids with units left."""
+        ids = [int(item) for item in value if item.isdigit()]
+        return queryset.filter(variants__color_id__in=ids, variants__stock__gt=0).distinct()
 
     def filter_in_stock(self, queryset: QuerySet[Product], name: str, value: bool) -> QuerySet[Product]:
         return queryset.filter(stock__gt=0) if value else queryset.filter(stock=0)

@@ -3,15 +3,28 @@ from typing import Any
 from django.db import transaction
 
 from apps.catalog.models import AttributeKind, Product, ProductAttributeValue
+from apps.catalog.services.variant import recompute_stock, sync_variants
 
 
 @transaction.atomic
-def save_product(instance: Product | None, data: dict[str, Any], attributes: list[dict[str, Any]] | None) -> Product:
-    """Create/update a product and replace its attribute values when provided."""
+def save_product(
+    instance: Product | None,
+    data: dict[str, Any],
+    attributes: list[dict[str, Any]] | None,
+    variants: list[dict[str, Any]] | None = None,
+) -> Product:
+    """Create/update a product; replaces attribute values and color variants when provided.
+
+    A product with color variants owns no free-standing stock: its stock is always the variants' sum.
+    """
     product = instance or Product()
     for field, value in data.items():
         setattr(product, field, value)
     product.save()
+    if variants is not None:
+        sync_variants(product, variants)
+    else:
+        recompute_stock(product)
     if attributes is not None:
         product.attribute_values.all().delete()
         ProductAttributeValue.objects.bulk_create(

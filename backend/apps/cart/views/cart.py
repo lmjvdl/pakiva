@@ -35,7 +35,8 @@ class CartItemsView(APIView):
     def post(self, request: Request) -> Response:
         serializer = CartItemInputSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        cart_service.add_item(request.user, serializer.validated_data["product_id"], serializer.validated_data["quantity"])
+        data = serializer.validated_data
+        cart_service.add_item(request.user, data["product_id"], data["variant_id"], data["quantity"])
         return _cart_response(request, messages.CART_ADDED)
 
 
@@ -47,11 +48,12 @@ class CartItemDetailView(APIView):
     def patch(self, request: Request, product_id: int) -> Response:
         serializer = CartQuantitySerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        cart_service.set_quantity(request.user, product_id, serializer.validated_data["quantity"])
+        cart_service.set_quantity(request.user, product_id, serializer.validated_data["variant_id"], serializer.validated_data["quantity"])
         return _cart_response(request, messages.CART_UPDATED)
 
     def delete(self, request: Request, product_id: int) -> Response:
-        cart_service.set_quantity(request.user, product_id, 0)
+        variant = request.query_params.get("variant_id", "")
+        cart_service.set_quantity(request.user, product_id, int(variant) if variant.isdigit() else None, 0)
         return _cart_response(request, messages.CART_REMOVED)
 
 
