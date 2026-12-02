@@ -1,5 +1,8 @@
 import { CartSummary } from "@/features/cart/components/cart-summary";
+import { ColorDot } from "@/components/ui/color-dot";
+import { MediaImage } from "@/components/ui/media-image";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
+import { OrderTimeline } from "@/features/orders/components/order-timeline";
 import type { Order } from "@/features/orders/schemas";
 import { formatNumber, formatRial } from "@/lib/format";
 import { strings } from "@/lib/strings";
@@ -12,12 +15,23 @@ export function OrderDetail({ order }: { order: Order }) {
         <span>{strings.orderNumber}: <b dir="ltr">{order.number}</b></span>
         <OrderStatusBadge order={order} />
       </div>
+      <p className="text-sm text-fg-muted">{order.status_message}</p>
+      <OrderTimeline order={order} />
       {order.tracking_code && <p className="text-sm">{strings.trackingCode}: <b dir="ltr">{order.tracking_code}</b></p>}
       <ul className="divide-y divide-border rounded-card border border-border bg-surface-raised">
         {order.items.map((item) => (
           <li key={item.id} className="flex items-center justify-between gap-3 p-3 text-sm">
-            <span className="min-w-0">
+            <span className="relative size-16 shrink-0 overflow-hidden rounded-xl border border-border">
+              <MediaImage src={item.image} alt={item.title} sizes="64px" />
+            </span>
+            <span className="min-w-0 flex-1">
               <span className="block truncate">{item.title}</span>
+              {item.color_name && (
+                <span className="flex items-center gap-1.5 text-xs text-fg-muted">
+                  <ColorDot hex={item.color_hex} />
+                  {item.color_name}
+                </span>
+              )}
               <span className="text-xs text-fg-muted">{strings.quantity}: {formatNumber(item.quantity)}</span>
             </span>
             <span className="shrink-0">{formatRial(item.line_total)}</span>

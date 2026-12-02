@@ -20,10 +20,10 @@ import type { FieldDef } from "@/features/admin/lib/fields";
 import { num, rows as rowsOf, str } from "@/features/admin/lib/row";
 
 const statusOptions = [
-  { value: "pending_payment", label: "در انتظار پرداخت" }, { value: "paid", label: "پرداخت‌شده" }, { value: "processing", label: "در حال پردازش" },
+  { value: "pending_payment", label: "در انتظار پرداخت" }, { value: "paid", label: "پرداخت‌شده" }, { value: "processing", label: "در حال پردازش" }, { value: "packing", label: "در حال بسته‌بندی" },
   { value: "shipped", label: "ارسال‌شده" }, { value: "delivered", label: "تحویل‌شده" }, { value: "cancelled", label: "لغو‌شده" },
 ];
-const statusTone: Record<string, Tone> = { pending_payment: "warning", paid: "success", processing: "primary", shipped: "primary", delivered: "success", cancelled: "danger" };
+const statusTone: Record<string, Tone> = { pending_payment: "warning", paid: "success", processing: "primary", packing: "primary", shipped: "primary", delivered: "success", cancelled: "danger" };
 
 export function OrdersScreen({ initialStatus }: { initialStatus: string }) {
   const router = useRouter();
@@ -89,7 +89,7 @@ export function OrderDetail({ id }: { id: string }) {
   const input = "h-11 rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary";
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={`سفارش ${str(order, "number")}`} description={formatDateTime(str(order, "created_at"))} actions={<Link href="/admin/orders" className="text-sm text-primary">بازگشت به لیست</Link>} />
+      <PageHeader title={`سفارش ${str(order, "number")}`} description={formatDateTime(str(order, "created_at"))} actions={<Link href="/admin/orders" className="text-sm text-primary-ink">بازگشت به لیست</Link>} />
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title="وضعیت سفارش" className="lg:col-span-1">
           <div className="flex flex-col gap-3">
@@ -211,7 +211,7 @@ export function TicketDetail({ id }: { id: string }) {
   const closed = str(ticket, "status") === "closed";
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={str(ticket, "subject")} description={`${str(ticket, "number")} — ${str(ticket, "customer_mobile")} — ${str(ticket, "department")}`} actions={<Link href="/admin/tickets" className="text-sm text-primary">بازگشت به لیست</Link>} />
+      <PageHeader title={str(ticket, "subject")} description={`${str(ticket, "number")} — ${str(ticket, "customer_mobile")} — ${str(ticket, "department")}`} actions={<Link href="/admin/tickets" className="text-sm text-primary-ink">بازگشت به لیست</Link>} />
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-3 lg:col-span-2">
           {messages.map((message) => {
@@ -221,7 +221,7 @@ export function TicketDetail({ id }: { id: string }) {
                 <div className={`max-w-[88%] rounded-2xl p-3 text-sm ${note ? "border border-dashed border-warning bg-warning/10" : staff ? "bg-primary-soft" : "border border-border bg-surface-raised"}`}>
                   <p className="mb-1 text-xs font-medium text-fg-muted">{note ? "یادداشت داخلی (برای مشتری نمایش داده نمی‌شود)" : staff ? "پشتیبان" : "مشتری"}</p>
                   <p className="leading-7 whitespace-pre-line">{str(message, "body")}</p>
-                  {rowsOf(message, "attachments").map((file) => <a key={num(file, "id")} href={`/bff-admin/support/attachments/${num(file, "id")}/`} target="_blank" rel="noopener noreferrer" className="mt-1 block text-xs text-primary">{str(file, "original_name")}</a>)}
+                  {rowsOf(message, "attachments").map((file) => <a key={num(file, "id")} href={`/bff-admin/support/attachments/${num(file, "id")}/`} target="_blank" rel="noopener noreferrer" className="mt-1 block text-xs text-primary-ink">{str(file, "original_name")}</a>)}
                   <time className="mt-1 block text-[0.7rem] text-fg-muted">{formatDateTime(str(message, "created_at"))}</time>
                 </div>
               </div>

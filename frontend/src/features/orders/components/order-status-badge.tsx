@@ -4,8 +4,9 @@ import type { Order } from "@/features/orders/schemas";
 const tones: Record<Order["status"], string> = {
   pending_payment: "bg-warning/20 text-fg",
   paid: "bg-success/20 text-fg",
-  processing: "bg-primary-soft text-primary",
-  shipped: "bg-primary-soft text-primary",
+  processing: "bg-primary-soft text-primary-ink",
+  packing: "bg-primary-soft text-primary-ink",
+  shipped: "bg-primary-soft text-primary-ink",
   delivered: "bg-success/20 text-fg",
   cancelled: "bg-danger/15 text-danger",
 };

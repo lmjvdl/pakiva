@@ -34,7 +34,7 @@ export default async function PaymentResultPage({ searchParams }: PageProps) {
         <h1 className="text-lg font-black">{order.status_message}</h1>
       </div>
       <OrderDetail order={order} />
-      <div className="flex justify-center gap-4 text-sm text-primary">
+      <div className="flex justify-center gap-4 text-sm text-primary-ink">
         <Link href="/orders">{strings.myOrders}</Link>
         <Link href="/">{strings.backToShop}</Link>
       </div>

@@ -4,8 +4,11 @@ export const orderItemSchema = z.object({
   id: z.number(),
   slug: z.string().nullable(),
   title: z.string(),
+  image: z.string().nullable(),
   sku: z.string(),
   brand_name: z.string(),
+  color_name: z.string(),
+  color_hex: z.string(),
   quantity: z.number(),
   original_price: z.number(),
   discount_percent: z.number(),
@@ -14,9 +17,11 @@ export const orderItemSchema = z.object({
   line_total: z.number(),
 });
 
+export const orderEventSchema = z.object({ status: z.string(), label: z.string(), created_at: z.string() });
+
 export const orderSchema = z.object({
   number: z.string(),
-  status: z.enum(["pending_payment", "paid", "processing", "shipped", "delivered", "cancelled"]),
+  status: z.enum(["pending_payment", "paid", "processing", "packing", "shipped", "delivered", "cancelled"]),
   status_label: z.string(),
   status_message: z.string(),
   receiver_name: z.string(),
@@ -31,6 +36,7 @@ export const orderSchema = z.object({
   tracking_code: z.string(),
   paid_at: z.string().nullable(),
   created_at: z.string(),
+  timeline: z.array(orderEventSchema),
   items: z.array(orderItemSchema),
 });
 
