@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from apps.common import messages
-from apps.orders.models import Order, OrderItem, OrderStatus
+from apps.orders.models import Order, OrderItem, OrderStatus, OrderStatusEvent
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
@@ -9,26 +9,40 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
     line_total = serializers.SerializerMethodField()
     slug = serializers.CharField(source="product.slug", default=None, read_only=True)
+    image = serializers.SerializerMethodField()
 
     class Meta:
         model = OrderItem
-        fields = ("id", "slug", "title", "sku", "brand_name", "quantity", "original_price", "discount_percent", "unit_price", "insurance_cost", "line_total")
+        fields = ("id", "slug", "title", "image", "sku", "brand_name", "color_name", "color_hex", "quantity", "original_price", "discount_percent", "unit_price", "insurance_cost", "line_total")
+
+    def get_image(self, obj: OrderItem) -> str | None:
+        images = list(obj.product.images.all()) if obj.product else []
+        return images[0].image.url if images else None
 
     def get_line_total(self, obj: OrderItem) -> int:
         return obj.unit_price * obj.quantity
+
+
+class OrderStatusEventSerializer(serializers.ModelSerializer):
+    label = serializers.CharField(source="get_status_display", read_only=True)
+
+    class Meta:
+        model = OrderStatusEvent
+        fields = ("status", "label", "created_at")
 
 
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
     status_label = serializers.CharField(source="get_status_display", read_only=True)
     status_message = serializers.SerializerMethodField()
+    timeline = OrderStatusEventSerializer(source="events", many=True, read_only=True)
 
     class Meta:
         model = Order
         fields = (
             "number", "status", "status_label", "status_message", "receiver_name", "receiver_mobile", "province",
             "city", "postal_code", "address_line", "items_total", "insurance_total", "shipping_cost",
-            "shipping_provider", "total", "tracking_code", "paid_at", "created_at", "items",
+            "shipping_provider", "total", "tracking_code", "paid_at", "created_at", "timeline", "items",
         )
 
     def get_status_message(self, obj: Order) -> str:

@@ -46,3 +46,15 @@ def test_cancel_paid_order_restocks(admin, paid_order) -> None:
 @pytest.mark.django_db
 def test_non_admin_forbidden(api, paid_order) -> None:
     assert api.get("/api/admin/orders/orders/").status_code == 403
+
+
+@pytest.mark.django_db
+def test_customer_timeline_follows_status_changes(api, admin, paid_order) -> None:
+    url = f"/api/admin/orders/orders/{paid_order.pk}/status/"
+    admin.patch(url, {"status": "packing"}, format="json")
+    admin.patch(url, {"status": "shipped", "tracking_code": "T1"}, format="json")
+    api.force_authenticate(paid_order.user)
+    data = api.get(f"/api/shop/orders/{paid_order.number}/").json()["data"]
+    assert [e["status"] for e in data["timeline"]] == ["pending_payment", "paid", "packing", "shipped"]
+    assert data["status_message"] == "سفارش شما ارسال شد."
+    assert "image" in data["items"][0]

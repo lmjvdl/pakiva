@@ -7,22 +7,30 @@ from django.utils import timezone
 
 from apps.cart.services.cart import clear as clear_cart
 from apps.catalog.models import Product
+from apps.catalog.services.variant import adjust_stock
 from apps.common import messages
 from apps.common.exceptions import DomainError
-from apps.orders.models import Order, OrderStatus
+from apps.orders.models import Order, OrderStatus, OrderStatusEvent
 from apps.sms.services.send import send_template
 
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
-    OrderStatus.PAID: {OrderStatus.PROCESSING, OrderStatus.SHIPPED, OrderStatus.CANCELLED},
-    OrderStatus.PROCESSING: {OrderStatus.SHIPPED, OrderStatus.CANCELLED},
+    OrderStatus.PAID: {OrderStatus.PROCESSING, OrderStatus.PACKING, OrderStatus.SHIPPED, OrderStatus.CANCELLED},
+    OrderStatus.PROCESSING: {OrderStatus.PACKING, OrderStatus.SHIPPED, OrderStatus.CANCELLED},
+    OrderStatus.PACKING: {OrderStatus.SHIPPED, OrderStatus.CANCELLED},
     OrderStatus.SHIPPED: {OrderStatus.DELIVERED},
 }
 
 
+def record_status(order: Order) -> None:
+    """Append the order's current status to its history."""
+    OrderStatusEvent.objects.create(order=order, status=order.status)
+
+
 def _restock(order: Order) -> None:
-    for item in order.items.select_related("product"):
-        if item.product_id:
-            Product.objects.filter(pk=item.product_id).update(stock=F("stock") + item.quantity)
+    """Return reserved units; lines whose color variant was deleted are skipped (the product total is derived)."""
+    for item in order.items.all():
+        if item.variant_id or (item.product_id and not item.color_name):
+            adjust_stock(item.product_id, item.variant_id, item.quantity)
 
 
 @transaction.atomic
@@ -33,6 +41,7 @@ def mark_order_paid(order_id: int) -> Order:
         return order
     order.status, order.paid_at = OrderStatus.PAID, timezone.now()
     order.save(update_fields=["status", "paid_at", "updated_at"])
+    record_status(order)
     for item in order.items.all():
         if item.product_id:
             Product.objects.filter(pk=item.product_id).update(sold_count=F("sold_count") + item.quantity)
@@ -49,6 +58,7 @@ def cancel_pending_order(order_id: int) -> Order:
         _restock(order)
         order.status = OrderStatus.CANCELLED
         order.save(update_fields=["status", "updated_at"])
+        record_status(order)
     return order
 
 
@@ -56,16 +66,20 @@ def cancel_pending_order(order_id: int) -> Order:
 def change_status(order: Order, new_status: str, tracking_code: str | None = None) -> Order:
     """Admin status change following the allowed transitions."""
     order = Order.objects.select_for_update().get(pk=order.pk)
+    status_changed = False
     if new_status != order.status:
         if new_status not in ALLOWED_TRANSITIONS.get(order.status, set()):
             raise DomainError(messages.INVALID_TRANSITION)
         if new_status == OrderStatus.CANCELLED:
             _restock(order)
         order.status = new_status
+        status_changed = True
     if tracking_code is not None:
         order.tracking_code = tracking_code
     order.save()
-    if new_status == OrderStatus.SHIPPED:
+    if status_changed:
+        record_status(order)
+    if new_status == OrderStatus.SHIPPED and status_changed:
         send_template("order_shipped", order.receiver_mobile, order_number=order.number, tracking_code=order.tracking_code)
     return order
 

@@ -1,3 +1,3 @@
-from .order import Order, OrderItem, OrderStatus
+from .order import Order, OrderItem, OrderStatus, OrderStatusEvent
 
-__all__ = ("Order", "OrderItem", "OrderStatus")
+__all__ = ("Order", "OrderItem", "OrderStatus", "OrderStatusEvent")

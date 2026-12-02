@@ -7,8 +7,10 @@ from apps.accounts.models import Address, User
 from apps.cart.selectors.cart import build_cart_view, cart_pairs, priced_products
 from apps.common import messages
 from apps.common.exceptions import DomainError
-from apps.catalog.models import Product
+from apps.catalog.models import Product, ProductVariant
+from apps.catalog.services.variant import adjust_stock
 from apps.orders.models import Order, OrderItem
+from apps.orders.services.status import record_status
 from apps.shipping.services.quote import ShippingQuote, quote_shipping
 
 
@@ -58,6 +60,7 @@ def create_order(user: User, address_id: int) -> Order:
     shipping = quote_shipping(address, cart["items_total"], cart["weight_grams"])
     ids = [line["product_id"] for line in cart["items"]]
     locked = {p.pk: p for p in Product.objects.select_for_update().filter(pk__in=ids)}
+    variants = {v.pk: v for v in ProductVariant.objects.select_for_update().select_related("color").filter(pk__in=[ln["variant_id"] for ln in cart["items"] if ln["variant_id"]])}
     products = priced_products(ids)
     order = Order.objects.create(
         number=_new_number(), user=user, receiver_name=address.receiver_name, receiver_mobile=address.receiver_mobile,
@@ -65,15 +68,17 @@ def create_order(user: User, address_id: int) -> Order:
         items_total=cart["items_total"], insurance_total=cart["insurance_total"], shipping_cost=shipping.amount,
         shipping_provider=shipping.provider, total=cart["total"] + shipping.amount,
     )
+    record_status(order)
     for line in cart["items"]:
         stored, priced = locked[line["product_id"]], products[line["product_id"]]
         quantity = line["quantity"]
-        if stored.stock < quantity:
+        variant = variants.get(line["variant_id"]) if line["variant_id"] else None
+        if (variant.stock if variant else stored.stock) < quantity:
             raise DomainError("موجودی یکی از کالاها کافی نیست.")
-        stored.stock -= quantity
-        stored.save(update_fields=["stock"])
+        adjust_stock(stored.pk, variant.pk if variant else None, -quantity)
         OrderItem.objects.create(
-            order=order, product=stored, title=stored.title, sku=stored.sku, brand_name=stored.brand.name, owner_name=stored.owner.name,
+            order=order, product=stored, variant=variant, color_name=variant.color.name if variant else "",
+            color_hex=variant.color.hex_code if variant else "", title=stored.title, sku=stored.sku, brand_name=stored.brand.name, owner_name=stored.owner.name,
             quantity=quantity, original_price=stored.price,
             discount_percent=stored.discount_percent if priced.is_discounted else 0,
             unit_price=priced.final_price, cost_price=stored.cost_price, insurance_cost=stored.insurance_cost,
