@@ -30,7 +30,7 @@ export default async function HomePage() {
     getBanners(),
   ]);
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-10">
       {siteJsonLd().map((data, index) => (
         <JsonLd key={index} data={data} />
       ))}

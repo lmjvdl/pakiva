@@ -14,13 +14,13 @@ export function FooterColumn({ column }: { column: FooterColumnData }) {
   const panelId = useId();
   return (
     <div className="border-b border-border md:border-0">
-      <h3>
+      <h3 className="relative md:after:mt-2 md:after:block md:after:h-0.5 md:after:w-6 md:after:rounded-full md:after:bg-primary">
         <button
           type="button"
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((value) => !value)}
-          className="flex w-full items-center justify-between py-3.5 text-sm font-bold md:pointer-events-none md:py-0 md:pb-4 md:text-base"
+          className="flex w-full items-center justify-between py-4 text-sm font-bold md:pointer-events-none md:py-0 md:pb-5 md:text-base"
         >
           {column.title}
           <ChevronDown className={cn("transition-smooth size-4 text-fg-muted md:hidden", open && "rotate-180")} />

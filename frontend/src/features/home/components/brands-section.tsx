@@ -7,7 +7,7 @@ import { strings } from "@/lib/strings";
 export function BrandsSection({ brands }: { brands: BrandMini[] }) {
   if (brands.length === 0) return null;
   return (
-    <section>
+    <section className="defer-render">
       <SectionHeader title={strings.brands} />
       <Slider slideClassName="w-auto" autoplayMs={3000}>
         {brands.map((brand) => (

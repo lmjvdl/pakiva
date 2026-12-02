@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { paginatedSchema } from "@/features/catalog/schemas";
 import { getAccessToken } from "@/features/auth/lib/session";
 import { TicketStatusBadge } from "@/features/tickets/components/ticket-status-badge";
+import { SupportPhone } from "@/features/tickets/components/support-phone";
 import { ticketListItemSchema } from "@/features/tickets/schemas";
 import { ApiError, apiGet } from "@/lib/api/server";
 import { formatDateTime } from "@/lib/format";
@@ -27,6 +28,7 @@ export default async function TicketsPage() {
         <h1 className="text-xl font-black">{strings.myTickets}</h1>
         <Link href="/tickets/new" className="transition-smooth rounded-xl bg-primary px-4 py-2 text-sm text-primary-fg hover:bg-primary-strong">{strings.newTicket}</Link>
       </div>
+      <SupportPhone />
       {tickets.results.length === 0 ? (
         <p className="text-fg-muted">{strings.noTickets}</p>
       ) : (

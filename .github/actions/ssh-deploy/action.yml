@@ -1,0 +1,39 @@
+name: SSH deploy
+description: Runs the restricted `deploy <tag>` command on the production server.
+inputs:
+  tag:
+    description: Image tag to deploy
+    required: true
+  host:
+    description: Server address
+    required: true
+  ssh-key:
+    description: Private key of the CI deploy user
+    required: true
+  known-hosts:
+    description: Pinned server host key line(s)
+    required: true
+  registry-user:
+    description: Container registry user
+    required: true
+  registry-token:
+    description: Container registry token (read access)
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Deploy
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag }}
+        HOST: ${{ inputs.host }}
+        SSH_KEY: ${{ inputs.ssh-key }}
+        KNOWN_HOSTS: ${{ inputs.known-hosts }}
+        REGISTRY_USER: ${{ inputs.registry-user }}
+        REGISTRY_TOKEN: ${{ inputs.registry-token }}
+      run: |
+        install -m 700 -d ~/.ssh
+        printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+        printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+        printf '%s\n%s\n' "$REGISTRY_USER" "$REGISTRY_TOKEN" | ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+          -o ServerAliveInterval=30 "deploy@$HOST" "deploy $TAG"

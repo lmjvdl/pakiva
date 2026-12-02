@@ -10,6 +10,7 @@ import { SocialIcons } from "@/features/layout/footer/social-icons";
 export function FooterBrand() {
   const name = publicEnv.NEXT_PUBLIC_SITE_NAME;
   const phone = publicEnv.NEXT_PUBLIC_CONTACT_PHONE;
+  const landline = publicEnv.NEXT_PUBLIC_CONTACT_LANDLINE;
   const email = publicEnv.NEXT_PUBLIC_CONTACT_EMAIL;
   const address = publicEnv.NEXT_PUBLIC_CONTACT_ADDRESS;
   const socials = buildSocialLinks({
@@ -18,9 +19,10 @@ export function FooterBrand() {
     whatsapp: publicEnv.NEXT_PUBLIC_SOCIAL_WHATSAPP,
     linkedin: publicEnv.NEXT_PUBLIC_SOCIAL_LINKEDIN,
   });
-  const row = "flex items-start gap-2.5 text-fg-muted";
+  const row = "flex items-center gap-3 rounded-2xl border border-border bg-surface px-3.5 py-2.5 text-fg-muted";
+  const iconBox = "flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-ink";
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5">
       <Link href="/" className="flex items-center gap-2.5" aria-label={name}>
         <Image src="/brand/logo.png" alt="" width={48} height={48} className="dark:hidden" />
         <Image src="/brand/logo-on-dark.png" alt="" width={48} height={48} className="hidden dark:block" />
@@ -30,23 +32,29 @@ export function FooterBrand() {
         {name}، فروشگاه اینترنتی لوازم خانگی؛ خرید آنلاین یخچال، ماشین لباسشویی، اجاق گاز،
         تلویزیون و لوازم آشپزخانه از برندهای معتبر، با نمایش شفاف قیمت و تخفیف و ارسال به سراسر کشور.
       </p>
-      <address className="flex flex-col gap-2.5 text-sm not-italic">
+      <address className="flex flex-col gap-2 text-sm not-italic">
+        {landline && (
+          <a href={telHref(landline)} className={`${row} transition-smooth hover:border-primary hover:text-primary-ink`}>
+            <span className={iconBox}><Phone className="size-4" /></span>
+            <span dir="ltr" className="min-w-0 break-all">{landline}</span>
+          </a>
+        )}
         {phone && (
-          <a href={telHref(phone)} className={`${row} transition-smooth w-fit hover:text-primary-ink`}>
-            <Phone className="mt-0.5 size-4 shrink-0" />
-            <span dir="ltr">{phone}</span>
+          <a href={telHref(phone)} className={`${row} transition-smooth hover:border-primary hover:text-primary-ink`}>
+            <span className={iconBox}><Phone className="size-4" /></span>
+            <span dir="ltr" className="min-w-0 break-all">{phone}</span>
           </a>
         )}
         {email && (
-          <a href={`mailto:${email}`} className={`${row} transition-smooth w-fit hover:text-primary-ink`}>
-            <Mail className="mt-0.5 size-4 shrink-0" />
-            <span dir="ltr">{email}</span>
+          <a href={`mailto:${email}`} className={`${row} transition-smooth hover:border-primary hover:text-primary-ink`}>
+            <span className={iconBox}><Mail className="size-4" /></span>
+            <span dir="ltr" className="min-w-0 break-all">{email}</span>
           </a>
         )}
         {address && (
           <p className={row}>
-            <MapPin className="mt-0.5 size-4 shrink-0" />
-            {address}
+            <span className={iconBox}><MapPin className="size-4" /></span>
+            <span className="leading-6">{address}</span>
           </p>
         )}
       </address>

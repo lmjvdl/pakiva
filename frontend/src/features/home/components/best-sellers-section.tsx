@@ -7,7 +7,7 @@ import { strings } from "@/lib/strings";
 export function BestSellersSection({ products }: { products: ProductListItem[] }) {
   if (products.length === 0) return null;
   return (
-    <section>
+    <section className="defer-render">
       <SectionHeader title={strings.bestSellers} href="/products?ordering=-sold_count" />
       <Slider slideClassName="w-40 sm:w-48" autoplayMs={5000}>
         {products.map((product) => (

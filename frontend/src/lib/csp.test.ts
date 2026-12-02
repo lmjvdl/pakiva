@@ -11,6 +11,8 @@ describe("buildCsp", () => {
     expect(csp).not.toContain("unsafe-eval");
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain("worker-src 'self'");
+    expect(csp).toContain("manifest-src 'self'");
     expect(csp).toContain("upgrade-insecure-requests");
     expect(csp).toContain("connect-src 'self' https://shop.example");
   });

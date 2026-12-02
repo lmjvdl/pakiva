@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Footer } from "./footer";
 
@@ -10,6 +10,10 @@ const bestSellers = [{
 }];
 
 describe("Footer", () => {
+  beforeEach(() => {
+    vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  });
+
   it("renders crawlable internal links and no contact block without configuration", () => {
     const { container } = render(<Footer categories={categories} bestSellers={bestSellers} />);
     expect(container.querySelector("footer")).not.toBeNull();

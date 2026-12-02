@@ -5,9 +5,9 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image
 
 from apps.brands.models import Brand
+from apps.catalog.tests.factories import BrandFactory
 
 BASE = "/api/admin/catalog/brands/"
-REAL_BRANDS = ["بوش", "فیلیپس", "پاناسونیک", "وی جی آر", "شیگلم", "انزو", "کاخلر", "ارشیا", "ساتیا", "پارس خزر", "سپاهان جارو", "مباشی", "دلونگی", "نوا"]
 
 
 def png(name: str = "logo.png") -> SimpleUploadedFile:
@@ -17,15 +17,14 @@ def png(name: str = "logo.png") -> SimpleUploadedFile:
 
 
 @pytest.mark.django_db
-def test_real_brand_list_is_loaded_in_order() -> None:
-    names = list(Brand.objects.filter(is_active=True).values_list("name", flat=True))
-    assert names == REAL_BRANDS
+def test_no_brands_are_seeded() -> None:
+    assert not Brand.objects.exists()
 
 
 @pytest.mark.django_db
 def test_admin_can_upload_and_replace_a_brand_logo(admin_client, client, settings, tmp_path) -> None:
     settings.MEDIA_ROOT = tmp_path
-    brand = Brand.objects.get(name="بوش")
+    brand = BrandFactory()
     created = admin_client.patch(f"{BASE}{brand.pk}/", {"icon": png()}, format="multipart")
     assert created.status_code == 200, created.json()
     assert created.json()["data"]["icon"].endswith(".webp")

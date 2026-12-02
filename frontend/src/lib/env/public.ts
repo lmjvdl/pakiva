@@ -11,6 +11,7 @@ const publicEnvSchema = z.object({
   NEXT_PUBLIC_MEDIA_URL: z.url(),
   // Footer / structured-data contact details (rendered only when set)
   NEXT_PUBLIC_CONTACT_PHONE: optional(z.string()),
+  NEXT_PUBLIC_CONTACT_LANDLINE: optional(z.string()),
   NEXT_PUBLIC_CONTACT_EMAIL: optional(z.email()),
   NEXT_PUBLIC_CONTACT_ADDRESS: optional(z.string()),
   NEXT_PUBLIC_SOCIAL_INSTAGRAM: optional(z.url()),
@@ -27,6 +28,7 @@ export const publicEnv = publicEnvSchema.parse({
   NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
   NEXT_PUBLIC_MEDIA_URL: process.env.NEXT_PUBLIC_MEDIA_URL,
   NEXT_PUBLIC_CONTACT_PHONE: process.env.NEXT_PUBLIC_CONTACT_PHONE,
+  NEXT_PUBLIC_CONTACT_LANDLINE: process.env.NEXT_PUBLIC_CONTACT_LANDLINE,
   NEXT_PUBLIC_CONTACT_EMAIL: process.env.NEXT_PUBLIC_CONTACT_EMAIL,
   NEXT_PUBLIC_CONTACT_ADDRESS: process.env.NEXT_PUBLIC_CONTACT_ADDRESS,
   NEXT_PUBLIC_SOCIAL_INSTAGRAM: process.env.NEXT_PUBLIC_SOCIAL_INSTAGRAM,

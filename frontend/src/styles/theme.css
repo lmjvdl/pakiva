@@ -12,53 +12,54 @@
   --accent-hue: 250;
   --neutral-hue: 85;
 
-  /* Semantic tokens (light) */
-  --surface: oklch(0.985 0.004 var(--neutral-hue));
-  --surface-raised: oklch(1 0 0);
-  --surface-sunken: oklch(0.955 0.006 var(--neutral-hue));
-  --border: oklch(0.9 0.008 var(--neutral-hue));
-  --fg: oklch(0.24 0.02 var(--neutral-hue));
-  --fg-muted: oklch(0.52 0.02 var(--neutral-hue));
-  --primary: oklch(0.76 0.15 var(--brand-hue));
-  --primary-fg: oklch(0.24 0.04 var(--brand-hue));
-  --primary-ink: oklch(0.46 0.1 var(--brand-hue));
-  --accent: oklch(0.78 0.15 var(--accent-hue));
-  --accent-fg: oklch(0.25 0.04 var(--accent-hue));
+  /* Semantic tokens (light): warm paper canvas, bright cards that lift off it, cool indigo ink for text. */
+  --ink-hue: 265;
+  --surface: oklch(0.965 0.01 var(--neutral-hue));
+  --surface-raised: oklch(0.997 0.003 var(--neutral-hue));
+  --surface-sunken: oklch(0.935 0.014 var(--neutral-hue));
+  --border: oklch(0.885 0.016 var(--neutral-hue));
+  --fg: oklch(0.26 0.03 var(--ink-hue));
+  --fg-muted: oklch(0.5 0.025 var(--ink-hue));
+  --primary: oklch(0.78 0.155 var(--brand-hue));
+  --primary-fg: oklch(0.22 0.045 var(--brand-hue));
+  --primary-ink: oklch(0.48 0.11 var(--brand-hue));
+  --accent: oklch(0.72 0.13 var(--accent-hue));
+  --accent-fg: oklch(0.2 0.05 var(--accent-hue));
   --danger: oklch(0.58 0.2 25);
-  --success: oklch(0.62 0.15 150);
+  --success: oklch(0.6 0.15 150);
   --warning: oklch(0.78 0.15 80);
-  --glass: oklch(1 0 0 / 0.65);
-  --scrim: oklch(0.22 0.02 var(--neutral-hue) / 0.5);
+  --glass: oklch(0.997 0.003 var(--neutral-hue) / 0.72);
+  --scrim: oklch(0.22 0.03 var(--ink-hue) / 0.5);
   --on-scrim: oklch(0.99 0 0);
-  --shadow-color: oklch(0.3 0.03 var(--neutral-hue) / 0.12);
+  --shadow-color: oklch(0.3 0.05 var(--ink-hue) / 0.14);
 }
 
 /*
- * Dark theme: warm charcoal that echoes the gold brand mark.
- * - Surfaces sit at L≈0.23-0.31 with a faint warm tint and get LIGHTER with elevation.
- * - Text is warm off-white; muted text keeps >= 4.5:1.
- * - Primary is a vivid, lifted gold; the accent is a cool blue for contrast.
+ * Dark theme: deep ink-blue neutrals that make the gold brand pop without the muddy olive cast.
+ * - Surfaces sit at L≈0.22-0.31, get LIGHTER with elevation and stay low-chroma to avoid glare.
+ * - Text is soft off-white (never pure white); muted text keeps >= 4.5:1.
+ * - Primary is a refined, slightly desaturated gold; the accent is a soft periwinkle.
  */
 .dark {
-  --dark-hue: 85;
-  --surface: oklch(0.26 0.014 var(--dark-hue));
-  --surface-raised: oklch(0.31 0.016 var(--dark-hue));
-  --surface-sunken: oklch(0.225 0.012 var(--dark-hue));
-  --border: oklch(0.4 0.02 var(--dark-hue));
-  --fg: oklch(0.95 0.01 var(--dark-hue));
-  --fg-muted: oklch(0.76 0.02 var(--dark-hue));
-  --primary: oklch(0.8 0.15 var(--brand-hue));
-  --primary-ink: oklch(0.84 0.14 var(--brand-hue));
+  --dark-hue: 265;
+  --surface: oklch(0.255 0.016 var(--dark-hue));
+  --surface-raised: oklch(0.305 0.018 var(--dark-hue));
+  --surface-sunken: oklch(0.22 0.014 var(--dark-hue));
+  --border: oklch(0.39 0.02 var(--dark-hue));
+  --fg: oklch(0.93 0.008 var(--dark-hue));
+  --fg-muted: oklch(0.76 0.016 var(--dark-hue));
+  --primary: oklch(0.8 0.135 var(--brand-hue));
+  --primary-ink: oklch(0.84 0.12 var(--brand-hue));
   --primary-fg: oklch(0.2 0.04 var(--brand-hue));
-  --accent: oklch(0.78 0.12 var(--accent-hue));
-  --accent-fg: oklch(0.22 0.05 var(--accent-hue));
-  --danger: oklch(0.72 0.17 22);
-  --success: oklch(0.77 0.15 152);
-  --warning: oklch(0.83 0.14 82);
-  --glass: oklch(0.31 0.016 var(--dark-hue) / 0.7);
-  --scrim: oklch(0.1 0.01 var(--dark-hue) / 0.65);
-  --on-scrim: oklch(0.98 0.005 var(--dark-hue));
-  --shadow-color: oklch(0.05 0.01 var(--dark-hue) / 0.55);
+  --accent: oklch(0.74 0.11 var(--accent-hue));
+  --accent-fg: oklch(0.2 0.05 var(--accent-hue));
+  --danger: oklch(0.7 0.16 22);
+  --success: oklch(0.75 0.14 152);
+  --warning: oklch(0.82 0.13 82);
+  --glass: oklch(0.305 0.018 var(--dark-hue) / 0.72);
+  --scrim: oklch(0.1 0.012 var(--dark-hue) / 0.6);
+  --on-scrim: oklch(0.97 0.005 var(--dark-hue));
+  --shadow-color: oklch(0.04 0.01 var(--dark-hue) / 0.5);
 }
 
 
@@ -96,15 +97,37 @@
     color: var(--fg);
     -webkit-tap-highlight-color: transparent;
   }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   body {
     font-family: var(--font-sans);
     min-height: 100dvh;
+    /* Safety net: a single overflowing child must never create sideways page scroll. */
+    overflow-x: clip;
   }
-  /* Soft brand glow at the top of dark pages gives depth without darkening the canvas. */
+  /* iOS Safari zooms the page when a focused field is under 16px; keep fields at 16px on touch-size screens. */
+  @media (max-width: 47.99rem) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    select,
+    textarea {
+      font-size: 1rem;
+    }
+  }
+
+  /* Soft gold wash behind the top of light pages. */
+  :root:not(.dark) body {
+    background-image:
+      radial-gradient(60rem 24rem at 50% -10rem, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%),
+      radial-gradient(36rem 20rem at 0% 40%, color-mix(in oklab, var(--accent) 7%, transparent), transparent 70%);
+    background-repeat: no-repeat;
+  }
+  /* Faint brand glow at the top of dark pages adds depth. */
   .dark body {
     background-image:
-      radial-gradient(60rem 28rem at 50% -8rem, color-mix(in oklab, var(--primary) 16%, transparent), transparent 70%),
-      radial-gradient(40rem 22rem at 100% 30%, color-mix(in oklab, var(--accent) 7%, transparent), transparent 70%);
+      radial-gradient(60rem 28rem at 50% -8rem, color-mix(in oklab, var(--primary) 9%, transparent), transparent 70%),
+      radial-gradient(40rem 22rem at 100% 30%, color-mix(in oklab, var(--accent) 6%, transparent), transparent 70%);
     background-repeat: no-repeat;
   }
   :focus-visible {
@@ -120,6 +143,16 @@
     width: 100%;
     max-width: var(--container-page);
     padding-inline: clamp(1rem, 3vw, 3rem);
+  }
+  /* Skip rendering of off-screen sections until they approach the viewport. */
+  .defer-render {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 24rem;
+  }
+  /* Subtle dotted texture drawn in the current text color; no image requests. */
+  .bg-dots {
+    background-image: radial-gradient(currentColor 1px, transparent 1.5px);
+    background-size: 18px 18px;
   }
   .transition-smooth {
     transition-property: transform, opacity, background-color, color, border-color, box-shadow;

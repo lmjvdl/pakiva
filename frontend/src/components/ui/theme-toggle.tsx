@@ -40,7 +40,7 @@ export function ThemeToggle() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="transition-smooth flex size-10 items-center justify-center rounded-full hover:bg-surface-sunken active:scale-90"
+        className="transition-smooth flex size-11 items-center justify-center rounded-full hover:bg-surface-sunken active:scale-90"
       >
         <Sun className="size-5 dark:hidden" />
         <Moon className="hidden size-5 dark:block" />

@@ -11,7 +11,7 @@ export function BrandChip({ brand }: { brand: BrandMini }) {
       className="transition-smooth flex items-center gap-2 rounded-xl border border-border bg-surface-raised px-2.5 py-1.5 hover:border-primary hover:shadow-card"
     >
       <span className="relative size-7 shrink-0 overflow-hidden rounded-lg">
-        <MediaImage src={brand.icon} alt="" sizes="28px" />
+        <MediaImage src={brand.icon} alt="" sizes="28px" fit="contain" />
       </span>
       <span className="truncate text-xs font-medium">{brand.name}</span>
     </Link>

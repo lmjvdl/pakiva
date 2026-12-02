@@ -4,8 +4,10 @@ import { headers } from "next/headers";
 import type { ReactNode } from "react";
 
 import { ThemeScript } from "@/components/layout/theme-script";
+import { PwaProvider } from "@/features/pwa/pwa-provider";
 import { Toaster } from "@/components/ui/toaster";
 import { publicEnv } from "@/lib/env/public";
+import { PWA_THEME_COLORS } from "@/lib/pwa/theme-colors";
 import "@/styles/theme.css";
 
 const vazirmatn = Vazirmatn({
@@ -23,6 +25,8 @@ export const metadata: Metadata = {
   description:
     "خرید آنلاین لوازم خانگی: یخچال، فریزر، ماشین لباسشویی، ظرفشویی، اجاق گاز، مایکروویو و لوازم آشپزخانه با بهترین قیمت و گارانتی معتبر.",
   applicationName: publicEnv.NEXT_PUBLIC_SITE_NAME,
+  appleWebApp: { capable: true, title: publicEnv.NEXT_PUBLIC_SITE_NAME, statusBarStyle: "default" },
+  formatDetection: { telephone: false },
   // Icons live in /public (never in src/app).
   icons: {
     icon: [
@@ -43,7 +47,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: PWA_THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: PWA_THEME_COLORS.dark },
+  ],
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -56,6 +65,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="antialiased">
         {children}
         <Toaster />
+        <PwaProvider />
       </body>
     </html>
   );
