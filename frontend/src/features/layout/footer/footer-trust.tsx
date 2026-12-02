@@ -13,7 +13,7 @@ export function FooterTrust() {
     <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {items.map(({ icon: Icon, title, text }) => (
         <li key={title} className="flex items-center gap-3 rounded-2xl bg-primary-soft p-3.5">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-raised text-primary">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-raised text-primary-ink">
             <Icon className="size-5" />
           </span>
           <span className="min-w-0">

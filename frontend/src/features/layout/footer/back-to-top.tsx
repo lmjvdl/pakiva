@@ -12,7 +12,7 @@ export function BackToTop() {
     <button
       type="button"
       onClick={scroll}
-      className="transition-smooth flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs text-fg-muted hover:-translate-y-0.5 hover:border-primary hover:text-primary"
+      className="transition-smooth flex items-center gap-2 rounded-full border border-border px-4 py-2 text-xs text-fg-muted hover:-translate-y-0.5 hover:border-primary hover:text-primary-ink"
     >
       <ArrowUp className="size-4" />
       بازگشت به بالا

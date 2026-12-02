@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useId, useState } from "react";
 
+import { MediaImage } from "@/components/ui/media-image";
 import { cn } from "@/lib/cn";
 import type { FooterColumnData } from "@/features/layout/footer/footer-data";
 
@@ -32,9 +33,21 @@ export function FooterColumn({ column }: { column: FooterColumnData }) {
         <ul className="flex min-h-0 flex-col gap-2.5 overflow-hidden pb-3 text-sm md:pb-0">
           {column.links.map((link) => (
             <li key={link.href}>
-              <Link href={link.href} className="transition-smooth inline-block py-0.5 text-fg-muted hover:translate-x-[-2px] hover:text-primary">
-                {link.label}
-              </Link>
+              {link.caption === undefined ? (
+                <Link href={link.href} className="transition-smooth inline-block py-0.5 text-fg-muted hover:translate-x-[-2px] hover:text-primary-ink">
+                  {link.label}
+                </Link>
+              ) : (
+                <Link href={link.href} className="transition-smooth group flex items-center gap-3 py-0.5">
+                  <span className="relative size-12 shrink-0 overflow-hidden rounded-xl border border-border">
+                    <MediaImage src={link.image} alt="" sizes="48px" />
+                  </span>
+                  <span className="flex min-w-0 flex-col gap-0.5">
+                    <span className="line-clamp-2 text-fg-muted group-hover:text-primary-ink">{link.label}</span>
+                    <span className="text-xs font-medium text-fg">{link.caption}</span>
+                  </span>
+                </Link>
+              )}
             </li>
           ))}
         </ul>

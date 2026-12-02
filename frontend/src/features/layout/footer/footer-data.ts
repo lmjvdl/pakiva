@@ -1,8 +1,12 @@
-import type { BrandMini, CategoryNode } from "@/features/catalog/schemas";
+import { formatRial } from "@/lib/format";
+import type { CategoryNode, ProductListItem } from "@/features/catalog/schemas";
 
 export interface FooterLink {
   label: string;
   href: string;
+  /** Product thumbnail and price line, set only for best-seller entries. */
+  image?: string | null;
+  caption?: string;
 }
 
 export interface FooterColumnData {
@@ -18,7 +22,7 @@ export interface SocialLink {
 }
 
 const TOP_CATEGORIES = 8;
-const TOP_BRANDS = 8;
+const TOP_BEST_SELLERS = 4;
 
 export const serviceLinks: FooterLink[] = [
   { label: "پشتیبانی و ثبت تیکت", href: "/tickets/new" },
@@ -34,8 +38,8 @@ export const accountLinks: FooterLink[] = [
   { label: "پیشنهادهای شگفت‌انگیز", href: "/amazing" },
 ];
 
-/** Link columns for the footer: real internal links to the main categories and brands help crawling and users. */
-export function buildFooterColumns(categories: CategoryNode[], brands: BrandMini[]): FooterColumnData[] {
+/** Link columns for the footer: real internal links to the main categories and best-selling products help crawling and users. */
+export function buildFooterColumns(categories: CategoryNode[], bestSellers: ProductListItem[]): FooterColumnData[] {
   return [
     {
       id: "categories",
@@ -46,7 +50,13 @@ export function buildFooterColumns(categories: CategoryNode[], brands: BrandMini
         { label: "همه دسته‌بندی‌ها", href: "/categories" },
       ],
     },
-    { id: "brands", title: "برندها", links: brands.slice(0, TOP_BRANDS).map((b) => ({ label: b.name, href: `/brand/${b.slug}` })) },
+    {
+      id: "best-sellers",
+      title: "پرفروش‌ترین‌ها",
+      links: bestSellers.slice(0, TOP_BEST_SELLERS).map((p) => ({
+        label: p.title, href: `/product/${p.slug}`, image: p.cover, caption: formatRial(p.final_price),
+      })),
+    },
     { id: "service", title: "خدمات مشتریان", links: serviceLinks },
     { id: "account", title: "حساب کاربری", links: accountLinks },
   ].filter((column) => column.links.length > 0);

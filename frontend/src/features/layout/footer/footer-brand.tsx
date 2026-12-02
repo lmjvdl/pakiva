@@ -24,21 +24,21 @@ export function FooterBrand() {
       <Link href="/" className="flex items-center gap-2.5" aria-label={name}>
         <Image src="/brand/logo.png" alt="" width={48} height={48} className="dark:hidden" />
         <Image src="/brand/logo-on-dark.png" alt="" width={48} height={48} className="hidden dark:block" />
-        <span className="text-xl font-black text-primary">{name}</span>
+        <span className="text-xl font-black text-primary-ink">{name}</span>
       </Link>
       <p className="max-w-md text-sm leading-7 text-fg-muted">
-        {name}، فروشگاه اینترنتی لوازم خانگی و لوازم جانبی دیجیتال؛ خرید آنلاین یخچال، ماشین لباسشویی، اجاق گاز،
-        تلویزیون و لوازم جانبی موبایل و لپ‌تاپ از برندهای معتبر، با نمایش شفاف قیمت و تخفیف و ارسال به سراسر کشور.
+        {name}، فروشگاه اینترنتی لوازم خانگی؛ خرید آنلاین یخچال، ماشین لباسشویی، اجاق گاز،
+        تلویزیون و لوازم آشپزخانه از برندهای معتبر، با نمایش شفاف قیمت و تخفیف و ارسال به سراسر کشور.
       </p>
       <address className="flex flex-col gap-2.5 text-sm not-italic">
         {phone && (
-          <a href={telHref(phone)} className={`${row} transition-smooth w-fit hover:text-primary`}>
+          <a href={telHref(phone)} className={`${row} transition-smooth w-fit hover:text-primary-ink`}>
             <Phone className="mt-0.5 size-4 shrink-0" />
             <span dir="ltr">{phone}</span>
           </a>
         )}
         {email && (
-          <a href={`mailto:${email}`} className={`${row} transition-smooth w-fit hover:text-primary`}>
+          <a href={`mailto:${email}`} className={`${row} transition-smooth w-fit hover:text-primary-ink`}>
             <Mail className="mt-0.5 size-4 shrink-0" />
             <span dir="ltr">{email}</span>
           </a>
