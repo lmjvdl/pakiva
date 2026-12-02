@@ -6,6 +6,7 @@ x-backend: &backend
     dockerfile: Dockerfile.prod
     args:
       APT_MIRROR: ${APT_MIRROR:-deb.debian.org}
+  image: ${IMAGE_REPO:-homeplus}-backend:${IMAGE_TAG:-local}
   env_file: ./backend.env
   depends_on:
     postgres: { condition: service_healthy }
@@ -36,6 +37,12 @@ services:
   backend:
     <<: *backend
     volumes: [static:/app/staticfiles, media:/app/media, private:/app/private_media]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -H 'Host: backend' http://localhost:8000/api/health/ >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
 
   celery-worker:
     <<: *backend
@@ -48,6 +55,7 @@ services:
     command: ["celery", "-A", "config", "beat", "-l", "info"]
 
   frontend:
+    image: ${IMAGE_REPO:-homeplus}-frontend:${IMAGE_TAG:-local}
     build:
       context: ../frontend
       args:

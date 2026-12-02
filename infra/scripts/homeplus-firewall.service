@@ -1,0 +1,14 @@
+[Unit]
+Description=Restrict HTTP/HTTPS to the Arvan CDN ranges (Docker bypasses ufw)
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=deploy
+WorkingDirectory=/opt/homeplus/infra
+ExecStart=/opt/homeplus/infra/scripts/arvan-ips.sh firewall
+
+[Install]
+WantedBy=multi-user.target

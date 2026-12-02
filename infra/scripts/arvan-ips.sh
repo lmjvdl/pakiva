@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Usage: arvan-ips.sh nginx|firewall
 #   nginx    regenerate nginx/arvan-real-ip.conf from the published Arvan CDN ranges and reload nginx
-#   firewall allow ports 80/443 only from those ranges (SSH stays open); run only when the CDN proxy is live
+#   firewall allow ports 80/443 only from those ranges (SSH stays open); run only when the CDN proxy is live.
+#            Docker publishes ports through its own iptables rules and bypasses ufw, so the ranges are
+#            enforced in the DOCKER-USER chain (idempotent; re-run after every range refresh and at boot).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 LIST_URL="https://www.arvancloud.ir/en/ips.txt"
@@ -20,12 +22,16 @@ case "${1:-}" in
     docker compose exec -T nginx nginx -s reload
     ;;
   firewall)
+    nic=$(ip -o -4 route show to default | awk '{print $5; exit}')
+    sudo iptables -N DOCKER-USER 2>/dev/null || true
+    sudo iptables -F DOCKER-USER
+    sudo iptables -A DOCKER-USER -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
     while read -r r; do
-      sudo ufw allow from "$r" to any port 80,443 proto tcp
+      sudo iptables -A DOCKER-USER -i "$nic" -s "$r" -p tcp -m multiport --dports 80,443 -j RETURN
     done <<< "$ranges"
-    sudo ufw delete allow 80/tcp || true
-    sudo ufw delete allow 443/tcp || true
-    sudo ufw status numbered
+    sudo iptables -A DOCKER-USER -i "$nic" -p tcp -m multiport --dports 80,443 -j DROP
+    sudo iptables -A DOCKER-USER -j RETURN
+    sudo iptables -S DOCKER-USER
     ;;
   *) echo "usage: $0 nginx|firewall" >&2; exit 2 ;;
 esac
