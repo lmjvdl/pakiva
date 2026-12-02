@@ -1,14 +1,17 @@
-import { Headset } from "lucide-react";
+import { Headset, Phone } from "lucide-react";
 import Link from "next/link";
 
 import { getAccessToken } from "@/features/auth/lib/session";
 import { ticketSummarySchema } from "@/features/tickets/schemas";
 import { apiGet } from "@/lib/api/server";
-import { formatNumber } from "@/lib/format";
+import { publicEnv } from "@/lib/env/public";
+import { formatNumber, toPersianDigits } from "@/lib/format";
+import { telHref } from "@/features/layout/footer/footer-data";
 import { strings } from "@/lib/strings";
 
 /** Dashboard entry to the ticket system; shows counters for signed-in users. */
 export async function SupportSection() {
+  const landline = publicEnv.NEXT_PUBLIC_CONTACT_LANDLINE;
   const token = await getAccessToken();
   const summary = token
     ? await apiGet("/support/summary/", ticketSummarySchema, { token, revalidate: false }).catch(() => null)
@@ -23,6 +26,12 @@ export async function SupportSection() {
         <div>
           <h2 className="font-bold">{strings.support}</h2>
           <p className="text-sm text-fg-muted">{strings.supportHint}</p>
+          {landline && (
+            <a href={telHref(landline)} dir="ltr" className="transition-smooth mt-1 inline-flex min-h-9 items-center gap-1.5 text-sm font-bold text-primary-ink hover:opacity-70">
+              <Phone className="size-4" aria-hidden />
+              {toPersianDigits(landline)}
+            </a>
+          )}
           {summary && summary.open > 0 && (
             <p className="mt-1 text-xs text-primary-ink">
               {formatNumber(summary.open)} {strings.openTickets}

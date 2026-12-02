@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import { publicEnv } from "@/lib/env/public";
+import { toPersianDigits } from "@/lib/format";
 import { buildSocialLinks, telHref } from "@/features/layout/footer/footer-data";
 import { SocialIcons } from "@/features/layout/footer/social-icons";
 
@@ -10,6 +11,7 @@ import { SocialIcons } from "@/features/layout/footer/social-icons";
 export function FooterBrand() {
   const name = publicEnv.NEXT_PUBLIC_SITE_NAME;
   const phone = publicEnv.NEXT_PUBLIC_CONTACT_PHONE;
+  const landline = publicEnv.NEXT_PUBLIC_CONTACT_LANDLINE;
   const email = publicEnv.NEXT_PUBLIC_CONTACT_EMAIL;
   const address = publicEnv.NEXT_PUBLIC_CONTACT_ADDRESS;
   const socials = buildSocialLinks({
@@ -31,6 +33,12 @@ export function FooterBrand() {
         تلویزیون و لوازم آشپزخانه از برندهای معتبر، با نمایش شفاف قیمت و تخفیف و ارسال به سراسر کشور.
       </p>
       <address className="flex flex-col gap-2.5 text-sm not-italic">
+        {landline && (
+          <a href={telHref(landline)} className={`${row} transition-smooth w-fit hover:text-primary-ink`}>
+            <Phone className="mt-0.5 size-4 shrink-0" />
+            <span dir="ltr">{toPersianDigits(landline)}</span>
+          </a>
+        )}
         {phone && (
           <a href={telHref(phone)} className={`${row} transition-smooth w-fit hover:text-primary-ink`}>
             <Phone className="mt-0.5 size-4 shrink-0" />
