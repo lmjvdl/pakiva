@@ -2,7 +2,11 @@ import { z } from "zod";
 
 export const GUEST_CART_KEY = "guest_cart";
 
-const guestItemSchema = z.object({ product_id: z.number().int().positive(), quantity: z.number().int().min(1).max(100) });
+const guestItemSchema = z.object({
+  product_id: z.number().int().positive(),
+  variant_id: z.number().int().positive().nullable().default(null),
+  quantity: z.number().int().min(1).max(100),
+});
 const guestCartSchema = z.array(guestItemSchema);
 
 export type GuestItem = z.infer<typeof guestItemSchema>;
@@ -18,19 +22,22 @@ export function parseGuestItems(raw: string | null): GuestItem[] {
   }
 }
 
-/** Set a line's quantity in place (0 removes it); existing lines keep their position so the cart never reshuffles. */
-export function setGuestQuantity(items: GuestItem[], productId: number, quantity: number): GuestItem[] {
+const sameLine = (item: GuestItem, productId: number, variantId: number | null): boolean =>
+  item.product_id === productId && item.variant_id === variantId;
+
+/** Set a line's quantity in place (0 removes it); a line is a product plus its chosen color, and existing lines keep their position. */
+export function setGuestQuantity(items: GuestItem[], productId: number, variantId: number | null, quantity: number): GuestItem[] {
   const capped = Math.min(quantity, 100);
-  if (quantity <= 0) return items.filter((item) => item.product_id !== productId);
-  if (items.some((item) => item.product_id === productId)) {
-    return items.map((item) => (item.product_id === productId ? { ...item, quantity: capped } : item));
+  if (quantity <= 0) return items.filter((item) => !sameLine(item, productId, variantId));
+  if (items.some((item) => sameLine(item, productId, variantId))) {
+    return items.map((item) => (sameLine(item, productId, variantId) ? { ...item, quantity: capped } : item));
   }
-  return [...items, { product_id: productId, quantity: capped }];
+  return [...items, { product_id: productId, variant_id: variantId, quantity: capped }];
 }
 
-export function addGuestItem(items: GuestItem[], productId: number, quantity: number): GuestItem[] {
-  const existing = items.find((item) => item.product_id === productId)?.quantity ?? 0;
-  return setGuestQuantity(items, productId, existing + quantity);
+export function addGuestItem(items: GuestItem[], productId: number, variantId: number | null, quantity: number): GuestItem[] {
+  const existing = items.find((item) => sameLine(item, productId, variantId))?.quantity ?? 0;
+  return setGuestQuantity(items, productId, variantId, existing + quantity);
 }
 
 export const loadGuestItems = (): GuestItem[] => parseGuestItems(localStorage.getItem(GUEST_CART_KEY));

@@ -38,6 +38,16 @@ export const categoryNodeSchema: z.ZodType<CategoryNode> = z.lazy(() =>
   }),
 );
 
+export const colorSwatchSchema = z.object({ name: z.string(), hex_code: z.string() });
+
+export const productVariantSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  hex_code: z.string(),
+  stock: z.number(),
+  in_stock: z.boolean(),
+});
+
 export const productListItemSchema = z.object({
   id: z.number(),
   title: z.string(),
@@ -51,6 +61,7 @@ export const productListItemSchema = z.object({
   has_discount: z.boolean(),
   in_stock: z.boolean(),
   sold_count: z.number(),
+  colors: z.array(colorSwatchSchema),
 });
 
 export const productDetailSchema = productListItemSchema.extend({
@@ -59,6 +70,7 @@ export const productDetailSchema = productListItemSchema.extend({
   description: z.string(),
   insurance_cost: z.number(),
   stock: z.number(),
+  variants: z.array(productVariantSchema),
   images: z.array(z.object({ id: z.number(), image: z.string(), alt: z.string(), sort_order: z.number() })),
   attributes: z.array(
     z.object({

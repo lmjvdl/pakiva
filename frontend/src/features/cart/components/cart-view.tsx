@@ -18,7 +18,7 @@ export function CartView() {
       <div className="flex flex-col items-center gap-3 py-16 text-fg-muted">
         <ShoppingCart className="size-14" strokeWidth={1.25} />
         <p>{strings.emptyCart}</p>
-        <Link href="/" className="text-sm text-primary">{strings.continueShopping}</Link>
+        <Link href="/" className="text-sm text-primary-ink">{strings.continueShopping}</Link>
       </div>
     );
   }
@@ -27,7 +27,7 @@ export function CartView() {
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_20rem]">
       <ul className="flex flex-col gap-3">
-        {cart.items.map((line) => <CartLineRow key={line.product_id} line={line} />)}
+        {cart.items.map((line) => <CartLineRow key={`${line.product_id}-${line.variant_id ?? 0}`} line={line} />)}
       </ul>
       <div className="lg:sticky lg:top-24 lg:self-start">
         <CartSummary

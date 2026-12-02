@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ColorDot } from "@/components/ui/color-dot";
 import { notify } from "@/lib/api/client";
 import { formatNumber, formatRial } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
@@ -158,14 +159,82 @@ function AttributesEditor({ productId, row, onSaved }: { productId: string; row:
   );
 }
 
+interface PaletteColor {
+  id: number;
+  name: string;
+  hex: string;
+}
+
+interface VariantDraft {
+  color: number;
+  stock: string;
+}
+
+const variantInput = "h-10 rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary";
+
+/** Color variants of a product: pick colors from the shared palette and set each one's stock. */
+function VariantsEditor({ productId, row, onSaved }: { productId: string; row: Row; onSaved: () => void }) {
+  const [palette, setPalette] = useState<PaletteColor[]>([]);
+  const [drafts, setDrafts] = useState<VariantDraft[]>(() => rowsOf(row, "variants").map((v) => ({ color: num(v, "color"), stock: String(num(v, "stock")) })));
+  useEffect(() => {
+    let active = true;
+    void adminList(withQuery("catalog/colors/", { page_size: "100", is_active: "true" })).then((r) => {
+      if (active && r.ok) setPalette(r.data.results.map((c) => ({ id: num(c, "id"), name: str(c, "name"), hex: str(c, "hex_code") })));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const used = new Set(drafts.map((d) => d.color));
+  const nextColor = palette.find((c) => !used.has(c.id));
+  const total = drafts.reduce((sum, d) => sum + (Number(d.stock) || 0), 0);
+  const valid = drafts.every((d) => /^\d+$/.test(d.stock));
+  const update = (index: number, patch: Partial<VariantDraft>) => setDrafts(drafts.map((d, i) => (i === index ? { ...d, ...patch } : d)));
+
+  const save = async () => {
+    const variants = drafts.map((d) => ({ color: d.color, stock: Number(d.stock) }));
+    const result = await adminAction("PATCH", `catalog/products/${productId}/`, { variants });
+    if (result.ok) onSaved();
+  };
+
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-xs text-fg-muted">
+        اگر برای محصول رنگ تعریف کنید، موجودی هر رنگ جداگانه مدیریت می‌شود و «موجودی» کل محصول خودکار جمع موجودی رنگ‌هاست. مشتری باید هنگام خرید یک رنگ انتخاب کند.
+      </p>
+      {drafts.map((draft, index) => {
+        const color = palette.find((c) => c.id === draft.color);
+        return (
+          <div key={draft.color} className="flex flex-wrap items-center gap-2">
+            <ColorDot hex={color?.hex ?? ""} className="size-6" />
+            <select aria-label="رنگ" className={`${variantInput} min-w-40`} value={draft.color} onChange={(e) => update(index, { color: Number(e.target.value) })}>
+              {palette.filter((c) => c.id === draft.color || !used.has(c.id)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+            <input aria-label="موجودی این رنگ" inputMode="numeric" dir="ltr" className={`${variantInput} w-28`} value={draft.stock} onChange={(e) => update(index, { stock: e.target.value })} />
+            <button type="button" aria-label="حذف رنگ" onClick={() => setDrafts(drafts.filter((_, i) => i !== index))} className="rounded-lg p-2 text-danger"><Trash2 className="size-4" /></button>
+          </div>
+        );
+      })}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button variant="soft" disabled={!nextColor} onClick={() => nextColor && setDrafts([...drafts, { color: nextColor.id, stock: "0" }])}><Plus className="size-4" />افزودن رنگ</Button>
+        {drafts.length > 0 && <span className="text-sm text-fg-muted">مجموع موجودی: <b>{formatNumber(total)}</b></span>}
+      </div>
+      <div><Button disabled={!valid} onClick={save}>ذخیره‌ی رنگ‌ها و موجودی</Button></div>
+    </div>
+  );
+}
+
 function ImagesManager({ productId, row, onChanged }: { productId: string; row: Row; onChanged: () => void }) {
   const images = rowsOf(row, "images");
-  const upload = async (file: File | undefined) => {
-    if (!file) return;
-    const form = new FormData();
-    form.set("image", file);
-    const result = await adminAction("POST", `catalog/products/${productId}/images/`, form);
-    if (result.ok) onChanged();
+  const upload = async (files: FileList | null) => {
+    if (!files?.length) return;
+    for (const file of Array.from(files)) {
+      const form = new FormData();
+      form.set("image", file);
+      await adminAction("POST", `catalog/products/${productId}/images/`, form);
+    }
+    onChanged();
   };
   return (
     <div className="flex flex-wrap gap-3">
@@ -177,9 +246,9 @@ function ImagesManager({ productId, row, onChanged }: { productId: string; row: 
           <button type="button" aria-label="حذف تصویر" onClick={async () => { const r = await adminAction("DELETE", `catalog/products/${productId}/images/${num(image, "id")}/`); if (r.ok) onChanged(); }} className="absolute end-1 top-1 rounded-full bg-scrim p-1 text-surface"><Trash2 className="size-3.5" /></button>
         </div>
       ))}
-      <label className="transition-smooth flex size-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-xs text-fg-muted hover:border-primary hover:text-primary">
+      <label className="transition-smooth flex size-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-xs text-fg-muted hover:border-primary hover:text-primary-ink">
         <Plus className="size-5" />افزودن تصویر
-        <input type="file" accept="image/*" className="sr-only" onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ""; }} />
+        <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} />
       </label>
     </div>
   );
@@ -207,10 +276,11 @@ export function ProductEditor({ id }: { id: string | null }) {
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
   const loaded = id === null || row !== null;
   const summary = row ?? {};
+  const hasVariants = rowsOf(summary, "variants").length > 0;
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={id ? "ویرایش محصول" : "محصول جدید"} description={id ? str(summary, "title") : undefined} actions={<Link href="/admin/products" className="text-sm text-primary">بازگشت به لیست</Link>} />
+      <PageHeader title={id ? "ویرایش محصول" : "محصول جدید"} description={id ? str(summary, "title") : undefined} actions={<Link href="/admin/products" className="text-sm text-primary-ink">بازگشت به لیست</Link>} />
       {id && row && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <StatCard label="قیمت نهایی" value={formatRial(num(summary, "final_price"))} />
@@ -223,7 +293,7 @@ export function ProductEditor({ id }: { id: string | null }) {
         <Card title="اطلاعات محصول">
           <ResourceForm
             key={`${id}-${version}`}
-            fields={productFields}
+            fields={hasVariants ? productFields.map((f) => (f.name === "stock" ? { ...f, readOnly: true, hint: "جمع موجودی رنگ‌ها (از بخش رنگ‌ها تغییر دهید)" } : f)) : productFields}
             endpoint="catalog/products/"
             row={row}
             onSaved={(saved) => (id ? refresh() : router.replace(`/admin/products/${str(saved, "id")}`))}
@@ -232,6 +302,7 @@ export function ProductEditor({ id }: { id: string | null }) {
       )}
       {id && row && (
         <>
+          <Card title="رنگ‌ها و موجودی هر رنگ"><VariantsEditor key={version} productId={id} row={summary} onSaved={refresh} /></Card>
           <Card title="تصاویر"><ImagesManager productId={id} row={summary} onChanged={refresh} /></Card>
           <Card title="ویژگی‌ها (برای فیلتر و جدول مشخصات)"><AttributesEditor key={version} productId={id} row={summary} onSaved={refresh} /></Card>
         </>

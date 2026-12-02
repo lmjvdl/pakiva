@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/ui/json-ld";
 import { Price } from "@/components/ui/price";
 import { ApiError } from "@/lib/api/server";
 import { getProduct, getProducts } from "@/features/catalog/api";
-import { AddToCart } from "@/features/cart/components/add-to-cart";
+import { ProductPurchase } from "@/features/catalog/components/product-purchase";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { ProductGrid } from "@/features/catalog/components/product-grid";
 import { ProductSpecs } from "@/features/catalog/components/product-specs";
@@ -68,7 +68,7 @@ export default async function ProductPage({ params }: PageProps) {
       <div className="grid gap-6 md:grid-cols-2">
         <ProductGallery images={product.images} title={product.title} />
         <div className="flex flex-col gap-4">
-          <Link href={`/brand/${product.brand.slug}`} className="text-sm text-primary">
+          <Link href={`/brand/${product.brand.slug}`} className="text-sm text-primary-ink">
             {product.brand.name}
           </Link>
           <h1 className="text-xl leading-9 font-black">{product.title}</h1>
@@ -81,7 +81,7 @@ export default async function ProductPage({ params }: PageProps) {
               </p>
             )}
             <div className="mt-4">
-              <AddToCart productId={product.id} inStock={product.in_stock} maxQuantity={product.stock} />
+              <ProductPurchase product={product} />
             </div>
           </div>
         </div>

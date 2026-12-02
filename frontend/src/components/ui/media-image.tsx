@@ -10,10 +10,11 @@ interface MediaImageProps {
   sizes: string;
   className?: string;
   priority?: boolean;
+  fit?: "cover" | "contain";
 }
 
 /** Fills its (relative) parent with a backend image, or a neutral placeholder. */
-export function MediaImage({ src, alt, sizes, className, priority }: MediaImageProps) {
+export function MediaImage({ src, alt, sizes, className, priority, fit = "cover" }: MediaImageProps) {
   const url = mediaUrl(src);
   if (!url) {
     return (
@@ -22,5 +23,5 @@ export function MediaImage({ src, alt, sizes, className, priority }: MediaImageP
       </div>
     );
   }
-  return <Image src={url} alt={alt} fill sizes={sizes} priority={priority} className={cn("object-cover", className)} />;
+  return <Image src={url} alt={alt} fill sizes={sizes} priority={priority} className={cn(fit === "contain" ? "object-contain" : "object-cover", className)} />;
 }

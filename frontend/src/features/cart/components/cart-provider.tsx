@@ -13,9 +13,9 @@ interface CartContextValue {
   cart: Cart;
   loading: boolean;
   authenticated: boolean;
-  add: (productId: number, quantity?: number) => Promise<void>;
-  setQuantity: (productId: number, quantity: number) => Promise<void>;
-  quantityOf: (productId: number) => number;
+  add: (productId: number, variantId: number | null, quantity?: number) => Promise<void>;
+  setQuantity: (productId: number, variantId: number | null, quantity: number) => Promise<void>;
+  quantityOf: (productId: number, variantId: number | null) => number;
   reload: () => Promise<void>;
 }
 
@@ -65,32 +65,32 @@ export function CartProvider({ authenticated, children }: { authenticated: boole
   }, [load]);
 
   const setQuantity = useCallback(
-    async (productId: number, quantity: number) => {
+    async (productId: number, variantId: number | null, quantity: number) => {
       if (authenticated) {
         const result = await requestJson({
-          method: "PATCH", path: `/cart/items/${productId}/`, body: { quantity }, schema: cartSchema,
+          method: "PATCH", path: `/cart/items/${productId}/`, body: { variant_id: variantId, quantity }, schema: cartSchema,
         });
         notify(result);
         if (result.ok) setCart(result.data);
         return;
       }
-      saveGuestItems(setGuestQuantity(loadGuestItems(), productId, quantity));
+      saveGuestItems(setGuestQuantity(loadGuestItems(), productId, variantId, quantity));
       setCart(await previewGuest());
     },
     [authenticated, previewGuest],
   );
 
   const add = useCallback(
-    async (productId: number, quantity = 1) => {
+    async (productId: number, variantId: number | null, quantity = 1) => {
       if (authenticated) {
         const result = await requestJson({
-          method: "POST", path: "/cart/items/", body: { product_id: productId, quantity }, schema: cartSchema,
+          method: "POST", path: "/cart/items/", body: { product_id: productId, variant_id: variantId, quantity }, schema: cartSchema,
         });
         notify(result);
         if (result.ok) setCart(result.data);
         return;
       }
-      saveGuestItems(addGuestItem(loadGuestItems(), productId, quantity));
+      saveGuestItems(addGuestItem(loadGuestItems(), productId, variantId, quantity));
       const preview = await requestJson({
         method: "POST", path: "/cart/guest-preview/", body: { items: loadGuestItems() }, schema: cartSchema,
         base: publicEnv.NEXT_PUBLIC_API_URL,
@@ -104,7 +104,7 @@ export function CartProvider({ authenticated, children }: { authenticated: boole
   const value = useMemo<CartContextValue>(
     () => ({
       cart, loading, authenticated, add, setQuantity, reload,
-      quantityOf: (id) => cart.items.find((line) => line.product_id === id)?.quantity ?? 0,
+      quantityOf: (id, variantId) => cart.items.find((line) => line.product_id === id && line.variant_id === variantId)?.quantity ?? 0,
     }),
     [cart, loading, authenticated, add, setQuantity, reload],
   );

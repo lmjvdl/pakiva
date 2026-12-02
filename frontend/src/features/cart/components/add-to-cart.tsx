@@ -10,15 +10,17 @@ import { useCart } from "@/features/cart/components/cart-provider";
 
 interface AddToCartProps {
   productId: number;
+  /** Chosen color variant; null for products sold without colors. */
+  variantId: number | null;
   inStock: boolean;
   maxQuantity: number;
 }
 
 /** Add button that turns into a quantity stepper once the product is in the cart. */
-export function AddToCart({ productId, inStock, maxQuantity }: AddToCartProps) {
+export function AddToCart({ productId, variantId, inStock, maxQuantity }: AddToCartProps) {
   const { add, setQuantity, quantityOf } = useCart();
   const [busy, setBusy] = useState(false);
-  const quantity = quantityOf(productId);
+  const quantity = quantityOf(productId, variantId);
 
   const run = async (action: () => Promise<void>) => {
     setBusy(true);
@@ -32,7 +34,7 @@ export function AddToCart({ productId, inStock, maxQuantity }: AddToCartProps) {
   if (!inStock) return <Button disabled className="h-12 w-full">{strings.outOfStock}</Button>;
   if (quantity === 0) {
     return (
-      <Button disabled={busy} onClick={() => run(() => add(productId))} className="h-12 w-full">
+      <Button disabled={busy} onClick={() => run(() => add(productId, variantId))} className="h-12 w-full">
         <ShoppingCart className="size-5" />
         {strings.addToCart}
       </Button>
@@ -40,11 +42,11 @@ export function AddToCart({ productId, inStock, maxQuantity }: AddToCartProps) {
   }
   return (
     <div className="flex h-12 items-center justify-between rounded-xl border border-primary px-2">
-      <button type="button" aria-label="+" disabled={busy || quantity >= maxQuantity} onClick={() => run(() => setQuantity(productId, quantity + 1))} className="rounded-lg p-2 text-primary disabled:opacity-40">
+      <button type="button" aria-label="+" disabled={busy || quantity >= maxQuantity} onClick={() => run(() => setQuantity(productId, variantId, quantity + 1))} className="rounded-lg p-2 text-primary-ink disabled:opacity-40">
         <Plus className="size-5" />
       </button>
       <span className="font-bold">{formatNumber(quantity)}</span>
-      <button type="button" aria-label="-" disabled={busy} onClick={() => run(() => setQuantity(productId, quantity - 1))} className="rounded-lg p-2 text-primary">
+      <button type="button" aria-label="-" disabled={busy} onClick={() => run(() => setQuantity(productId, variantId, quantity - 1))} className="rounded-lg p-2 text-primary-ink">
         <Minus className="size-5" />
       </button>
     </div>

@@ -1,10 +1,14 @@
 import Link from "next/link";
 
+import { ColorDot } from "@/components/ui/color-dot";
 import { MediaImage } from "@/components/ui/media-image";
 import { Price } from "@/components/ui/price";
 import { cn } from "@/lib/cn";
+import { formatNumber } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import type { ProductListItem } from "@/features/catalog/schemas";
+
+const MAX_SWATCHES = 4;
 
 interface ProductCardProps {
   product: ProductListItem;
@@ -38,6 +42,16 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
       <div className="flex flex-1 flex-col gap-2 p-3">
         <span className="text-xs text-fg-muted">{product.brand.name}</span>
         <h3 className="line-clamp-2 min-h-10 text-sm leading-5 font-medium">{product.title}</h3>
+        {product.colors.length > 0 && (
+          <ul className="flex items-center gap-1" aria-label={strings.color}>
+            {product.colors.slice(0, MAX_SWATCHES).map((color) => (
+              <li key={color.name} title={color.name}>
+                <ColorDot hex={color.hex_code} />
+              </li>
+            ))}
+            {product.colors.length > MAX_SWATCHES && <li className="text-xs text-fg-muted">{`+${formatNumber(product.colors.length - MAX_SWATCHES)}`}</li>}
+          </ul>
+        )}
         <div className="mt-auto">
           <Price price={product.price} finalPrice={product.final_price} discountPercent={product.discount_percent} />
         </div>

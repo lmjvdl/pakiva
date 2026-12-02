@@ -21,6 +21,7 @@ export const adminNavigation: NavGroup[] = [
       { href: "/admin/products", label: "محصولات" },
       { href: "/admin/categories", label: "دسته‌بندی‌ها" },
       { href: "/admin/brands", label: "برندها" },
+      { href: "/admin/colors", label: "رنگ‌ها" },
       { href: "/admin/owners", label: "مالکان" },
       { href: "/admin/attributes", label: "ویژگی‌ها" },
     ],

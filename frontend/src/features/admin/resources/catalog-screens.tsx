@@ -57,7 +57,7 @@ function TreeItem({ node, onAdd, onEdit, onDelete }: { node: TreeNode; onAdd: (p
         <span className="flex-1 text-sm font-medium">{node.name}</span>
         <ToneBadge>{formatNumber(node.children.length)} زیرمجموعه</ToneBadge>
         <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
-          <button type="button" aria-label="افزودن زیرمجموعه" title="افزودن زیرمجموعه" onClick={() => onAdd(node)} className="rounded-lg p-1.5 text-primary hover:bg-primary-soft"><Plus className="size-4" /></button>
+          <button type="button" aria-label="افزودن زیرمجموعه" title="افزودن زیرمجموعه" onClick={() => onAdd(node)} className="rounded-lg p-1.5 text-primary-ink hover:bg-primary-soft"><Plus className="size-4" /></button>
           <button type="button" aria-label="ویرایش" onClick={() => onEdit(node)} className="rounded-lg p-1.5 hover:bg-surface-raised"><Pencil className="size-4" /></button>
           <button type="button" aria-label="حذف" onClick={() => onDelete(node)} className="rounded-lg p-1.5 text-danger hover:bg-danger/10"><Trash2 className="size-4" /></button>
         </div>

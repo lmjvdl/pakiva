@@ -3,6 +3,7 @@
 import { Minus, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 
+import { ColorDot } from "@/components/ui/color-dot";
 import { MediaImage } from "@/components/ui/media-image";
 import { Price } from "@/components/ui/price";
 import { formatNumber, formatRial } from "@/lib/format";
@@ -23,15 +24,21 @@ export function CartLineRow({ line }: { line: CartLine }) {
       </Link>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <Link href={`/product/${product.slug}`} className="line-clamp-2 text-sm font-medium">{product.title}</Link>
+        {line.variant && (
+          <p className="flex items-center gap-1.5 text-xs text-fg-muted">
+            <ColorDot hex={line.variant.hex_code} />
+            {strings.color}: {line.variant.name}
+          </p>
+        )}
         {!line.available && <p className="text-xs font-medium text-danger">{strings.outOfStock}</p>}
         {(line.insurance_cost ?? 0) > 0 && (
           <p className="text-xs text-fg-muted">{strings.insurance}: {formatRial(line.insurance_cost ?? 0)}</p>
         )}
         <div className="mt-auto flex items-end justify-between">
           <div className="flex items-center gap-1 rounded-xl border border-border">
-            <button type="button" aria-label="+" disabled={quantity >= (line.max_quantity ?? quantity)} onClick={() => setQuantity(line.product_id, quantity + 1)} className="p-2 text-primary disabled:opacity-40"><Plus className="size-4" /></button>
+            <button type="button" aria-label="+" disabled={quantity >= (line.max_quantity ?? quantity)} onClick={() => setQuantity(line.product_id, line.variant_id, quantity + 1)} className="p-2 text-primary-ink disabled:opacity-40"><Plus className="size-4" /></button>
             <span className="w-6 text-center text-sm font-bold">{formatNumber(quantity)}</span>
-            <button type="button" aria-label="-" onClick={() => setQuantity(line.product_id, quantity - 1)} className="p-2 text-primary">
+            <button type="button" aria-label="-" onClick={() => setQuantity(line.product_id, line.variant_id, quantity - 1)} className="p-2 text-primary-ink">
               {quantity === 1 ? <Trash2 className="size-4 text-danger" /> : <Minus className="size-4" />}
             </button>
           </div>

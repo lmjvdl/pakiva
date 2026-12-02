@@ -104,8 +104,25 @@ export function FieldRenderer({ field, register, control, errors, currentImage }
         />
       );
       break;
+    case "color":
+      control_ = (
+        <Controller
+          control={control}
+          name={field.name}
+          render={({ field: { value, onChange } }) => {
+            const hex = String(value ?? "");
+            return (
+              <div className="flex items-center gap-2">
+                <input id={id} type="color" value={/^#[0-9a-fA-F]{6}$/.test(hex) ? hex : "#000000"} onChange={(event) => onChange(event.target.value.toUpperCase())} className="h-11 w-14 shrink-0 cursor-pointer rounded-xl border border-border bg-surface p-1" />
+                <input dir="ltr" aria-label={field.label} value={hex} onChange={(event) => onChange(event.target.value)} className={inputClass} />
+              </div>
+            );
+          }}
+        />
+      );
+      break;
     case "number":
-      control_ = <input id={id} inputMode="decimal" dir="ltr" {...register(field.name)} className={inputClass} />;
+      control_ = <input id={id} inputMode="decimal" dir="ltr" readOnly={field.readOnly} {...register(field.name)} className={cn(inputClass, field.readOnly && "opacity-60")} />;
       break;
     case "password":
       control_ = <input id={id} type="password" autoComplete="new-password" dir="ltr" placeholder={field.secret ? "برای حفظ مقدار فعلی خالی بگذارید" : undefined} {...register(field.name)} className={inputClass} />;
