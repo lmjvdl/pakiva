@@ -82,6 +82,7 @@ export const strings = {
   supportHint: "سؤال یا مشکلی دارید؟ با ثبت تیکت، پشتیبانان ما در کنار شما هستند.",
   myTickets: "تیکت‌های من",
   newTicket: "ثبت تیکت جدید",
+  supportPhone: "تماس با پشتیبانی",
   ticketNumber: "شماره تیکت",
   department: "دپارتمان",
   priority: "اولویت",

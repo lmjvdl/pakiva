@@ -22,11 +22,11 @@ export function Footer({ categories, bestSellers }: FooterProps) {
   const enamad = publicEnv.NEXT_PUBLIC_ENAMAD_URL;
   return (
     <footer className="mt-16 border-t border-border bg-surface-raised">
-      <div className="page-container flex flex-col gap-10 pt-10 pb-28 lg:pb-8">
+      <div className="page-container flex flex-col gap-10 pt-10 pb-28 lg:pt-14 lg:pb-8">
         <FooterTrust />
-        <div className="grid gap-8 lg:grid-cols-[1.5fr_3fr] lg:gap-14">
+        <div className="grid gap-8 lg:grid-cols-[1.4fr_3fr] lg:gap-16">
           <FooterBrand />
-          <nav aria-label="پیوندهای فروشگاه" className="grid md:grid-cols-4 md:gap-6">
+          <nav aria-label="پیوندهای فروشگاه" className="grid border-t border-border md:grid-cols-4 md:gap-8 md:border-0">
             {columns.map((column) => <FooterColumn key={column.id} column={column} />)}
           </nav>
         </div>

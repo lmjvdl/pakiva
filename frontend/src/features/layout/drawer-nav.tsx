@@ -55,7 +55,7 @@ export function DrawerNav({ categories, brands, onNavigate }: DrawerNavProps) {
                 className="transition-smooth flex items-center gap-2.5 rounded-xl p-2 text-sm hover:bg-surface-sunken"
               >
                 <span className="relative size-7 shrink-0 overflow-hidden rounded-lg">
-                  <MediaImage src={brand.icon} alt="" sizes="28px" />
+                  <MediaImage src={brand.icon} alt="" sizes="28px" fit="contain" />
                 </span>
                 {brand.name}
               </Link>
