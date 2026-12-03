@@ -12,7 +12,7 @@
     "brand": "node scripts/generate-brand.mjs"
   },
   "dependencies": {
-    "@hookform/resolvers": "^7.0.9",
+    "@hookform/resolvers": "^7.0.10",
     "embla-carousel-react": "^8.6.0",
     "lucide-react": "^1.84.0",
     "next": "16.4.6",
