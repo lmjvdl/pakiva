@@ -4,11 +4,11 @@ import { describe, expect, it } from "vitest";
 import { PhoneLink } from "./phone-link";
 
 describe("PhoneLink", () => {
-  it("renders a left-to-right tel link with Persian digits", () => {
+  it("renders a left-to-right tel link with Latin digits", () => {
     render(<PhoneLink phone="09103922523" />);
     const link = screen.getByRole("link");
     expect(link).toHaveAttribute("href", "tel:09103922523");
     expect(link).toHaveAttribute("dir", "ltr");
-    expect(link).toHaveTextContent("۰۹۱۰۳۹۲۲۵۲۳");
+    expect(link).toHaveTextContent("09103922523");
   });
 });
