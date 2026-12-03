@@ -1,4 +1,4 @@
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -37,14 +37,17 @@ export function FooterBrand() {
         تلویزیون و لوازم آشپزخانه از برندهای معتبر، با نمایش شفاف قیمت و تخفیف و ارسال به سراسر کشور.
       </p>
       <address className="flex flex-col gap-2 text-sm not-italic">
-        {phones.map((phone) => (
-          <PhoneLink
-            key={phone}
-            phone={phone}
-            icon={<span className={iconBox}><Phone className="size-4" /></span>}
-            className={`${row} transition-smooth hover:border-primary hover:text-primary-ink`}
-          />
-        ))}
+        {phones.length > 0 && (
+          <div className="flex flex-wrap gap-2">
+            {phones.map((phone) => (
+              <PhoneLink
+                key={phone}
+                phone={phone}
+                className="transition-smooth h-10 rounded-full border border-border bg-surface px-3.5 text-fg-muted hover:border-primary hover:text-primary-ink"
+              />
+            ))}
+          </div>
+        )}
         {email && (
           <a href={`mailto:${email}`} className={`${row} transition-smooth hover:border-primary hover:text-primary-ink`}>
             <span className={iconBox}><Mail className="size-4" /></span>
