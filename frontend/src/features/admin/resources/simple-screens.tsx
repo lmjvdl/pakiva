@@ -68,7 +68,7 @@ export function OwnersScreen() {
     { name: "note", label: "یادداشت", kind: "textarea", span: 2 },
   ];
   const columns: Column[] = [
-    { key: "name", label: "مالک" }, { key: "mobile", label: "موبایل", className: "font-mono" },
+    { key: "name", label: "مالک" }, { key: "mobile", label: "موبایل", className: "font-mono text-left [direction:ltr]" },
     { key: "is_active", label: "وضعیت", render: active },
   ];
   return <ResourceCrud title="مالکان" description="هر محصول به یک مالک تعلق دارد و فروش و سود هر مالک در گزارش‌ها نمایش داده می‌شود." endpoint="catalog/owners/" columns={columns} fields={fields} searchable />;
@@ -145,7 +145,7 @@ export function SmsTemplatesScreen() {
 
 export function SmsLogsScreen() {
   const columns: Column[] = [
-    { key: "created_at", label: "زمان", render: dateCell("created_at") }, { key: "mobile", label: "موبایل", className: "font-mono" },
+    { key: "created_at", label: "زمان", render: dateCell("created_at") }, { key: "mobile", label: "موبایل", className: "font-mono text-left [direction:ltr]" },
     { key: "text", label: "متن", className: "max-w-sm truncate" }, { key: "provider", label: "ارائه‌دهنده" },
     { key: "success", label: "نتیجه", render: (r) => <ToneBadge tone={bool(r, "success") ? "success" : "danger"}>{bool(r, "success") ? "ارسال شد" : "ناموفق"}</ToneBadge> },
   ];
@@ -251,7 +251,7 @@ export function UsersScreen() {
     { name: "is_active", label: "حساب فعال", kind: "checkbox" },
   ];
   const columns: Column[] = [
-    { key: "mobile", label: "موبایل", className: "font-mono" },
+    { key: "mobile", label: "موبایل", className: "font-mono text-left [direction:ltr]" },
     { key: "name", label: "نام", render: (r) => [str(r, "first_name"), str(r, "last_name")].filter(Boolean).join(" ") || "—" },
     { key: "orders_count", label: "سفارش‌ها", render: (r) => formatNumber(num(r, "orders_count")) },
     { key: "date_joined", label: "عضویت", render: dateCell("date_joined") },
