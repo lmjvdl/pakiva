@@ -4,15 +4,14 @@ import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { JsonLd } from "@/components/ui/json-ld";
-import { Price } from "@/components/ui/price";
 import { ApiError } from "@/lib/api/server";
 import { getProduct, getProducts } from "@/features/catalog/api";
-import { ProductPurchase } from "@/features/catalog/components/product-purchase";
+import { ProductBuyBox } from "@/features/catalog/components/product-buy-box";
+import { ProductHighlights } from "@/features/catalog/components/product-highlights";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { ProductGrid } from "@/features/catalog/components/product-grid";
 import { ProductSpecs } from "@/features/catalog/components/product-specs";
 import { absoluteUrl, pageAlternates, productJsonLd } from "@/lib/seo";
-import { formatRial } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
 import { strings } from "@/lib/strings";
 
@@ -65,34 +64,33 @@ export default async function ProductPage({ params }: PageProps) {
     <article className="flex flex-col gap-8">
       <JsonLd data={productJsonLd(product)} />
       <Breadcrumbs items={[{ name: strings.categories, href: "/categories" }, ...crumbs]} structuredData />
-      <div className="grid gap-6 md:grid-cols-2">
-        <ProductGallery images={product.images} title={product.title} />
-        <div className="flex flex-col gap-4">
-          <Link href={`/brand/${product.brand.slug}`} className="text-sm text-primary-ink">
-            {product.brand.name}
-          </Link>
-          <h1 className="text-xl leading-9 font-black">{product.title}</h1>
-          {product.short_description && <p className="text-sm text-fg-muted">{product.short_description}</p>}
-          <div className="rounded-card border border-border bg-surface-raised p-4">
-            <Price price={product.price} finalPrice={product.final_price} discountPercent={product.discount_percent} size="lg" />
-            {product.insurance_cost > 0 && (
-              <p className="mt-3 text-sm text-fg-muted">
-                {strings.insurance}: {formatRial(product.insurance_cost)}
-              </p>
-            )}
-            <div className="mt-4">
-              <ProductPurchase product={product} />
-            </div>
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-12 lg:items-start lg:gap-8">
+        <div className="md:sticky md:top-24 md:self-start lg:col-span-5">
+          <ProductGallery images={product.images} title={product.title} />
+        </div>
+        <div className="flex flex-col gap-5 lg:col-span-4">
+          <div className="flex flex-col gap-2">
+            <Link href={`/brand/${product.brand.slug}`} className="w-fit rounded-full bg-primary-soft px-3 py-1 text-xs font-medium text-primary-ink">
+              {product.brand.name}
+            </Link>
+            <h1 className="text-xl leading-9 font-black lg:text-2xl lg:leading-10">{product.title}</h1>
           </div>
+          {product.short_description && <p className="text-sm leading-7 text-fg-muted">{product.short_description}</p>}
+          <ProductHighlights attributes={product.attributes} />
+        </div>
+        <div className="md:col-span-2 lg:col-span-3">
+          <ProductBuyBox product={product} />
         </div>
       </div>
-      <ProductSpecs attributes={product.attributes} />
-      {product.description && (
-        <section>
-          <h2 className="mb-3 text-lg font-bold">{strings.description}</h2>
-          <p className="leading-8 whitespace-pre-line text-fg-muted">{product.description}</p>
-        </section>
-      )}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)] lg:gap-10">
+        <ProductSpecs attributes={product.attributes} />
+        {product.description && (
+          <section id="description" className="scroll-mt-32">
+            <h2 className="mb-4 text-lg font-bold">{strings.description}</h2>
+            <p className="max-w-4xl leading-8 whitespace-pre-line text-fg-muted">{product.description}</p>
+          </section>
+        )}
+      </div>
       {related.length > 0 && (
         <section>
           <h2 className="mb-3 text-lg font-bold">{strings.related}</h2>
