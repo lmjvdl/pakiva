@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { Row } from "@/features/admin/lib/api";
 import { adminAction } from "@/features/admin/lib/api";
 import { buildSchema, toFormValues, toPayload, type FieldDef, type FormValues } from "@/features/admin/lib/fields";
+import { fieldErrors } from "@/features/admin/lib/server-errors";
 import { FieldRenderer } from "@/features/admin/components/forms/field-renderer";
 
 interface ResourceFormProps {
@@ -27,7 +28,7 @@ interface ResourceFormProps {
 export function ResourceForm({ fields, endpoint, row, defaults, submit, onSaved, submitLabel = "ذخیره" }: ResourceFormProps) {
   const isEdit = row !== null;
   const schema = useMemo(() => buildSchema(fields, isEdit), [fields, isEdit]);
-  const { register, control, handleSubmit, formState } = useForm<FormValues>({
+  const { register, control, handleSubmit, setError, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: toFormValues(fields, row ?? defaults ?? null),
   });
@@ -36,7 +37,13 @@ export function ResourceForm({ fields, endpoint, row, defaults, submit, onSaved,
     const payload = toPayload(fields, values, isEdit);
     const path = submit?.path ?? (isEdit ? `${endpoint}${String(row.id ?? row.slug)}/` : endpoint);
     const result = await adminAction(submit?.method ?? (isEdit ? "PATCH" : "POST"), path, payload);
-    if (result.ok) onSaved(result.data);
+    if (result.ok) {
+      onSaved(result.data);
+      return;
+    }
+    for (const [name, message] of Object.entries(fieldErrors(result.errors, fields.map((field) => field.name)))) {
+      setError(name, { type: "server", message });
+    }
   });
 
   return (
