@@ -1,26 +1,29 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowRight, Smartphone } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useState, type ReactNode } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { notify, postJson, requestJson } from "@/lib/api/client";
+import { useCountdown } from "@/lib/hooks/use-countdown";
+import { toPersianDigits } from "@/lib/format";
 import { cartSchema } from "@/features/cart/schemas";
 import { clearGuestItems, loadGuestItems } from "@/features/cart/lib/guest-cart";
+import { requestOtp } from "@/features/auth/lib/request-otp";
 import { strings } from "@/lib/strings";
-import {
-  codeSchema,
-  otpRequestResponseSchema,
-  requestOtpSchema,
-  sessionResponseSchema,
-  type RequestOtpInput,
-} from "@/features/auth/schemas";
+import { codeSchema, requestOtpSchema, sessionResponseSchema, type RequestOtpInput } from "@/features/auth/schemas";
+
+const RESEND_SECONDS = 60;
+const MOBILE_LENGTH = 11;
+const CODE_MAX_LENGTH = 8;
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-border bg-surface px-4 text-center text-lg tracking-widest outline-none transition-smooth focus:border-primary";
+  "h-13 w-full rounded-2xl border border-border bg-surface text-lg outline-none transition-smooth focus:border-primary focus:ring-4 focus:ring-primary-soft";
 
 /** Two-step mobile OTP login. All feedback text comes from the backend. */
 export function LoginForm({ next }: { next: string }) {
@@ -32,32 +35,51 @@ export function LoginForm({ next }: { next: string }) {
   );
 }
 
-function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
+function Heading({ title, hint }: { title: string; hint: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5">
+    <header className="flex flex-col gap-2">
+      <h1 className="text-2xl leading-9 font-black">{title}</h1>
+      <p className="text-sm leading-7 text-fg-muted">{hint}</p>
+    </header>
+  );
+}
+
+function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-2">
       <label htmlFor={id} className="text-sm font-medium">{label}</label>
       {children}
-      {error && <p className="text-xs text-danger">{error}</p>}
+      {error && <p role="alert" className="text-xs text-danger">{error}</p>}
     </div>
   );
 }
 
 function MobileStep({ onSent }: { onSent: (mobile: string, fakeCode: string | null) => void }) {
-  const { register, handleSubmit, formState } = useForm<RequestOtpInput, unknown, { mobile: string }>({
+  const { control, handleSubmit, formState } = useForm<RequestOtpInput, unknown, { mobile: string }>({
     resolver: zodResolver(requestOtpSchema),
     defaultValues: { mobile: "" },
   });
   const onSubmit = handleSubmit(async ({ mobile }) => {
-    const result = await postJson("/accounts/otp/request/", { mobile }, otpRequestResponseSchema);
-    notify(result);
-    if (result.ok) onSent(mobile, result.data?.fake_code ?? null);
+    const sent = await requestOtp(mobile);
+    if (sent.ok) onSent(mobile, sent.fakeCode);
   });
   return (
-    <form onSubmit={onSubmit} className="mx-auto flex w-full max-w-sm flex-col gap-4" noValidate>
+    <form onSubmit={onSubmit} className="flex animate-fade-up flex-col gap-6" noValidate>
+      <Heading title={strings.loginHeading} hint={strings.loginHint} />
       <Field id="mobile" label={strings.mobile} error={formState.errors.mobile?.message}>
-        <input id="mobile" {...register("mobile")} inputMode="numeric" autoComplete="tel" dir="ltr" placeholder="09123456789" autoFocus className={inputClass} />
+        <div dir="ltr" className="relative">
+          <Smartphone aria-hidden className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-fg-muted" />
+          <Controller
+            control={control}
+            name="mobile"
+            render={({ field: { value, onChange } }) => (
+              <NumericInput id="mobile" value={value} onValueChange={onChange} maxLength={MOBILE_LENGTH} autoComplete="tel" placeholder="09123456789" autoFocus className={`${inputClass} ps-12 pe-4 tracking-wider`} />
+            )}
+          />
+        </div>
       </Field>
-      <Button type="submit" disabled={formState.isSubmitting} className="h-12">{strings.sendCode}</Button>
+      <Button type="submit" disabled={formState.isSubmitting} className="h-13 rounded-2xl text-base font-bold">{strings.sendCode}</Button>
+      <p className="text-center text-xs leading-6 text-fg-muted">{strings.loginTerms}</p>
     </form>
   );
 }
@@ -73,9 +95,24 @@ async function mergeGuestCart(): Promise<void> {
 
 const codeFormSchema = z.object({ code: codeSchema });
 
+function ResendButton({ mobile }: { mobile: string }) {
+  const { remaining, restart } = useCountdown(RESEND_SECONDS);
+  const [busy, setBusy] = useState(false);
+  const resend = async () => {
+    setBusy(true);
+    const sent = await requestOtp(mobile);
+    setBusy(false);
+    if (sent.ok) restart();
+  };
+  if (remaining > 0) {
+    return <p className="text-center text-sm text-fg-muted">{strings.resendIn} <b dir="ltr">{toPersianDigits(String(remaining))}</b> ثانیه</p>;
+  }
+  return <Button variant="ghost" disabled={busy} onClick={resend} className="text-primary-ink">{strings.resendCode}</Button>;
+}
+
 function CodeStep({ mobile, fakeCode, next, onEdit }: { mobile: string; fakeCode: string | null; next: string; onEdit: () => void }) {
   const router = useRouter();
-  const { register, handleSubmit, formState } = useForm<{ code: string }, unknown, { code: string }>({
+  const { control, handleSubmit, formState } = useForm<{ code: string }, unknown, { code: string }>({
     resolver: zodResolver(codeFormSchema),
     defaultValues: { code: fakeCode ?? "" },
   });
@@ -89,18 +126,28 @@ function CodeStep({ mobile, fakeCode, next, onEdit }: { mobile: string; fakeCode
     }
   });
   return (
-    <form onSubmit={onSubmit} className="mx-auto flex w-full max-w-sm animate-fade-up flex-col gap-4" noValidate>
-      <p dir="ltr" className="text-center text-sm text-fg-muted">{mobile}</p>
+    <form onSubmit={onSubmit} className="flex animate-fade-up flex-col gap-6" noValidate>
+      <button type="button" onClick={onEdit} className="transition-smooth flex w-fit items-center gap-1.5 text-sm text-primary-ink hover:opacity-70">
+        <ArrowRight aria-hidden className="size-4" />
+        {strings.editNumber}
+      </button>
+      <Heading title={strings.codeHeading} hint={<>{strings.codeSentTo} <b dir="ltr" className="text-fg">{toPersianDigits(mobile)}</b></>} />
       {fakeCode && (
-        <p role="note" className="rounded-xl bg-primary-soft p-3 text-center text-xs leading-6 text-primary-ink">
+        <p role="note" className="rounded-2xl bg-primary-soft p-3 text-center text-xs leading-6 text-primary-ink">
           حالت آزمایشی: پیامکی ارسال نمی‌شود. کد تأیید <b dir="ltr">{fakeCode}</b> به‌طور خودکار وارد شده است؛ فقط «ورود» را بزنید.
         </p>
       )}
       <Field id="code" label={strings.code} error={formState.errors.code?.message}>
-        <input id="code" {...register("code")} inputMode="numeric" autoComplete="one-time-code" dir="ltr" autoFocus className={inputClass} />
+        <Controller
+          control={control}
+          name="code"
+          render={({ field: { value, onChange } }) => (
+            <NumericInput id="code" value={value} onValueChange={onChange} maxLength={CODE_MAX_LENGTH} autoComplete="one-time-code" autoFocus className={`${inputClass} px-4 text-center text-2xl font-bold tracking-[0.5em]`} />
+          )}
+        />
       </Field>
-      <Button type="submit" disabled={formState.isSubmitting} className="h-12">{strings.confirmCode}</Button>
-      <button type="button" onClick={onEdit} className="text-sm text-primary-ink">{strings.editNumber}</button>
+      <Button type="submit" disabled={formState.isSubmitting} className="h-13 rounded-2xl text-base font-bold">{strings.confirmCode}</Button>
+      <ResendButton mobile={mobile} />
     </form>
   );
 }
