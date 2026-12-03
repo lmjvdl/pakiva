@@ -94,7 +94,7 @@ jobs:
             grep -E '^[A-Z_]+=' infra/public-build.env
             echo EOF
           } >> "$GITHUB_OUTPUT"
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - name: Log in to GHCR
         if: github.ref == 'refs/heads/main'
         uses: docker/login-action@v3
