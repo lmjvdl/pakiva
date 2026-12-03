@@ -2,7 +2,6 @@ import { Phone } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
-import { toPersianDigits } from "@/lib/format";
 import { telHref } from "@/features/layout/footer/footer-data";
 
 interface PhoneLinkProps {
@@ -17,7 +16,7 @@ export function PhoneLink({ phone, className, icon }: PhoneLinkProps) {
   return (
     <a href={telHref(phone)} dir="ltr" className={cn("flex items-center justify-start gap-2 text-left", className)}>
       {icon ?? <Phone aria-hidden className="size-4 shrink-0" />}
-      <span className="min-w-0 break-all">{toPersianDigits(phone)}</span>
+      <span className="min-w-0 break-all">{phone}</span>
     </a>
   );
 }
