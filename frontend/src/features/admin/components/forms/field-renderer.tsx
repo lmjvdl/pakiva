@@ -3,6 +3,7 @@
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
 
 import { JalaliDateTimePicker } from "@/components/ui/jalali-datetime-picker";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { PriceInput } from "@/components/ui/price-input";
 import { cn } from "@/lib/cn";
 import type { FieldDef, FormValues } from "@/features/admin/lib/fields";
@@ -122,7 +123,15 @@ export function FieldRenderer({ field, register, control, errors, currentImage }
       );
       break;
     case "number":
-      control_ = <input id={id} inputMode="decimal" dir="ltr" readOnly={field.readOnly} {...register(field.name)} className={cn(inputClass, field.readOnly && "opacity-60")} />;
+      control_ = (
+        <Controller
+          control={control}
+          name={field.name}
+          render={({ field: { value, onChange } }) => (
+            <NumericInput id={id} decimal value={String(value ?? "")} onValueChange={onChange} readOnly={field.readOnly} className={cn(inputClass, field.readOnly && "opacity-60")} />
+          )}
+        />
+      );
       break;
     case "password":
       control_ = <input id={id} type="password" autoComplete="new-password" dir="ltr" placeholder={field.secret ? "برای حفظ مقدار فعلی خالی بگذارید" : undefined} {...register(field.name)} className={inputClass} />;

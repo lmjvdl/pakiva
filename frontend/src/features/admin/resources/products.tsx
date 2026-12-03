@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ColorDot } from "@/components/ui/color-dot";
+import { NumericInput } from "@/components/ui/numeric-input";
 import { notify } from "@/lib/api/client";
 import { formatNumber, formatRial } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
@@ -21,6 +22,7 @@ import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminGet, adminList, withQuery, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
+import { listErrors, type ListErrors } from "@/features/admin/lib/server-errors";
 import { useOptions } from "@/features/admin/lib/use-options";
 
 const productFields: FieldDef[] = [
@@ -112,6 +114,7 @@ function AttributesEditor({ productId, row, onSaved }: { productId: string; row:
     }
     return initial;
   });
+  const [errors, setErrors] = useState<Record<number, string>>({});
   useEffect(() => {
     let active = true;
     void adminList(withQuery("catalog/attributes/", { page_size: "100" })).then((r) => active && r.ok && setDefs(r.data.results.map(toAttributeDef)));
@@ -121,16 +124,27 @@ function AttributesEditor({ productId, row, onSaved }: { productId: string; row:
   }, []);
 
   const save = async () => {
-    const attributes = defs.flatMap<Record<string, number | string | boolean>>((def) => {
+    const filled = defs.filter((def) => (values[def.id] ?? "") !== "");
+    const attributes = filled.map((def): Record<string, number | string | boolean> => {
       const value = values[def.id] ?? "";
-      if (value === "") return [];
-      if (def.kind === "choice") return [{ attribute: def.id, option: Number(value) }];
-      if (def.kind === "number") return [{ attribute: def.id, value_number: Number(value) }];
-      if (def.kind === "boolean") return [{ attribute: def.id, value_bool: value === "true" }];
-      return [{ attribute: def.id, value_text: value }];
+      if (def.kind === "choice") return { attribute: def.id, option: Number(value) };
+      if (def.kind === "number") return { attribute: def.id, value_number: Number(value) };
+      if (def.kind === "boolean") return { attribute: def.id, value_bool: value === "true" };
+      return { attribute: def.id, value_text: value };
     });
     const result = await adminAction("PATCH", `catalog/products/${productId}/`, { attributes });
-    if (result.ok) onSaved();
+    if (result.ok) {
+      setErrors({});
+      onSaved();
+      return;
+    }
+    const { items } = listErrors(result.errors, "attributes");
+    const byDef: Record<number, string> = {};
+    filled.forEach((def, index) => {
+      const message = items[index];
+      if (message) byDef[def.id] = message;
+    });
+    setErrors(byDef);
   };
 
   if (defs.length === 0) return <p className="text-sm text-fg-muted">ویژگی‌ای تعریف نشده است. از بخش «ویژگی‌ها» اضافه کنید.</p>;
@@ -150,8 +164,13 @@ function AttributesEditor({ productId, row, onSaved }: { productId: string; row:
               <option value="">—</option><option value="true">بله</option><option value="false">خیر</option>
             </select>
           ) : (
-            <input className={input} dir={def.kind === "number" ? "ltr" : undefined} inputMode={def.kind === "number" ? "decimal" : undefined} value={values[def.id] ?? ""} onChange={(e) => setValues({ ...values, [def.id]: e.target.value })} />
+            def.kind === "number" ? (
+              <NumericInput decimal className={input} value={values[def.id] ?? ""} onValueChange={(value) => setValues({ ...values, [def.id]: value })} />
+            ) : (
+              <input className={input} value={values[def.id] ?? ""} onChange={(e) => setValues({ ...values, [def.id]: e.target.value })} />
+            )
           )}
+          {errors[def.id] && <span role="alert" className="mt-1 block text-xs text-danger">{errors[def.id]}</span>}
         </label>
       ))}
       <div className="sm:col-span-2"><Button onClick={save}>ذخیره‌ی ویژگی‌ها</Button></div>
@@ -175,6 +194,7 @@ const variantInput = "h-10 rounded-xl border border-border bg-surface px-3 text-
 /** Color variants of a product: pick colors from the shared palette and set each one's stock. */
 function VariantsEditor({ productId, row, onSaved }: { productId: string; row: Row; onSaved: () => void }) {
   const [palette, setPalette] = useState<PaletteColor[]>([]);
+  const [errors, setErrors] = useState<ListErrors>({ items: [] });
   const [drafts, setDrafts] = useState<VariantDraft[]>(() => rowsOf(row, "variants").map((v) => ({ color: num(v, "color"), stock: String(num(v, "stock")) })));
   useEffect(() => {
     let active = true;
@@ -195,7 +215,12 @@ function VariantsEditor({ productId, row, onSaved }: { productId: string; row: R
   const save = async () => {
     const variants = drafts.map((d) => ({ color: d.color, stock: Number(d.stock) }));
     const result = await adminAction("PATCH", `catalog/products/${productId}/`, { variants });
-    if (result.ok) onSaved();
+    if (result.ok) {
+      setErrors({ items: [] });
+      onSaved();
+      return;
+    }
+    setErrors(listErrors(result.errors, "variants"));
   };
 
   return (
@@ -206,16 +231,20 @@ function VariantsEditor({ productId, row, onSaved }: { productId: string; row: R
       {drafts.map((draft, index) => {
         const color = palette.find((c) => c.id === draft.color);
         return (
-          <div key={draft.color} className="flex flex-wrap items-center gap-2">
+          <div key={draft.color} className="flex flex-col gap-1">
+          <div className="flex flex-wrap items-center gap-2">
             <ColorDot hex={color?.hex ?? ""} className="size-6" />
             <select aria-label="رنگ" className={`${variantInput} min-w-40`} value={draft.color} onChange={(e) => update(index, { color: Number(e.target.value) })}>
               {palette.filter((c) => c.id === draft.color || !used.has(c.id)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
-            <input aria-label="موجودی این رنگ" inputMode="numeric" dir="ltr" className={`${variantInput} w-28`} value={draft.stock} onChange={(e) => update(index, { stock: e.target.value })} />
+            <NumericInput aria-label="موجودی این رنگ" className={`${variantInput} w-28`} value={draft.stock} onValueChange={(stock) => update(index, { stock })} />
             <button type="button" aria-label="حذف رنگ" onClick={() => setDrafts(drafts.filter((_, i) => i !== index))} className="rounded-lg p-2 text-danger"><Trash2 className="size-4" /></button>
+          </div>
+          {errors.items[index] && <p role="alert" className="text-xs text-danger">{errors.items[index]}</p>}
           </div>
         );
       })}
+      {errors.general && <p role="alert" className="text-xs text-danger">{errors.general}</p>}
       <div className="flex flex-wrap items-center gap-3">
         <Button variant="soft" disabled={!nextColor} onClick={() => nextColor && setDrafts([...drafts, { color: nextColor.id, stock: "0" }])}><Plus className="size-4" />افزودن رنگ</Button>
         {drafts.length > 0 && <span className="text-sm text-fg-muted">مجموع موجودی: <b>{formatNumber(total)}</b></span>}
@@ -296,7 +325,7 @@ export function ProductEditor({ id }: { id: string | null }) {
             fields={hasVariants ? productFields.map((f) => (f.name === "stock" ? { ...f, readOnly: true, hint: "جمع موجودی رنگ‌ها (از بخش رنگ‌ها تغییر دهید)" } : f)) : productFields}
             endpoint="catalog/products/"
             row={row}
-            onSaved={(saved) => (id ? refresh() : router.replace(`/admin/products/${str(saved, "id")}`))}
+            onSaved={(saved) => router.push(id ? "/admin/products" : `/admin/products/${str(saved, "id")}`)}
           />
         </Card>
       )}

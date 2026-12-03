@@ -1,12 +1,12 @@
-import { Headset, Phone } from "lucide-react";
+import { Headset } from "lucide-react";
 import Link from "next/link";
 
+import { PhoneLink } from "@/components/ui/phone-link";
 import { getAccessToken } from "@/features/auth/lib/session";
 import { ticketSummarySchema } from "@/features/tickets/schemas";
 import { apiGet } from "@/lib/api/server";
 import { publicEnv } from "@/lib/env/public";
-import { formatNumber, toPersianDigits } from "@/lib/format";
-import { telHref } from "@/features/layout/footer/footer-data";
+import { formatNumber } from "@/lib/format";
 import { strings } from "@/lib/strings";
 
 /** Dashboard entry to the ticket system; shows counters for signed-in users. */
@@ -26,12 +26,7 @@ export async function SupportSection() {
         <div>
           <h2 className="font-bold">{strings.support}</h2>
           <p className="text-sm text-fg-muted">{strings.supportHint}</p>
-          {landline && (
-            <a href={telHref(landline)} dir="ltr" className="transition-smooth mt-1 inline-flex min-h-9 items-center gap-1.5 text-sm font-bold text-primary-ink hover:opacity-70">
-              <Phone className="size-4" aria-hidden />
-              {toPersianDigits(landline)}
-            </a>
-          )}
+          {landline && <PhoneLink phone={landline} className="transition-smooth mt-1 min-h-9 text-sm font-bold text-primary-ink hover:opacity-70" />}
           {summary && summary.open > 0 && (
             <p className="mt-1 text-xs text-primary-ink">
               {formatNumber(summary.open)} {strings.openTickets}
