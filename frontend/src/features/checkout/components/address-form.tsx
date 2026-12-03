@@ -55,7 +55,7 @@ export function AddressForm({ onCreated }: { onCreated: (address: Address) => vo
           {area ? (
             <textarea id={name} rows={3} {...register(name)} className={inputClass} />
           ) : (
-            <input id={name} dir={dir} {...register(name)} className={inputClass} />
+            <input id={name} dir={dir} inputMode={dir ? "numeric" : undefined} {...register(name)} className={inputClass} />
           )}
           {formState.errors[name] && <p className="mt-1 text-xs text-danger">{formState.errors[name]?.message}</p>}
         </div>
