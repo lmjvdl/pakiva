@@ -14,6 +14,8 @@ export const strings = {
   allProducts: "همه محصولات",
   amazing: "شگفت‌انگیز",
   showAll: "نمایش همه",
+  showLess: "نمایش کمتر",
+  subcategories: "زیردسته‌ها",
   brands: "برندها",
   bestSellers: "پرفروش‌ترین‌ها",
   filters: "فیلترها",
