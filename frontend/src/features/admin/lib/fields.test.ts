@@ -44,7 +44,7 @@ describe("admin field helpers", () => {
       { name: "source_file", label: "f", kind: "file" },
     ];
     const file = new File(["x"], "a.jsx");
-    const list: FileList = Object.assign(Object.create(FileList.prototype), { 0: file, length: 1 });
+    const list: FileList = Object.defineProperties(Object.create(FileList.prototype), { 0: { value: file }, length: { value: 1 } });
     const form = toPayload(defs, { tags: "خردکن، مقایسه", source_file: list }, false) as FormData;
     expect(form.get("tags")).toBe(JSON.stringify(["خردکن", "مقایسه"]));
   });
