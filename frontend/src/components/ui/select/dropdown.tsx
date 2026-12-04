@@ -10,7 +10,7 @@ import { OptionRow } from "./option-row";
 import { normalize } from "./normalize";
 import type { SelectBaseProps } from "./types";
 import { useAnchorPosition } from "./use-anchor-position";
-import { useMediaQuery } from "./use-media-query";
+import { useMediaQuery } from "@/lib/use-media-query";
 
 const SEARCH_THRESHOLD = 8;
 const TYPEAHEAD_MS = 600;

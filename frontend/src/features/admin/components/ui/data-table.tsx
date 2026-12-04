@@ -1,7 +1,11 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { ChevronLeft, Inbox } from "lucide-react";
+import type { KeyboardEvent, ReactNode } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
+import { useMediaQuery } from "@/lib/use-media-query";
 import type { Row } from "@/features/admin/lib/api";
 
 export interface Column {
@@ -9,6 +13,10 @@ export interface Column {
   label: string;
   render?: (row: Row) => ReactNode;
   className?: string;
+  /** Title of the mobile card; defaults to the first column. */
+  primary?: boolean;
+  /** Omit from the mobile card. */
+  hideOnMobile?: boolean;
 }
 
 interface DataTableProps {
@@ -21,42 +29,132 @@ interface DataTableProps {
   actions?: (row: Row) => ReactNode;
 }
 
+const SKELETON_ROWS = 6;
+
 const cellText = (value: unknown): ReactNode => {
-  if (value === null || value === undefined || value === "") return "—";
+  if (value === null || value === undefined || value === "") return <span className="text-fg-muted">—</span>;
   if (typeof value === "boolean") return value ? "بله" : "خیر";
   return String(value);
 };
 
-/** Responsive data table; scrolls horizontally on small screens. */
-export function DataTable({ columns, rows, loading, empty = "موردی یافت نشد.", rowKey = "id", onRowClick, actions }: DataTableProps) {
-  if (loading && rows.length === 0) return <Skeleton className="h-48 w-full" />;
+const keyOf = (row: Row, rowKey: string, index: number) => String(row[rowKey] ?? index);
+
+function EmptyState({ message }: { message: string }) {
   return (
-    <div className={cn("overflow-x-auto rounded-card border border-border bg-surface-raised transition-opacity", loading && "opacity-60")}>
-      <table className="w-full min-w-max text-sm">
-        <thead className="bg-surface-sunken text-xs text-fg-muted">
-          <tr>
-            {columns.map((column) => <th key={column.key} className="px-3 py-2.5 text-start font-medium">{column.label}</th>)}
-            {actions && <th className="w-px px-3" />}
+    <div className="flex flex-col items-center gap-2 px-4 py-14 text-center text-fg-muted">
+      <span className="grid size-14 place-items-center rounded-full bg-surface-sunken"><Inbox className="size-6" /></span>
+      <p className="text-sm">{message}</p>
+    </div>
+  );
+}
+
+/** Keyboard + pointer activation props for a clickable row/card. */
+function clickable(onRowClick: ((row: Row) => void) | undefined, row: Row) {
+  if (!onRowClick) return {};
+  return {
+    tabIndex: 0,
+    onClick: () => onRowClick(row),
+    onKeyDown: (event: KeyboardEvent) => {
+      if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        onRowClick(row);
+      }
+    },
+  };
+}
+
+function TableView({ columns, rows, rowKey, onRowClick, actions }: Required<Pick<DataTableProps, "rowKey">> & Omit<DataTableProps, "loading" | "empty" | "rowKey">) {
+  const trailing = Boolean(actions) || Boolean(onRowClick);
+  return (
+    <table className="w-full min-w-max text-sm">
+      <thead>
+        <tr className="border-b border-border bg-surface-sunken/70 text-xs text-fg-muted">
+          {columns.map((column) => <th key={column.key} scope="col" className="whitespace-nowrap px-4 py-3 text-start font-bold">{column.label}</th>)}
+          {trailing && <th scope="col" className="w-px px-4"><span className="sr-only">عملیات</span></th>}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row, index) => (
+          <tr
+            key={keyOf(row, rowKey, index)}
+            {...clickable(onRowClick, row)}
+            className={cn("group transition-colors border-b border-border/60 last:border-b-0 hover:bg-primary-soft/40", onRowClick && "cursor-pointer outline-none focus-visible:bg-primary-soft/60")}
+          >
+            {columns.map((column, i) => (
+              <td key={column.key} className={cn("px-4 py-3.5 align-middle", i === 0 && "font-medium", column.className)}>{column.render ? column.render(row) : cellText(row[column.key])}</td>
+            ))}
+            {trailing && (
+              <td className="px-4 py-2 text-end" onClick={(event) => event.stopPropagation()}>
+                <div className="flex items-center justify-end gap-1">
+                  {actions?.(row)}
+                  {onRowClick && <ChevronLeft aria-hidden className="size-4 text-fg-muted opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />}
+                </div>
+              </td>
+            )}
           </tr>
-        </thead>
-        <tbody className="divide-y divide-border">
-          {rows.length === 0 && (
-            <tr><td colSpan={columns.length + 1} className="p-8 text-center text-fg-muted">{empty}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function CardView({ columns, rows, rowKey, onRowClick, actions }: Required<Pick<DataTableProps, "rowKey">> & Omit<DataTableProps, "loading" | "empty" | "rowKey">) {
+  const title = columns.find((column) => column.primary) ?? columns[0];
+  const details = columns.filter((column) => column !== title && !column.hideOnMobile);
+  return (
+    <ul className="flex flex-col gap-3">
+      {rows.map((row, index) => (
+        <li
+          key={keyOf(row, rowKey, index)}
+          {...clickable(onRowClick, row)}
+          className={cn("rounded-2xl border border-border bg-surface-raised p-4 shadow-card", onRowClick && "transition-smooth cursor-pointer outline-none active:scale-[0.99] focus-visible:border-primary")}
+        >
+          {title && (
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 break-words font-bold">{title.render ? title.render(row) : cellText(row[title.key])}</div>
+              {onRowClick && <ChevronLeft aria-hidden className="mt-0.5 size-4 shrink-0 text-fg-muted" />}
+            </div>
           )}
-          {rows.map((row, index) => (
-            <tr
-              key={String(row[rowKey] ?? index)}
-              onClick={onRowClick ? () => onRowClick(row) : undefined}
-              className={cn("transition-colors", onRowClick && "cursor-pointer hover:bg-surface-sunken")}
-            >
-              {columns.map((column) => (
-                <td key={column.key} className={cn("px-3 py-2.5", column.className)}>{column.render ? column.render(row) : cellText(row[column.key])}</td>
+          {details.length > 0 && (
+            <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+              {details.map((column) => (
+                <div key={column.key} className="min-w-0">
+                  <dt className="text-xs text-fg-muted">{column.label}</dt>
+                  <dd className={cn("mt-0.5 break-words", column.className)}>{column.render ? column.render(row) : cellText(row[column.key])}</dd>
+                </div>
               ))}
-              {actions && <td className="px-3 py-2" onClick={(event) => event.stopPropagation()}>{actions(row)}</td>}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+            </dl>
+          )}
+          {actions && (
+            <div className="mt-3 flex items-center justify-end gap-1 border-t border-border pt-2" onClick={(event) => event.stopPropagation()}>{actions(row)}</div>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Admin data list: a table from `md` up, stacked cards below; skeleton rows while loading and a friendly empty state. */
+export function DataTable({ columns, rows, loading, empty = "موردی یافت نشد.", rowKey = "id", onRowClick, actions }: DataTableProps) {
+  const wide = useMediaQuery("(min-width: 768px)");
+  const view = { columns, rows, rowKey, onRowClick, actions };
+  if (loading && rows.length === 0) {
+    return (
+      <div role="status" aria-label="در حال بارگذاری" className={cn(wide ? "rounded-card border border-border bg-surface-raised p-3 shadow-card" : "", "flex flex-col gap-2")}>
+        {Array.from({ length: SKELETON_ROWS }, (_, i) => <Skeleton key={i} className={wide ? "h-12 w-full" : "h-28 w-full rounded-2xl"} />)}
+      </div>
+    );
+  }
+  if (rows.length === 0) return <div className="rounded-card border border-border bg-surface-raised shadow-card"><EmptyState message={empty} /></div>;
+  return (
+    <div className={cn("transition-opacity", loading && "opacity-60")}>
+      {wide ? (
+        <div className="overflow-hidden rounded-card border border-border bg-surface-raised shadow-card">
+          <div className="overflow-x-auto"><TableView {...view} /></div>
+        </div>
+      ) : (
+        <CardView {...view} />
+      )}
     </div>
   );
 }
