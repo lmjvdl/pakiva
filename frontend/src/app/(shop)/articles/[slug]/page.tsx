@@ -76,8 +76,8 @@ export default async function ArticlePage({ params }: PageProps) {
         {article.published_at && <time dateTime={article.published_at}>{formatDateTime(article.published_at)}</time>} · {formatNumber(article.reading_minutes)} دقیقه مطالعه
       </p>
       {article.cover && (
-        <div className="relative aspect-[16/9] overflow-hidden rounded-card">
-          <MediaImage src={article.cover} alt={article.cover_alt || article.title} sizes="(min-width: 768px) 768px, 100vw" priority />
+        <div className="relative aspect-[16/9] overflow-hidden rounded-card bg-surface-sunken">
+          <MediaImage src={article.cover} alt={article.cover_alt || article.title} sizes="(min-width: 768px) 768px, 100vw" fit="contain" priority />
         </div>
       )}
       <TableOfContents headings={collectHeadings(article.content)} />

@@ -7,9 +7,9 @@ from django.conf import settings
 from apps.accounts.models import Address
 from apps.common.exceptions import DomainError
 from apps.geo.models import City, Province
+from apps.shipping.messages import SHIPPING_UNAVAILABLE
 from apps.shipping.models import ShippingOrigin, ShippingProvider, ShippingProviderKind
-
-SHIPPING_UNAVAILABLE = "محاسبه هزینه ارسال در حال حاضر ممکن نیست. لطفاً بعداً تلاش کنید."
+from apps.shipping.services.postex import postex_quote
 
 
 @dataclass(frozen=True)
@@ -66,6 +66,8 @@ def quote_shipping(address: Address, items_total: int, weight_grams: int) -> Shi
     provider = _active_provider()
     if provider.kind == ShippingProviderKind.HTTP_JSON:
         amount = _external(provider, address, items_total, weight_grams)
+    elif provider.kind == ShippingProviderKind.POSTEX:
+        amount = postex_quote(provider, address, items_total, weight_grams)
     else:
         amount = _fixed(provider, items_total, weight_grams)
     return ShippingQuote(provider=provider.title, amount=amount)

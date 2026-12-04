@@ -84,10 +84,10 @@ export function ArticleEditor({ id }: { id: string | null }) {
   }, [id, version]);
 
   if (id && !row) return <p className="text-sm text-fg-muted">در حال بارگذاری...</p>;
-  return <ArticleForm key={`${id}-${version}`} id={id} row={row} onChanged={() => setVersion((v) => v + 1)} onCreated={(newId) => router.replace(`/admin/articles/${newId}`)} />;
+  return <ArticleForm key={`${id}-${version}`} id={id} row={row} onChanged={() => setVersion((v) => v + 1)} onSaved={() => router.push("/admin/articles")} />;
 }
 
-function ArticleForm({ id, row, onChanged, onCreated }: { id: string | null; row: Row | null; onChanged: () => void; onCreated: (id: string) => void }) {
+function ArticleForm({ id, row, onChanged, onSaved }: { id: string | null; row: Row | null; onChanged: () => void; onSaved: () => void }) {
   const isEdit = id !== null;
   const schema = useMemo(() => buildSchema(fields, isEdit), [isEdit]);
   const initial = useMemo(() => toFormValues(fields, row), [row]);
@@ -103,8 +103,7 @@ function ArticleForm({ id, row, onChanged, onCreated }: { id: string | null; row
       applyServerErrors(setError, result.errors, fields);
       return;
     }
-    if (isEdit) onChanged();
-    else onCreated(str(result.data, "id"));
+    onSaved();
   });
 
   const validate = async () => {

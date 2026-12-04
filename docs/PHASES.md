@@ -30,6 +30,7 @@ Status legend: [ ] todo, [~] in progress, [x] done. A phase closes only when its
 ## Phase 4 — Cart, checkout, payments, shipping
 - [x] Cart (server-side for logged-in users), insurance cost lines, totals
 - [x] Shipping-cost provider interface (flat/weight table + generic JSON HTTP adapter; real Iran Post contract mapping pending credentials), order creation
+- [x] Postex shipping provider (kind `postex`): live quote via `POST /api/v1/shipping/quotes` (courier/service/box configured per provider, key in `POSTEX_API_KEY`), city id mapping per carrier (`CarrierCity`, `manage.py sync_postex_cities`). Pending: parcel registration after payment, label, tracking sync, multi-method choice at checkout
 - [x] Payment gateway abstraction + admin-configurable gateways (Zarinpal etc.), callbacks, verification
 - [x] SMS provider abstraction + admin-configurable providers, templates, logs
 - [x] 43-2 guest cart flow (spec item was left empty; implemented: guest cart in localStorage priced via /api/cart/guest-preview/, merged on login)

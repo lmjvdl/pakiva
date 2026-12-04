@@ -6,6 +6,13 @@ from apps.common.models import TimeStampedModel
 class ShippingProviderKind(models.TextChoices):
     FIXED = "fixed", "نرخ ثابت / وزنی"
     HTTP_JSON = "http_json", "وب‌سرویس (اداره پست و ...)"
+    POSTEX = "postex", "پستکس (پست، چاپار، دکاپست و ...)"
+
+
+class PostexCollectionType(models.TextChoices):
+    PICK_UP = "pick_up", "جمع‌آوری از محل فرستنده"
+    COURIER_DROP_OFF = "courier_drop_off", "تحویل حضوری به شرکت پستی"
+    POSTEX_DROP_OFF = "postex_drop_off", "تحویل حضوری به پستکس"
 
 
 class ShippingProvider(TimeStampedModel):
@@ -23,6 +30,13 @@ class ShippingProvider(TimeStampedModel):
     username = models.CharField(max_length=100, blank=True)
     password = models.CharField(max_length=255, blank=True)
     fallback_cost = models.BigIntegerField(default=0, help_text="Used when the external API fails (0 = block checkout).")
+    courier_code = models.CharField(max_length=30, blank=True, help_text="Postex courier, e.g. IR_POST.")
+    service_type = models.CharField(max_length=30, blank=True, help_text="Postex service of the courier, e.g. EXPRESS.")
+    collection_type = models.CharField(max_length=20, choices=PostexCollectionType.choices, default=PostexCollectionType.PICK_UP)
+    box_type_id = models.PositiveIntegerField(null=True, blank=True, help_text="Postex box type id used for every parcel.")
+    parcel_length_cm = models.PositiveSmallIntegerField(default=0)
+    parcel_width_cm = models.PositiveSmallIntegerField(default=0)
+    parcel_height_cm = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
         constraints = [

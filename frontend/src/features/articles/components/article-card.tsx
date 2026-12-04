@@ -11,8 +11,8 @@ export function ArticleCard({ article }: { article: ArticleListItem }) {
       href={`/articles/${article.slug}`}
       className="transition-smooth group flex h-full flex-col overflow-hidden rounded-card border border-border bg-surface-raised hover:-translate-y-1 hover:shadow-card"
     >
-      <div className="relative aspect-[16/9] overflow-hidden">
-        <MediaImage src={article.cover} alt={article.cover_alt || article.title} sizes="(min-width: 1024px) 320px, 90vw" className="transition-smooth group-hover:scale-105" />
+      <div className="relative aspect-[16/9] overflow-hidden bg-surface-sunken">
+        <MediaImage src={article.cover} alt={article.cover_alt || article.title} sizes="(min-width: 1024px) 320px, 90vw" fit="contain" className="transition-smooth group-hover:scale-105" />
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <h3 className="line-clamp-2 font-bold leading-7">{article.title}</h3>
