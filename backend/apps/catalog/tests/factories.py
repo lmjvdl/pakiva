@@ -58,4 +58,5 @@ class ProductFactory(factory.django.DjangoModelFactory):
     category = factory.SubFactory(CategoryFactory)
     price = 100_000
     cost_price = 60_000
+    length_cm, width_cm, height_cm = 30, 20, 10
     stock = 10

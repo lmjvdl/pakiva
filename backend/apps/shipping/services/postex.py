@@ -5,6 +5,7 @@ from apps.accounts.models import Address
 from apps.common.exceptions import DomainError
 from apps.shipping.messages import CITY_UNSUPPORTED, SHIPPING_UNAVAILABLE
 from apps.shipping.models import CarrierCity, ShippingOrigin, ShippingProvider
+from apps.shipping.services.parcel import Parcel
 from apps.shipping.services.postex_cities import CARRIER
 
 PAYER_SENDER = "SENDER"
@@ -22,7 +23,7 @@ def _city_codes(origin: ShippingOrigin, address: Address) -> tuple[int, int]:
     return codes[origin.city_id], codes[address.city_id]
 
 
-def _payload(provider: ShippingProvider, from_code: int, to_code: int, items_total: int, weight_grams: int) -> dict:
+def _payload(provider: ShippingProvider, from_code: int, to_code: int, items_total: int, parcel: Parcel) -> dict:
     return {
         "collection_type": provider.collection_type,
         "from_city_code": from_code,
@@ -32,20 +33,20 @@ def _payload(provider: ShippingProvider, from_code: int, to_code: int, items_tot
             "to_city_code": to_code,
             "payment_type": PAYER_SENDER,
             "parcel_properties": {
-                "length": provider.parcel_length_cm, "width": provider.parcel_width_cm, "height": provider.parcel_height_cm,
-                "total_weight": max(weight_grams, 1), "total_value": items_total, "box_type_id": provider.box_type_id,
+                "length": parcel.length_cm, "width": parcel.width_cm, "height": parcel.height_cm,
+                "total_weight": max(parcel.weight_grams, 1), "total_value": items_total, "box_type_id": provider.box_type_id,
             },
         }],
     }
 
 
-def postex_quote(provider: ShippingProvider, address: Address, items_total: int, weight_grams: int) -> int:
+def postex_quote(provider: ShippingProvider, address: Address, items_total: int, parcel: Parcel) -> int:
     """Customer shipping price (Rial, VAT included) from the Postex quote API; pickup cost is the shop's."""
     from_code, to_code = _city_codes(ShippingOrigin.load(), address)
     try:
         response = httpx.post(
             f"{settings.POSTEX_API_URL.rstrip('/')}/api/v1/shipping/quotes",
-            json=_payload(provider, from_code, to_code, items_total, weight_grams),
+            json=_payload(provider, from_code, to_code, items_total, parcel),
             headers={"x-api-key": settings.POSTEX_API_KEY}, timeout=settings.EXTERNAL_HTTP_TIMEOUT,
         )
         response.raise_for_status()

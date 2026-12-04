@@ -45,7 +45,7 @@ def build_cart_view(pairs: list[CartLine], context: dict[str, Any] | None = None
     """Compute lines and totals for cart lines. Used for users and guests."""
     products = priced_products([pid for pid, _, _ in pairs])
     lines: list[dict[str, Any]] = []
-    items_total = insurance_total = weight = 0
+    items_total = insurance_total = weight = height = length = width = 0
     for product_id, variant_id, quantity in pairs:
         product = products.get(product_id)
         try:
@@ -77,6 +77,8 @@ def build_cart_view(pairs: list[CartLine], context: dict[str, Any] | None = None
             items_total += line_total
             insurance_total += line_insurance
             weight += product.weight_grams * quantity
+            length, width = max(length, product.length_cm), max(width, product.width_cm)
+            height += product.height_cm * quantity
     return {
         "items": lines,
         "items_count": sum(line["quantity"] for line in lines if line.get("available")),
@@ -84,4 +86,7 @@ def build_cart_view(pairs: list[CartLine], context: dict[str, Any] | None = None
         "insurance_total": insurance_total,
         "total": items_total + insurance_total,
         "weight_grams": weight,
+        "length_cm": length,
+        "width_cm": width,
+        "height_cm": height,
     }

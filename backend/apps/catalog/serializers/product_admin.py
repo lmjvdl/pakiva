@@ -51,7 +51,7 @@ class ProductAdminSerializer(serializers.ModelSerializer):
         fields = (
             "id", "title", "slug", "sku", "brand", "category", "owner", "short_description", "description",
             "price", "discount_percent", "discount_starts_at", "discount_ends_at", "cost_price",
-            "insurance_cost", "weight_grams", "stock", "sold_count", "is_active", "is_featured", "meta_title",
+            "insurance_cost", "weight_grams", "length_cm", "width_cm", "height_cm", "stock", "sold_count", "is_active", "is_featured", "meta_title",
             "meta_description", "final_price", "unit_profit", "attributes", "attribute_values", "images", "variants",
         )
         read_only_fields = ("sold_count",)
