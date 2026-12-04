@@ -10,6 +10,8 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { notify } from "@/lib/api/client";
 import { formatDateTime, formatNumber } from "@/lib/format";
+import { applyServerErrors } from "@/features/admin/lib/apply-server-errors";
+import { FieldError } from "@/features/admin/components/ui/field-error";
 import { FieldRenderer } from "@/features/admin/components/forms/field-renderer";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import { Card } from "@/features/admin/components/ui/card";
@@ -89,7 +91,7 @@ function ArticleForm({ id, row, onChanged, onCreated }: { id: string | null; row
   const isEdit = id !== null;
   const schema = useMemo(() => buildSchema(fields, isEdit), [isEdit]);
   const initial = useMemo(() => toFormValues(fields, row), [row]);
-  const { register, control, handleSubmit, getValues, formState } = useForm<FormValues>({
+  const { register, control, handleSubmit, getValues, setError, clearErrors, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: isEdit ? initial : { ...initial, source: STARTER },
   });
@@ -97,7 +99,10 @@ function ArticleForm({ id, row, onChanged, onCreated }: { id: string | null; row
 
   const onSubmit = handleSubmit(async (values) => {
     const result = await adminAction(isEdit ? "PATCH" : "POST", isEdit ? `content/articles/${id}/` : "content/articles/", toPayload(fields, values, isEdit));
-    if (!result.ok) return;
+    if (!result.ok) {
+      applyServerErrors(setError, result.errors, fields);
+      return;
+    }
     if (isEdit) onChanged();
     else onCreated(str(result.data, "id"));
   });
@@ -107,7 +112,9 @@ function ArticleForm({ id, row, onChanged, onCreated }: { id: string | null; row
     const fileList = getValues("source_file");
     const file = typeof FileList !== "undefined" && fileList instanceof FileList ? fileList[0] : undefined;
     const source = file ? await file.text() : String(getValues("source") ?? "");
-    await adminAction("POST", "content/articles/preview/", { source });
+    clearErrors("source");
+    const result = await adminAction("POST", "content/articles/preview/", { source });
+    if (!result.ok) applyServerErrors(setError, result.errors, fields);
     setChecking(false);
   };
 
@@ -135,6 +142,7 @@ function ArticleForm({ id, row, onChanged, onCreated }: { id: string | null; row
           {fields.map((field) => (
             <FieldRenderer key={field.name} field={field} register={register} control={control} errors={formState.errors} currentImage={field.kind === "image" ? str(row ?? {}, field.name) || null : undefined} />
           ))}
+          <FieldError message={formState.errors.root?.server?.message} className="sm:col-span-2" />
           <div className="flex flex-wrap justify-end gap-2 sm:col-span-2">
             <Button type="button" variant="soft" onClick={validate} disabled={checking}>اعتبارسنجی ساختار</Button>
             <Button type="submit" disabled={formState.isSubmitting}>{isEdit ? "ذخیره‌ی تغییرات" : "ایجاد مقاله"}</Button>

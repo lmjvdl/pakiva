@@ -6,6 +6,7 @@ import { JalaliDateTimePicker } from "@/components/ui/jalali-datetime-picker";
 import { NumericInput } from "@/components/ui/numeric-input";
 import { PriceInput } from "@/components/ui/price-input";
 import { cn } from "@/lib/cn";
+import { FieldError } from "@/features/admin/components/ui/field-error";
 import type { FieldDef, FormValues } from "@/features/admin/lib/fields";
 import { useOptions } from "@/features/admin/lib/use-options";
 
@@ -145,7 +146,7 @@ export function FieldRenderer({ field, register, control, errors, currentImage }
       {field.kind !== "checkbox" && <label htmlFor={id} className="mb-1 block text-xs text-fg-muted">{field.label}{field.required && " *"}</label>}
       {control_}
       {field.hint && <p className="mt-1 text-xs text-fg-muted">{field.hint}</p>}
-      {typeof error === "string" && <p className="mt-1 text-xs text-danger">{error}</p>}
+      <FieldError message={typeof error === "string" ? error : undefined} />
     </div>
   );
 }

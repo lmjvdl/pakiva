@@ -12,12 +12,14 @@ import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import { Card } from "@/features/admin/components/ui/card";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { DataTable } from "@/features/admin/components/ui/data-table";
+import { FieldError } from "@/features/admin/components/ui/field-error";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge, type Tone } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
 import { num, rows as rowsOf, str } from "@/features/admin/lib/row";
+import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 
 const statusOptions = [
   { value: "pending_payment", label: "در انتظار پرداخت" }, { value: "paid", label: "پرداخت‌شده" }, { value: "processing", label: "در حال پردازش" }, { value: "packing", label: "در حال بسته‌بندی" },
@@ -51,11 +53,16 @@ export function OrdersScreen({ initialStatus }: { initialStatus: string }) {
   );
 }
 
+const ORDER_STATUS_FIELDS = ["status", "tracking_code"];
+const TICKET_REPLY_FIELDS = ["body", "internal", "attachments"];
+
 export function OrderDetail({ id }: { id: string }) {
   const [order, setOrder] = useState<Row | null>(null);
   const [status, setStatus] = useState("");
   const [tracking, setTracking] = useState("");
   const [version, setVersion] = useState(0);
+  const serverErrors = useServerErrors(ORDER_STATUS_FIELDS);
+  const { capture } = serverErrors;
 
   useEffect(() => {
     let active = true;
@@ -73,8 +80,9 @@ export function OrderDetail({ id }: { id: string }) {
 
   const save = useCallback(async () => {
     const result = await adminAction("PATCH", `orders/orders/${id}/status/`, { status, tracking_code: tracking });
+    capture(result);
     if (result.ok) setVersion((v) => v + 1);
-  }, [id, status, tracking]);
+  }, [id, status, tracking, capture]);
 
   if (!order) return <p className="text-sm text-fg-muted">در حال بارگذاری...</p>;
   const items = rowsOf(order, "items");
@@ -93,10 +101,16 @@ export function OrderDetail({ id }: { id: string }) {
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title="وضعیت سفارش" className="lg:col-span-1">
           <div className="flex flex-col gap-3">
-            <select aria-label="وضعیت" value={status} onChange={(e) => setStatus(e.target.value)} className={input}>
-              {statusOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
-            <input aria-label="کد رهگیری" dir="ltr" value={tracking} onChange={(e) => setTracking(e.target.value)} placeholder="کد رهگیری مرسوله" className={input} />
+            <div>
+              <select aria-label="وضعیت" value={status} onChange={(e) => { setStatus(e.target.value); serverErrors.clear("status"); }} className={`${input} w-full`}>
+                {statusOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+              <FieldError message={serverErrors.of("status") ?? serverErrors.general} />
+            </div>
+            <div>
+              <input aria-label="کد رهگیری" dir="ltr" value={tracking} onChange={(e) => { setTracking(e.target.value); serverErrors.clear("tracking_code"); }} placeholder="کد رهگیری مرسوله" className={`${input} w-full`} />
+              <FieldError message={serverErrors.of("tracking_code")} />
+            </div>
             <Button onClick={save}>ذخیره</Button>
             <p className="text-xs text-fg-muted">با ارسال، پیامک کد رهگیری برای مشتری فرستاده می‌شود. گذارهای نامجاز را سیستم رد می‌کند.</p>
           </div>
@@ -174,6 +188,7 @@ export function TicketDetail({ id }: { id: string }) {
   const [body, setBody] = useState("");
   const [internal, setInternal] = useState(false);
   const [sending, setSending] = useState(false);
+  const replyErrors = useServerErrors(TICKET_REPLY_FIELDS);
 
   useEffect(() => {
     let active = true;
@@ -194,6 +209,7 @@ export function TicketDetail({ id }: { id: string }) {
     setSending(true);
     const result = await adminAction("POST", `support/tickets/${id}/reply/`, form);
     setSending(false);
+    replyErrors.capture(result);
     if (result.ok) {
       setBody("");
       event.currentTarget.reset();
@@ -228,11 +244,15 @@ export function TicketDetail({ id }: { id: string }) {
             );
           })}
           <form onSubmit={send} className="rounded-card border border-border bg-surface-raised p-3">
-            <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={4} aria-label="پاسخ" placeholder={internal ? "یادداشت داخلی..." : "پاسخ به مشتری..."} className="w-full rounded-xl border border-border bg-surface p-3 text-sm outline-none focus:border-primary" />
+            <textarea value={body} onChange={(e) => { setBody(e.target.value); replyErrors.clear("body"); }} rows={4} aria-label="پاسخ" placeholder={internal ? "یادداشت داخلی..." : "پاسخ به مشتری..."} className="w-full rounded-xl border border-border bg-surface p-3 text-sm outline-none focus:border-primary" />
+            <FieldError message={replyErrors.of("body") ?? replyErrors.general} />
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-4 text-sm">
                 <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={internal} onChange={(e) => setInternal(e.target.checked)} className="size-4 accent-primary" />یادداشت داخلی</label>
-                <input name="attachments" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf" className="max-w-48 text-xs" />
+                <div>
+                  <input name="attachments" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf" onChange={() => replyErrors.clear("attachments")} className="max-w-48 text-xs" />
+                  <FieldError message={replyErrors.of("attachments")} />
+                </div>
               </div>
               <Button type="submit" disabled={sending}>{internal ? "ثبت یادداشت" : "ارسال پاسخ"}</Button>
             </div>

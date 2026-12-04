@@ -12,6 +12,8 @@ import { MediaImage } from "@/components/ui/media-image";
 import { ColorDot } from "@/components/ui/color-dot";
 import { LocationSelect } from "@/features/geo/components/location-select";
 import { Card } from "@/features/admin/components/ui/card";
+import { FieldError } from "@/features/admin/components/ui/field-error";
+import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 import { useEffect, useState } from "react";
 
 const active = (row: Row) => <ToneBadge tone={bool(row, "is_active") ? "success" : "neutral"}>{bool(row, "is_active") ? "فعال" : "غیرفعال"}</ToneBadge>;
@@ -180,9 +182,12 @@ export function PaymentsScreen() {
   return <ResourceCrud title="پرداخت‌ها" endpoint="payments/payments/" columns={columns} fields={[]} readOnly searchable />;
 }
 
+const ORIGIN_FIELDS = ["province", "city", "postal_code"];
+
 function ShippingOriginCard() {
   const [location, setLocation] = useState<{ province: string; city: string } | null>(null);
   const [postalCode, setPostalCode] = useState("");
+  const serverErrors = useServerErrors(ORIGIN_FIELDS);
   useEffect(() => {
     let active = true;
     void adminGet("shipping/origin/").then((r) => {
@@ -195,22 +200,25 @@ function ShippingOriginCard() {
     };
   }, []);
   if (!location) return null;
-  const save = () =>
-    adminAction("PUT", "shipping/origin/", {
+  const save = async () => {
+    const result = await adminAction("PUT", "shipping/origin/", {
       province: location.province ? Number(location.province) : null,
       city: location.city ? Number(location.city) : null,
       postal_code: postalCode,
     });
+    serverErrors.capture(result);
+  };
   return (
     <Card title="مبدأ ارسال مرسوله‌ها" className="mb-4">
       <div className="grid gap-4 sm:grid-cols-2">
-        <LocationSelect province={location.province} city={location.city} onChange={setLocation} />
+        <LocationSelect province={location.province} city={location.city} onChange={(value) => { setLocation(value); serverErrors.clear("province"); serverErrors.clear("city"); }} provinceError={serverErrors.of("province") ?? serverErrors.general} cityError={serverErrors.of("city")} />
         <div>
           <label htmlFor="origin-postal" className="mb-1 block text-xs text-fg-muted">کد پستی مبدأ</label>
           <input
-            id="origin-postal" dir="ltr" value={postalCode} onChange={(event) => setPostalCode(event.target.value)}
+            id="origin-postal" dir="ltr" value={postalCode} onChange={(event) => { setPostalCode(event.target.value); serverErrors.clear("postal_code"); }}
             className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none transition-smooth focus:border-primary"
           />
+          <FieldError message={serverErrors.of("postal_code")} />
         </div>
         <div className="flex items-end justify-end sm:col-span-2"><Button onClick={() => void save()}>ذخیره</Button></div>
       </div>

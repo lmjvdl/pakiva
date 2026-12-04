@@ -5,10 +5,11 @@ import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { FieldError } from "@/features/admin/components/ui/field-error";
 import type { Row } from "@/features/admin/lib/api";
 import { adminAction } from "@/features/admin/lib/api";
 import { buildSchema, toFormValues, toPayload, type FieldDef, type FormValues } from "@/features/admin/lib/fields";
-import { fieldErrors } from "@/features/admin/lib/server-errors";
+import { applyServerErrors } from "@/features/admin/lib/apply-server-errors";
 import { FieldRenderer } from "@/features/admin/components/forms/field-renderer";
 
 interface ResourceFormProps {
@@ -41,9 +42,7 @@ export function ResourceForm({ fields, endpoint, row, defaults, submit, onSaved,
       onSaved(result.data);
       return;
     }
-    for (const [name, message] of Object.entries(fieldErrors(result.errors, fields.map((field) => field.name)))) {
-      setError(name, { type: "server", message });
-    }
+    applyServerErrors(setError, result.errors, fields);
   });
 
   return (
@@ -58,6 +57,7 @@ export function ResourceForm({ fields, endpoint, row, defaults, submit, onSaved,
           currentImage={field.kind === "image" ? (typeof row?.[field.name] === "string" ? String(row[field.name]) : null) : undefined}
         />
       ))}
+      <FieldError message={formState.errors.root?.server?.message} className="sm:col-span-2" />
       <div className="flex justify-end gap-2 sm:col-span-2">
         <Button type="submit" disabled={formState.isSubmitting}>{submitLabel}</Button>
       </div>

@@ -22,6 +22,8 @@ import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminGet, adminList, withQuery, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
+import { FieldError } from "@/features/admin/components/ui/field-error";
+import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 import { listErrors, type ListErrors } from "@/features/admin/lib/server-errors";
 import { useOptions } from "@/features/admin/lib/use-options";
 
@@ -254,18 +256,27 @@ function VariantsEditor({ productId, row, onSaved }: { productId: string; row: R
   );
 }
 
+const IMAGE_FIELDS = ["image"];
+
 function ImagesManager({ productId, row, onChanged }: { productId: string; row: Row; onChanged: () => void }) {
   const images = rowsOf(row, "images");
+  const serverErrors = useServerErrors(IMAGE_FIELDS);
   const upload = async (files: FileList | null) => {
     if (!files?.length) return;
+    serverErrors.reset();
     for (const file of Array.from(files)) {
       const form = new FormData();
       form.set("image", file);
-      await adminAction("POST", `catalog/products/${productId}/images/`, form);
+      const result = await adminAction("POST", `catalog/products/${productId}/images/`, form);
+      if (!result.ok) {
+        serverErrors.capture(result);
+        break;
+      }
     }
     onChanged();
   };
   return (
+    <div>
     <div className="flex flex-wrap gap-3">
       {images.map((image, index) => (
         <div key={num(image, "id")} className="relative size-24 overflow-hidden rounded-xl border border-border">
@@ -279,6 +290,8 @@ function ImagesManager({ productId, row, onChanged }: { productId: string; row: 
         <Plus className="size-5" />افزودن تصویر
         <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} />
       </label>
+    </div>
+    <FieldError message={serverErrors.of("image") ?? serverErrors.general} />
     </div>
   );
 }
