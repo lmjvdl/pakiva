@@ -37,4 +37,15 @@ describe("admin field helpers", () => {
     expect(payload.options).toEqual([{ value: "x" }, { value: "y" }]);
     expect("secret" in payload).toBe(false);
   });
+
+  it("sends JSON-backed list fields as one JSON string in multipart requests", () => {
+    const defs: FieldDef[] = [
+      { name: "tags", label: "t", kind: "tags" },
+      { name: "source_file", label: "f", kind: "file" },
+    ];
+    const file = new File(["x"], "a.jsx");
+    const list: FileList = Object.defineProperties(Object.create(FileList.prototype), { 0: { value: file }, length: { value: 1 } });
+    const form = toPayload(defs, { tags: "خردکن، مقایسه", source_file: list }, false) as FormData;
+    expect(form.get("tags")).toBe(JSON.stringify(["خردکن", "مقایسه"]));
+  });
 });

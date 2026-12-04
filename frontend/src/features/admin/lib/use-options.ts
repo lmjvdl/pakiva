@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { adminGetAny, adminList, withQuery } from "@/features/admin/lib/api";
+import { adminGet, adminGetAny, adminList, withQuery } from "@/features/admin/lib/api";
 import type { OptionsSource } from "@/features/admin/lib/fields";
 import { z } from "zod";
 
@@ -24,7 +24,7 @@ function flatten(nodes: TreeNode[], depth = 0): Option[] {
 }
 
 /** Load select options from an admin endpoint (flat list or category tree). */
-export function useOptions(source: OptionsSource | undefined): Option[] {
+export function useOptions(source: OptionsSource | undefined, search = ""): Option[] {
   const [options, setOptions] = useState<Option[]>([]);
   const path = source?.path;
   useEffect(() => {
@@ -32,13 +32,34 @@ export function useOptions(source: OptionsSource | undefined): Option[] {
     let active = true;
     const load = source.tree
       ? adminGetAny(path, treeSchema).then((r) => (r.ok ? flatten(r.data) : []))
-      : adminList(withQuery(path, { page_size: "100", ...source.query })).then((r) =>
+      : adminList(withQuery(path, { page_size: "30", search: search || undefined, ...source.query })).then((r) =>
           r.ok ? r.data.results.map((row) => ({ value: String(row[source.valueKey ?? "id"]), label: String(row[source.labelKey]) })) : [],
         );
     void load.then((items) => active && setOptions(items));
     return () => {
       active = false;
     };
-  }, [path, source]);
+  }, [path, source, search]);
   return options;
+}
+
+/** Resolve display labels for selected ids that are not part of the currently loaded options. */
+export function useOptionLabels(source: OptionsSource | undefined, ids: string[], known: Option[]): Record<string, string> {
+  const [fetched, setFetched] = useState<Record<string, string>>({});
+  const path = source?.path;
+  const labelKey = source?.labelKey;
+  const knownIds = new Set(known.map((option) => option.value));
+  const missing = ids.filter((id) => !knownIds.has(id) && !(id in fetched));
+  const missingKey = missing.join(",");
+  useEffect(() => {
+    if (!path || !labelKey || !missingKey || source?.tree) return;
+    let active = true;
+    void Promise.all(
+      missingKey.split(",").map((id) => adminGet(`${path}${id}/`).then((r) => [id, r.ok ? String(r.data[labelKey]) : id] as const)),
+    ).then((pairs) => active && setFetched((prev) => ({ ...prev, ...Object.fromEntries(pairs) })));
+    return () => {
+      active = false;
+    };
+  }, [path, labelKey, missingKey, source?.tree]);
+  return { ...fetched, ...Object.fromEntries(known.map((option) => [option.value, option.label])) };
 }
