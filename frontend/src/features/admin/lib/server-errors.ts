@@ -34,3 +34,21 @@ export function fieldErrors(errors: unknown, names: string[]): Record<string, st
   }
   return result;
 }
+
+export interface SplitErrors {
+  /** Message per input, keyed by the input's server-side name. */
+  fields: Record<string, string>;
+  /** Errors that match no known input (shown at the end of the form). */
+  general?: string;
+}
+
+/** Split a server error payload into per-input messages and everything else. */
+export function splitServerErrors(errors: unknown, names: readonly string[]): SplitErrors {
+  const fields = fieldErrors(errors, [...names]);
+  if (!isRecord(errors)) return { fields, general: flattenError(errors) };
+  const rest = Object.entries(errors)
+    .filter(([key]) => !names.includes(key))
+    .map(([, node]) => flattenError(node))
+    .filter((part): part is string => Boolean(part));
+  return { fields, general: rest.length > 0 ? rest.join(" ") : undefined };
+}
