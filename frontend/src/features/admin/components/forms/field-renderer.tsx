@@ -8,6 +8,7 @@ import { PriceInput } from "@/components/ui/price-input";
 import { cn } from "@/lib/cn";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { MultiSelectField } from "@/features/admin/components/forms/multi-select-field";
+import { Select } from "@/components/ui/select";
 import type { FieldDef, FormValues } from "@/features/admin/lib/fields";
 import { useOptions } from "@/features/admin/lib/use-options";
 
@@ -45,11 +46,13 @@ export function FieldRenderer({ field, register, control, errors, currentImage }
       break;
     case "select":
       control_ = (
-        <select id={id} {...register(field.name)} className={inputClass}>
-          {!field.required && <option value="">—</option>}
-          {field.required && <option value="" disabled>انتخاب کنید</option>}
-          {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-        </select>
+        <Controller
+          control={control}
+          name={field.name}
+          render={({ field: { value, onChange } }) => (
+            <Select id={id} label={field.label} value={typeof value === "string" ? value : ""} onChange={onChange} options={options} clearable={!field.required} placeholder={field.required ? "انتخاب کنید" : "—"} invalid={Boolean(error)} />
+          )}
+        />
       );
       break;
     case "multiselect":

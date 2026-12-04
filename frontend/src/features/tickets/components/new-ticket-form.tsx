@@ -2,9 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { attachedFiles } from "@/lib/form-files";
 import { notify, requestJson } from "@/lib/api/client";
 import { priorityOptions, strings } from "@/lib/strings";
@@ -18,7 +19,7 @@ const fieldClass =
 /** New ticket form (RHF + zod, multipart upload). */
 export function NewTicketForm({ departments }: { departments: Department[] }) {
   const router = useRouter();
-  const { register, handleSubmit, formState } = useForm<NewTicketInput, unknown, NewTicketValues>({
+  const { register, control, handleSubmit, formState } = useForm<NewTicketInput, unknown, NewTicketValues>({
     resolver: zodResolver(newTicketSchema),
     defaultValues: { department: String(departments[0]?.id ?? ""), priority: "normal", subject: "", body: "", order_number: "" },
   });
@@ -37,16 +38,16 @@ export function NewTicketForm({ departments }: { departments: Department[] }) {
     <form onSubmit={onSubmit} noValidate className="grid gap-4 sm:grid-cols-2">
       <div>
         <label htmlFor="department" className="mb-1 block text-xs text-fg-muted">{strings.department}</label>
-        <select id="department" {...register("department")} className={fieldClass}>
-          {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-        </select>
+        <Controller control={control} name="department" render={({ field }) => (
+          <Select id="department" label={strings.department} value={field.value} onChange={field.onChange} options={departments.map((d) => ({ value: String(d.id), label: d.name }))} invalid={Boolean(errors.department)} />
+        )} />
         {errors.department && <p className="mt-1 text-xs text-danger">{errors.department.message}</p>}
       </div>
       <div>
         <label htmlFor="priority" className="mb-1 block text-xs text-fg-muted">{strings.priority}</label>
-        <select id="priority" {...register("priority")} className={fieldClass}>
-          {priorityOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
+        <Controller control={control} name="priority" render={({ field }) => (
+          <Select id="priority" label={strings.priority} value={field.value} onChange={field.onChange} options={[...priorityOptions]} />
+        )} />
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="subject" className="mb-1 block text-xs text-fg-muted">{strings.subject}</label>

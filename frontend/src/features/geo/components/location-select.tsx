@@ -2,11 +2,9 @@
 
 import { useEffect, useState } from "react";
 
+import { Select } from "@/components/ui/select";
 import { strings } from "@/lib/strings";
 import { fetchCities, fetchProvinces, type City, type Province } from "@/features/geo/api";
-
-const selectClass =
-  "w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none transition-smooth focus:border-primary disabled:opacity-50";
 
 interface LocationSelectProps {
   /** Selected province / city ids as strings ("" = none). */
@@ -53,16 +51,10 @@ export function LocationSelect({ province, city, onChange, provinceError, cityEr
   return (
     <>
       <Field id="province" label={strings.province} error={provinceError}>
-        <select id="province" value={province} onChange={(event) => onChange({ province: event.target.value, city: "" })} className={selectClass}>
-          <option value="">{strings.selectProvince}</option>
-          {provinces.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}
-        </select>
+        <Select id="province" label={strings.province} placeholder={strings.selectProvince} value={province} onChange={(next) => onChange({ province: next, city: "" })} options={provinces.map((item) => ({ value: String(item.id), label: item.name }))} invalid={Boolean(provinceError)} />
       </Field>
       <Field id="city" label={strings.city} error={cityError}>
-        <select id="city" value={city} disabled={!province} onChange={(event) => onChange({ province, city: event.target.value })} className={selectClass}>
-          <option value="">{strings.selectCity}</option>
-          {cities.map((item) => <option key={item.id} value={String(item.id)}>{item.name}</option>)}
-        </select>
+        <Select id="city" label={strings.city} placeholder={strings.selectCity} value={city} disabled={!province} onChange={(next) => onChange({ province, city: next })} options={cities.map((item) => ({ value: String(item.id), label: item.name }))} invalid={Boolean(cityError)} />
       </Field>
     </>
   );
