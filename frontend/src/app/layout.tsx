@@ -4,8 +4,10 @@ import { headers } from "next/headers";
 import type { ReactNode } from "react";
 
 import { ThemeScript } from "@/components/layout/theme-script";
+import { VpnNotice } from "@/features/geo/components/vpn-notice";
 import { PwaProvider } from "@/features/pwa/pwa-provider";
 import { Toaster } from "@/components/ui/toaster";
+import { isOutsideIran } from "@/lib/geo";
 import { publicEnv } from "@/lib/env/public";
 import { PWA_THEME_COLORS } from "@/lib/pwa/theme-colors";
 import "@/styles/theme.css";
@@ -56,7 +58,8 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get("x-nonce") ?? undefined;
   return (
     <html lang="fa" dir="rtl" className={vazirmatn.variable} suppressHydrationWarning>
       <head>
@@ -66,6 +69,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {children}
         <Toaster />
         <PwaProvider />
+        {isOutsideIran(requestHeaders) && <VpnNotice />}
       </body>
     </html>
   );
