@@ -15,6 +15,7 @@ import { ResourceForm } from "@/features/admin/components/forms/resource-form";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import { Card } from "@/features/admin/components/ui/card";
 import type { Column } from "@/features/admin/components/ui/data-table";
+import { Select } from "@/components/ui/select";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { StatCard } from "@/features/admin/components/ui/stat-card";
@@ -160,14 +161,9 @@ function AttributesEditor({ productId, row, onSaved }: { productId: string; row:
         <label key={def.id} className="text-xs text-fg-muted">
           {def.name}{def.unit && ` (${def.unit})`}
           {def.kind === "choice" ? (
-            <select className={input} value={values[def.id] ?? ""} onChange={(e) => setValues({ ...values, [def.id]: e.target.value })}>
-              <option value="">—</option>
-              {def.options.map((o) => <option key={o.id} value={o.id}>{o.value}</option>)}
-            </select>
+            <Select label={def.name} clearable value={values[def.id] ?? ""} onChange={(next) => setValues({ ...values, [def.id]: next })} options={def.options.map((o) => ({ value: String(o.id), label: o.value }))} placeholder="—" />
           ) : def.kind === "boolean" ? (
-            <select className={input} value={values[def.id] ?? ""} onChange={(e) => setValues({ ...values, [def.id]: e.target.value })}>
-              <option value="">—</option><option value="true">بله</option><option value="false">خیر</option>
-            </select>
+            <Select label={def.name} clearable value={values[def.id] ?? ""} onChange={(next) => setValues({ ...values, [def.id]: next })} options={[{ value: "true", label: "بله" }, { value: "false", label: "خیر" }]} placeholder="—" />
           ) : (
             def.kind === "number" ? (
               <NumericInput decimal className={input} value={values[def.id] ?? ""} onValueChange={(value) => setValues({ ...values, [def.id]: value })} />
@@ -239,9 +235,7 @@ function VariantsEditor({ productId, row, onSaved }: { productId: string; row: R
           <div key={draft.color} className="flex flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <ColorDot hex={color?.hex ?? ""} className="size-6" />
-            <select aria-label="رنگ" className={`${variantInput} min-w-40`} value={draft.color} onChange={(e) => update(index, { color: Number(e.target.value) })}>
-              {palette.filter((c) => c.id === draft.color || !used.has(c.id)).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            <Select label="رنگ" className="min-w-44" value={String(draft.color)} onChange={(next) => update(index, { color: Number(next) })} options={palette.filter((c) => c.id === draft.color || !used.has(c.id)).map((c) => ({ value: String(c.id), label: c.name, icon: <ColorDot hex={c.hex} className="size-4" /> }))} />
             <NumericInput aria-label="موجودی این رنگ" className={`${variantInput} w-28`} value={draft.stock} onValueChange={(stock) => update(index, { stock })} />
             <button type="button" aria-label="حذف رنگ" onClick={() => setDrafts(drafts.filter((_, i) => i !== index))} className="rounded-lg p-2 text-danger"><Trash2 className="size-4" /></button>
           </div>

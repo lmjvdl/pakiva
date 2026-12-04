@@ -1,5 +1,6 @@
 "use client";
 
+import { Select } from "@/components/ui/select";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { JALALI_MONTH_NAMES, jalaliParts, presetLabels, type RangePresetId } from "@/features/admin/lib/jalali";
@@ -10,8 +11,6 @@ interface DateRangeBarProps {
   onChange: (value: RangeState) => void;
   showGranularity?: boolean;
 }
-
-const select = "h-9 rounded-lg border border-border bg-surface px-2 text-sm outline-none focus:border-primary";
 
 function JalaliInput({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
   const [year = 0, month = 1, day = 1] = value.split("-").map(Number);
@@ -24,15 +23,9 @@ function JalaliInput({ label, value, onChange }: { label: string; value: string;
     <fieldset className="flex items-center gap-1.5">
       <legend className="sr-only">{label}</legend>
       <span className="text-xs text-fg-muted">{label}</span>
-      <select aria-label={`${label} - سال`} className={select} value={year} onChange={(e) => set({ year: Number(e.target.value) })}>
-        {Array.from({ length: 6 }, (_, i) => currentYear - 4 + i).map((y) => <option key={y} value={y}>{formatNumber(y).replace(/٬/g, "")}</option>)}
-      </select>
-      <select aria-label={`${label} - ماه`} className={select} value={month} onChange={(e) => set({ month: Number(e.target.value) })}>
-        {JALALI_MONTH_NAMES.map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
-      </select>
-      <select aria-label={`${label} - روز`} className={select} value={day} onChange={(e) => set({ day: Number(e.target.value) })}>
-        {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => <option key={d} value={d}>{formatNumber(d)}</option>)}
-      </select>
+      <Select label={`${label} - سال`} size="sm" className="min-w-20" value={String(year)} onChange={(next) => set({ year: Number(next) })} options={Array.from({ length: 6 }, (_, i) => currentYear - 4 + i).map((y) => ({ value: String(y), label: formatNumber(y).replace(/٬/g, "") }))} />
+      <Select label={`${label} - ماه`} size="sm" className="min-w-20" value={String(month)} onChange={(next) => set({ month: Number(next) })} options={JALALI_MONTH_NAMES.map((name, i) => ({ value: String(i + 1), label: name }))} />
+      <Select label={`${label} - روز`} size="sm" className="min-w-20" value={String(day)} onChange={(next) => set({ day: Number(next) })} options={Array.from({ length: 31 }, (_, i) => i + 1).map((d) => ({ value: String(d), label: formatNumber(d) }))} />
     </fieldset>
   );
 }
@@ -57,12 +50,10 @@ export function DateRangeBar({ value, onChange, showGranularity }: DateRangeBarP
         </div>
       )}
       {showGranularity && (
-        <label className="flex items-center gap-2 text-xs text-fg-muted">
-          زیربازه‌ها:
-          <select value={value.granularity} onChange={(e) => onChange({ ...value, granularity: e.target.value as Granularity })} className={select}>
-            {(Object.keys(granularityLabels) as Granularity[]).map((g) => <option key={g} value={g}>{granularityLabels[g]}</option>)}
-          </select>
-        </label>
+        <div className="flex items-center gap-2 text-xs text-fg-muted">
+          <span>زیربازه‌ها:</span>
+          <Select label="زیربازه‌ها" size="sm" className="min-w-32" value={value.granularity} onChange={(next) => onChange({ ...value, granularity: next as Granularity })} options={(Object.keys(granularityLabels) as Granularity[]).map((g) => ({ value: g, label: granularityLabels[g] }))} />
+        </div>
       )}
     </div>
   );

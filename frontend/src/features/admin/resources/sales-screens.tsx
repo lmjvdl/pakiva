@@ -13,6 +13,7 @@ import { Card } from "@/features/admin/components/ui/card";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { DataTable } from "@/features/admin/components/ui/data-table";
 import { FieldError } from "@/features/admin/components/ui/field-error";
+import { Select } from "@/components/ui/select";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge, type Tone } from "@/features/admin/components/ui/tone-badge";
@@ -102,9 +103,7 @@ export function OrderDetail({ id }: { id: string }) {
         <Card title="وضعیت سفارش" className="lg:col-span-1">
           <div className="flex flex-col gap-3">
             <div>
-              <select aria-label="وضعیت" value={status} onChange={(e) => { setStatus(e.target.value); serverErrors.clear("status"); }} className={`${input} w-full`}>
-                {statusOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
+              <Select label="وضعیت" value={status} onChange={(next) => { setStatus(next); serverErrors.clear("status"); }} options={statusOptions} invalid={Boolean(serverErrors.of("status"))} />
               <FieldError message={serverErrors.of("status") ?? serverErrors.general} />
             </div>
             <div>
