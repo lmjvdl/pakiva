@@ -98,8 +98,11 @@ const isFileList = (value: unknown): value is FileList => typeof FileList !== "u
 export function toPayload(fields: FieldDef[], values: FormValues, isEdit: boolean): Record<string, unknown> | FormData {
   const data: Record<string, unknown> = {};
   const files: Record<string, File> = {};
+  /** Keys backed by a JSON field on the server: multipart requests must send them as one JSON string. */
+  const jsonKeys = new Set<string>();
   for (const field of fields) {
     const key = field.payloadKey ?? field.name;
+    if (field.kind === "tags" || field.kind === "lines") jsonKeys.add(key);
     const value = values[field.name];
     switch (field.kind) {
       case "checkbox": data[key] = value === true; break;
@@ -131,7 +134,8 @@ export function toPayload(fields: FieldDef[], values: FormValues, isEdit: boolea
   const form = new FormData();
   for (const [key, value] of Object.entries(data)) {
     if (value === null) continue;
-    if (Array.isArray(value)) for (const item of value) form.append(key, typeof item === "object" ? JSON.stringify(item) : String(item));
+    if (jsonKeys.has(key)) form.set(key, JSON.stringify(value));
+    else if (Array.isArray(value)) for (const item of value) form.append(key, typeof item === "object" ? JSON.stringify(item) : String(item));
     else form.set(key, String(value));
   }
   for (const [key, file] of Object.entries(files)) form.set(key, file);
