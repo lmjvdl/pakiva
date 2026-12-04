@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { getCategoryTree } from "@/features/catalog/api";
-import { CategoryTile } from "@/features/catalog/components/category-tile";
+import { SubcategoryChips } from "@/features/catalog/components/subcategory-chips";
 import { ProductListing } from "@/features/catalog/components/product-listing";
 import { findCategoryPath } from "@/features/catalog/lib/category-path";
 import { hasActiveFilters, pickListingParams, type RawSearchParams } from "@/features/catalog/lib/listing-params";
@@ -41,13 +41,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
     <div className="flex flex-col gap-3">
       <Breadcrumbs items={[{ name: strings.categories, href: "/categories" }, ...crumbs]} structuredData />
       <h1 className="text-xl font-black">{category.name}</h1>
-      {category.children.length > 0 && (
-        <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-6 xl:grid-cols-8 2xl:grid-cols-10">
-          {category.children.map((child) => (
-            <CategoryTile key={child.id} category={child} />
-          ))}
-        </div>
-      )}
+      <SubcategoryChips categories={category.children} />
     </div>
   );
   return (
