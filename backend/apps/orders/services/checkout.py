@@ -11,6 +11,7 @@ from apps.catalog.models import Product, ProductVariant
 from apps.catalog.services.variant import adjust_stock
 from apps.orders.models import Order, OrderItem
 from apps.orders.services.status import record_status
+from apps.shipping.services.parcel import Parcel
 from apps.shipping.services.quote import ShippingQuote, quote_shipping
 
 
@@ -38,11 +39,16 @@ def _purchasable_cart(user: User) -> dict:
     return cart
 
 
+def _shipping_quote(address: Address, cart: dict) -> ShippingQuote:
+    parcel = Parcel(cart["weight_grams"], cart["length_cm"], cart["width_cm"], cart["height_cm"])
+    return quote_shipping(address, cart["items_total"], parcel)
+
+
 def quote_checkout(user: User, address_id: int) -> CheckoutQuote:
     """Cart totals plus shipping cost for the chosen address."""
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
-    return CheckoutQuote(cart, quote_shipping(address, cart["items_total"], cart["weight_grams"]))
+    return CheckoutQuote(cart, _shipping_quote(address, cart))
 
 
 def _new_number() -> str:
@@ -57,7 +63,7 @@ def create_order(user: User, address_id: int) -> Order:
     """Snapshot the cart into a pending order and reserve stock."""
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
-    shipping = quote_shipping(address, cart["items_total"], cart["weight_grams"])
+    shipping = _shipping_quote(address, cart)
     ids = [line["product_id"] for line in cart["items"]]
     locked = {p.pk: p for p in Product.objects.select_for_update().filter(pk__in=ids)}
     variants = {v.pk: v for v in ProductVariant.objects.select_for_update().select_related("color").filter(pk__in=[ln["variant_id"] for ln in cart["items"] if ln["variant_id"]])}

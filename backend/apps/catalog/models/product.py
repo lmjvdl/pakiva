@@ -1,3 +1,4 @@
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.db.models import Q
 
@@ -24,6 +25,9 @@ class Product(SeoModel, TimeStampedModel):
     cost_price = models.BigIntegerField(default=0, help_text="Purchase invoice price. Never exposed publicly.")
     insurance_cost = models.BigIntegerField(default=0)
     weight_grams = models.PositiveIntegerField(default=0)
+    length_cm = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
+    width_cm = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
+    height_cm = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
 
     stock = models.PositiveIntegerField(default=0)
     sold_count = models.PositiveIntegerField(default=0, db_index=True)

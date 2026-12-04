@@ -10,9 +10,14 @@ from apps.geo.tests.helpers import tehran_city
 from apps.shipping.messages import CITY_UNSUPPORTED
 from apps.shipping.models import CarrierCity, ShippingOrigin, ShippingProvider, ShippingProviderKind
 from apps.shipping.services.postex_cities import CARRIER
+from apps.shipping.services.parcel import Parcel
 from apps.shipping.services.quote import quote_shipping
 
 POST = "apps.shipping.services.postex.httpx.post"
+
+
+def _parcel(weight_grams: int) -> Parcel:
+    return Parcel(weight_grams, 35, 30, 40)
 
 
 def _address(city: City) -> Address:
@@ -31,7 +36,7 @@ def setup(db):
     CarrierCity.objects.create(carrier=CARRIER, city=destination, code=259)
     provider = ShippingProvider.objects.create(
         kind=ShippingProviderKind.POSTEX, title="پست پیشتاز", is_default=True, courier_code="IR_POST", service_type="EXPRESS",
-        box_type_id=9, parcel_length_cm=35, parcel_width_cm=30, parcel_height_cm=40,
+        box_type_id=9,
     )
     return provider, _address(destination), destination
 
@@ -47,12 +52,13 @@ def test_quote_sends_mapped_codes_and_returns_shipping_price(setup, settings) ->
     settings.POSTEX_API_KEY = "test-key"
     _, address, _ = setup
     with patch(POST, return_value=_ok(2_549_360)) as post:
-        quote = quote_shipping(address, 5_000_000, 5_000)
+        quote = quote_shipping(address, 5_000_000, _parcel(5_000))
     assert quote.amount == 2_549_360
     body = post.call_args.kwargs["json"]
     assert (body["from_city_code"], body["parcels"][0]["to_city_code"]) == (1, 259)
     assert body["courier"] == {"courier_code": "IR_POST", "service_type": "EXPRESS"}
-    assert body["parcels"][0]["parcel_properties"]["total_weight"] == 5_000
+    properties = body["parcels"][0]["parcel_properties"]
+    assert (properties["total_weight"], properties["length"], properties["width"], properties["height"]) == (5_000, 35, 30, 40)
     assert post.call_args.kwargs["headers"] == {"x-api-key": "test-key"}
 
 
@@ -61,10 +67,10 @@ def test_failure_uses_fallback_or_blocks_checkout(setup) -> None:
     provider, address, _ = setup
     with patch(POST, side_effect=httpx.ConnectError("down")):
         with pytest.raises(DomainError):
-            quote_shipping(address, 1, 1)
+            quote_shipping(address, 1, _parcel(1))
         provider.fallback_cost = 99_000
         provider.save()
-        assert quote_shipping(address, 1, 1).amount == 99_000
+        assert quote_shipping(address, 1, _parcel(1)).amount == 99_000
 
 
 @pytest.mark.django_db
@@ -72,7 +78,7 @@ def test_unmapped_destination_city_is_reported(setup) -> None:
     _, address, destination = setup
     CarrierCity.objects.filter(city=destination).delete()
     with pytest.raises(DomainError) as error:
-        quote_shipping(address, 1, 1)
+        quote_shipping(address, 1, _parcel(1))
     assert str(error.value.detail) == CITY_UNSUPPORTED
 
 
@@ -81,4 +87,15 @@ def test_unset_origin_blocks_quote(setup) -> None:
     _, address, _ = setup
     ShippingOrigin.objects.update(city=None)
     with pytest.raises(DomainError):
-        quote_shipping(address, 1, 1)
+        quote_shipping(address, 1, _parcel(1))
+
+
+@pytest.mark.django_db
+def test_provider_origin_city_code_overrides_the_shop_city(setup) -> None:
+    provider, address, _ = setup
+    provider.origin_city_code = 236
+    provider.save()
+    ShippingOrigin.objects.update(city=None)
+    with patch(POST, return_value=_ok(1)) as post:
+        quote_shipping(address, 1, _parcel(1))
+    assert post.call_args.kwargs["json"]["from_city_code"] == 236

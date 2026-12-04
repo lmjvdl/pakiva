@@ -245,9 +245,7 @@ export function ShippingProvidersScreen() {
     { name: "service_type", label: "نوع سرویس پستکس", kind: "text", ltr: true, hint: "فقط پستکس؛ مثلاً EXPRESS ، PRIORITY ، DGX_STANDARD" },
     { name: "collection_type", label: "نحوه‌ی جمع‌آوری مرسوله", kind: "select", options: postexCollectionTypes, hint: "فقط پستکس؛ هزینه‌ی جمع‌آوری به مشتری اضافه نمی‌شود." },
     { name: "box_type_id", label: "شناسه‌ی جعبه‌ی پستکس", kind: "number", hint: "فقط پستکس؛ مثلاً ۹ برای جعبه‌ی سایز ۶، ۱۳ برای بزرگ‌تر از ۹" },
-    { name: "parcel_length_cm", label: "طول مرسوله (سانتی‌متر)", kind: "number", hint: "فقط پستکس" },
-    { name: "parcel_width_cm", label: "عرض مرسوله (سانتی‌متر)", kind: "number", hint: "فقط پستکس" },
-    { name: "parcel_height_cm", label: "ارتفاع مرسوله (سانتی‌متر)", kind: "number", hint: "فقط پستکس" },
+    { name: "origin_city_code", label: "کد شهر مبدأ پستکس", kind: "number", hint: "فقط پستکس؛ اگر شهر شما پشتیبانی نمی‌شود، کد نزدیک‌ترین شهر پشتیبانی‌شده (مثلاً شهرکرد ۲۳۶). خالی = شهر مبدأ ارسال" },
     { name: "is_active", label: "فعال", kind: "checkbox" },
     { name: "is_default", label: "پیش‌فرض", kind: "checkbox" },
   ];

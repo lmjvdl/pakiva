@@ -22,6 +22,7 @@ def test_add_and_totals(api, product) -> None:
     cart = data["data"]
     assert cart["items_total"] == 80_000 * 2 and cart["insurance_total"] == 4_000 and cart["total"] == 164_000
     assert cart["weight_grams"] == 1000 and cart["items_count"] == 2
+    assert (cart["length_cm"], cart["width_cm"], cart["height_cm"]) == (30, 20, 20)
 
 
 @pytest.mark.django_db

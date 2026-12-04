@@ -9,6 +9,7 @@ from apps.common.exceptions import DomainError
 from apps.geo.models import City, Province
 from apps.shipping.messages import SHIPPING_UNAVAILABLE
 from apps.shipping.models import ShippingOrigin, ShippingProvider, ShippingProviderKind
+from apps.shipping.services.parcel import Parcel
 from apps.shipping.services.postex import postex_quote
 
 
@@ -26,10 +27,10 @@ def _active_provider() -> ShippingProvider:
     return provider
 
 
-def _fixed(provider: ShippingProvider, items_total: int, weight_grams: int) -> int:
+def _fixed(provider: ShippingProvider, items_total: int, parcel: Parcel) -> int:
     if provider.free_over and items_total >= provider.free_over:
         return 0
-    return provider.base_cost + math.ceil(weight_grams / 1000) * provider.per_kg_cost
+    return provider.base_cost + math.ceil(parcel.weight_grams / 1000) * provider.per_kg_cost
 
 
 def _location(province: Province | None, city: City | None, postal_code: str) -> dict:
@@ -41,12 +42,12 @@ def _location(province: Province | None, city: City | None, postal_code: str) ->
     }
 
 
-def _external(provider: ShippingProvider, address: Address, items_total: int, weight_grams: int) -> int:
+def _external(provider: ShippingProvider, address: Address, items_total: int, parcel: Parcel) -> int:
     origin = ShippingOrigin.load()
     payload = {
         "origin": _location(origin.province, origin.city, origin.postal_code),
         "destination": _location(address.province, address.city, address.postal_code),
-        "weight_grams": weight_grams,
+        "weight_grams": parcel.weight_grams,
         "declared_value": items_total,
     }
     headers = {"Authorization": f"Bearer {provider.token}"} if provider.token else {}
@@ -61,13 +62,13 @@ def _external(provider: ShippingProvider, address: Address, items_total: int, we
         raise DomainError(SHIPPING_UNAVAILABLE, 503) from None
 
 
-def quote_shipping(address: Address, items_total: int, weight_grams: int) -> ShippingQuote:
+def quote_shipping(address: Address, items_total: int, parcel: Parcel) -> ShippingQuote:
     """Return the shipping cost (Rial) for an address using the active provider."""
     provider = _active_provider()
     if provider.kind == ShippingProviderKind.HTTP_JSON:
-        amount = _external(provider, address, items_total, weight_grams)
+        amount = _external(provider, address, items_total, parcel)
     elif provider.kind == ShippingProviderKind.POSTEX:
-        amount = postex_quote(provider, address, items_total, weight_grams)
+        amount = postex_quote(provider, address, items_total, parcel)
     else:
-        amount = _fixed(provider, items_total, weight_grams)
+        amount = _fixed(provider, items_total, parcel)
     return ShippingQuote(provider=provider.title, amount=amount)

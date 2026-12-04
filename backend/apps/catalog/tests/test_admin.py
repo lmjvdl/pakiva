@@ -23,6 +23,7 @@ def test_create_product_with_attributes_and_cost(admin_client) -> None:
     payload = {
         "title": "یخچال", "slug": "glass", "sku": "G1", "brand": BrandFactory().pk, "category": CategoryFactory().pk, "owner": OwnerFactory().pk,
         "price": 200_000, "cost_price": 120_000, "discount_percent": 10, "insurance_cost": 5000, "stock": 3,
+        "length_cm": 30, "width_cm": 20, "height_cm": 10,
         "attributes": [{"attribute": color.pk, "value_bool": True}],
     }
     response = admin_client.post(BASE + "products/", payload, format="json")
@@ -75,3 +76,15 @@ def test_product_requires_brand_fk_protect(admin_client) -> None:
     from django.db.models import ProtectedError
     with pytest.raises(ProtectedError):
         product.brand.delete()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("missing", ["length_cm", "width_cm", "height_cm"])
+def test_product_dimensions_are_required_and_positive(admin_client, missing) -> None:
+    base = {
+        "title": "x", "slug": "x", "sku": "X", "brand": BrandFactory().pk, "category": CategoryFactory().pk, "owner": OwnerFactory().pk,
+        "price": 1, "cost_price": 1, "stock": 1, "length_cm": 30, "width_cm": 20, "height_cm": 10,
+    }
+    base.pop(missing)
+    assert admin_client.post(BASE + "products/", base, format="json").json()["errors"][missing]
+    assert admin_client.post(BASE + "products/", {**base, missing: 0}, format="json").json()["errors"][missing]

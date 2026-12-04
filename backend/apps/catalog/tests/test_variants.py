@@ -8,7 +8,7 @@ from apps.catalog.tests.factories import BrandFactory, CategoryFactory, OwnerFac
 def payload(**extra) -> dict:
     return {
         "title": "یخچال", "slug": "fridge", "sku": "F-1", "brand": BrandFactory().pk, "category": CategoryFactory().pk,
-        "owner": OwnerFactory().pk, "price": 1_000_000, "stock": 99, **extra,
+        "owner": OwnerFactory().pk, "price": 1_000_000, "stock": 99, "length_cm": 30, "width_cm": 20, "height_cm": 10, **extra,
     }
 
 

@@ -34,9 +34,10 @@ class ShippingProvider(TimeStampedModel):
     service_type = models.CharField(max_length=30, blank=True, help_text="Postex service of the courier, e.g. EXPRESS.")
     collection_type = models.CharField(max_length=20, choices=PostexCollectionType.choices, default=PostexCollectionType.PICK_UP)
     box_type_id = models.PositiveIntegerField(null=True, blank=True, help_text="Postex box type id used for every parcel.")
-    parcel_length_cm = models.PositiveSmallIntegerField(default=0)
-    parcel_width_cm = models.PositiveSmallIntegerField(default=0)
-    parcel_height_cm = models.PositiveSmallIntegerField(default=0)
+    origin_city_code = models.PositiveIntegerField(
+        null=True, blank=True,
+        help_text="Postex city id to ship from when the shop's own city is not served; empty = the shipping origin city.",
+    )
 
     class Meta:
         constraints = [

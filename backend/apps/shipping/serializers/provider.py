@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from apps.shipping.models import ShippingOrigin, ShippingProvider, ShippingProviderKind
 
-POSTEX_REQUIRED_FIELDS = ("courier_code", "service_type", "box_type_id", "parcel_length_cm", "parcel_width_cm", "parcel_height_cm")
+POSTEX_REQUIRED_FIELDS = ("courier_code", "service_type", "box_type_id")
 REQUIRED_FOR_POSTEX = "برای پستکس این فیلد الزامی است."
 
 
@@ -12,8 +12,7 @@ class ShippingProviderSerializer(serializers.ModelSerializer):
         fields = (
             "id", "kind", "title", "is_active", "is_default", "base_cost", "per_kg_cost", "free_over",
             "endpoint", "token", "username", "password", "fallback_cost",
-            "courier_code", "service_type", "collection_type", "box_type_id",
-            "parcel_length_cm", "parcel_width_cm", "parcel_height_cm",
+            "courier_code", "service_type", "collection_type", "box_type_id", "origin_city_code",
         )
         extra_kwargs = {"token": {"write_only": True, "required": False}, "password": {"write_only": True, "required": False}}
 
