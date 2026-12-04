@@ -1,6 +1,10 @@
 /** Static UI labels (Persian). Feedback messages always come from the backend. */
 export const strings = {
   networkError: "ارتباط با سرور برقرار نشد. لطفاً دوباره تلاش کنید.",
+  vpnNoticeTitle: "برای تجربه‌ی بهتر، VPN را خاموش کنید",
+  vpnNoticeBody: "به نظر می‌رسد با IP خارج از ایران وارد شده‌اید. برای سرعت بیشتر، نمایش درست قیمت و ارسال بدون مشکل، لطفاً VPN یا فیلترشکن خود را خاموش کنید و صفحه را دوباره باز کنید.",
+  vpnNoticeAck: "متوجه شدم",
+  vpnNoticeClose: "بستن پیام",
   products: "محصولات",
   allProductsLink: "مشاهده‌ی همه‌ی محصولات",
   home: "خانه",
