@@ -155,7 +155,7 @@
     background-size: 18px 18px;
   }
   .transition-smooth {
-    transition-property: transform, opacity, background-color, color, border-color, box-shadow;
+    transition-property: transform, translate, opacity, background-color, color, border-color, box-shadow;
     transition-duration: 220ms;
     transition-timing-function: var(--ease-smooth);
   }

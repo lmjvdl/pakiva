@@ -73,8 +73,8 @@ export function AdminShell({ children, username }: { children: ReactNode; userna
 
       <div className={cn("fixed inset-0 z-40 lg:hidden", !open && "pointer-events-none")}>
         <div onClick={() => setOpen(false)} className={cn("transition-smooth absolute inset-0 bg-scrim opacity-0 backdrop-blur-sm", open && "opacity-100")} />
-        <aside className={cn("transition-smooth absolute inset-y-0 start-0 w-72 translate-x-full overflow-y-auto bg-surface-raised p-4 shadow-card", open && "translate-x-0")}>
-          <button type="button" aria-label="بستن" onClick={() => setOpen(false)} className="mb-3 rounded-full p-2 hover:bg-surface-sunken"><X className="size-5" /></button>
+        <aside aria-hidden={!open} className={cn("transition-smooth absolute inset-y-0 start-0 w-[min(18rem,85vw)] overflow-y-auto bg-surface-raised p-4 shadow-card", open ? "translate-x-0" : "translate-x-full")}>
+          <button type="button" aria-label="بستن" onClick={() => setOpen(false)} className="mb-3 flex size-11 items-center justify-center rounded-full hover:bg-surface-sunken"><X className="size-5" /></button>
           <Sidebar onNavigate={() => setOpen(false)} />
         </aside>
       </div>
@@ -82,8 +82,8 @@ export function AdminShell({ children, username }: { children: ReactNode; userna
       <div className="min-w-0">
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-glass px-4 backdrop-blur-xl">
           <button type="button" aria-label="منو" onClick={() => setOpen(true)} className="rounded-full p-2 hover:bg-surface-sunken lg:hidden"><Menu className="size-5" /></button>
-          <span className="flex-1 text-sm text-fg-muted">{username}</span>
-          <Link href="/" target="_blank" className="text-sm text-primary-ink">مشاهده فروشگاه</Link>
+          <span className="min-w-0 flex-1 truncate text-sm text-fg-muted">{username}</span>
+          <Link href="/" target="_blank" className="shrink-0 text-sm text-primary-ink max-sm:hidden">مشاهده فروشگاه</Link>
           <ThemeToggle />
           <form action="/admin-session/logout" method="post">
             <button type="submit" aria-label="خروج" className="rounded-full p-2 hover:bg-surface-sunken"><LogOut className="size-5" /></button>
