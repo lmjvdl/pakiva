@@ -167,6 +167,8 @@ BACKEND_PUBLIC_URL = env("BACKEND_PUBLIC_URL", default="http://localhost:8000")
 ORDER_PENDING_EXPIRE_MINUTES = env.int("ORDER_PENDING_EXPIRE_MINUTES", default=30)
 PAYMENTS_ALLOW_FAKE = env.bool("PAYMENTS_ALLOW_FAKE", default=False)
 EXTERNAL_HTTP_TIMEOUT = env.float("EXTERNAL_HTTP_TIMEOUT", default=10.0)
+POSTEX_API_URL = env("POSTEX_API_URL", default="https://api.postex.ir")
+POSTEX_API_KEY = env("POSTEX_API_KEY", default="")
 
 CELERY_BEAT_SCHEDULE = {
     "expire-pending-orders": {"task": "celery_tasks.orders.expire_pending_orders", "schedule": 600.0},

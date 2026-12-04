@@ -25,7 +25,10 @@ const providerKinds = [
 const gatewayKinds = [
   { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
 ];
-const shippingKinds = [{ value: "fixed", label: "نرخ ثابت / وزنی" }, { value: "http_json", label: "وب‌سرویس (اداره پست و ...)" }];
+const shippingKinds = [{ value: "fixed", label: "نرخ ثابت / وزنی" }, { value: "http_json", label: "وب‌سرویس (اداره پست و ...)" }, { value: "postex", label: "پستکس (پست، چاپار، دکاپست و ...)" }];
+const postexCollectionTypes = [
+  { value: "pick_up", label: "جمع‌آوری از محل فرستنده" }, { value: "courier_drop_off", label: "تحویل حضوری به شرکت پستی" }, { value: "postex_drop_off", label: "تحویل حضوری به پستکس" },
+];
 
 export function BrandsScreen() {
   const fields: FieldDef[] = [
@@ -238,6 +241,13 @@ export function ShippingProvidersScreen() {
     { name: "token", label: "توکن", kind: "password", secret: true, ltr: true },
     { name: "username", label: "نام کاربری وب‌سرویس", kind: "text", ltr: true },
     { name: "password", label: "رمز وب‌سرویس", kind: "password", secret: true },
+    { name: "courier_code", label: "کد حامل پستکس", kind: "text", ltr: true, hint: "فقط پستکس؛ مثلاً IR_POST ، CHAPAR ، POSTEX_EXPRESS" },
+    { name: "service_type", label: "نوع سرویس پستکس", kind: "text", ltr: true, hint: "فقط پستکس؛ مثلاً EXPRESS ، PRIORITY ، DGX_STANDARD" },
+    { name: "collection_type", label: "نحوه‌ی جمع‌آوری مرسوله", kind: "select", options: postexCollectionTypes, hint: "فقط پستکس؛ هزینه‌ی جمع‌آوری به مشتری اضافه نمی‌شود." },
+    { name: "box_type_id", label: "شناسه‌ی جعبه‌ی پستکس", kind: "number", hint: "فقط پستکس؛ مثلاً ۹ برای جعبه‌ی سایز ۶، ۱۳ برای بزرگ‌تر از ۹" },
+    { name: "parcel_length_cm", label: "طول مرسوله (سانتی‌متر)", kind: "number", hint: "فقط پستکس" },
+    { name: "parcel_width_cm", label: "عرض مرسوله (سانتی‌متر)", kind: "number", hint: "فقط پستکس" },
+    { name: "parcel_height_cm", label: "ارتفاع مرسوله (سانتی‌متر)", kind: "number", hint: "فقط پستکس" },
     { name: "is_active", label: "فعال", kind: "checkbox" },
     { name: "is_default", label: "پیش‌فرض", kind: "checkbox" },
   ];
