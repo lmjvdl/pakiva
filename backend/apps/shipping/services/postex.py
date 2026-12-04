@@ -11,16 +11,18 @@ from apps.shipping.services.postex_cities import CARRIER
 PAYER_SENDER = "SENDER"
 
 
-def _city_codes(origin: ShippingOrigin, address: Address) -> tuple[int, int]:
+def _city_codes(provider: ShippingProvider, origin: ShippingOrigin, address: Address) -> tuple[int, int]:
     """Postex ids of the origin and destination cities."""
-    if origin.city_id is None:
+    wanted = [address.city_id] if provider.origin_city_code else [origin.city_id, address.city_id]
+    if not provider.origin_city_code and origin.city_id is None:
         raise DomainError(SHIPPING_UNAVAILABLE, 503)
-    codes = dict(CarrierCity.objects.filter(carrier=CARRIER, city_id__in=[origin.city_id, address.city_id]).values_list("city_id", "code"))
-    if origin.city_id not in codes:
+    codes = dict(CarrierCity.objects.filter(carrier=CARRIER, city_id__in=wanted).values_list("city_id", "code"))
+    from_code = provider.origin_city_code or codes.get(origin.city_id)
+    if from_code is None:
         raise DomainError(SHIPPING_UNAVAILABLE, 503)
     if address.city_id not in codes:
         raise DomainError(CITY_UNSUPPORTED)
-    return codes[origin.city_id], codes[address.city_id]
+    return from_code, codes[address.city_id]
 
 
 def _payload(provider: ShippingProvider, from_code: int, to_code: int, items_total: int, parcel: Parcel) -> dict:
@@ -42,7 +44,7 @@ def _payload(provider: ShippingProvider, from_code: int, to_code: int, items_tot
 
 def postex_quote(provider: ShippingProvider, address: Address, items_total: int, parcel: Parcel) -> int:
     """Customer shipping price (Rial, VAT included) from the Postex quote API; pickup cost is the shop's."""
-    from_code, to_code = _city_codes(ShippingOrigin.load(), address)
+    from_code, to_code = _city_codes(provider, ShippingOrigin.load(), address)
     try:
         response = httpx.post(
             f"{settings.POSTEX_API_URL.rstrip('/')}/api/v1/shipping/quotes",

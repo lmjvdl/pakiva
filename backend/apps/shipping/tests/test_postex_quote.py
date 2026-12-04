@@ -88,3 +88,14 @@ def test_unset_origin_blocks_quote(setup) -> None:
     ShippingOrigin.objects.update(city=None)
     with pytest.raises(DomainError):
         quote_shipping(address, 1, _parcel(1))
+
+
+@pytest.mark.django_db
+def test_provider_origin_city_code_overrides_the_shop_city(setup) -> None:
+    provider, address, _ = setup
+    provider.origin_city_code = 236
+    provider.save()
+    ShippingOrigin.objects.update(city=None)
+    with patch(POST, return_value=_ok(1)) as post:
+        quote_shipping(address, 1, _parcel(1))
+    assert post.call_args.kwargs["json"]["from_city_code"] == 236
