@@ -6,6 +6,7 @@ import { JalaliDateTimePicker } from "@/components/ui/jalali-datetime-picker";
 import { NumericInput } from "@/components/ui/numeric-input";
 import { PriceInput } from "@/components/ui/price-input";
 import { cn } from "@/lib/cn";
+import { MultiSelectField } from "@/features/admin/components/forms/multi-select-field";
 import type { FieldDef, FormValues } from "@/features/admin/lib/fields";
 import { useOptions } from "@/features/admin/lib/use-options";
 
@@ -55,24 +56,9 @@ export function FieldRenderer({ field, register, control, errors, currentImage }
         <Controller
           control={control}
           name={field.name}
-          render={({ field: { value, onChange } }) => {
-            const selected = Array.isArray(value) ? (value as string[]) : [];
-            return (
-              <div className="flex max-h-40 flex-col gap-1.5 overflow-y-auto rounded-xl border border-border p-2.5">
-                {options.map((option) => (
-                  <label key={option.value} className="flex cursor-pointer items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-primary"
-                      checked={selected.includes(option.value)}
-                      onChange={(event) => onChange(event.target.checked ? [...selected, option.value] : selected.filter((v) => v !== option.value))}
-                    />
-                    {option.label}
-                  </label>
-                ))}
-              </div>
-            );
-          }}
+          render={({ field: { value, onChange } }) => (
+            <MultiSelectField id={id} label={field.label} value={Array.isArray(value) ? (value as string[]) : []} onChange={onChange} source={field.optionsFrom} staticOptions={field.options} />
+          )}
         />
       );
       break;
