@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Vazirmatn } from "next/font/google";
+import localFont from "next/font/local";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 
@@ -12,9 +12,18 @@ import { publicEnv } from "@/lib/env/public";
 import { PWA_THEME_COLORS } from "@/lib/pwa/theme-colors";
 import "@/styles/theme.css";
 
-const vazirmatn = Vazirmatn({
-  subsets: ["arabic", "latin"],
-  variable: "--font-vazirmatn",
+const pelak = localFont({
+  src: [
+    { path: "../assets/fonts/pelak/PelakFA-Thin.woff2", weight: "200", style: "normal" },
+    { path: "../assets/fonts/pelak/PelakFA-Light.woff2", weight: "300", style: "normal" },
+    { path: "../assets/fonts/pelak/PelakFA-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../assets/fonts/pelak/PelakFA-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../assets/fonts/pelak/PelakFA-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "../assets/fonts/pelak/PelakFA-Bold.woff2", weight: "700", style: "normal" },
+    { path: "../assets/fonts/pelak/PelakFA-ExtraBold.woff2", weight: "800", style: "normal" },
+    { path: "../assets/fonts/pelak/PelakFA-Black.woff2", weight: "900", style: "normal" },
+  ],
+  variable: "--font-pelak",
   display: "swap",
 });
 
@@ -61,7 +70,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const requestHeaders = await headers();
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
   return (
-    <html lang="fa" dir="rtl" className={vazirmatn.variable} suppressHydrationWarning>
+    <html lang="fa" dir="rtl" className={pelak.variable} suppressHydrationWarning>
       <head>
         <ThemeScript nonce={nonce} />
       </head>
