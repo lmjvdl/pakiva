@@ -44,3 +44,23 @@ def test_admin_users_list_and_deactivate(admin) -> None:
     response = admin.patch(f"/api/admin/users/{target.pk}/", {"is_active": False, "mobile": "09999999999"}, format="json")
     target.refresh_from_db()
     assert response.status_code == 200 and target.is_active is False and target.mobile == "09125550000"
+
+
+@pytest.mark.django_db
+def test_home_sections_public_rows_and_admin_crud(admin) -> None:
+    from apps.banners.models import HomeSection
+    from apps.catalog.tests.factories import CategoryFactory, ProductFactory
+
+    category = CategoryFactory(name="لیوان")
+    empty = CategoryFactory(name="خالی")
+    ProductFactory(title="p", category=category)
+    HomeSection.objects.create(category=category, sort_order=1)
+    HomeSection.objects.create(category=empty, sort_order=2)
+    HomeSection.objects.create(category=category, title="off", is_active=False)
+    rows = APIClient().get("/api/content/home-sections/").json()["data"]
+    assert [r["title"] for r in rows] == ["لیوان"]
+    assert rows[0]["products"][0]["title"] == "p"
+    assert "cost_price" not in rows[0]["products"][0]
+    assert admin.post("/api/admin/content/home-sections/", {"category": category.pk, "limit": 99}, format="json").status_code == 400
+    assert admin.post("/api/admin/content/home-sections/", {"category": category.pk, "limit": 8}, format="json").status_code == 201
+    assert APIClient().post("/api/admin/content/home-sections/", {"category": category.pk}, format="json").status_code in (401, 403)
