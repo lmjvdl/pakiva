@@ -8,6 +8,7 @@ import { useState, type ReactNode } from "react";
 
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/cn";
+import { OnlineVisitors } from "@/features/admin/components/online-visitors";
 import { AdminBreadcrumbs } from "@/features/admin/components/admin-breadcrumbs";
 import { adminNavigation, type NavGroup } from "@/features/admin/lib/navigation";
 
@@ -83,6 +84,7 @@ export function AdminShell({ children, username }: { children: ReactNode; userna
         <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-glass px-4 backdrop-blur-xl">
           <button type="button" aria-label="منو" onClick={() => setOpen(true)} className="rounded-full p-2 hover:bg-surface-sunken lg:hidden"><Menu className="size-5" /></button>
           <span className="min-w-0 flex-1 truncate text-sm text-fg-muted">{username}</span>
+          <OnlineVisitors />
           <Link href="/" target="_blank" className="shrink-0 text-sm text-primary-ink max-sm:hidden">مشاهده فروشگاه</Link>
           <ThemeToggle />
           <form action="/admin-session/logout" method="post">
