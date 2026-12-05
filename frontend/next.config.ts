@@ -30,6 +30,8 @@ const nextConfig: NextConfig = {
   compress: true,
   images: {
     formats: ["image/avif", "image/webp"],
+    // Next 16 only serves whitelisted qualities; 75 is the framework default, 85 our storefront default, 95 for hero/logos.
+    qualities: [75, 85, 95],
     // Blocked in production (SSRF guard) unless the media host intentionally resolves to a private address.
     dangerouslyAllowLocalIP: process.env.NODE_ENV !== "production" || process.env.IMAGE_ALLOW_PRIVATE_HOST === "true",
     remotePatterns: [

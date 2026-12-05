@@ -14,7 +14,7 @@ export function BrandCard({ brand }: { brand: BrandMini }) {
       <span className="relative block aspect-[4/3]">
         {brand.icon ? (
           <span className="transition-smooth absolute inset-5 group-hover:scale-105">
-            <MediaImage src={brand.icon} alt="" sizes="(min-width: 640px) 160px, 128px" fit="contain" />
+            <MediaImage src={brand.icon} alt="" sizes="(min-width: 640px) 320px, 256px" fit="contain" quality={95} />
           </span>
         ) : (
           <span className="absolute inset-0 flex items-center justify-center">
