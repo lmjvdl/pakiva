@@ -7,6 +7,7 @@ from apps.articles.urls import admin_urlpatterns as articles_admin_urls
 from apps.banners.urls import admin_urlpatterns as banners_admin_urls
 from apps.brands.urls import admin_urlpatterns as brands_admin_urls
 from apps.catalog.urls import admin_urlpatterns as catalog_admin_urls
+from apps.common.views import OnlineVisitorsView
 from apps.marketplace.urls import admin_urlpatterns as marketplace_admin_urls
 from apps.orders.urls import admin_urlpatterns as orders_admin_urls
 from apps.owners.urls import admin_urlpatterns as owners_admin_urls
@@ -40,6 +41,7 @@ urlpatterns = [
     path("api/admin/support/", include(tickets_admin_urls)),
     path("api/admin/content/", include(articles_admin_urls)),
     path("api/admin/content/", include(banners_admin_urls)),
+    path("api/admin/presence/", OnlineVisitorsView.as_view(), name="admin-presence"),
     path("api/admin/reports/", include("apps.reports.urls")),
     path("api/admin/marketplace/", include(marketplace_admin_urls)),
 ]

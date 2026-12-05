@@ -1,10 +1,16 @@
 import type { ReactNode } from "react";
 
+import { PresenceBeacon } from "@/features/presence/presence-beacon";
 import { ShopShell } from "@/features/layout/shop-shell";
 
 /** Render per request so builds never need the backend; fetches are cached by the data cache. */
 export const dynamic = "force-dynamic";
 
 export default function ShopLayout({ children }: { children: ReactNode }) {
-  return <ShopShell>{children}</ShopShell>;
+  return (
+    <ShopShell>
+      {children}
+      <PresenceBeacon />
+    </ShopShell>
+  );
 }
