@@ -9,7 +9,7 @@ import { formatNumber } from "@/lib/format";
 import { OptionRow } from "./option-row";
 import { normalize } from "./normalize";
 import type { SelectBaseProps } from "./types";
-import { useAnchorPosition } from "./use-anchor-position";
+import { useAnchorPosition } from "@/lib/use-anchor-position";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 const SEARCH_THRESHOLD = 8;
