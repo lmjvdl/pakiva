@@ -30,6 +30,7 @@ interface Picked {
 const WEEKDAYS = ["ش", "ی", "د", "س", "چ", "پ", "ج"] as const;
 const WEEKDAY_NAMES = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"] as const;
 const YEAR_SPAN = 10;
+const PANEL_WIDTH = 336;
 const pad = (n: number) => String(n).padStart(2, "0");
 const digits = (n: number) => formatNumber(n).replace(/٬/g, "");
 
@@ -71,7 +72,7 @@ const label = (p: Picked, dateOnly?: boolean) => {
 
 function Stepper({ name, value, max, onChange }: { name: string; value: number; max: number; onChange: (value: number) => void }) {
   const wrap = (n: number) => (n + max + 1) % (max + 1);
-  const button = "grid size-11 place-items-center rounded-xl border border-border bg-surface hover:bg-surface-sunken sm:size-9";
+  const button = "grid size-10 place-items-center rounded-xl border border-border bg-surface hover:bg-surface-sunken sm:size-9";
   return (
     <div className="flex items-center gap-1" role="group" aria-label={name}>
       <button type="button" aria-label={`${name} +`} onClick={() => onChange(wrap(value + 1))} className={button}><Plus className="size-4" /></button>
@@ -83,7 +84,7 @@ function Stepper({ name, value, max, onChange }: { name: string; value: number; 
           if (event.key === "ArrowUp") { event.preventDefault(); onChange(wrap(value + 1)); }
           if (event.key === "ArrowDown") { event.preventDefault(); onChange(wrap(value - 1)); }
         }}
-        className="h-11 w-14 rounded-xl border border-border bg-surface text-center text-base outline-none focus:border-primary sm:h-9 sm:text-sm"
+        className="h-10 w-12 rounded-xl border border-border bg-surface text-center text-base outline-none focus:border-primary sm:h-9 sm:text-sm"
       />
       <button type="button" aria-label={`${name} -`} onClick={() => onChange(wrap(value - 1))} className={button}><Minus className="size-4" /></button>
     </div>
@@ -148,8 +149,8 @@ export function JalaliDateTimePicker({ id, value, onChange, dateOnly, placeholde
       {picked && (
         <button type="button" aria-label="پاک کردن تاریخ" onClick={() => onChange("")} className="absolute inset-y-0 end-2 my-auto grid size-8 place-items-center rounded-full text-fg-muted hover:bg-surface-sunken hover:text-fg"><X className="size-4" /></button>
       )}
-      <Popover open={open} onClose={() => setOpen(false)} anchorRef={anchorRef} label="انتخاب تاریخ">
-        <div className="flex flex-col gap-3 p-3 sm:w-[19.5rem]">
+      <Popover open={open} onClose={() => setOpen(false)} anchorRef={anchorRef} label="انتخاب تاریخ" width={PANEL_WIDTH}>
+        <div className="flex w-full min-w-0 flex-col gap-3 p-3 sm:w-full">
           <div className="flex items-center gap-1">
             <button type="button" aria-label="ماه بعد" onClick={() => shiftMonth(1)} className={nav}><ChevronRight className="size-4" /></button>
             <div className="flex flex-1 items-center justify-center gap-1 text-sm font-bold">
@@ -181,7 +182,7 @@ export function JalaliDateTimePicker({ id, value, onChange, dateOnly, placeholde
                   aria-label={`${WEEKDAY_NAMES[(offset + day - 1) % 7]} ${digits(day)} ${JALALI_MONTHS[view.month - 1]}`}
                   onClick={() => pick(day)}
                   className={cn(
-                    "transition-smooth mx-auto grid size-11 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:size-9",
+                    "transition-smooth mx-auto grid h-10 w-full max-w-11 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:h-9",
                     selected ? "bg-primary font-bold text-primary-fg" : "hover:bg-surface-sunken",
                     !selected && current && "border border-primary text-primary-ink",
                     !selected && friday && "text-danger",
@@ -201,9 +202,9 @@ export function JalaliDateTimePicker({ id, value, onChange, dateOnly, placeholde
           </div>
 
           {!dateOnly && (
-            <div className="flex items-center justify-between gap-3 border-t border-border pt-3">
-              <span className="text-xs text-fg-muted">ساعت</span>
-              <div dir="ltr" className="flex items-center gap-2">
+            <div className="flex flex-col items-center gap-2 border-t border-border pt-3">
+              <span className="self-start text-xs text-fg-muted">ساعت</span>
+              <div dir="ltr" className="flex items-center justify-center gap-2">
                 <Stepper name="ساعت" value={base.hour} max={23} onChange={(hour) => emit({ hour })} />
                 <span aria-hidden className="font-bold">:</span>
                 <Stepper name="دقیقه" value={base.minute} max={59} onChange={(minute) => emit({ minute })} />

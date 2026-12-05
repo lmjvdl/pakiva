@@ -15,13 +15,15 @@ interface PopoverProps {
   anchorRef: RefObject<HTMLElement | null>;
   label: string;
   children: ReactNode;
+  /** Fixed desktop width in px; omit to match the anchor width. */
+  width?: number;
 }
 
 /** Anchored popover on desktop, bottom sheet on mobile. Esc and outside click close it; focus moves in on open. */
-export function Popover({ open, onClose, anchorRef, label, children }: PopoverProps) {
+export function Popover({ open, onClose, anchorRef, label, children, width }: PopoverProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const desktop = useMediaQuery("(min-width: 640px)");
-  const position = useAnchorPosition(anchorRef, open, desktop);
+  const position = useAnchorPosition(anchorRef, open, desktop, width);
 
   useEffect(() => {
     if (!open) return;
@@ -57,7 +59,7 @@ export function Popover({ open, onClose, anchorRef, label, children }: PopoverPr
         tabIndex={-1}
         style={desktop ? position : undefined}
         className={cn(
-          "animate-fade-up fixed z-50 flex flex-col overflow-y-auto border border-border bg-surface-raised shadow-card outline-none",
+          "animate-fade-up fixed z-50 flex flex-col overflow-y-auto overflow-x-hidden border border-border bg-surface-raised shadow-card outline-none",
           desktop ? "rounded-2xl" : "inset-x-0 bottom-0 max-h-[90dvh] rounded-t-3xl pb-[env(safe-area-inset-bottom)]",
         )}
       >
