@@ -64,3 +64,13 @@ def test_home_sections_public_rows_and_admin_crud(admin) -> None:
     assert admin.post("/api/admin/content/home-sections/", {"category": category.pk, "limit": 99}, format="json").status_code == 400
     assert admin.post("/api/admin/content/home-sections/", {"category": category.pk, "limit": 8}, format="json").status_code == 201
     assert APIClient().post("/api/admin/content/home-sections/", {"category": category.pk}, format="json").status_code in (401, 403)
+
+
+@pytest.mark.django_db
+def test_admin_delete_returns_an_envelope_with_a_message(admin) -> None:
+    banner = Banner.objects.create(title="gone")
+    response = admin.delete(f"/api/admin/content/banners/{banner.pk}/")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["success"] is True and body["message"]
+    assert not Banner.objects.filter(pk=banner.pk).exists()

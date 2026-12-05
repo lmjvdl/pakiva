@@ -35,7 +35,7 @@ def test_admin_color_crud_and_protected_delete(admin_client, red) -> None:
     ProductVariant.objects.create(product=ProductFactory(), color=red, stock=1)
     blocked = admin_client.delete(f"/api/admin/catalog/colors/{red.pk}/")
     assert blocked.status_code == 400 and blocked.json()["message"]
-    assert admin_client.delete(f"/api/admin/catalog/colors/{created.json()['data']['id']}/").status_code == 204
+    assert admin_client.delete(f"/api/admin/catalog/colors/{created.json()['data']['id']}/").json()["success"] is True
 
 
 @pytest.mark.django_db
