@@ -6,5 +6,6 @@ export function tagsForAdminPath(path: string): string[] {
   if (path.startsWith("orders/")) return ["products"];
   if (path.startsWith("content/articles")) return ["articles"];
   if (path.startsWith("content/banners")) return ["banners"];
+  if (path.startsWith("content/home-sections")) return ["home-sections"];
   return [];
 }

@@ -34,6 +34,13 @@ export const getProduct = (slug: string) =>
 export const getFacets = (query: Record<string, string | undefined>) =>
   apiGet("/catalog/facets/", facetsSchema, { query, tags: ["products"] });
 
+export const getHomeSections = () =>
+  apiGet(
+    "/content/home-sections/",
+    z.array(z.object({ id: z.number(), title: z.string(), category_slug: z.string(), products: z.array(productListItemSchema) })),
+    { tags: ["home-sections", "products"] },
+  );
+
 export const getBanners = () =>
   apiGet(
     "/content/banners/",

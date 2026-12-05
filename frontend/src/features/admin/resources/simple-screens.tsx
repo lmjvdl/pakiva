@@ -98,6 +98,22 @@ export function BannersScreen() {
   return <ResourceCrud title="بنرهای صفحه اصلی" description="اسلایدهای بالای داشبورد؛ بدون بنر فعال، اسلایدهای پیش‌فرض نمایش داده می‌شود." endpoint="content/banners/" columns={columns} fields={fields} />;
 }
 
+export function HomeSectionsScreen() {
+  const fields: FieldDef[] = [
+    { name: "category", label: "دسته‌بندی", kind: "select", required: true, optionsFrom: { path: "catalog/categories/tree/", labelKey: "name", tree: true }, hint: "محصولات این دسته و زیرمجموعه‌هایش نمایش داده می‌شود." },
+    { name: "title", label: "عنوان ردیف", kind: "text", hint: "خالی = نام دسته" },
+    { name: "limit", label: "تعداد محصولات (۱ تا ۲۴)", kind: "number", required: true },
+    { name: "sort_order", label: "ترتیب", kind: "number" },
+    { name: "is_active", label: "فعال", kind: "checkbox" },
+  ];
+  const columns: Column[] = [
+    { key: "category_name", label: "دسته" }, { key: "title", label: "عنوان ردیف" },
+    { key: "limit", label: "تعداد", render: (r) => formatNumber(num(r, "limit")) },
+    { key: "sort_order", label: "ترتیب" }, { key: "is_active", label: "وضعیت", render: active },
+  ];
+  return <ResourceCrud title="ردیف دسته‌ها در صفحه اصلی" description="زیر «پرفروش‌ترین‌ها» برای هر دسته‌ی انتخابی یک ردیف محصول نمایش داده می‌شود؛ ردیف بدون محصول نشان داده نمی‌شود." endpoint="content/home-sections/" columns={columns} fields={fields} />;
+}
+
 export function DepartmentsScreen() {
   const fields: FieldDef[] = [
     { name: "name", label: "نام دپارتمان", kind: "text", required: true },

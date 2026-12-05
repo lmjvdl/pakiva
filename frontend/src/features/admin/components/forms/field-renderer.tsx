@@ -50,7 +50,7 @@ export function FieldRenderer({ field, register, control, errors, currentImage }
           control={control}
           name={field.name}
           render={({ field: { value, onChange } }) => (
-            <Select id={id} label={field.label} value={typeof value === "string" ? value : ""} onChange={onChange} options={options} clearable={!field.required} placeholder={field.required ? "انتخاب کنید" : "—"} invalid={Boolean(error)} />
+            <Select id={id} label={field.label} value={value === null || value === undefined ? "" : String(value)} onChange={onChange} options={options} clearable={!field.required} placeholder={field.required ? "انتخاب کنید" : "—"} invalid={Boolean(error)} />
           )}
         />
       );
