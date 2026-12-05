@@ -19,3 +19,12 @@ Detailed rules live in `.claude/skills/*/SKILL.md` — read the relevant one bef
 11. Security headers and hardening on both sides (see security skill).
 12. Backend apps contain only sub-folders that have real content (no empty placeholder packages). Frontend: no image files inside `src/app` (images/icons live in `public/`).
 13. Mobile-first, responsive at every size; light + dark themes; minimal look; GPU-friendly CSS transitions only (transform/opacity), respect prefers-reduced-motion.
+
+## Deploy workflow (trigger word: "deploy" / "دیپلوی")
+If the user's message contains the word "deploy" (or "دیپلوی"), the task is not finished when the code works. Right after finishing the task, without asking again:
+1. Run the relevant checks (tests, lint, typecheck, build) and fix failures first.
+2. Work on a branch created from an up-to-date `main` and named after the task (never reuse an old, already merged branch). Commit only the files that belong to this task.
+3. Push, open a pull request, wait for CI to pass, then merge it (merge commit). Never merge while CI is red or pending.
+4. Watch the CI/CD run on `main` until the `Deploy to production` job finishes, and verify that it actually succeeded. Do not stop at "merged".
+5. If CI, the build or the deploy fails, find the cause, fix it on a new branch, and repeat steps 3-4 until the deploy really succeeds on the server. Report the final deploy status, and say plainly if something could not be verified.
+Without the trigger word, push and open the pull request only when asked, and never merge or deploy on your own.
