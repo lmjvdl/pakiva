@@ -16,7 +16,7 @@ export function CategoryTile({ category, className }: { category: CategoryNode; 
       )}
     >
       <span className="transition-smooth relative size-16 overflow-hidden rounded-full border border-border bg-primary-soft p-0.5 shadow-card group-hover:scale-105 sm:size-[55%] sm:border-0 sm:shadow-none">
-        <MediaImage src={category.icon} alt="" sizes="64px" className="rounded-full" />
+        <MediaImage src={category.icon} alt="" sizes="192px" quality={95} className="rounded-full" />
       </span>
       <span className="line-clamp-2 w-full text-center text-xs font-medium leading-5">{category.name}</span>
     </Link>

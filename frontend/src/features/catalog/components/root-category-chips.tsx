@@ -26,7 +26,7 @@ export function RootCategoryChips({ categories, activeSlug, basePath }: RootCate
           className={cn(chip, activeSlug === category.slug ? "border-primary bg-primary text-primary-fg" : "border-border bg-surface-raised")}
         >
           <span className="relative size-5 overflow-hidden rounded-full">
-            <MediaImage src={category.icon} alt="" sizes="20px" />
+            <MediaImage src={category.icon} alt="" sizes="64px" quality={95} />
           </span>
           {category.name}
         </Link>

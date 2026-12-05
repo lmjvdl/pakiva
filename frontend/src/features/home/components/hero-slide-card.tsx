@@ -25,7 +25,7 @@ export function HeroSlideCard({ slide, priority }: { slide: HeroSlide; priority:
     >
       {slide.image ? (
         <>
-          <MediaImage src={slide.image} alt={slide.title} sizes="(min-width: 1280px) 760px, 100vw" priority={priority} />
+          <MediaImage src={slide.image} alt={slide.title} sizes="(min-width: 1536px) 1100px, (min-width: 1024px) 75vw, 100vw" quality={95} priority={priority} />
           <span className="absolute inset-0 bg-[linear-gradient(to_left,var(--scrim),transparent_80%)]" aria-hidden />
         </>
       ) : (

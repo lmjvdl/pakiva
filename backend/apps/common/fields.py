@@ -5,7 +5,7 @@ from django.core.files.base import ContentFile
 from django.db import models
 from PIL import Image, ImageOps
 
-WEBP_QUALITY = 82
+WEBP_QUALITY = 92
 
 
 def convert_to_webp(file) -> ContentFile | None:
@@ -19,7 +19,11 @@ def convert_to_webp(file) -> ContentFile | None:
         has_alpha = image.mode in ("RGBA", "LA", "P")
         image = image.convert("RGBA" if has_alpha else "RGB")
         buffer = BytesIO()
-        image.save(buffer, format="WEBP", quality=WEBP_QUALITY, method=4)
+        if has_alpha:
+            # Logos and icons: keep transparent artwork pixel-perfect.
+            image.save(buffer, format="WEBP", lossless=True, method=6)
+        else:
+            image.save(buffer, format="WEBP", quality=WEBP_QUALITY, method=6)
     name = f"{PurePath(file.name or 'image').stem}.webp"
     return ContentFile(buffer.getvalue(), name=name)
 
