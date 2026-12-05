@@ -33,7 +33,7 @@ function CategoryItem({ node, onNavigate }: { node: CategoryNode; onNavigate?: (
         <Link href={`/category/${node.slug}`} onClick={onNavigate} className="flex flex-1 items-center gap-2.5 py-2 ps-2 text-sm">
           {node.depth === 0 && (
             <span className="relative size-7 shrink-0 overflow-hidden rounded-lg">
-              <MediaImage src={node.icon} alt="" sizes="28px" />
+              <MediaImage src={node.icon} alt="" sizes="96px" quality={95} />
             </span>
           )}
           <span>{node.name}</span>

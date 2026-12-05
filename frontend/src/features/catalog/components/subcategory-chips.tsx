@@ -25,7 +25,7 @@ export function SubcategoryChips({ categories }: { categories: CategoryNode[] })
       {visible.map((child) => (
         <Link key={child.id} href={`/category/${child.slug}`} className={chip}>
           <span className="relative size-8 shrink-0 overflow-hidden rounded-full bg-primary-soft">
-            <MediaImage src={child.icon} alt="" sizes="32px" className="rounded-full" />
+            <MediaImage src={child.icon} alt="" sizes="96px" quality={95} className="rounded-full" />
           </span>
           {child.name}
         </Link>
