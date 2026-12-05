@@ -84,7 +84,7 @@
   --color-scrim: var(--scrim);
   --color-on-scrim: var(--on-scrim);
 
-  --font-sans: var(--font-vazirmatn), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-pelak), ui-sans-serif, system-ui, sans-serif;
   --container-page: 108rem;
   --radius-card: 1.25rem;
   --shadow-card: 0 6px 24px -8px var(--shadow-color);
