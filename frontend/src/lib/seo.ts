@@ -53,6 +53,26 @@ export function siteJsonLd(): Record<string, unknown>[] {
   ];
 }
 
+/** Main navigation as `SiteNavigationElement`s: a clear hint to search engines about the site's key sections (sitelinks). */
+export function navigationJsonLd(categories: { name: string; slug: string }[]): Record<string, unknown> {
+  const sections = [
+    { name: "همه‌ی محصولات", path: "/products" },
+    { name: "پیشنهادهای شگفت‌انگیز", path: "/amazing" },
+    ...categories.slice(0, 8).map((category) => ({ name: category.name, path: `/category/${category.slug}` })),
+    { name: "مقالات", path: "/articles" },
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: sections.map((section, index) => ({
+      "@type": "SiteNavigationElement",
+      position: index + 1,
+      name: section.name,
+      url: absoluteUrl(section.path),
+    })),
+  };
+}
+
 export function breadcrumbJsonLd(items: { name: string; path: string }[]): Record<string, unknown> {
   return {
     "@context": "https://schema.org",

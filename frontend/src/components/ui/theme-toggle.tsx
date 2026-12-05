@@ -1,11 +1,14 @@
 "use client";
 
 import { Monitor, Moon, Sun } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 
+import { Popover } from "@/components/ui/popover";
 import { cn } from "@/lib/cn";
 import { readPreference, setPreference, subscribeToTheme, type ThemePreference } from "@/lib/theme";
 import { strings } from "@/lib/strings";
+
+const MENU_WIDTH = 192;
 
 const options: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
   { value: "system", label: "هماهنگ با سیستم", icon: Monitor },
@@ -13,27 +16,18 @@ const options: { value: ThemePreference; label: string; icon: typeof Sun }[] = [
   { value: "dark", label: "تیره", icon: Moon },
 ];
 
-/** Theme menu: follows the visitor's OS by default; choosing light/dark persists, "system" returns to automatic. */
+/**
+ * Theme menu: follows the visitor's OS by default; choosing light/dark persists, "system" returns to automatic.
+ * Opens as an anchored popover on desktop and as a bottom sheet on mobile, so it can never be clipped or run off-screen.
+ */
 export function ThemeToggle() {
   const preference = useSyncExternalStore(subscribeToTheme, readPreference, (): ThemePreference => "system");
   const [open, setOpen] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const close = (event: MouseEvent | KeyboardEvent) => {
-      if (event instanceof KeyboardEvent ? event.key === "Escape" : !root.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("mousedown", close);
-      document.removeEventListener("keydown", close);
-    };
-  }, [open]);
+  const anchor = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
 
   return (
-    <div ref={root} className="relative">
+    <div ref={anchor} className="relative">
       <button
         type="button"
         aria-label={strings.toggleTheme}
@@ -45,8 +39,8 @@ export function ThemeToggle() {
         <Sun className="size-5 dark:hidden" />
         <Moon className="hidden size-5 dark:block" />
       </button>
-      {open && (
-        <div role="menu" className="animate-fade-up absolute end-0 top-full z-50 mt-2 w-48 rounded-2xl border border-border bg-surface-raised p-1.5 shadow-card">
+      <Popover open={open} onClose={close} anchorRef={anchor} label={strings.toggleTheme} width={MENU_WIDTH}>
+        <div role="menu" className="flex flex-col gap-1 p-2">
           {options.map(({ value, label, icon: Icon }) => (
             <button
               key={value}
@@ -55,10 +49,10 @@ export function ThemeToggle() {
               aria-checked={preference === value}
               onClick={() => {
                 setPreference(value);
-                setOpen(false);
+                close();
               }}
               className={cn(
-                "transition-smooth flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm hover:bg-surface-sunken",
+                "transition-smooth flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-sm hover:bg-surface-sunken sm:min-h-10",
                 preference === value && "bg-primary-soft font-medium text-primary-ink",
               )}
             >
@@ -67,7 +61,7 @@ export function ThemeToggle() {
             </button>
           ))}
         </div>
-      )}
+      </Popover>
     </div>
   );
 }
