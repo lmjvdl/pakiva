@@ -69,3 +69,4 @@ class AdminOrderUpdateSerializer(serializers.Serializer):
 
 class AddressChoiceSerializer(serializers.Serializer):
     address_id = serializers.IntegerField(min_value=1)
+    shipping_provider_id = serializers.IntegerField(min_value=1, required=False)

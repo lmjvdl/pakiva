@@ -27,10 +27,13 @@ class CheckoutQuoteView(APIView):
     def post(self, request: Request) -> Response:
         serializer = AddressChoiceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        quote = quote_checkout(request.user, serializer.validated_data["address_id"])
+        data = serializer.validated_data
+        quote = quote_checkout(request.user, data["address_id"], data.get("shipping_provider_id"))
         return success_response({
             "items_total": quote.cart["items_total"], "insurance_total": quote.cart["insurance_total"],
-            "shipping_cost": quote.shipping.amount, "shipping_provider": quote.shipping.provider, "total": quote.total,
+            "shipping_cost": quote.shipping.amount, "shipping_provider": quote.shipping.provider,
+            "shipping_provider_id": quote.shipping.provider_id, "total": quote.total,
+            "shipping_options": [{"id": option.provider_id, "title": option.provider, "amount": option.amount} for option in quote.options],
         })
 
 
@@ -42,7 +45,8 @@ class CheckoutView(APIView):
     def post(self, request: Request) -> Response:
         serializer = AddressChoiceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        order = create_order(request.user, serializer.validated_data["address_id"])
+        data = serializer.validated_data
+        order = create_order(request.user, data["address_id"], data.get("shipping_provider_id"))
         payment_url = start_payment(order)
         return success_response({"order_number": order.number, "payment_url": payment_url}, "در حال انتقال به درگاه پرداخت...", status.HTTP_201_CREATED)
 

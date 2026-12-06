@@ -10,6 +10,7 @@ import { strings } from "@/lib/strings";
 import { useCart } from "@/features/cart/components/cart-provider";
 import { CartSummary } from "@/features/cart/components/cart-summary";
 import { AddressForm } from "@/features/checkout/components/address-form";
+import { ShippingOptions } from "@/features/checkout/components/shipping-options";
 import { checkoutResultSchema, quoteSchema, type Address } from "@/features/checkout/schemas";
 import type { z } from "zod";
 
@@ -21,29 +22,30 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
   const [addresses, setAddresses] = useState(initialAddresses);
   const [selected, setSelected] = useState<number | null>(initialAddresses.find((a) => a.is_default)?.id ?? initialAddresses[0]?.id ?? null);
   const [adding, setAdding] = useState(initialAddresses.length === 0);
-  const [quoteState, setQuoteState] = useState<{ addressId: number; data: Quote | null } | null>(null);
+  const [quoteState, setQuoteState] = useState<{ addressId: number; providerId: number | null; data: Quote | null } | null>(null);
+  const [providerId, setProviderId] = useState<number | null>(null);
   const [paying, setPaying] = useState(false);
 
   useEffect(() => {
     if (selected === null || cart.items_count === 0) return;
     let active = true;
-    void requestJson({ method: "POST", path: "/shop/checkout/quote/", body: { address_id: selected }, schema: quoteSchema }).then((result) => {
+    void requestJson({ method: "POST", path: "/shop/checkout/quote/", body: { address_id: selected, ...(providerId === null ? {} : { shipping_provider_id: providerId }) }, schema: quoteSchema }).then((result) => {
       if (!active) return;
-      setQuoteState({ addressId: selected, data: result.ok ? result.data : null });
+      setQuoteState({ addressId: selected, providerId, data: result.ok ? result.data : null });
       if (!result.ok) notify(result);
     });
     return () => {
       active = false;
     };
-  }, [selected, cart.items_count]);
+  }, [selected, providerId, cart.items_count]);
 
   const quote = quoteState?.addressId === selected ? quoteState.data : null;
-  const quoting = selected !== null && quoteState?.addressId !== selected;
+  const quoting = selected !== null && (quoteState?.addressId !== selected || quoteState.providerId !== providerId);
 
   const pay = async () => {
     if (selected === null) return;
     setPaying(true);
-    const result = await requestJson({ method: "POST", path: "/shop/checkout/", body: { address_id: selected }, schema: checkoutResultSchema });
+    const result = await requestJson({ method: "POST", path: "/shop/checkout/", body: { address_id: selected, ...(quote ? { shipping_provider_id: quote.shipping_provider_id } : {}) }, schema: checkoutResultSchema });
     notify(result);
     if (result.ok) {
       window.location.assign(result.data.payment_url);
@@ -63,7 +65,7 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
           {addresses.map((address) => (
             <li key={address.id}>
               <label className={cn("transition-smooth flex cursor-pointer gap-3 rounded-card border p-3 text-sm", selected === address.id ? "border-primary bg-primary-soft" : "border-border bg-surface-raised")}>
-                <input type="radio" name="address" checked={selected === address.id} onChange={() => setSelected(address.id)} className="mt-1 accent-primary" />
+                <input type="radio" name="address" checked={selected === address.id} onChange={() => { setSelected(address.id); setProviderId(null); }} className="mt-1 accent-primary" />
                 <span>
                   <b>{address.title}</b> — {address.receiver_name}
                   <span className="block text-fg-muted">{address.province_name}، {address.city_name}، {address.address_line}</span>
@@ -78,12 +80,16 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
               onCreated={(address) => {
                 setAddresses((list) => [...list, address]);
                 setSelected(address.id);
+                setProviderId(null);
                 setAdding(false);
               }}
             />
           </div>
         ) : (
           <Button variant="soft" onClick={() => setAdding(true)} className="self-start">{strings.addAddress}</Button>
+        )}
+        {quote && quote.shipping_options.length > 1 && (
+          <ShippingOptions options={quote.shipping_options} selectedId={quote.shipping_provider_id} onSelect={setProviderId} />
         )}
       </section>
       <div className="lg:sticky lg:top-24 lg:self-start">

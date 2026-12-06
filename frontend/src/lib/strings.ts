@@ -80,6 +80,7 @@ export const strings = {
   confirmAndPay: "تأیید و پرداخت",
   checkout: "تسویه حساب",
   chooseAddress: "آدرس تحویل را انتخاب کنید",
+  chooseShipping: "روش ارسال را انتخاب کنید",
   addAddress: "افزودن آدرس جدید",
   saveAddress: "ذخیره آدرس",
   addressTitle: "عنوان آدرس",

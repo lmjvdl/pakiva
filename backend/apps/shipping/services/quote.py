@@ -20,12 +20,9 @@ class ShippingQuote:
     provider_id: int
 
 
-def _active_provider() -> ShippingProvider:
-    queryset = ShippingProvider.objects.filter(is_active=True)
-    provider = queryset.filter(is_default=True).first() or queryset.first()
-    if provider is None:
-        raise DomainError(SHIPPING_UNAVAILABLE, 503)
-    return provider
+def _active_providers() -> list[ShippingProvider]:
+    """Active providers, the default one first."""
+    return list(ShippingProvider.objects.filter(is_active=True).order_by("-is_default", "title", "pk"))
 
 
 def _fixed(provider: ShippingProvider, items_total: int, parcel: Parcel) -> int:
@@ -63,9 +60,7 @@ def _external(provider: ShippingProvider, address: Address, items_total: int, pa
         raise DomainError(SHIPPING_UNAVAILABLE, 503) from None
 
 
-def quote_shipping(address: Address, items_total: int, parcel: Parcel) -> ShippingQuote:
-    """Return the shipping cost (Rial) for an address using the active provider."""
-    provider = _active_provider()
+def _quote(provider: ShippingProvider, address: Address, items_total: int, parcel: Parcel) -> ShippingQuote:
     if provider.kind == ShippingProviderKind.HTTP_JSON:
         amount = _external(provider, address, items_total, parcel)
     elif provider.kind == ShippingProviderKind.POSTEX:
@@ -73,3 +68,27 @@ def quote_shipping(address: Address, items_total: int, parcel: Parcel) -> Shippi
     else:
         amount = _fixed(provider, items_total, parcel)
     return ShippingQuote(provider=provider.title, amount=amount, provider_id=provider.pk)
+
+
+def quote_shipping(address: Address, items_total: int, parcel: Parcel, provider_id: int | None = None) -> ShippingQuote:
+    """Shipping cost (Rial) from the chosen provider, or from the default one when none is chosen."""
+    providers = _active_providers()
+    if provider_id is not None:
+        providers = [provider for provider in providers if provider.pk == provider_id]
+    if not providers:
+        raise DomainError(SHIPPING_UNAVAILABLE, 503)
+    return _quote(providers[0], address, items_total, parcel)
+
+
+def quote_options(address: Address, items_total: int, parcel: Parcel) -> list[ShippingQuote]:
+    """Quotes of every active provider the customer can choose from; providers that fail are left out."""
+    options: list[ShippingQuote] = []
+    last_error: DomainError | None = None
+    for provider in _active_providers():
+        try:
+            options.append(_quote(provider, address, items_total, parcel))
+        except DomainError as error:
+            last_error = error
+    if not options:
+        raise last_error or DomainError(SHIPPING_UNAVAILABLE, 503)
+    return options

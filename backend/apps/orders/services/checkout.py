@@ -12,13 +12,14 @@ from apps.catalog.services.variant import adjust_stock
 from apps.orders.models import Order, OrderItem
 from apps.orders.services.status import record_status
 from apps.shipping.services.parcel import Parcel
-from apps.shipping.services.quote import ShippingQuote, quote_shipping
+from apps.shipping.services.quote import ShippingQuote, quote_options, quote_shipping
 
 
 @dataclass(frozen=True)
 class CheckoutQuote:
     cart: dict
     shipping: ShippingQuote
+    options: list[ShippingQuote]
 
     @property
     def total(self) -> int:
@@ -39,16 +40,17 @@ def _purchasable_cart(user: User) -> dict:
     return cart
 
 
-def _shipping_quote(address: Address, cart: dict) -> ShippingQuote:
-    parcel = Parcel(cart["weight_grams"], cart["length_cm"], cart["width_cm"], cart["height_cm"])
-    return quote_shipping(address, cart["items_total"], parcel)
+def _parcel(cart: dict) -> Parcel:
+    return Parcel(cart["weight_grams"], cart["length_cm"], cart["width_cm"], cart["height_cm"])
 
 
-def quote_checkout(user: User, address_id: int) -> CheckoutQuote:
-    """Cart totals plus shipping cost for the chosen address."""
+def quote_checkout(user: User, address_id: int, provider_id: int | None = None) -> CheckoutQuote:
+    """Cart totals plus every shipping option for the chosen address; the chosen (else default) one is priced in."""
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
-    return CheckoutQuote(cart, _shipping_quote(address, cart))
+    options = quote_options(address, cart["items_total"], _parcel(cart))
+    chosen = next((option for option in options if option.provider_id == provider_id), options[0])
+    return CheckoutQuote(cart, chosen, options)
 
 
 def _new_number() -> str:
@@ -59,11 +61,11 @@ def _new_number() -> str:
 
 
 @transaction.atomic
-def create_order(user: User, address_id: int) -> Order:
+def create_order(user: User, address_id: int, provider_id: int | None = None) -> Order:
     """Snapshot the cart into a pending order and reserve stock."""
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
-    shipping = _shipping_quote(address, cart)
+    shipping = quote_shipping(address, cart["items_total"], _parcel(cart), provider_id)
     ids = [line["product_id"] for line in cart["items"]]
     locked = {p.pk: p for p in Product.objects.select_for_update().filter(pk__in=ids)}
     variants = {v.pk: v for v in ProductVariant.objects.select_for_update().select_related("color").filter(pk__in=[ln["variant_id"] for ln in cart["items"] if ln["variant_id"]])}
