@@ -17,6 +17,7 @@ from apps.shipping.services.postex import postex_quote
 class ShippingQuote:
     provider: str
     amount: int
+    provider_id: int
 
 
 def _active_provider() -> ShippingProvider:
@@ -71,4 +72,4 @@ def quote_shipping(address: Address, items_total: int, parcel: Parcel) -> Shippi
         amount = postex_quote(provider, address, items_total, parcel)
     else:
         amount = _fixed(provider, items_total, parcel)
-    return ShippingQuote(provider=provider.title, amount=amount)
+    return ShippingQuote(provider=provider.title, amount=amount, provider_id=provider.pk)
