@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "apps.tickets",
     "apps.articles",
     "apps.banners",
+    "apps.contact",
     "apps.reports",
     "apps.marketplace",
 ]
