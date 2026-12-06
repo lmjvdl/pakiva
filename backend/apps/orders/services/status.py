@@ -11,6 +11,7 @@ from apps.catalog.services.variant import adjust_stock
 from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.orders.models import Order, OrderStatus, OrderStatusEvent
+from apps.shipping.services.dispatch import schedule_parcel_registration
 from apps.sms.services.send import send_template
 
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
@@ -47,6 +48,7 @@ def mark_order_paid(order_id: int) -> Order:
             Product.objects.filter(pk=item.product_id).update(sold_count=F("sold_count") + item.quantity)
     clear_cart(order.user)
     send_template("order_paid", order.receiver_mobile, order_number=order.number, total=order.total)
+    schedule_parcel_registration(order)
     return order
 
 

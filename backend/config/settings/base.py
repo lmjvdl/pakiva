@@ -171,9 +171,11 @@ PAYMENTS_ALLOW_FAKE = env.bool("PAYMENTS_ALLOW_FAKE", default=False)
 EXTERNAL_HTTP_TIMEOUT = env.float("EXTERNAL_HTTP_TIMEOUT", default=10.0)
 POSTEX_API_URL = env("POSTEX_API_URL", default="https://api.postex.ir")
 POSTEX_API_KEY = env("POSTEX_API_KEY", default="")
+POSTEX_WEBHOOK_TOKEN = env("POSTEX_WEBHOOK_TOKEN", default="")
 
 CELERY_BEAT_SCHEDULE = {
     "expire-pending-orders": {"task": "celery_tasks.orders.expire_pending_orders", "schedule": 600.0},
+    "sync-postex-parcels": {"task": "celery_tasks.shipping.sync_parcels", "schedule": 1800.0},
 }
 
 TICKET_MAX_OPEN_PER_USER = env.int("TICKET_MAX_OPEN_PER_USER", default=5)

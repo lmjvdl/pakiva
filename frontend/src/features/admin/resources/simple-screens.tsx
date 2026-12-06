@@ -27,7 +27,7 @@ const gatewayKinds = [
 ];
 const shippingKinds = [{ value: "fixed", label: "نرخ ثابت / وزنی" }, { value: "http_json", label: "وب‌سرویس (اداره پست و ...)" }, { value: "postex", label: "پستکس (پست، چاپار، دکاپست و ...)" }];
 const postexCollectionTypes = [
-  { value: "pick_up", label: "جمع‌آوری از محل فرستنده" }, { value: "courier_drop_off", label: "تحویل حضوری به شرکت پستی" }, { value: "postex_drop_off", label: "تحویل حضوری به پستکس" },
+  { value: "courier_drop_off", label: "تحویل حضوری به شرکت پستی" }, { value: "postex_drop_off", label: "تحویل حضوری به پستکس" },
 ];
 
 export function BrandsScreen() {
@@ -201,18 +201,26 @@ export function PaymentsScreen() {
   return <ResourceCrud title="پرداخت‌ها" endpoint="payments/payments/" columns={columns} fields={[]} readOnly searchable />;
 }
 
-const ORIGIN_FIELDS = ["province", "city", "postal_code"];
+interface OriginDetail { key: string; label: string; ltr?: boolean; span?: boolean }
+
+const ORIGIN_DETAILS: OriginDetail[] = [
+  { key: "postal_code", label: "کد پستی مبدأ", ltr: true },
+  { key: "sender_name", label: "نام و نام‌خانوادگی فرستنده" },
+  { key: "sender_mobile", label: "موبایل فرستنده", ltr: true },
+  { key: "address_line", label: "نشانی دقیق مبدأ", span: true },
+];
+const ORIGIN_FIELDS = ["province", "city", ...ORIGIN_DETAILS.map((detail) => detail.key)];
 
 function ShippingOriginCard() {
   const [location, setLocation] = useState<{ province: string; city: string } | null>(null);
-  const [postalCode, setPostalCode] = useState("");
+  const [details, setDetails] = useState<Record<string, string>>({});
   const serverErrors = useServerErrors(ORIGIN_FIELDS);
   useEffect(() => {
     let active = true;
     void adminGet("shipping/origin/").then((r) => {
       if (!active || !r.ok) return;
       setLocation({ province: r.data.province ? String(r.data.province) : "", city: r.data.city ? String(r.data.city) : "" });
-      setPostalCode(str(r.data, "postal_code"));
+      setDetails(Object.fromEntries(ORIGIN_DETAILS.map((detail) => [detail.key, str(r.data, detail.key)])));
     });
     return () => {
       active = false;
@@ -223,7 +231,7 @@ function ShippingOriginCard() {
     const result = await adminAction("PUT", "shipping/origin/", {
       province: location.province ? Number(location.province) : null,
       city: location.city ? Number(location.city) : null,
-      postal_code: postalCode,
+      ...Object.fromEntries(ORIGIN_DETAILS.map((detail) => [detail.key, details[detail.key] ?? ""])),
     });
     serverErrors.capture(result);
   };
@@ -231,14 +239,17 @@ function ShippingOriginCard() {
     <Card title="مبدأ ارسال مرسوله‌ها" className="mb-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <LocationSelect province={location.province} city={location.city} onChange={(value) => { setLocation(value); serverErrors.clear("province"); serverErrors.clear("city"); }} provinceError={serverErrors.of("province") ?? serverErrors.general} cityError={serverErrors.of("city")} />
-        <div>
-          <label htmlFor="origin-postal" className="mb-1 block text-xs text-fg-muted">کد پستی مبدأ</label>
-          <input
-            id="origin-postal" dir="ltr" value={postalCode} onChange={(event) => { setPostalCode(event.target.value); serverErrors.clear("postal_code"); }}
-            className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none transition-smooth focus:border-primary"
-          />
-          <FieldError message={serverErrors.of("postal_code")} />
-        </div>
+        {ORIGIN_DETAILS.map((detail) => (
+          <div key={detail.key} className={detail.span ? "sm:col-span-2" : undefined}>
+            <label htmlFor={`origin-${detail.key}`} className="mb-1 block text-xs text-fg-muted">{detail.label}</label>
+            <input
+              id={`origin-${detail.key}`} dir={detail.ltr ? "ltr" : undefined} value={details[detail.key] ?? ""}
+              onChange={(event) => { setDetails((current) => ({ ...current, [detail.key]: event.target.value })); serverErrors.clear(detail.key); }}
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none transition-smooth focus:border-primary"
+            />
+            <FieldError message={serverErrors.of(detail.key)} />
+          </div>
+        ))}
         <div className="flex items-end justify-end sm:col-span-2"><Button onClick={() => void save()}>ذخیره</Button></div>
       </div>
     </Card>
@@ -259,7 +270,7 @@ export function ShippingProvidersScreen() {
     { name: "password", label: "رمز وب‌سرویس", kind: "password", secret: true },
     { name: "courier_code", label: "کد حامل پستکس", kind: "text", ltr: true, hint: "فقط پستکس؛ مثلاً IR_POST ، CHAPAR ، POSTEX_EXPRESS" },
     { name: "service_type", label: "نوع سرویس پستکس", kind: "text", ltr: true, hint: "فقط پستکس؛ مثلاً EXPRESS ، PRIORITY ، DGX_STANDARD" },
-    { name: "collection_type", label: "نحوه‌ی جمع‌آوری مرسوله", kind: "select", options: postexCollectionTypes, hint: "فقط پستکس؛ هزینه‌ی جمع‌آوری به مشتری اضافه نمی‌شود." },
+    { name: "collection_type", label: "نحوه‌ی جمع‌آوری مرسوله", kind: "select", options: postexCollectionTypes, hint: "فقط پستکس؛ بسته را خودتان به شرکت پستی تحویل می‌دهید." },
     { name: "box_type_id", label: "شناسه‌ی جعبه‌ی پستکس", kind: "number", hint: "فقط پستکس؛ مثلاً ۹ برای جعبه‌ی سایز ۶، ۱۳ برای بزرگ‌تر از ۹" },
     { name: "origin_city_code", label: "کد شهر مبدأ پستکس", kind: "number", hint: "فقط پستکس؛ اگر شهر شما پشتیبانی نمی‌شود، کد نزدیک‌ترین شهر پشتیبانی‌شده (مثلاً شهرکرد ۲۳۶). خالی = شهر مبدأ ارسال" },
     { name: "is_active", label: "فعال", kind: "checkbox" },

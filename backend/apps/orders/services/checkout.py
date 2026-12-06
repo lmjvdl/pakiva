@@ -72,7 +72,9 @@ def create_order(user: User, address_id: int) -> Order:
         number=_new_number(), user=user, receiver_name=address.receiver_name, receiver_mobile=address.receiver_mobile,
         province=address.province.name, city=address.city.name, postal_code=address.postal_code, address_line=address.address_line,
         items_total=cart["items_total"], insurance_total=cart["insurance_total"], shipping_cost=shipping.amount,
-        shipping_provider=shipping.provider, total=cart["total"] + shipping.amount,
+        shipping_provider=shipping.provider, shipping_provider_ref_id=shipping.provider_id, destination_city=address.city,
+        parcel_weight_grams=cart["weight_grams"], parcel_length_cm=cart["length_cm"], parcel_width_cm=cart["width_cm"],
+        parcel_height_cm=cart["height_cm"], total=cart["total"] + shipping.amount,
     )
     record_status(order)
     for line in cart["items"]:

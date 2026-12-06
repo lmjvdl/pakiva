@@ -35,7 +35,7 @@ class ShippingProviderSerializer(serializers.ModelSerializer):
 class ShippingOriginSerializer(serializers.ModelSerializer):
     class Meta:
         model = ShippingOrigin
-        fields = ("province", "city", "postal_code")
+        fields = ("province", "city", "postal_code", "address_line", "sender_name", "sender_mobile")
 
     def validate(self, attrs: dict) -> dict:
         province, city = attrs.get("province"), attrs.get("city")

@@ -10,7 +10,6 @@ class ShippingProviderKind(models.TextChoices):
 
 
 class PostexCollectionType(models.TextChoices):
-    PICK_UP = "pick_up", "جمع‌آوری از محل فرستنده"
     COURIER_DROP_OFF = "courier_drop_off", "تحویل حضوری به شرکت پستی"
     POSTEX_DROP_OFF = "postex_drop_off", "تحویل حضوری به پستکس"
 
@@ -32,7 +31,7 @@ class ShippingProvider(TimeStampedModel):
     fallback_cost = models.BigIntegerField(default=0, help_text="Used when the external API fails (0 = block checkout).")
     courier_code = models.CharField(max_length=30, blank=True, help_text="Postex courier, e.g. IR_POST.")
     service_type = models.CharField(max_length=30, blank=True, help_text="Postex service of the courier, e.g. EXPRESS.")
-    collection_type = models.CharField(max_length=20, choices=PostexCollectionType.choices, default=PostexCollectionType.PICK_UP)
+    collection_type = models.CharField(max_length=20, choices=PostexCollectionType.choices, default=PostexCollectionType.COURIER_DROP_OFF)
     box_type_id = models.PositiveIntegerField(null=True, blank=True, help_text="Postex box type id used for every parcel.")
     origin_city_code = models.PositiveIntegerField(
         null=True, blank=True,
@@ -54,6 +53,9 @@ class ShippingOrigin(models.Model):
     province = models.ForeignKey("geo.Province", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     city = models.ForeignKey("geo.City", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     postal_code = models.CharField(max_length=10, blank=True)
+    address_line = models.TextField(blank=True)
+    sender_name = models.CharField(max_length=100, blank=True)
+    sender_mobile = models.CharField(max_length=11, blank=True)
 
     @classmethod
     def load(cls) -> "ShippingOrigin":
