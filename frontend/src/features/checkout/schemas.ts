@@ -31,11 +31,16 @@ export const addressFormSchema = z.object({
 export type AddressFormInput = z.input<typeof addressFormSchema>;
 export type AddressFormValues = z.output<typeof addressFormSchema>;
 
+export const shippingOptionSchema = z.object({ id: z.number(), title: z.string(), amount: z.number() });
+export type ShippingOption = z.infer<typeof shippingOptionSchema>;
+
 export const quoteSchema = z.object({
   items_total: z.number(),
   insurance_total: z.number(),
   shipping_cost: z.number(),
   shipping_provider: z.string(),
+  shipping_provider_id: z.number(),
+  shipping_options: z.array(shippingOptionSchema),
   total: z.number(),
 });
 
