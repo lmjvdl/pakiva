@@ -43,7 +43,7 @@ def paid_order(db) -> Order:
     origin = ShippingOrigin.load()
     origin.province, origin.city = city.province, city
     origin.address_line, origin.postal_code = "Valiasr 1", "1111111111"
-    origin.sender_name, origin.sender_mobile = "Shop Owner", "09120000000"
+    origin.sender_name, origin.sender_mobile = "Shop Owner", "۰۹۱۲۰۰۰۰۰۰۰"
     origin.save()
     CarrierCity.objects.create(carrier=CARRIER, city=city, code=1)
     provider = ShippingProvider.objects.create(
@@ -68,7 +68,7 @@ def test_register_creates_shipment_and_sets_tracking_code(paid_order, settings) 
     parcel = body["parcels"][0]
     assert parcel["custom_order_no"] == paid_order.number and parcel["ready_to_accept"] is True
     assert body["collection_type"] == "courier_drop_off" and "lat" not in parcel["from"]["location"]
-    assert parcel["from"]["location"]["city_id"] == 1
+    assert parcel["from"]["location"]["city_id"] == 1 and parcel["from"]["contact"]["mobile_no"] == "09120000000"
     assert parcel["parcel_properties"]["box_type_id"] == 7 and parcel["courier"]["name"] == "POSTEX_EXPRESS"
     assert post.call_args.kwargs["headers"] == {"x-api-key": "key"}
     paid_order.refresh_from_db()
