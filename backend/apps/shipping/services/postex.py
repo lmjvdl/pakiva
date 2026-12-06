@@ -10,6 +10,7 @@ from apps.shipping.messages import CITY_UNSUPPORTED, SHIPPING_UNAVAILABLE
 from apps.shipping.models import CarrierCity, ShippingOrigin, ShippingProvider
 from apps.shipping.services.parcel import Parcel
 from apps.shipping.services.postex_cities import CARRIER
+from apps.utils.helper_functions.digits import normalize_digits
 
 PAYER_SENDER = "SENDER"
 
@@ -81,7 +82,8 @@ def _split_name(full_name: str) -> tuple[str, str]:
 
 def _contact(full_name: str, mobile: str) -> dict:
     first, last = _split_name(full_name)
-    return {"first_name": first, "last_name": last, "mobile_no": mobile, "telephone_no": mobile}
+    number = normalize_digits(mobile)
+    return {"first_name": first, "last_name": last, "mobile_no": number, "telephone_no": number}
 
 
 def _registration_payload(order: Order, provider: ShippingProvider, origin: ShippingOrigin, from_code: int, to_code: int) -> dict:
@@ -91,11 +93,11 @@ def _registration_payload(order: Order, provider: ShippingProvider, origin: Ship
         "parcels": [{
             "from": {
                 "contact": _contact(origin.sender_name, origin.sender_mobile),
-                "location": {"city_id": from_code, "address": origin.address_line, "post_code": origin.postal_code},
+                "location": {"city_id": from_code, "address": origin.address_line, "post_code": normalize_digits(origin.postal_code)},
             },
             "to": {
                 "contact": _contact(order.receiver_name, order.receiver_mobile),
-                "location": {"city_id": to_code, "address": order.address_line, "post_code": order.postal_code},
+                "location": {"city_id": to_code, "address": order.address_line, "post_code": normalize_digits(order.postal_code)},
             },
             "parcel_items": [
                 {"description": item.title, "sku": item.sku, "quantity": item.quantity, "price": item.unit_price}
