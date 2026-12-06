@@ -47,6 +47,7 @@ Status legend: [ ] todo, [~] in progress, [x] done. A phase closes only when its
 - [x] Shell UI (clean, fast), dashboard KPIs
 - [x] CRUD: categories (tree editor), brands, attributes, products (cost price, discount, images, attributes), orders, users, tickets, articles (JSX editor), banners, payment/SMS/shipping settings, roles, departments (marketplace settings: Phase 8; general site settings not built yet)
 - [x] Reports (charts + tables + export CSV; XLSX not built): sales, profit (by range/sub-range using cost price), products, categories, brands, customers, inventory, discounts, payments, tickets
+- [x] Admin users section: stats list (orders, total spent, last purchase), filters/sort/search, summary cards, detail page (profile edit, activate/deactivate with self/superuser lock-out guard, recent orders, addresses)
 
 ## Phase 8 — Marketplace integration (Torob, Snapp etc.)
 - [x] Token-protected product feeds (JSON with Torob-style field names, XML RSS 2.0/Google Merchant, CSV) per marketplace; exact Torob/Snapp specs still to be verified against their official docs/seller panels
