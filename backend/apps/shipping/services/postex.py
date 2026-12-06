@@ -13,6 +13,7 @@ from apps.shipping.services.postex_cities import CARRIER
 from apps.utils.helper_functions.digits import normalize_digits
 
 PAYER_SENDER = "SENDER"
+PDF_MAGIC = b"%PDF"
 
 
 class PostexError(Exception):
@@ -156,6 +157,18 @@ def postex_register(order: Order, provider: ShippingProvider) -> RegisteredParce
     if not response.is_success:
         raise PostexError(str(body))
     return _parse_registration(body)
+
+
+def postex_label(parcel_no: int) -> bytes:
+    """PDF postal label of a registered parcel."""
+    try:
+        response = httpx.get(_url(f"/api/v1/parcels/{parcel_no}/label"), headers=_headers(), timeout=settings.EXTERNAL_HTTP_TIMEOUT)
+        response.raise_for_status()
+    except httpx.HTTPError as error:
+        raise PostexError(str(error)) from error
+    if not response.content.startswith(PDF_MAGIC):
+        raise PostexError("The carrier did not return a PDF label.")
+    return response.content
 
 
 @dataclass(frozen=True)

@@ -57,9 +57,13 @@ class AdminOrderItemSerializer(OrderItemSerializer):
 class AdminOrderSerializer(OrderSerializer):
     items = AdminOrderItemSerializer(many=True, read_only=True)
     customer_mobile = serializers.CharField(source="user.mobile", read_only=True)
+    has_shipment = serializers.SerializerMethodField()
 
     class Meta(OrderSerializer.Meta):
-        fields = (*OrderSerializer.Meta.fields, "id", "customer_mobile")
+        fields = (*OrderSerializer.Meta.fields, "id", "customer_mobile", "has_shipment")
+
+    def get_has_shipment(self, obj: Order) -> bool:
+        return getattr(obj, "shipment", None) is not None
 
 
 class AdminOrderUpdateSerializer(serializers.Serializer):

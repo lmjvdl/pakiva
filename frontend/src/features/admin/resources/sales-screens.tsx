@@ -17,7 +17,7 @@ import { Select } from "@/components/ui/select";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge, type Tone } from "@/features/admin/components/ui/tone-badge";
-import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
+import { adminAction, adminGet, downloadUrl, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
 import { num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
@@ -111,6 +111,11 @@ export function OrderDetail({ id }: { id: string }) {
               <FieldError message={serverErrors.of("tracking_code")} />
             </div>
             <Button onClick={save}>ذخیره</Button>
+            {order.has_shipment === true && (
+              <a href={downloadUrl(`shipping/shipments/${id}/label/`, {})} target="_blank" rel="noopener noreferrer" className="text-center text-sm text-primary-ink">
+                چاپ برچسب پستی پستکس
+              </a>
+            )}
             <p className="text-xs text-fg-muted">با ارسال، پیامک کد رهگیری برای مشتری فرستاده می‌شود. گذارهای نامجاز را سیستم رد می‌کند.</p>
           </div>
         </Card>
