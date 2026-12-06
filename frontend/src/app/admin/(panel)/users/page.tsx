@@ -1,4 +1,4 @@
-import { UsersScreen } from "@/features/admin/resources/simple-screens";
+import { UsersScreen } from "@/features/admin/resources/user-screens";
 
 export const metadata = { title: "کاربران" };
 

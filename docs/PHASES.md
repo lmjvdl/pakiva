@@ -30,7 +30,7 @@ Status legend: [ ] todo, [~] in progress, [x] done. A phase closes only when its
 ## Phase 4 — Cart, checkout, payments, shipping
 - [x] Cart (server-side for logged-in users), insurance cost lines, totals
 - [x] Shipping-cost provider interface (flat/weight table + generic JSON HTTP adapter; real Iran Post contract mapping pending credentials), order creation
-- [x] Postex shipping provider (kind `postex`): live quote via `POST /api/v1/shipping/quotes` (courier/service/box configured per provider, key in `POSTEX_API_KEY`), city id mapping per carrier (`CarrierCity`, `manage.py sync_postex_cities`). Parcel registration after payment (Celery, retried with backoff; drop-off collection only, charges the shop's Postex wallet), tracking sync (webhook `POST /api/shipping/postex/webhook/` authenticated by `POSTEX_WEBHOOK_TOKEN` is only a trigger, status is always re-read from the API, plus a 30 min beat fallback). Checkout lists every active provider with its own quote and the customer picks one (a provider failing its quote is left out). Pending: label
+- [x] Postex shipping provider (kind `postex`): live quote via `POST /api/v1/shipping/quotes` (courier/service/box configured per provider, key in `POSTEX_API_KEY`), city id mapping per carrier (`CarrierCity`, `manage.py sync_postex_cities`). Parcel registration after payment (Celery, retried with backoff; drop-off collection only, charges the shop's Postex wallet), tracking sync (webhook `POST /api/shipping/postex/webhook/` authenticated by `POSTEX_WEBHOOK_TOKEN` is only a trigger, status is always re-read from the API, plus a 30 min beat fallback). Checkout lists every active provider with its own quote and the customer picks one (a provider failing its quote is left out). Admin can print the Postex PDF label from the order page.
 - [x] Payment gateway abstraction + admin-configurable gateways (Zarinpal etc.), callbacks, verification
 - [x] SMS provider abstraction + admin-configurable providers, templates, logs
 - [x] 43-2 guest cart flow (spec item was left empty; implemented: guest cart in localStorage priced via /api/cart/guest-preview/, merged on login)
@@ -47,6 +47,7 @@ Status legend: [ ] todo, [~] in progress, [x] done. A phase closes only when its
 - [x] Shell UI (clean, fast), dashboard KPIs
 - [x] CRUD: categories (tree editor), brands, attributes, products (cost price, discount, images, attributes), orders, users, tickets, articles (JSX editor), banners, payment/SMS/shipping settings, roles, departments (marketplace settings: Phase 8; general site settings not built yet)
 - [x] Reports (charts + tables + export CSV; XLSX not built): sales, profit (by range/sub-range using cost price), products, categories, brands, customers, inventory, discounts, payments, tickets
+- [x] Admin users section: stats list (orders, total spent, last purchase), filters/sort/search, summary cards, detail page (profile edit, activate/deactivate with self/superuser lock-out guard, recent orders, addresses)
 
 ## Phase 8 — Marketplace integration (Torob, Snapp etc.)
 - [x] Token-protected product feeds (JSON with Torob-style field names, XML RSS 2.0/Google Merchant, CSV) per marketplace; exact Torob/Snapp specs still to be verified against their official docs/seller panels

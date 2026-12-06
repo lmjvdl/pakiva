@@ -73,7 +73,7 @@ class AdminOrderViewSet(PermissionByActionMixin, viewsets.ReadOnlyModelViewSet):
     ordering_fields = ("created_at", "total")
 
     def get_queryset(self):
-        return Order.objects.select_related("user").prefetch_related("items__product__images", "events")
+        return Order.objects.select_related("user", "shipment").prefetch_related("items__product__images", "events")
 
     @action(detail=True, methods=["patch"], url_path="status")
     def update_status(self, request: Request, pk: str | None = None) -> Response:

@@ -286,23 +286,6 @@ export function ShippingProvidersScreen() {
   return <ResourceCrud title="روش‌های ارسال" description="هزینه‌ی ارسال هنگام تأیید سفارش از روش پیش‌فرض محاسبه می‌شود." endpoint="shipping/providers/" columns={columns} fields={fields} wide header={<ShippingOriginCard />} />;
 }
 
-export function UsersScreen() {
-  const fields: FieldDef[] = [
-    { name: "first_name", label: "نام", kind: "text" },
-    { name: "last_name", label: "نام خانوادگی", kind: "text" },
-    { name: "email", label: "ایمیل", kind: "text", ltr: true },
-    { name: "is_active", label: "حساب فعال", kind: "checkbox" },
-  ];
-  const columns: Column[] = [
-    { key: "mobile", label: "موبایل", className: "font-mono text-left [direction:ltr]" },
-    { key: "name", label: "نام", render: (r) => [str(r, "first_name"), str(r, "last_name")].filter(Boolean).join(" ") || "—" },
-    { key: "orders_count", label: "سفارش‌ها", render: (r) => formatNumber(num(r, "orders_count")) },
-    { key: "date_joined", label: "عضویت", render: dateCell("date_joined") },
-    { key: "is_active", label: "وضعیت", render: active },
-  ];
-  return <ResourceCrud title="کاربران" endpoint="users/" columns={columns} fields={fields} searchable canCreate={false} canDelete={false} />;
-}
-
 export function RolesScreen() {
   const fields: FieldDef[] = [
     { name: "title", label: "عنوان نقش", kind: "text", required: true },

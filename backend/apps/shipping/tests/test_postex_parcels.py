@@ -189,3 +189,40 @@ def test_webhook_without_parcel_syncs_everything(settings) -> None:
     with patch("celery_tasks.shipping.sync_parcels.delay") as queued:
         APIClient().post(WEBHOOK, {"x": 1}, format="json", HTTP_X_WEBHOOK_TOKEN=TOKEN)
     queued.assert_called_once_with(None)
+
+
+LABEL = "/api/admin/shipping/shipments/{}/label/"
+
+
+@pytest.fixture
+def admin_client(db) -> APIClient:
+    client = APIClient()
+    client.force_authenticate(User.objects.create(username="root", mobile="09100000000", is_superuser=True, is_staff=True))
+    return client
+
+
+@pytest.mark.django_db
+def test_label_streams_the_carrier_pdf(admin_client, shipment) -> None:
+    pdf = MagicMock(content=b"%PDF-1.4 label")
+    with patch(GET, return_value=pdf) as get:
+        response = admin_client.get(LABEL.format(shipment.order_id))
+    assert response.status_code == 200 and response["Content-Type"] == "application/pdf"
+    assert response.content == b"%PDF-1.4 label" and get.call_args.args[0].endswith("/parcels/11/label")
+
+
+@pytest.mark.django_db
+def test_label_errors_are_reported_with_a_message(admin_client, shipment, paid_order) -> None:
+    with patch(GET, return_value=MagicMock(content=b"{}")):
+        assert admin_client.get(LABEL.format(shipment.order_id)).status_code == 502
+    with patch(GET, side_effect=httpx.ConnectError("down")):
+        assert admin_client.get(LABEL.format(shipment.order_id)).status_code == 502
+    other = Order.objects.create(
+        number="PK000000002", user=paid_order.user, receiver_name="x", receiver_mobile="09120000001", province="p", city="c",
+        postal_code="1234567890", address_line="a", items_total=1, total=1,
+    )
+    assert admin_client.get(LABEL.format(other.pk)).status_code == 404
+
+
+@pytest.mark.django_db
+def test_label_requires_admin(shipment) -> None:
+    assert APIClient().get(LABEL.format(shipment.order_id)).status_code in (401, 403)
