@@ -29,6 +29,7 @@ export const serviceLinks: FooterLink[] = [
   { label: "پیگیری تیکت‌ها", href: "/tickets" },
   { label: "پیگیری سفارش", href: "/orders" },
   { label: "مقالات و راهنمای خرید", href: "/articles" },
+  { label: "ارتباط با ما", href: "/contact" },
 ];
 
 export const accountLinks: FooterLink[] = [
