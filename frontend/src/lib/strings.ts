@@ -75,6 +75,7 @@ export const strings = {
   itemsTotal: "مجموع کالاها",
   insuranceTotal: "مجموع هزینه بیمه",
   shipping: "هزینه ارسال",
+  shippingAtCheckout: "پس از انتخاب آدرس محاسبه می‌شود",
   free: "رایگان",
   payable: "مبلغ قابل پرداخت",
   confirmAndPay: "تأیید و پرداخت",
