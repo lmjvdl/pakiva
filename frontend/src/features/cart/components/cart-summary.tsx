@@ -17,9 +17,10 @@ export function CartSummary({ itemsTotal, insuranceTotal, shippingCost, total, a
     <div className="flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-4">
       <div className={row}><span className="text-fg-muted">{strings.itemsTotal}</span><span>{formatRial(itemsTotal)}</span></div>
       <div className={row}><span className="text-fg-muted">{strings.insuranceTotal}</span><span>{formatRial(insuranceTotal)}</span></div>
-      {shippingCost !== undefined && (
-        <div className={row}><span className="text-fg-muted">{strings.shipping}</span><span>{shippingCost === 0 ? strings.free : formatRial(shippingCost)}</span></div>
-      )}
+      <div className={row}>
+        <span className="text-fg-muted">{strings.shipping}</span>
+        {shippingCost === undefined ? <span className="text-xs text-fg-muted">{strings.shippingAtCheckout}</span> : <span>{shippingCost === 0 ? strings.free : formatRial(shippingCost)}</span>}
+      </div>
       <div className="flex items-center justify-between border-t border-border pt-3 font-bold">
         <span>{strings.payable}</span><span>{formatRial(total)}</span>
       </div>
