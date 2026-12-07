@@ -10,7 +10,7 @@ class ContactChannelAdminSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ContactChannel
-        fields = ("id", "kind", "label", "value", "href", "sort_order", "is_active")
+        fields = ("id", "kind", "label", "description", "value", "href", "sort_order", "is_active")
 
     def get_href(self, obj: ContactChannel) -> str:
         return build_href(obj.kind, obj.value)
@@ -27,7 +27,7 @@ class ContactChannelAdminSerializer(serializers.ModelSerializer):
 
 class ContactChannelPublicSerializer(ContactChannelAdminSerializer):
     class Meta(ContactChannelAdminSerializer.Meta):
-        fields = ("id", "kind", "label", "value", "href")
+        fields = ("id", "kind", "label", "description", "value", "href")
 
 
 class ContactPageSerializer(serializers.ModelSerializer):

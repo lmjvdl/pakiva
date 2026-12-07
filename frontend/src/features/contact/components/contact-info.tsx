@@ -21,6 +21,7 @@ export function ContactInfo({ page }: { page: ContactPage }) {
   if (!page.address && !page.working_hours) return null;
   return (
     <section aria-label="نشانی و ساعات کاری" className="flex flex-col gap-4 rounded-card border border-border bg-surface-raised p-4 sm:p-5">
+      <h2 className="text-lg font-black">دفتر و ساعات پاسخگویی</h2>
       <dl className="flex flex-col gap-4">
         {page.address && (
           <InfoRow icon={<MapPin className="size-5" aria-hidden />} title="نشانی">

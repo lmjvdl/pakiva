@@ -78,6 +78,7 @@ const fields: FieldDef[] = [
   { name: "kind", label: "نوع راه ارتباطی", kind: "select", required: true, options: kindOptions },
   { name: "value", label: "شماره، شناسه یا لینک", kind: "text", required: true, ltr: true, hint: "شماره تلفن، ایمیل، شناسه‌ی کاربری (مثل @homeplus) یا لینک کامل https" },
   { name: "label", label: "عنوان توضیحی (اختیاری)", kind: "text", hint: "مثلاً «پشتیبانی» یا «فروش»" },
+  { name: "description", label: "توضیحات (اختیاری)", kind: "textarea", span: 2, hint: "یک جمله‌ی کوتاه برای مشتری؛ مثلاً «برای پیگیری سفارش و مشاوره‌ی خرید، ساعت ۹ تا ۱۷»" },
   { name: "sort_order", label: "ترتیب", kind: "number" },
   { name: "is_active", label: "فعال", kind: "checkbox" },
 ];
@@ -93,6 +94,7 @@ const columns: Column[] = [
   },
   { key: "value", label: "مقدار", className: "text-fg-muted" },
   { key: "label", label: "عنوان" },
+  { key: "description", label: "توضیحات", className: "max-w-64 truncate text-fg-muted" },
   { key: "sort_order", label: "ترتیب" },
   { key: "is_active", label: "وضعیت", render: (row) => <ToneBadge tone={bool(row, "is_active") ? "success" : "neutral"}>{bool(row, "is_active") ? "فعال" : "غیرفعال"}</ToneBadge> },
 ];

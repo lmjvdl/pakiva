@@ -4,6 +4,7 @@ import type { ContactChannel } from "@/features/contact/schemas";
 export interface ChannelSection {
   id: ChannelGroup;
   title: string;
+  description: string;
   channels: ContactChannel[];
 }
 

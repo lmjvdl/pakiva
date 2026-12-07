@@ -1,33 +1,57 @@
+import { ChevronLeft } from "lucide-react";
+
 import { cn } from "@/lib/cn";
 import { ChannelIcon } from "@/features/contact/components/channel-icon";
-import { channelLabel } from "@/features/contact/lib/channels";
+import { ACTION_LABELS, CHANNELS } from "@/features/contact/lib/channels";
 import type { ContactChannel } from "@/features/contact/schemas";
 
-const CARD = "flex min-h-16 items-center gap-3 rounded-2xl border border-border bg-surface-raised p-3";
-const LINK = "transition-smooth hover:-translate-y-0.5 hover:border-primary hover:bg-primary-soft";
+const STAGGER_MS = 60;
+const MAX_STAGGER_STEPS = 8;
 
-/** One contact channel: brand icon, its Persian name (or the admin's caption) and the number/id, as a link when it has one. */
-export function ChannelCard({ channel }: { channel: ContactChannel }) {
-  const name = channelLabel(channel.kind);
+interface ChannelCardProps {
+  channel: ContactChannel;
+  /** Position inside its group; drives the staggered entrance. */
+  index: number;
+}
+
+/** One contact channel as a card: icon, name, the admin's description, the number/id and a call to action. */
+export function ChannelCard({ channel, index }: ChannelCardProps) {
+  const meta = CHANNELS[channel.kind];
   const external = channel.href.startsWith("http");
+  const action = channel.href ? ACTION_LABELS[meta.action] : "";
   const body = (
     <>
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-ink">
-        <ChannelIcon kind={channel.kind} className="size-6" />
+      <span className="flex items-center gap-3">
+        <span className="transition-smooth flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink group-hover:scale-105 group-hover:bg-primary group-hover:text-primary-fg">
+          <ChannelIcon kind={channel.kind} className="size-6" />
+        </span>
+        <span className="min-w-0">
+          <span className="block font-bold">{meta.label}</span>
+          {channel.label && <span className="block text-xs text-fg-muted">{channel.label}</span>}
+        </span>
       </span>
-      <span className="flex min-w-0 flex-col">
-        <span className="text-sm font-bold">{channel.label ? `${name} · ${channel.label}` : name}</span>
-        <span dir="ltr" className="truncate text-start text-sm text-fg-muted">{channel.value}</span>
+      {channel.description && <span className="text-sm leading-7 text-fg-muted">{channel.description}</span>}
+      <span className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-3">
+        <span dir="ltr" className="min-w-0 truncate text-sm font-medium">{channel.value}</span>
+        {action && (
+          <span className="flex shrink-0 items-center gap-0.5 text-xs font-bold text-primary-ink">
+            {action}
+            <ChevronLeft aria-hidden className="transition-smooth size-4 group-hover:-translate-x-1" />
+          </span>
+        )}
       </span>
     </>
   );
-  if (!channel.href) return <li className={CARD}>{body}</li>;
+  const base = "group animate-fade-up flex h-full flex-col gap-3 rounded-card border border-border bg-surface-raised p-4";
+  const style = { animationDelay: `${Math.min(index, MAX_STAGGER_STEPS) * STAGGER_MS}ms` };
+  if (!channel.href) return <li className={base} style={style}>{body}</li>;
   return (
     <li>
       <a
         href={channel.href}
         {...(external ? { target: "_blank", rel: "noopener noreferrer me" } : {})}
-        className={cn(CARD, LINK)}
+        className={cn(base, "transition-smooth hover:-translate-y-1 hover:border-primary hover:shadow-card")}
+        style={style}
       >
         {body}
       </a>
