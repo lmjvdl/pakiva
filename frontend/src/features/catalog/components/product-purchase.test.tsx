@@ -12,7 +12,8 @@ vi.mock("@/features/cart/components/add-to-cart", () => ({
 }));
 
 const base = {
-  id: 1, in_stock: true, stock: 7, variants: [
+  id: 1, title: "یخچال", final_price: 1000, brand: { id: 1, name: "برند", slug: "b" }, category: { id: 1, name: "دسته", slug: "c" },
+  in_stock: true, stock: 7, variants: [
     { id: 10, name: "قرمز", hex_code: "#FF0000", stock: 0, in_stock: false },
     { id: 11, name: "آبی", hex_code: "#0000FF", stock: 3, in_stock: true },
     { id: 12, name: "سبز", hex_code: "#00FF00", stock: 4, in_stock: true },

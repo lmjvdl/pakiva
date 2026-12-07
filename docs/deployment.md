@@ -134,3 +134,12 @@ backend/.venv/bin/python scripts/smoke_test.py --front http://localhost:8080 --a
 ## ۱۱. تست در مرورگر واقعی
 
 `scripts/browser_test.mjs` با Chrome (و `puppeteer-core`) صفحه‌ها را واقعاً اجرا می‌کند: ورود با Enter، سبد، صفحه‌ی محصولات و نبود خطای CSP.
+
+## گوگل آنالیتیکس و سرچ کنسول
+
+دو متغیر عمومی (غیرمحرمانه) در `infra/public-build.env` تنظیم می‌شوند و هنگام ساخت ایمیج فرانت‌اند در آن قرار می‌گیرند. خالی بودنشان یعنی غیرفعال.
+
+- `NEXT_PUBLIC_GA_MEASUREMENT_ID`: شناسه‌ی اندازه‌گیری GA4 به شکل `G-XXXXXXXXXX`. فقط در حالت production بارگذاری می‌شود.
+- `NEXT_PUBLIC_GSC_VERIFICATION`: مقدار `content` متای `google-site-verification` در روش «HTML tag» سرچ کنسول.
+
+رویدادهای ثبت‌شده (مبلغ‌ها به ریال و ارز `IRR`): `page_view`، `view_item`، `add_to_cart`، `begin_checkout` و `purchase` (فقط برای سفارش پرداخت‌شده و یک‌بار در هر نشست مرورگر). صفحه‌های ادمین، ورود، پروفایل، سفارش‌ها، تیکت‌ها، پرداخت و تسویه هرگز ردیابی نمی‌شوند.

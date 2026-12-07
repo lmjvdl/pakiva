@@ -5,16 +5,26 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { notify, requestJson } from "@/lib/api/client";
+import { ANALYTICS_CURRENCY, track, type AnalyticsItem } from "@/lib/analytics/events";
+import { productItem } from "@/lib/analytics/items";
 import { cn } from "@/lib/cn";
 import { strings } from "@/lib/strings";
 import { useCart } from "@/features/cart/components/cart-provider";
 import { CartSummary } from "@/features/cart/components/cart-summary";
 import { AddressForm } from "@/features/checkout/components/address-form";
 import { ShippingOptions } from "@/features/checkout/components/shipping-options";
+import type { Cart } from "@/features/cart/schemas";
 import { checkoutResultSchema, quoteSchema, type Address } from "@/features/checkout/schemas";
 import type { z } from "zod";
 
 type Quote = z.infer<typeof quoteSchema>;
+
+const checkoutItems = (lines: Cart["items"]): AnalyticsItem[] =>
+  lines.flatMap((line) =>
+    line.product
+      ? [productItem({ ...line.product, final_price: line.unit_price ?? line.product.final_price }, { quantity: line.quantity ?? 1, variant: line.variant?.name })]
+      : [],
+  );
 
 /** Address selection → live shipping quote → payment redirect. */
 export function CheckoutView({ initialAddresses }: { initialAddresses: Address[] }) {
@@ -45,6 +55,7 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
   const pay = async () => {
     if (selected === null) return;
     setPaying(true);
+    track({ name: "begin_checkout", params: { currency: ANALYTICS_CURRENCY, value: quote?.total ?? cart.total, items: checkoutItems(cart.items) } });
     const result = await requestJson({ method: "POST", path: "/shop/checkout/", body: { address_id: selected, ...(quote ? { shipping_provider_id: quote.shipping_provider_id } : {}) }, schema: checkoutResultSchema });
     notify(result);
     if (result.ok) {

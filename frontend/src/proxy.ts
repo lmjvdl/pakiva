@@ -27,6 +27,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     apiOrigin: originOf(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"),
     mediaOrigin: originOf(process.env.NEXT_PUBLIC_MEDIA_URL ?? "http://localhost:8000"),
     upgradeInsecure: (process.env.NEXT_PUBLIC_SITE_URL ?? "").startsWith("https:"),
+    analytics: Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID),
   });
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);

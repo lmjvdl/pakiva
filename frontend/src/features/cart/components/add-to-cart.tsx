@@ -4,6 +4,7 @@ import { Minus, Plus, ShoppingCart } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { ANALYTICS_CURRENCY, track, type AnalyticsItem } from "@/lib/analytics/events";
 import { formatNumber } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import { useCart } from "@/features/cart/components/cart-provider";
@@ -14,10 +15,12 @@ interface AddToCartProps {
   variantId: number | null;
   inStock: boolean;
   maxQuantity: number;
+  /** What GA4 should record when the shopper adds one unit. */
+  analyticsItem: AnalyticsItem;
 }
 
 /** Add button that turns into a quantity stepper once the product is in the cart. */
-export function AddToCart({ productId, variantId, inStock, maxQuantity }: AddToCartProps) {
+export function AddToCart({ productId, variantId, inStock, maxQuantity, analyticsItem }: AddToCartProps) {
   const { add, setQuantity, quantityOf } = useCart();
   const [busy, setBusy] = useState(false);
   const quantity = quantityOf(productId, variantId);
@@ -34,7 +37,10 @@ export function AddToCart({ productId, variantId, inStock, maxQuantity }: AddToC
   if (!inStock) return <Button disabled className="h-12 w-full">{strings.outOfStock}</Button>;
   if (quantity === 0) {
     return (
-      <Button disabled={busy} onClick={() => run(() => add(productId, variantId))} className="h-12 w-full">
+      <Button disabled={busy} onClick={() => run(async () => {
+          await add(productId, variantId);
+          track({ name: "add_to_cart", params: { currency: ANALYTICS_CURRENCY, value: analyticsItem.price, items: [analyticsItem] } });
+        })} className="h-12 w-full">
         <ShoppingCart className="size-5" />
         {strings.addToCart}
       </Button>
