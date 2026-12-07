@@ -1,11 +1,9 @@
-import { Headset } from "lucide-react";
-
 import { ChannelIcon } from "@/features/contact/components/channel-icon";
-import { CHANNELS } from "@/features/contact/lib/channels";
 import type { ContactChannel } from "@/features/contact/schemas";
 
-const QUICK_ACTIONS = 3;
-const QUICK_KINDS = new Set(["call", "mail", "sms"]);
+const QUICK_ACTIONS = 2;
+const DEFAULT_INTRO = "هر سؤالی درباره‌ی محصولات، سفارش یا ارسال دارید، از هر راهی که برایتان راحت‌تر است با ما در میان بگذارید؛ کارشناسان ما پاسخگو هستند.";
+const QUICK_ACTIONS_SET = new Set<ContactChannel["action"]>(["call", "mail", "sms"]);
 
 interface ContactHeroProps {
   title: string;
@@ -13,32 +11,34 @@ interface ContactHeroProps {
   channels: ContactChannel[];
 }
 
-/** Page header with the intro text and one-tap buttons for the first call/mail channels. */
+/** Bold full-width hero: title, intro and one-tap call/mail buttons. */
 export function ContactHero({ title, intro, channels }: ContactHeroProps) {
-  const quick = channels.filter((channel) => channel.href && QUICK_KINDS.has(CHANNELS[channel.kind].action)).slice(0, QUICK_ACTIONS);
+  const quick = channels.filter((channel) => channel.href && QUICK_ACTIONS_SET.has(channel.action)).slice(0, QUICK_ACTIONS);
   return (
-    <header className="relative overflow-hidden rounded-card border border-border bg-linear-to-br from-primary-soft to-surface-raised p-5 sm:p-8">
-      <span aria-hidden className="pointer-events-none absolute -start-12 -top-16 size-56 rounded-full bg-primary opacity-10" />
-      <span aria-hidden className="pointer-events-none absolute -bottom-20 -end-10 size-48 rounded-full bg-accent opacity-10" />
-      <div className="relative flex flex-col gap-4">
-        <span className="flex size-14 items-center justify-center rounded-2xl bg-primary text-primary-fg shadow-card">
-          <Headset aria-hidden className="size-7" />
-        </span>
-        <h1 className="text-2xl font-black sm:text-3xl">{title}</h1>
-        {intro && <p className="max-w-2xl text-sm leading-8 text-fg-muted sm:text-base">{intro}</p>}
-        {quick.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {quick.map((channel) => (
-              <a
-                key={channel.id} href={channel.href}
-                className="transition-smooth flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-fg shadow-card hover:bg-primary-strong"
-              >
-                <ChannelIcon kind={channel.kind} className="size-4" />
-                <span dir="ltr">{channel.value}</span>
-              </a>
-            ))}
-          </div>
-        )}
+    <header className="relative overflow-hidden rounded-card bg-primary text-primary-fg">
+      <span aria-hidden className="bg-dots pointer-events-none absolute inset-0 opacity-10" />
+      <span aria-hidden className="pointer-events-none absolute -start-24 -top-24 size-80 rounded-full bg-primary-fg opacity-10" />
+      <span aria-hidden className="pointer-events-none absolute -bottom-28 end-1/3 size-72 rounded-full bg-accent opacity-20" />
+      <div className="relative p-6 sm:p-10 lg:p-14">
+        <div className="flex flex-col gap-5">
+          <span className="w-fit rounded-full bg-primary-fg/15 px-4 py-1.5 text-xs font-bold">پاسخگوی شما هستیم</span>
+          <h1 className="text-3xl font-black leading-tight sm:text-4xl lg:text-5xl">{title}</h1>
+          <p className="max-w-xl text-sm leading-8 opacity-90 sm:text-base sm:leading-9">{intro || DEFAULT_INTRO}</p>
+          {quick.length > 0 && (
+            <div className="flex flex-wrap gap-3 pt-1">
+              {quick.map((channel, index) => (
+                <a
+                  key={channel.id} href={channel.href}
+                  className={`transition-smooth flex min-h-12 items-center gap-2 rounded-full px-6 text-sm font-bold hover:-translate-y-0.5 ${index === 0 ? "bg-primary-fg text-primary-ink shadow-card" : "bg-primary-fg/15 hover:bg-primary-fg/25"}`}
+                >
+                  <ChannelIcon logo={channel.logo} className="size-6" />
+                  <span>{channel.action_label}</span>
+                  <span dir="ltr" className="opacity-80">{channel.value}</span>
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

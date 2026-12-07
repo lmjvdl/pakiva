@@ -1,45 +1,30 @@
-import { Clock, MapPin, Navigation } from "lucide-react";
-import type { ReactNode } from "react";
+import { MapPin, Navigation } from "lucide-react";
 
 import { toPersianDigits } from "@/lib/format";
 import type { ContactPage } from "@/features/contact/schemas";
 
-function InfoRow({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
-  return (
-    <div className="flex items-start gap-3">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-ink">{icon}</span>
-      <div className="min-w-0">
-        <dt className="text-xs text-fg-muted">{title}</dt>
-        <dd className="text-sm leading-7">{children}</dd>
-      </div>
-    </div>
-  );
-}
-
-/** Address, postal code, working hours and the map link of the shop. */
+/** Full-width location band: address, postal code and the map link. */
 export function ContactInfo({ page }: { page: ContactPage }) {
-  if (!page.address && !page.working_hours) return null;
+  if (!page.address) return null;
   return (
-    <section aria-label="نشانی و ساعات کاری" className="flex flex-col gap-4 rounded-card border border-border bg-surface-raised p-4 sm:p-5">
-      <h2 className="text-lg font-black">دفتر و ساعات پاسخگویی</h2>
-      <dl className="flex flex-col gap-4">
-        {page.address && (
-          <InfoRow icon={<MapPin className="size-5" aria-hidden />} title="نشانی">
-            <address className="not-italic">{page.address}</address>
-            {page.postal_code && <span className="block text-fg-muted">کد پستی: {toPersianDigits(page.postal_code)}</span>}
-          </InfoRow>
+    <section aria-labelledby="contact-location" className="relative overflow-hidden rounded-card border border-border bg-surface-raised p-6 sm:p-8">
+      <MapPin aria-hidden className="pointer-events-none absolute -bottom-6 -start-4 size-44 text-primary opacity-10" strokeWidth={1} />
+      <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-1">
+          <h2 id="contact-location" className="text-lg font-black">دفتر ما</h2>
+          <address className="max-w-2xl text-sm not-italic leading-8 text-fg-muted">{page.address}</address>
+          {page.postal_code && <p className="text-sm text-fg-muted">کد پستی: {toPersianDigits(page.postal_code)}</p>}
+        </div>
+        {page.map_url && (
+          <a
+            href={page.map_url} target="_blank" rel="noopener noreferrer"
+            className="transition-smooth flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-fg shadow-card hover:bg-primary-strong"
+          >
+            <Navigation className="size-4" aria-hidden />
+            مسیریابی روی نقشه
+          </a>
         )}
-        {page.working_hours && <InfoRow icon={<Clock className="size-5" aria-hidden />} title="ساعات پاسخگویی">{page.working_hours}</InfoRow>}
-      </dl>
-      {page.map_url && (
-        <a
-          href={page.map_url} target="_blank" rel="noopener noreferrer"
-          className="transition-smooth flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-bold text-primary-fg hover:bg-primary-strong"
-        >
-          <Navigation className="size-4" aria-hidden />
-          مسیریابی روی نقشه
-        </a>
-      )}
+      </div>
     </section>
   );
 }

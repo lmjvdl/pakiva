@@ -1,10 +1,20 @@
 import { z } from "zod";
 
-import { CHANNEL_KINDS } from "@/features/contact/lib/channels";
+export const channelActionSchema = z.enum(["call", "sms", "mail", "chat", "visit", "none"]);
+
+export const contactGroupSchema = z.object({
+  id: z.number(),
+  title: z.string(),
+  description: z.string(),
+});
 
 export const contactChannelSchema = z.object({
   id: z.number(),
-  kind: z.enum(CHANNEL_KINDS),
+  name: z.string(),
+  group: z.number(),
+  logo: z.string(),
+  action: channelActionSchema,
+  action_label: z.string(),
   label: z.string(),
   description: z.string(),
   value: z.string(),
@@ -20,8 +30,11 @@ export const contactPageSchema = z.object({
   map_url: z.string(),
   latitude: z.string().nullable(),
   longitude: z.string().nullable(),
+  groups: z.array(contactGroupSchema),
   channels: z.array(contactChannelSchema),
 });
 
+export type ChannelAction = z.infer<typeof channelActionSchema>;
+export type ContactGroup = z.infer<typeof contactGroupSchema>;
 export type ContactChannel = z.infer<typeof contactChannelSchema>;
 export type ContactPage = z.infer<typeof contactPageSchema>;

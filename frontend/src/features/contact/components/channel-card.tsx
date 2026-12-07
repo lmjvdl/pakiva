@@ -2,7 +2,6 @@ import { ChevronLeft } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { ChannelIcon } from "@/features/contact/components/channel-icon";
-import { ACTION_LABELS, CHANNELS } from "@/features/contact/lib/channels";
 import type { ContactChannel } from "@/features/contact/schemas";
 
 const STAGGER_MS = 60;
@@ -16,17 +15,14 @@ interface ChannelCardProps {
 
 /** One contact channel as a card: icon, name, the admin's description, the number/id and a call to action. */
 export function ChannelCard({ channel, index }: ChannelCardProps) {
-  const meta = CHANNELS[channel.kind];
   const external = channel.href.startsWith("http");
-  const action = channel.href ? ACTION_LABELS[meta.action] : "";
+  const action = channel.href ? channel.action_label : "";
   const body = (
     <>
       <span className="flex items-center gap-3">
-        <span className="transition-smooth flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink group-hover:scale-105 group-hover:bg-primary group-hover:text-primary-fg">
-          <ChannelIcon kind={channel.kind} className="size-6" />
-        </span>
+        <ChannelIcon logo={channel.logo} className="transition-smooth size-12 shrink-0 group-hover:scale-105" />
         <span className="min-w-0">
-          <span className="block font-bold">{meta.label}</span>
+          <span className="block font-bold">{channel.name}</span>
           {channel.label && <span className="block text-xs text-fg-muted">{channel.label}</span>}
         </span>
       </span>

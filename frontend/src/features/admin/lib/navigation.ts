@@ -46,6 +46,8 @@ export const adminNavigation: NavGroup[] = [
     items: [
       { href: "/admin/articles", label: "مقالات" },
       { href: "/admin/contact", label: "صفحه‌ی ارتباط با ما" },
+      { href: "/admin/contact-types", label: "انواع راه‌های ارتباطی" },
+      { href: "/admin/contact-groups", label: "گروه‌های ارتباط با ما" },
       { href: "/admin/banners", label: "بنرهای صفحه اصلی" },
       { href: "/admin/home-sections", label: "ردیف دسته‌ها در صفحه اصلی" },
     ],

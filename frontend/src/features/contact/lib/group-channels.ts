@@ -1,16 +1,12 @@
-import { CHANNEL_GROUPS, CHANNELS, type ChannelGroup } from "@/features/contact/lib/channels";
-import type { ContactChannel } from "@/features/contact/schemas";
+import type { ContactChannel, ContactGroup } from "@/features/contact/schemas";
 
-export interface ChannelSection {
-  id: ChannelGroup;
-  title: string;
-  description: string;
+export interface ChannelSection extends ContactGroup {
   channels: ContactChannel[];
 }
 
-/** Splits channels into display groups (keeping the admin's order inside a group) and drops empty groups. */
-export function groupChannels(channels: ContactChannel[]): ChannelSection[] {
-  return CHANNEL_GROUPS
-    .map((group) => ({ ...group, channels: channels.filter((channel) => CHANNELS[channel.kind].group === group.id) }))
+/** Attaches each channel to its group (the backend already sorted both) and drops empty groups. */
+export function groupChannels(groups: ContactGroup[], channels: ContactChannel[]): ChannelSection[] {
+  return groups
+    .map((group) => ({ ...group, channels: channels.filter((channel) => channel.group === group.id) }))
     .filter((section) => section.channels.length > 0);
 }
