@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { publicEnv } from "@/lib/env/public";
 import { absoluteUrl, listingMetadata } from "@/lib/seo";
-import type { ContactPage } from "@/features/contact/schemas";
+import type { ContactChannel, ContactPage } from "@/features/contact/schemas";
 
 export const CONTACT_PATH = "/contact";
 const DESCRIPTION_LIMIT = 160;
@@ -14,15 +14,13 @@ export function contactMetadata(page: ContactPage): Metadata {
   return listingMetadata(`${page.title} | ${publicEnv.NEXT_PUBLIC_SITE_NAME}`, description, CONTACT_PATH, false);
 }
 
-const byKind = (page: ContactPage, kinds: string[]) => page.channels.filter((channel) => kinds.includes(channel.kind));
+const byAction = (page: ContactPage, action: ContactChannel["action"]) => page.channels.filter((channel) => channel.action === action);
 
 /** ContactPage JSON-LD whose publisher carries phones, e-mail, address and `sameAs` links of the configured channels. */
 export function contactJsonLd(page: ContactPage): Record<string, unknown> {
-  const phones = byKind(page, ["phone", "mobile"]).map((channel) => channel.value);
-  const emails = byKind(page, ["email"]).map((channel) => channel.value);
-  const sameAs = page.channels
-    .filter((channel) => channel.href.startsWith("https://") && !["whatsapp", "signal"].includes(channel.kind))
-    .map((channel) => channel.href);
+  const phones = byAction(page, "call").map((channel) => channel.value);
+  const emails = byAction(page, "mail").map((channel) => channel.value);
+  const sameAs = byAction(page, "visit").filter((channel) => channel.href.startsWith("https://")).map((channel) => channel.href);
   const hasGeo = page.latitude !== null && page.longitude !== null;
   return {
     "@context": "https://schema.org",

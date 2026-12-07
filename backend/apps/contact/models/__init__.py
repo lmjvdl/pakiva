@@ -1,4 +1,6 @@
-from .channel import ChannelKind, ContactChannel
+from .channel import ContactChannel
+from .channel_type import ChannelAction, ChannelType, ValueType
+from .group import ChannelGroup
 from .page import ContactPage
 
-__all__ = ("ChannelKind", "ContactChannel", "ContactPage")
+__all__ = ("ChannelAction", "ChannelGroup", "ChannelType", "ContactChannel", "ContactPage", "ValueType")

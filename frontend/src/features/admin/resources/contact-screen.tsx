@@ -8,12 +8,11 @@ import { Card } from "@/features/admin/components/ui/card";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import type { Column } from "@/features/admin/components/ui/data-table";
-import { adminAction, adminGet } from "@/features/admin/lib/api";
+import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
 import { bool, str } from "@/features/admin/lib/row";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 import { ChannelIcon } from "@/features/contact/components/channel-icon";
-import { CHANNELS, CHANNEL_GROUPS, CHANNEL_KINDS, channelLabel } from "@/features/contact/lib/channels";
 
 interface PageField { key: string; label: string; ltr?: boolean; multiline?: boolean; hint?: string }
 
@@ -70,12 +69,8 @@ function PageSettingsCard() {
   );
 }
 
-const kindOptions = CHANNEL_GROUPS.flatMap((group) =>
-  CHANNEL_KINDS.filter((kind) => CHANNELS[kind].group === group.id).map((kind) => ({ value: kind, label: `${channelLabel(kind)} (${group.title})` })),
-);
-
 const fields: FieldDef[] = [
-  { name: "kind", label: "نوع راه ارتباطی", kind: "select", required: true, options: kindOptions },
+  { name: "type", label: "نوع راه ارتباطی", kind: "select", required: true, optionsFrom: { path: "content/contact-channel-types/", labelKey: "name" }, hint: "نوع‌ها (ایتا، تلگرام، ...) را در «انواع راه‌های ارتباطی» مدیریت می‌کنید." },
   { name: "value", label: "شماره، شناسه یا لینک", kind: "text", required: true, ltr: true, hint: "شماره تلفن، ایمیل، شناسه‌ی کاربری (مثل @homeplus) یا لینک کامل https" },
   { name: "label", label: "عنوان توضیحی (اختیاری)", kind: "text", hint: "مثلاً «پشتیبانی» یا «فروش»" },
   { name: "description", label: "توضیحات (اختیاری)", kind: "textarea", span: 2, hint: "یک جمله‌ی کوتاه برای مشتری؛ مثلاً «برای پیگیری سفارش و مشاوره‌ی خرید، ساعت ۹ تا ۱۷»" },
@@ -83,15 +78,13 @@ const fields: FieldDef[] = [
   { name: "is_active", label: "فعال", kind: "checkbox" },
 ];
 
+/** Table cell showing a channel type's logo next to its name. */
+export function TypeCell({ row, logoKey, nameKey }: { row: Row; logoKey: string; nameKey: string }) {
+  return <span className="flex items-center gap-2"><ChannelIcon logo={str(row, logoKey)} className="size-7" />{str(row, nameKey)}</span>;
+}
+
 const columns: Column[] = [
-  {
-    key: "kind", label: "نوع",
-    render: (row) => {
-      const kind = str(row, "kind");
-      const known = CHANNEL_KINDS.find((item) => item === kind);
-      return known ? <span className="flex items-center gap-2"><ChannelIcon kind={known} />{channelLabel(known)}</span> : kind;
-    },
-  },
+  { key: "type", label: "نوع", render: (row) => <TypeCell row={row} logoKey="type_logo" nameKey="type_name" /> },
   { key: "value", label: "مقدار", className: "text-fg-muted" },
   { key: "label", label: "عنوان" },
   { key: "description", label: "توضیحات", className: "max-w-64 truncate text-fg-muted" },
@@ -103,7 +96,7 @@ export function ContactScreen() {
   return (
     <ResourceCrud
       title="صفحه‌ی ارتباط با ما"
-      description="متن‌ها، نشانی و راه‌های ارتباطی (شامل ایتا، روبیکا، بله، سروش پلاس، آی‌گپ، گپ، آپارات، تلگرام، واتس‌اپ، اینستاگرام و ...) که در صفحه‌ی /contact نمایش داده می‌شود."
+      description="متن‌ها، نشانی و راه‌های ارتباطی که در صفحه‌ی /contact نمایش داده می‌شود. لوگو، گروه و قالب لینک هر نوع در «انواع راه‌های ارتباطی» تنظیم می‌شود."
       endpoint="content/contact-channels/" columns={columns} fields={fields} header={<PageSettingsCard />}
     />
   );
