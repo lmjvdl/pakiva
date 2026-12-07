@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
 
+import { Analytics } from "@/features/analytics/components/analytics";
 import { ThemeScript } from "@/components/layout/theme-script";
 import { VpnNotice } from "@/features/geo/components/vpn-notice";
 import { PwaProvider } from "@/features/pwa/pwa-provider";
@@ -53,6 +54,7 @@ export const metadata: Metadata = {
     images: ["/brand/og-image.png"],
   },
   twitter: { card: "summary_large_image", images: ["/brand/twitter-image.png"] },
+  verification: publicEnv.NEXT_PUBLIC_GSC_VERIFICATION ? { google: publicEnv.NEXT_PUBLIC_GSC_VERIFICATION } : undefined,
 };
 
 export const viewport: Viewport = {
@@ -69,6 +71,8 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const requestHeaders = await headers();
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
+  const measurementId = publicEnv.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "";
+  const analyticsEnabled = process.env.NODE_ENV === "production" && measurementId !== "";
   return (
     <html lang="fa" dir="rtl" className={pelak.variable} suppressHydrationWarning>
       <head>
@@ -78,6 +82,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {children}
         <Toaster />
         <PwaProvider />
+        {analyticsEnabled && <Analytics measurementId={measurementId} nonce={nonce} />}
         {isOutsideIran(requestHeaders) && <VpnNotice />}
       </body>
     </html>

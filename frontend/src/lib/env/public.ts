@@ -20,6 +20,9 @@ const publicEnvSchema = z.object({
   NEXT_PUBLIC_SOCIAL_WHATSAPP: optional(z.url()),
   NEXT_PUBLIC_SOCIAL_LINKEDIN: optional(z.url()),
   NEXT_PUBLIC_ENAMAD_URL: optional(z.url()),
+  // Google Analytics 4 measurement ID (G-XXXXXXXXXX) and the Search Console HTML-tag verification token
+  NEXT_PUBLIC_GA_MEASUREMENT_ID: optional(z.string().regex(/^G-[A-Z0-9]+$/)),
+  NEXT_PUBLIC_GSC_VERIFICATION: optional(z.string().regex(/^[\w-]+$/)),
 });
 
 /** Browser-safe, validated environment (NEXT_PUBLIC_* only). */
@@ -38,4 +41,6 @@ export const publicEnv = publicEnvSchema.parse({
   NEXT_PUBLIC_SOCIAL_WHATSAPP: process.env.NEXT_PUBLIC_SOCIAL_WHATSAPP,
   NEXT_PUBLIC_SOCIAL_LINKEDIN: process.env.NEXT_PUBLIC_SOCIAL_LINKEDIN,
   NEXT_PUBLIC_ENAMAD_URL: process.env.NEXT_PUBLIC_ENAMAD_URL,
+  NEXT_PUBLIC_GA_MEASUREMENT_ID: process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID,
+  NEXT_PUBLIC_GSC_VERIFICATION: process.env.NEXT_PUBLIC_GSC_VERIFICATION,
 });

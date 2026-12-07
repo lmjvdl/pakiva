@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { JsonLd } from "@/components/ui/json-ld";
+import { TrackEvent } from "@/features/analytics/components/track-event";
+import { ANALYTICS_CURRENCY } from "@/lib/analytics/events";
+import { productItem } from "@/lib/analytics/items";
 import { ApiError } from "@/lib/api/server";
 import { getProduct, getProducts } from "@/features/catalog/api";
 import { ProductBuyBox } from "@/features/catalog/components/product-buy-box";
@@ -63,6 +66,7 @@ export default async function ProductPage({ params }: PageProps) {
   return (
     <article className="flex flex-col gap-8">
       <JsonLd data={productJsonLd(product)} />
+      <TrackEvent event={{ name: "view_item", params: { currency: ANALYTICS_CURRENCY, value: product.final_price, items: [productItem(product)] } }} />
       <Breadcrumbs items={[{ name: strings.categories, href: "/categories" }, ...crumbs]} structuredData />
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-12 lg:items-start lg:gap-8">
         <div className="md:sticky md:top-24 md:self-start lg:col-span-5">

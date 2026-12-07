@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { ColorDot } from "@/components/ui/color-dot";
+import { productItem } from "@/lib/analytics/items";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { strings } from "@/lib/strings";
@@ -19,7 +20,7 @@ export function ProductPurchase({ product }: { product: ProductDetail }) {
   const selected = variants.find((variant) => variant.id === selectedId) ?? null;
 
   if (variants.length === 0) {
-    return <AddToCart productId={product.id} variantId={null} inStock={product.in_stock} maxQuantity={product.stock} />;
+    return <AddToCart productId={product.id} variantId={null} inStock={product.in_stock} maxQuantity={product.stock} analyticsItem={productItem(product)} />;
   }
   return (
     <div className="flex flex-col gap-4">
@@ -57,9 +58,9 @@ export function ProductPurchase({ product }: { product: ProductDetail }) {
         )}
       </div>
       {selected ? (
-        <AddToCart key={selected.id} productId={product.id} variantId={selected.id} inStock={selected.in_stock} maxQuantity={selected.stock} />
+        <AddToCart key={selected.id} productId={product.id} variantId={selected.id} inStock={selected.in_stock} maxQuantity={selected.stock} analyticsItem={productItem(product, { variant: selected.name })} />
       ) : (
-        <AddToCart productId={product.id} variantId={null} inStock={false} maxQuantity={0} />
+        <AddToCart productId={product.id} variantId={null} inStock={false} maxQuantity={0} analyticsItem={productItem(product)} />
       )}
     </div>
   );

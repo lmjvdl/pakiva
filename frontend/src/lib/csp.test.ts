@@ -16,6 +16,13 @@ describe("buildCsp", () => {
     expect(csp).toContain("upgrade-insecure-requests");
     expect(csp).toContain("connect-src 'self' https://shop.example");
   });
+  it("allows Google Analytics only when enabled", () => {
+    expect(buildCsp(base)).not.toContain("googletagmanager");
+    const csp = buildCsp({ ...base, analytics: true });
+    expect(csp.match(/script-src[^;]*/)?.[0]).toContain("https://www.googletagmanager.com");
+    expect(csp.match(/connect-src[^;]*/)?.[0]).toContain("https://*.google-analytics.com");
+    expect(csp.match(/script-src[^;]*/)?.[0]).not.toContain("unsafe-inline");
+  });
   it("allows inline styles but never inline scripts", () => {
     expect(buildCsp(base).match(/style-src[^;]*/)?.[0]).toContain("'unsafe-inline'");
     expect(buildCsp(base).match(/script-src[^;]*/)?.[0]).not.toContain("unsafe-inline");
