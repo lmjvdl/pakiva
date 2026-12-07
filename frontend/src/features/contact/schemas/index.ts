@@ -6,6 +6,7 @@ export const contactChannelSchema = z.object({
   id: z.number(),
   kind: z.enum(CHANNEL_KINDS),
   label: z.string(),
+  description: z.string(),
   value: z.string(),
   href: z.string(),
 });

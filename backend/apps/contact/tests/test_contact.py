@@ -59,9 +59,10 @@ def test_admin_manages_page_and_channels(admin) -> None:
     saved = admin.put("/api/admin/content/contact/", {"title": "تماس", "address": "تهران"}, format="json")
     assert saved.status_code == 200
     assert APIClient().get("/api/content/contact/").json()["data"]["address"] == "تهران"
-    created = admin.post("/api/admin/content/contact-channels/", {"kind": "rubika", "value": "@shop"}, format="json")
+    created = admin.post("/api/admin/content/contact-channels/", {"kind": "rubika", "value": "@shop", "description": "پاسخ در کمتر از یک ساعت"}, format="json")
     assert created.status_code == 201
     assert created.json()["data"]["value"] == "shop"
+    assert APIClient().get("/api/content/contact/").json()["data"]["channels"][0]["description"] == "پاسخ در کمتر از یک ساعت"
     bad = admin.post("/api/admin/content/contact-channels/", {"kind": "telegram", "value": "javascript:x"}, format="json")
     assert bad.status_code == 400
 

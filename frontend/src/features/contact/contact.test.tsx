@@ -8,7 +8,7 @@ import { contactJsonLd } from "@/features/contact/lib/contact-seo";
 import { groupChannels } from "@/features/contact/lib/group-channels";
 import type { ContactChannel, ContactPage } from "@/features/contact/schemas";
 
-const channel = (id: number, kind: ContactChannel["kind"], value: string, href: string): ContactChannel => ({ id, kind, label: "", value, href });
+const channel = (id: number, kind: ContactChannel["kind"], value: string, href: string): ContactChannel => ({ id, kind, label: "", description: "", value, href });
 
 const page: ContactPage = {
   title: "ارتباط با ما", intro: "", address: "تهران", postal_code: "1234567890", working_hours: "", map_url: "", latitude: null, longitude: null,
@@ -37,11 +37,13 @@ describe("contact channels", () => {
   });
 
   it("renders external links safely and plain text when there is no link", () => {
-    render(<ul><ChannelCard channel={channel(1, "telegram", "shop", "https://t.me/shop")} /><ChannelCard channel={channel(2, "wechat", "wx", "")} /></ul>);
+    render(<ul><ChannelCard index={0} channel={{ ...channel(1, "telegram", "shop", "https://t.me/shop"), description: "پاسخ سریع" }} /><ChannelCard index={1} channel={channel(2, "wechat", "wx", "")} /></ul>);
     const link = screen.getByRole("link");
     expect(link).toHaveAttribute("href", "https://t.me/shop");
     expect(link).toHaveAttribute("rel", expect.stringContaining("noopener"));
     expect(screen.getByText("wx")).toBeInTheDocument();
+    expect(screen.getByText("پاسخ سریع")).toBeInTheDocument();
+    expect(screen.getByText("شروع گفتگو")).toBeInTheDocument();
   });
 
   it("builds ContactPage JSON-LD with phones and sameAs links only", () => {
