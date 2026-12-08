@@ -4,7 +4,7 @@ import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 
-import { isTrackedPath, track } from "@/lib/analytics/events";
+import { ANALYTICS_CURRENCY, isTrackedPath, track } from "@/lib/analytics/events";
 
 interface AnalyticsProps {
   measurementId: string;
@@ -33,7 +33,7 @@ export function Analytics({ measurementId, nonce }: AnalyticsProps) {
   return (
     <>
       <Script id="ga-init" nonce={nonce} strategy="afterInteractive">
-        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config','${measurementId}',{send_page_view:false,allow_google_signals:false,currency:'IRR'});`}
+        {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config','${measurementId}',{send_page_view:false,allow_google_signals:false,currency:'${ANALYTICS_CURRENCY}'});`}
       </Script>
       <Script
         id="ga-tag"

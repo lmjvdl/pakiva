@@ -1,6 +1,7 @@
 /** Typed Google Analytics 4 (gtag) helpers. Everything is a no-op when analytics is not loaded. */
 
-export const ANALYTICS_CURRENCY = "IRR";
+/** Must equal the GA4 property currency (USD: the property cannot use IRR). Amounts sent are Rial values, so reports show Rial numbers with a dollar sign. */
+export const ANALYTICS_CURRENCY = "USD";
 
 export interface AnalyticsItem {
   item_id: string;
