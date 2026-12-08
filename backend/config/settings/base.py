@@ -41,6 +41,11 @@ INSTALLED_APPS = [
     "apps.articles",
     "apps.banners",
     "apps.contact",
+    "apps.reviews",
+    "apps.qa",
+    "apps.comments",
+    "apps.surveys",
+    "apps.feedback",
     "apps.reports",
     "apps.marketplace",
 ]
@@ -161,6 +166,10 @@ OTP_MAX_REQUESTS_PER_HOUR = env.int("OTP_MAX_REQUESTS_PER_HOUR", default=5)
 OTP_MAX_VERIFY_ATTEMPTS = env.int("OTP_MAX_VERIFY_ATTEMPTS", default=5)
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["presence"] = env("THROTTLE_PRESENCE", default="30/min")
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["login"] = env("THROTTLE_LOGIN", default="10/min")
+REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["community"] = env("THROTTLE_COMMUNITY", default="20/hour")
+REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["feedback"] = env("THROTTLE_FEEDBACK", default="5/hour")
+REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["survey"] = env("THROTTLE_SURVEY", default="30/hour")
+COMMUNITY_AUTO_APPROVE = env.bool("COMMUNITY_AUTO_APPROVE", default=False)
 
 AMAZING_OFFERS_LIMIT = env.int("AMAZING_OFFERS_LIMIT", default=20)
 BEST_SELLERS_LIMIT = env.int("BEST_SELLERS_LIMIT", default=12)

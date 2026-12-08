@@ -1,4 +1,4 @@
-import { BarChart3, FileText, Headset, LayoutDashboard, Package, Receipt, Settings, Store, type LucideIcon } from "lucide-react";
+import { BarChart3, FileText, MessagesSquare, Headset, LayoutDashboard, Package, Receipt, Settings, Store, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -50,6 +50,16 @@ export const adminNavigation: NavGroup[] = [
       { href: "/admin/contact-groups", label: "گروه‌های ارتباط با ما" },
       { href: "/admin/banners", label: "بنرهای صفحه اصلی" },
       { href: "/admin/home-sections", label: "ردیف دسته‌ها در صفحه اصلی" },
+    ],
+  },
+  {
+    label: "تعامل با مشتریان", icon: MessagesSquare,
+    items: [
+      { href: "/admin/reviews", label: "دیدگاه و امتیاز محصولات" },
+      { href: "/admin/questions", label: "پرسش و پاسخ محصولات" },
+      { href: "/admin/comments", label: "دیدگاه مقالات" },
+      { href: "/admin/surveys", label: "نظرسنجی‌ها" },
+      { href: "/admin/feedback", label: "انتقادات و پیشنهادات" },
     ],
   },
   {

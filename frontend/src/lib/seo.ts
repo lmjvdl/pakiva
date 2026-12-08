@@ -86,7 +86,29 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]): Recor
   };
 }
 
-export function productJsonLd(product: ProductDetail): Record<string, unknown> {
+interface ProductRatingData {
+  average: number;
+  count: number;
+  reviews: { author_name: string; rating: number; title: string; body: string; created_at: string }[];
+}
+
+/** schema.org rating fields; only emitted when real approved reviews exist (search engines penalise empty/fake markup). */
+export function ratingJsonLd(rating: ProductRatingData | null | undefined): Record<string, unknown> {
+  if (!rating || rating.count === 0) return {};
+  return {
+    aggregateRating: { "@type": "AggregateRating", ratingValue: rating.average, reviewCount: rating.count, bestRating: 5, worstRating: 1 },
+    review: rating.reviews.map((review) => ({
+      "@type": "Review",
+      author: { "@type": "Person", name: review.author_name },
+      datePublished: review.created_at,
+      reviewRating: { "@type": "Rating", ratingValue: review.rating, bestRating: 5, worstRating: 1 },
+      ...(review.title ? { name: review.title } : {}),
+      ...(review.body ? { reviewBody: review.body } : {}),
+    })),
+  };
+}
+
+export function productJsonLd(product: ProductDetail, rating?: ProductRatingData | null): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -103,6 +125,7 @@ export function productJsonLd(product: ProductDetail): Record<string, unknown> {
       availability: product.in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       ...(product.discount_ends_at ? { priceValidUntil: product.discount_ends_at } : {}),
     },
+    ...ratingJsonLd(rating),
   };
 }
 

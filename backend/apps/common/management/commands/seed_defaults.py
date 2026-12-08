@@ -9,6 +9,7 @@ from apps.sms.models import SmsProvider, SmsProviderKind, SmsTemplate
 TEMPLATES = {
     "order_paid": ("پرداخت موفق", "سفارش {order_number} با مبلغ {total} ریال ثبت شد. از خرید شما سپاسگزاریم."),
     "ticket_reply": ("پاسخ تیکت", "پشتیبانان به تیکت {ticket_number} شما پاسخ دادند. برای مشاهده وارد حساب خود شوید."),
+    "feedback_reply": ("پاسخ به انتقاد و پیشنهاد", "پیام شما با کد {code} بررسی و پاسخ داده شد. برای مشاهده‌ی پاسخ وارد حساب خود شوید."),
     "order_shipped": ("ارسال سفارش", "سفارش {order_number} ارسال شد. کد رهگیری: {tracking_code}"),
 }
 

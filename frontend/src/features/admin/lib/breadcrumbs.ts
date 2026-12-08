@@ -25,6 +25,7 @@ export function buildAdminCrumbs(pathname: string): AdminCrumb[] {
   const rest = pathname.slice(best.href.length).split("/").filter(Boolean);
   trail.push({ label: best.label, ...(rest.length > 0 ? { href: best.href } : {}) });
   if (rest[0] === "new") trail.push({ label: "جدید" });
+  else if (rest[1] === "results") trail.push({ label: "ویرایش", href: `${best.href}/${rest[0]}` }, { label: "نتایج" });
   else if (rest.length > 0) trail.push({ label: pathname.includes("/orders") || pathname.includes("/tickets") || pathname.includes("/users") ? "جزئیات" : "ویرایش" });
   return trail;
 }

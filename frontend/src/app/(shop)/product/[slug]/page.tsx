@@ -13,6 +13,12 @@ import { ProductBuyBox } from "@/features/catalog/components/product-buy-box";
 import { ProductHighlights } from "@/features/catalog/components/product-highlights";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { ProductGrid } from "@/features/catalog/components/product-grid";
+import { ProductSectionNav } from "@/features/catalog/components/product-section-nav";
+import { getQuestions } from "@/features/qa/api";
+import { QuestionsSection } from "@/features/qa/components/questions-section";
+import { getRatingSummary, getReviews } from "@/features/reviews/api";
+import { ProductRatingLink } from "@/features/reviews/components/product-rating-link";
+import { ReviewsSection } from "@/features/reviews/components/reviews-section";
 import { ProductSpecs } from "@/features/catalog/components/product-specs";
 import { absoluteUrl, pageAlternates, productJsonLd } from "@/lib/seo";
 import { mediaUrl } from "@/lib/media";
@@ -57,7 +63,14 @@ export default async function ProductPage({ params }: PageProps) {
   const product = await loadProduct(slug);
   if (!product) notFound();
 
-  const related = (await getProducts({ category: product.category.slug, page_size: 9 })).results.filter((p) => p.id !== product.id).slice(0, 8);
+  const [relatedPage, summary, reviews, questions] = await Promise.all([
+    getProducts({ category: product.category.slug, page_size: 9 }),
+    getRatingSummary(slug).catch(() => null),
+    getReviews(slug).catch(() => null),
+    getQuestions(slug).catch(() => null),
+  ]);
+  const related = relatedPage.results.filter((p) => p.id !== product.id).slice(0, 8);
+  const ratingData = summary && reviews ? { average: summary.average, count: summary.count, reviews: reviews.results } : null;
   const crumbs = [
     ...product.breadcrumbs.map((c) => ({ name: c.name, href: `/category/${c.slug}` })),
     { name: product.title, href: `/product/${slug}` },
@@ -65,7 +78,7 @@ export default async function ProductPage({ params }: PageProps) {
 
   return (
     <article className="flex flex-col gap-8">
-      <JsonLd data={productJsonLd(product)} />
+      <JsonLd data={productJsonLd(product, ratingData)} />
       <TrackEvent event={{ name: "view_item", params: { currency: ANALYTICS_CURRENCY, value: product.final_price, items: [productItem(product)] } }} />
       <Breadcrumbs items={[{ name: strings.categories, href: "/categories" }, ...crumbs]} structuredData />
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-12 lg:items-start lg:gap-8">
@@ -78,6 +91,7 @@ export default async function ProductPage({ params }: PageProps) {
               {product.brand.name}
             </Link>
             <h1 className="text-xl leading-9 font-black lg:text-2xl lg:leading-10">{product.title}</h1>
+            {summary && <ProductRatingLink summary={summary} />}
           </div>
           {product.short_description && <p className="text-sm leading-7 text-fg-muted">{product.short_description}</p>}
           <ProductHighlights attributes={product.attributes} />
@@ -86,6 +100,7 @@ export default async function ProductPage({ params }: PageProps) {
           <ProductBuyBox product={product} />
         </div>
       </div>
+      <ProductSectionNav hasDescription={Boolean(product.description)} reviewCount={summary?.count ?? null} questionCount={questions ? questions.count : null} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)] lg:gap-10">
         <ProductSpecs attributes={product.attributes} />
         {product.description && (
@@ -94,6 +109,10 @@ export default async function ProductPage({ params }: PageProps) {
             <p className="max-w-4xl leading-8 whitespace-pre-line text-fg-muted">{product.description}</p>
           </section>
         )}
+      </div>
+      <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
+        {summary && reviews && <ReviewsSection slug={slug} summary={summary} initial={reviews} />}
+        {questions && <QuestionsSection slug={slug} initial={questions} />}
       </div>
       {related.length > 0 && (
         <section>

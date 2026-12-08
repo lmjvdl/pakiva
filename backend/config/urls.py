@@ -13,8 +13,13 @@ from apps.marketplace.urls import admin_urlpatterns as marketplace_admin_urls
 from apps.orders.urls import admin_urlpatterns as orders_admin_urls
 from apps.owners.urls import admin_urlpatterns as owners_admin_urls
 from apps.payments.urls import admin_urlpatterns as payments_admin_urls
+from apps.comments.urls import admin_urlpatterns as comments_admin_urls
+from apps.feedback.urls import admin_urlpatterns as feedback_admin_urls
+from apps.qa.urls import admin_urlpatterns as qa_admin_urls
+from apps.reviews.urls import admin_urlpatterns as reviews_admin_urls
 from apps.shipping.urls import admin_urlpatterns as shipping_admin_urls
 from apps.sms.urls import admin_urlpatterns as sms_admin_urls
+from apps.surveys.urls import admin_urlpatterns as surveys_admin_urls
 from apps.tickets.urls import admin_urlpatterns as tickets_admin_urls
 
 urlpatterns = [
@@ -32,6 +37,11 @@ urlpatterns = [
     path("api/content/", include("apps.articles.urls")),
     path("api/content/", include("apps.banners.urls")),
     path("api/content/", include("apps.contact.urls")),
+    path("api/reviews/", include("apps.reviews.urls")),
+    path("api/qa/", include("apps.qa.urls")),
+    path("api/comments/", include("apps.comments.urls")),
+    path("api/surveys/", include("apps.surveys.urls")),
+    path("api/feedback/", include("apps.feedback.urls")),
     path("api/admin/", include(accounts_admin_urls)),
     path("api/admin/rbac/", include("apps.rbac.urls")),
     path("api/admin/catalog/", include(catalog_admin_urls)),
@@ -45,6 +55,11 @@ urlpatterns = [
     path("api/admin/content/", include(articles_admin_urls)),
     path("api/admin/content/", include(banners_admin_urls)),
     path("api/admin/content/", include(contact_admin_urls)),
+    path("api/admin/community/", include(reviews_admin_urls)),
+    path("api/admin/community/", include(qa_admin_urls)),
+    path("api/admin/community/", include(comments_admin_urls)),
+    path("api/admin/community/", include(surveys_admin_urls)),
+    path("api/admin/community/", include(feedback_admin_urls)),
     path("api/admin/presence/", OnlineVisitorsView.as_view(), name="admin-presence"),
     path("api/admin/reports/", include("apps.reports.urls")),
     path("api/admin/marketplace/", include(marketplace_admin_urls)),

@@ -62,7 +62,7 @@ export function buildSchema(fields: FieldDef[], isEdit: boolean) {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-function toLocalInput(iso: string): string {
+export function toLocalInput(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;

@@ -9,6 +9,8 @@ import { getArticle } from "@/features/articles/api";
 import { ArticleRenderer } from "@/features/articles/components/article-renderer";
 import { TableOfContents } from "@/features/articles/components/table-of-contents";
 import { collectFaqs, collectHeadings, collectProductSlugs } from "@/features/articles/lib/tree";
+import { getComments } from "@/features/comments/api";
+import { CommentsSection } from "@/features/comments/components/comments-section";
 import { getProducts } from "@/features/catalog/api";
 import { ProductGrid } from "@/features/catalog/components/product-grid";
 import { formatDateTime, formatNumber } from "@/lib/format";
@@ -63,6 +65,7 @@ export default async function ArticlePage({ params }: PageProps) {
   const allSlugs = [...embedded, ...relatedSlugs];
   const products = allSlugs.length ? (await getProducts({ slugs: allSlugs.join(","), page_size: 50 })).results : [];
   const related = products.filter((p) => relatedSlugs.includes(p.slug));
+  const comments = await getComments(slug).catch(() => null);
   const faqs = collectFaqs(article.content);
   const crumbs = [{ name: strings.articles, href: "/articles" }, { name: article.title, href: `/articles/${slug}` }];
 
@@ -88,6 +91,7 @@ export default async function ArticlePage({ params }: PageProps) {
           <ProductGrid products={related} />
         </section>
       )}
+      {comments && <CommentsSection slug={slug} initial={comments} />}
     </article>
   );
 }
