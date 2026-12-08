@@ -29,6 +29,9 @@ class ShippingProvider(TimeStampedModel):
     username = models.CharField(max_length=100, blank=True)
     password = models.CharField(max_length=255, blank=True)
     fallback_cost = models.BigIntegerField(default=0, help_text="Used when the external API fails (0 = block checkout).")
+    pay_on_delivery = models.BooleanField(
+        default=False, help_text="Carrier fee is paid by the customer to the courier at delivery. Offered only when no price can be fetched.",
+    )
     courier_code = models.CharField(max_length=30, blank=True, help_text="Postex courier, e.g. IR_POST.")
     service_type = models.CharField(max_length=30, blank=True, help_text="Postex service of the courier, e.g. EXPRESS.")
     collection_type = models.CharField(max_length=20, choices=PostexCollectionType.choices, default=PostexCollectionType.COURIER_DROP_OFF)

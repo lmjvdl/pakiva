@@ -6,19 +6,26 @@ from django.conf import settings
 
 from apps.accounts.models import Address
 from apps.common.exceptions import DomainError
+from apps.errorlog.models import ErrorReason
 from apps.orders.models import Order
 from apps.shipping.messages import CITY_UNSUPPORTED, SHIPPING_UNAVAILABLE
 from apps.shipping.models import CarrierCity, ShippingOrigin, ShippingProvider
+from apps.shipping.services.failure import Failure, PricedQuote, ShippingProviderError, classify
 from apps.shipping.services.parcel import Parcel
 from apps.shipping.services.postex_cities import CARRIER
 from apps.utils.helper_functions.digits import normalize_digits
 
 PAYER_SENDER = "SENDER"
 PDF_MAGIC = b"%PDF"
+SERVER_ERROR_FROM = 500
 
 
 class PostexError(Exception):
     """The carrier rejected or failed a request."""
+
+    def __init__(self, message: str, failure: Failure | None = None) -> None:
+        super().__init__(message)
+        self.failure = failure or Failure(ErrorReason.REJECTED, message)
 
 
 def _headers() -> dict[str, str]:
@@ -60,20 +67,21 @@ def _payload(provider: ShippingProvider, from_code: int, to_code: int, items_tot
     }
 
 
-def postex_quote_request(provider: ShippingProvider, address: Address, items_total: int, parcel: Parcel) -> Callable[[], int]:
+def postex_quote_request(provider: ShippingProvider, address: Address, items_total: int, parcel: Parcel) -> Callable[[], PricedQuote]:
     """Prepare a quote (database work now) and return the network call that prices it, safe to run in a worker thread."""
     from_code, to_code = _city_codes(provider, ShippingOrigin.load(), address.city_id)
     payload = _payload(provider, from_code, to_code, items_total, parcel)
 
-    def send() -> int:
+    def send() -> PricedQuote:
         try:
             response = httpx.post(_url("/api/v1/shipping/quotes"), json=payload, headers=_headers(), timeout=settings.EXTERNAL_HTTP_TIMEOUT)
             response.raise_for_status()
-            return int(response.json()["shipping_price"])
-        except (httpx.HTTPError, KeyError, ValueError, TypeError):
+            return PricedQuote(int(response.json()["shipping_price"]))
+        except (httpx.HTTPError, KeyError, ValueError, TypeError) as error:
+            failure = classify(error)
             if provider.fallback_cost:
-                return provider.fallback_cost
-            raise DomainError(SHIPPING_UNAVAILABLE, 503) from None
+                return PricedQuote(provider.fallback_cost, failure)
+            raise ShippingProviderError(failure) from None
 
     return send
 
@@ -127,6 +135,11 @@ class RegisteredParcel:
     cost: int
 
 
+def _http_failure(status: int, detail: str) -> Failure:
+    reason = ErrorReason.HTTP_ERROR if status >= SERVER_ERROR_FROM else ErrorReason.REJECTED
+    return Failure(reason, detail, status)
+
+
 def _parse_registration(body: dict) -> RegisteredParcel:
     try:
         result = body["result"][0]
@@ -141,7 +154,7 @@ def _parse_registration(body: dict) -> RegisteredParcel:
             cost=int(shipment["shipping_rate"]["total_amount"]),
         )
     except (KeyError, IndexError, TypeError, ValueError) as error:
-        raise PostexError(f"Unexpected registration response: {body!r}") from error
+        raise PostexError(f"Unexpected registration response: {body!r}", Failure(ErrorReason.BAD_RESPONSE, repr(body))) from error
 
 
 def postex_register(order: Order, provider: ShippingProvider) -> RegisteredParcel:
@@ -155,9 +168,9 @@ def postex_register(order: Order, provider: ShippingProvider) -> RegisteredParce
         )
         body = response.json()
     except (httpx.HTTPError, ValueError) as error:
-        raise PostexError(str(error)) from error
+        raise PostexError(str(error), classify(error)) from error
     if not response.is_success:
-        raise PostexError(str(body))
+        raise PostexError(str(body), _http_failure(response.status_code, str(body)))
     return _parse_registration(body)
 
 
@@ -167,9 +180,9 @@ def postex_label(parcel_no: int) -> bytes:
         response = httpx.get(_url(f"/api/v1/parcels/{parcel_no}/label"), headers=_headers(), timeout=settings.EXTERNAL_HTTP_TIMEOUT)
         response.raise_for_status()
     except httpx.HTTPError as error:
-        raise PostexError(str(error)) from error
+        raise PostexError(str(error), classify(error)) from error
     if not response.content.startswith(PDF_MAGIC):
-        raise PostexError("The carrier did not return a PDF label.")
+        raise PostexError("The carrier did not return a PDF label.", Failure(ErrorReason.BAD_RESPONSE, response.text[:500]))
     return response.content
 
 
@@ -187,4 +200,4 @@ def postex_status(parcel_no: int) -> ParcelStatus:
         body = response.json()
         return ParcelStatus(name=str(body["status_name"]), group=int(body["parent"]["code"]))
     except (httpx.HTTPError, KeyError, ValueError, TypeError) as error:
-        raise PostexError(str(error)) from error
+        raise PostexError(str(error), classify(error)) from error

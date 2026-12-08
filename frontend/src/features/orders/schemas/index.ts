@@ -32,6 +32,7 @@ export const orderSchema = z.object({
   insurance_total: z.number(),
   shipping_cost: z.number(),
   shipping_provider: z.string(),
+  shipping_pay_on_delivery: z.boolean(),
   total: z.number(),
   tracking_code: z.string(),
   paid_at: z.string().nullable(),

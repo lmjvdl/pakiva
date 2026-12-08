@@ -1,4 +1,4 @@
-import { BarChart3, FileText, MessagesSquare, Headset, LayoutDashboard, Package, Receipt, Settings, Store, type LucideIcon } from "lucide-react";
+import { BarChart3, FileText, MessagesSquare, Headset, LayoutDashboard, Package, Receipt, Settings, Store, TriangleAlert, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -86,6 +86,7 @@ export const adminNavigation: NavGroup[] = [
       { href: "/admin/marketplace-logs/push", label: "لاگ وب‌هوک" },
     ],
   },
+  { label: "خطاها", icon: TriangleAlert, href: "/admin/errors" },
   {
     label: "تنظیمات", icon: Settings,
     items: [

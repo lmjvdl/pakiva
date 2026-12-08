@@ -32,6 +32,7 @@ class Order(TimeStampedModel):
     insurance_total = models.BigIntegerField(default=0)
     shipping_cost = models.BigIntegerField(default=0)
     shipping_provider = models.CharField(max_length=100, blank=True)
+    shipping_pay_on_delivery = models.BooleanField(default=False, help_text="The customer pays the carrier fee to the courier at delivery.")
     shipping_provider_ref = models.ForeignKey("shipping.ShippingProvider", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     destination_city = models.ForeignKey("geo.City", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     parcel_weight_grams = models.PositiveIntegerField(default=0)

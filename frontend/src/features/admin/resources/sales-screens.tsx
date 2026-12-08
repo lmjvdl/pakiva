@@ -19,7 +19,7 @@ import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge, type Tone } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminGet, downloadUrl, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
-import { num, rows as rowsOf, str } from "@/features/admin/lib/row";
+import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 
 const statusOptions = [
@@ -130,8 +130,12 @@ export function OrderDetail({ id }: { id: string }) {
       <DataTable columns={columns} rows={items} />
       <Card>
         <dl className="grid gap-2 text-sm sm:grid-cols-5">
-          {[["جمع کالاها", num(order, "items_total")], ["بیمه", num(order, "insurance_total")], ["ارسال", num(order, "shipping_cost")], ["مبلغ کل", num(order, "total")], ["سود ناخالص", totalProfit]].map(([label, value]) => (
-            <div key={String(label)}><dt className="text-xs text-fg-muted">{label}</dt><dd className="font-bold">{formatRial(Number(value))}</dd></div>
+          {[
+            ["جمع کالاها", formatRial(num(order, "items_total"))], ["بیمه", formatRial(num(order, "insurance_total"))],
+            [`ارسال (${str(order, "shipping_provider")})`, bool(order, "shipping_pay_on_delivery") ? "کرایه در مقصد، پرداخت مشتری به پیک" : formatRial(num(order, "shipping_cost"))],
+            ["مبلغ کل", formatRial(num(order, "total"))], ["سود ناخالص", formatRial(totalProfit)],
+          ].map(([label, value]) => (
+            <div key={label}><dt className="text-xs text-fg-muted">{label}</dt><dd className="font-bold">{value}</dd></div>
           ))}
         </dl>
       </Card>

@@ -5,13 +5,23 @@ import type { ReactNode } from "react";
 interface CartSummaryProps {
   itemsTotal: number;
   insuranceTotal: number;
-  shippingCost?: number;
+  /** undefined: no address yet; null: the price could not be fetched. */
+  shippingCost?: number | null;
+  /** The carrier fee is paid to the courier at delivery and is not part of the total. */
+  shippingPayOnDelivery?: boolean;
   total: number;
   action?: ReactNode;
 }
 
+function ShippingValue({ cost, payOnDelivery }: { cost: number | null | undefined; payOnDelivery: boolean }) {
+  if (payOnDelivery) return <span className="text-xs font-medium text-primary-ink">{strings.payOnDelivery}</span>;
+  if (cost === undefined) return <span className="text-xs text-fg-muted">{strings.shippingAtCheckout}</span>;
+  if (cost === null) return <span className="text-xs text-fg-muted">{strings.shippingPending}</span>;
+  return <span>{cost === 0 ? strings.free : formatRial(cost)}</span>;
+}
+
 /** Totals card shared by cart and checkout. */
-export function CartSummary({ itemsTotal, insuranceTotal, shippingCost, total, action }: CartSummaryProps) {
+export function CartSummary({ itemsTotal, insuranceTotal, shippingCost, shippingPayOnDelivery = false, total, action }: CartSummaryProps) {
   const row = "flex items-center justify-between text-sm";
   return (
     <div className="flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-4">
@@ -19,7 +29,7 @@ export function CartSummary({ itemsTotal, insuranceTotal, shippingCost, total, a
       <div className={row}><span className="text-fg-muted">{strings.insuranceTotal}</span><span>{formatRial(insuranceTotal)}</span></div>
       <div className={row}>
         <span className="text-fg-muted">{strings.shipping}</span>
-        {shippingCost === undefined ? <span className="text-xs text-fg-muted">{strings.shippingAtCheckout}</span> : <span>{shippingCost === 0 ? strings.free : formatRial(shippingCost)}</span>}
+        <ShippingValue cost={shippingCost} payOnDelivery={shippingPayOnDelivery} />
       </div>
       <div className="flex items-center justify-between border-t border-border pt-3 font-bold">
         <span>{strings.payable}</span><span>{formatRial(total)}</span>

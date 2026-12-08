@@ -5,7 +5,9 @@ from django.db import IntegrityError, transaction
 
 from apps.orders.models import Order, OrderStatus
 from apps.orders.services.status import change_status
+from apps.errorlog.models import ErrorOperation
 from apps.shipping.models import Shipment, ShippingProviderKind
+from apps.shipping.services.error_log import log_postex_failure
 from apps.shipping.services.postex import PostexError, postex_register, postex_status
 
 logger = logging.getLogger(__name__)
@@ -26,7 +28,11 @@ def register_order_parcel(order_id: int) -> Shipment | None:
         return None
     if Shipment.objects.filter(order=order).exists():
         return Shipment.objects.get(order=order)
-    parcel = postex_register(order, provider)
+    try:
+        parcel = postex_register(order, provider)
+    except PostexError as error:
+        log_postex_failure(ErrorOperation.REGISTER, error.failure, order=order)
+        raise
     try:
         shipment = Shipment.objects.create(
             order=order, provider=provider, parcel_no=parcel.parcel_no, tracking_number=parcel.tracking_number,
@@ -59,16 +65,17 @@ def sync_shipment(shipment_id: int) -> None:
 
 def sync_shipments(parcel_nos: list[int] | None = None) -> int:
     """Sync the given parcels (or every unfinished one). A failing parcel never blocks the others."""
-    queryset = Shipment.objects.filter(is_finished=False)
+    queryset = Shipment.objects.filter(is_finished=False).select_related("order__user", "order__shipping_provider_ref")
     if parcel_nos:
         queryset = queryset.filter(parcel_no__in=parcel_nos)
     synced = 0
-    for shipment_id in queryset.values_list("pk", flat=True):
+    for shipment in queryset:
         try:
-            sync_shipment(shipment_id)
+            sync_shipment(shipment.pk)
             synced += 1
-        except PostexError:
-            logger.warning("Postex status sync failed for shipment %s", shipment_id, exc_info=True)
+        except PostexError as error:
+            logger.warning("Postex status sync failed for shipment %s", shipment.pk, exc_info=True)
+            log_postex_failure(ErrorOperation.STATUS, error.failure, order=shipment.order, parcel_no=shipment.parcel_no)
     return synced
 
 
