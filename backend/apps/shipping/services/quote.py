@@ -1,4 +1,6 @@
 import math
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
 import httpx
@@ -10,7 +12,7 @@ from apps.geo.models import City, Province
 from apps.shipping.messages import SHIPPING_UNAVAILABLE
 from apps.shipping.models import ShippingOrigin, ShippingProvider, ShippingProviderKind
 from apps.shipping.services.parcel import Parcel
-from apps.shipping.services.postex import postex_quote
+from apps.shipping.services.postex import postex_quote_request
 
 
 @dataclass(frozen=True)
@@ -40,7 +42,7 @@ def _location(province: Province | None, city: City | None, postal_code: str) ->
     }
 
 
-def _external(provider: ShippingProvider, address: Address, items_total: int, parcel: Parcel) -> int:
+def _external(provider: ShippingProvider, address: Address, items_total: int, parcel: Parcel) -> Callable[[], int]:
     origin = ShippingOrigin.load()
     payload = {
         "origin": _location(origin.province, origin.city, origin.postal_code),
@@ -50,23 +52,32 @@ def _external(provider: ShippingProvider, address: Address, items_total: int, pa
     }
     headers = {"Authorization": f"Bearer {provider.token}"} if provider.token else {}
     auth = (provider.username, provider.password) if provider.username else None
-    try:
-        response = httpx.post(provider.endpoint, json=payload, headers=headers, auth=auth, timeout=settings.EXTERNAL_HTTP_TIMEOUT)
-        response.raise_for_status()
-        return int(response.json()["price"])
-    except (httpx.HTTPError, KeyError, ValueError, TypeError):
-        if provider.fallback_cost:
-            return provider.fallback_cost
-        raise DomainError(SHIPPING_UNAVAILABLE, 503) from None
+
+    def send() -> int:
+        try:
+            response = httpx.post(provider.endpoint, json=payload, headers=headers, auth=auth, timeout=settings.EXTERNAL_HTTP_TIMEOUT)
+            response.raise_for_status()
+            return int(response.json()["price"])
+        except (httpx.HTTPError, KeyError, ValueError, TypeError):
+            if provider.fallback_cost:
+                return provider.fallback_cost
+            raise DomainError(SHIPPING_UNAVAILABLE, 503) from None
+
+    return send
+
+
+def _prepare(provider: ShippingProvider, address: Address, items_total: int, parcel: Parcel) -> Callable[[], int]:
+    """Do the database work for one provider now; the returned call only touches the network."""
+    if provider.kind == ShippingProviderKind.HTTP_JSON:
+        return _external(provider, address, items_total, parcel)
+    if provider.kind == ShippingProviderKind.POSTEX:
+        return postex_quote_request(provider, address, items_total, parcel)
+    amount = _fixed(provider, items_total, parcel)
+    return lambda: amount
 
 
 def _quote(provider: ShippingProvider, address: Address, items_total: int, parcel: Parcel) -> ShippingQuote:
-    if provider.kind == ShippingProviderKind.HTTP_JSON:
-        amount = _external(provider, address, items_total, parcel)
-    elif provider.kind == ShippingProviderKind.POSTEX:
-        amount = postex_quote(provider, address, items_total, parcel)
-    else:
-        amount = _fixed(provider, items_total, parcel)
+    amount = _prepare(provider, address, items_total, parcel)()
     return ShippingQuote(provider=provider.title, amount=amount, provider_id=provider.pk)
 
 
@@ -81,14 +92,23 @@ def quote_shipping(address: Address, items_total: int, parcel: Parcel, provider_
 
 
 def quote_options(address: Address, items_total: int, parcel: Parcel) -> list[ShippingQuote]:
-    """Quotes of every active provider the customer can choose from; providers that fail are left out."""
-    options: list[ShippingQuote] = []
+    """Quotes of every active provider the customer can choose from, priced concurrently; failing providers are left out."""
+    prepared: list[tuple[ShippingProvider, Callable[[], int]]] = []
     last_error: DomainError | None = None
     for provider in _active_providers():
         try:
-            options.append(_quote(provider, address, items_total, parcel))
+            prepared.append((provider, _prepare(provider, address, items_total, parcel)))
         except DomainError as error:
             last_error = error
+    options: list[ShippingQuote] = []
+    if prepared:
+        with ThreadPoolExecutor(max_workers=len(prepared)) as pool:
+            futures = [(provider, pool.submit(send)) for provider, send in prepared]
+        for provider, future in futures:
+            try:
+                options.append(ShippingQuote(provider=provider.title, amount=future.result(), provider_id=provider.pk))
+            except DomainError as error:
+                last_error = error
     if not options:
         raise last_error or DomainError(SHIPPING_UNAVAILABLE, 503)
     return options
