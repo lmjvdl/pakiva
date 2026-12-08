@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { publicEnv } from "@/lib/env/public";
+
 const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
 const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 
@@ -19,7 +21,7 @@ export const mobileSchema = z
 export const codeSchema = z
   .string()
   .transform((value) => toAsciiDigits(value).trim())
-  .pipe(z.string().regex(/^\d{4,8}$/, "کد تأیید معتبر نیست."));
+  .pipe(z.string().regex(new RegExp(`^\\d{${publicEnv.NEXT_PUBLIC_OTP_LENGTH}}$`), "کد تأیید معتبر نیست."));
 
 export const requestOtpSchema = z.object({ mobile: mobileSchema });
 export const verifyOtpSchema = z.object({ mobile: mobileSchema, code: codeSchema });

@@ -53,10 +53,11 @@ export function AddressForm({ onCreated }: { onCreated: (address: Address) => vo
         <div key={name} className={area ? "sm:col-span-2" : undefined}>
           <label htmlFor={name} className="mb-1 block text-xs text-fg-muted">{label}</label>
           {area ? (
-            <textarea id={name} rows={3} {...register(name)} className={inputClass} />
+            <textarea id={name} rows={3} placeholder={strings.addressLinePlaceholder} {...register(name)} className={inputClass} />
           ) : (
             <input id={name} dir={dir} inputMode={dir ? "numeric" : undefined} {...register(name)} className={inputClass} />
           )}
+          {area && <p className="mt-1 text-xs leading-6 text-fg-muted">{strings.addressLineHint}</p>}
           {formState.errors[name] && <p className="mt-1 text-xs text-danger">{formState.errors[name]?.message}</p>}
         </div>
       ))}

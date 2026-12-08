@@ -9,6 +9,8 @@ const publicEnvSchema = z.object({
   NEXT_PUBLIC_SITE_NAME: z.string().min(1),
   NEXT_PUBLIC_API_URL: z.url(),
   NEXT_PUBLIC_MEDIA_URL: z.url(),
+  // Must match the backend OTP_LENGTH
+  NEXT_PUBLIC_OTP_LENGTH: z.preprocess((v) => (v === "" || v === undefined ? 5 : v), z.coerce.number().int().min(4).max(8)),
   // Footer / structured-data contact details (rendered only when set)
   NEXT_PUBLIC_CONTACT_PHONE: optional(z.string()),
   NEXT_PUBLIC_CONTACT_LANDLINE: optional(z.string()),
@@ -31,6 +33,7 @@ export const publicEnv = publicEnvSchema.parse({
   NEXT_PUBLIC_SITE_NAME: process.env.NEXT_PUBLIC_SITE_NAME,
   NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
   NEXT_PUBLIC_MEDIA_URL: process.env.NEXT_PUBLIC_MEDIA_URL,
+  NEXT_PUBLIC_OTP_LENGTH: process.env.NEXT_PUBLIC_OTP_LENGTH,
   NEXT_PUBLIC_CONTACT_PHONE: process.env.NEXT_PUBLIC_CONTACT_PHONE,
   NEXT_PUBLIC_CONTACT_LANDLINE: process.env.NEXT_PUBLIC_CONTACT_LANDLINE,
   NEXT_PUBLIC_CONTACT_PHONE_SECONDARY: process.env.NEXT_PUBLIC_CONTACT_PHONE_SECONDARY,
