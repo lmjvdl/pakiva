@@ -11,7 +11,9 @@ import { clientIpHeaders } from "@/lib/api/client-ip";
 import { serverEnv } from "@/lib/env/server";
 
 /** Backend path prefixes the browser may reach through this authenticated proxy. */
-const ALLOWED_PREFIXES = ["cart/", "accounts/addresses", "accounts/me", "shop/", "support/"];
+const ALLOWED_PREFIXES = [
+  "cart/", "accounts/addresses", "accounts/me", "shop/", "support/", "reviews/", "qa/", "comments/", "surveys/", "feedback/",
+];
 const PUBLIC_PATHS = ["cart/guest-preview/"];
 
 async function forward(request: NextRequest, path: string, token: string | undefined, body: ArrayBuffer | undefined) {

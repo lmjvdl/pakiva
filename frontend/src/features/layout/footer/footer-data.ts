@@ -30,6 +30,8 @@ export const serviceLinks: FooterLink[] = [
   { label: "پیگیری سفارش", href: "/orders" },
   { label: "مقالات و راهنمای خرید", href: "/articles" },
   { label: "ارتباط با ما", href: "/contact" },
+  { label: "انتقادات و پیشنهادات", href: "/feedback" },
+  { label: "نظرسنجی‌ها", href: "/surveys" },
 ];
 
 export const accountLinks: FooterLink[] = [

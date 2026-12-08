@@ -80,3 +80,25 @@ def test_system_check_flags_fake_otp_outside_debug(settings) -> None:
     assert [w.id for w in fake_otp_in_production(None)] == ["accounts.W001"]
     settings.DEBUG = True
     assert fake_otp_in_production(None) == []
+
+
+@pytest.mark.django_db
+def test_issue_otp_command_sets_a_cache_entry_the_normal_verify_flow_accepts(client) -> None:
+    from io import StringIO
+
+    from django.core.management import call_command
+
+    out = StringIO()
+    call_command("issue_otp", "09120000099", "--code", "77777", stdout=out)
+    assert "77777" in out.getvalue()
+    response = client.post("/api/accounts/otp/verify/", {"mobile": "09120000099", "code": "77777"}, content_type="application/json")
+    assert response.status_code == 200 and response.json()["data"]["access"]
+
+
+@pytest.mark.django_db
+def test_issue_otp_command_rejects_bad_mobile() -> None:
+    from django.core.management import call_command
+    from django.core.management.base import CommandError
+
+    with pytest.raises(CommandError):
+        call_command("issue_otp", "12345")
