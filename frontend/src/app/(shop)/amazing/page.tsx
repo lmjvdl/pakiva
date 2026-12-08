@@ -4,7 +4,7 @@ import { Zap } from "lucide-react";
 
 import { getCategoryTree } from "@/features/catalog/api";
 import { ProductListing } from "@/features/catalog/components/product-listing";
-import { RootCategoryChips } from "@/features/catalog/components/root-category-chips";
+import { RootCategoryTiles } from "@/features/catalog/components/root-category-tiles";
 import { pickListingParams, type RawSearchParams } from "@/features/catalog/lib/listing-params";
 import { listingMetadata } from "@/lib/seo";
 import { strings } from "@/lib/strings";
@@ -30,7 +30,7 @@ export default async function AmazingPage({ searchParams }: PageProps) {
         <Zap className="size-5 fill-current text-accent" />
         {strings.amazing}
       </h1>
-      <RootCategoryChips categories={categories} activeSlug={params.category} basePath="/amazing" />
+      <RootCategoryTiles categories={categories} activeSlug={params.category} basePath="/amazing" />
     </div>
   );
   const { category, ...userParams } = params;

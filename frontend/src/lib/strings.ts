@@ -20,6 +20,8 @@ export const strings = {
   showAll: "نمایش همه",
   showLess: "نمایش کمتر",
   subcategories: "زیردسته‌ها",
+  shopAllProducts: "مشاهده‌ی همه‌ی محصولات",
+  shopAllProductsHint: "لوازم خانگی با گارانتی معتبر",
   previous: "قبلی",
   next: "بعدی",
   brands: "برندها",
