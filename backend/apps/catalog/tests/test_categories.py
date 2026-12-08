@@ -2,7 +2,7 @@ import pytest
 
 from apps.catalog.models import Category
 from apps.catalog.services.category import refresh_category_path
-from apps.catalog.tests.factories import CategoryFactory
+from apps.catalog.tests.factories import CategoryFactory, ProductFactory
 
 
 @pytest.mark.django_db
@@ -44,3 +44,29 @@ def test_admin_creates_deep_tree_and_rejects_cycle(admin_client) -> None:
     response = admin_client.patch(f"/api/admin/catalog/categories/{root['id']}/", {"parent": child["id"]}, format="json")
     assert response.status_code == 400
     assert Category.objects.count() == 2
+
+
+@pytest.mark.django_db
+def test_admin_toggles_category_active_and_tree_reports_it(admin_client) -> None:
+    category = CategoryFactory()
+    response = admin_client.patch(f"/api/admin/catalog/categories/{category.pk}/", {"is_active": False}, format="json")
+    assert response.status_code == 200
+    tree = admin_client.get("/api/admin/catalog/categories/tree/").json()["data"]
+    assert tree[0]["is_active"] is False
+
+
+@pytest.mark.django_db
+def test_delete_is_refused_with_children_or_products(admin_client) -> None:
+    parent = CategoryFactory()
+    child = CategoryFactory(parent=parent)
+    ProductFactory(category=child)
+    assert admin_client.delete(f"/api/admin/catalog/categories/{parent.pk}/").status_code == 400
+    assert admin_client.delete(f"/api/admin/catalog/categories/{child.pk}/").status_code == 400
+    assert Category.objects.count() == 2
+
+
+@pytest.mark.django_db
+def test_delete_empty_leaf_category(admin_client) -> None:
+    leaf = CategoryFactory()
+    assert admin_client.delete(f"/api/admin/catalog/categories/{leaf.pk}/").status_code == 200
+    assert not Category.objects.filter(pk=leaf.pk).exists()
