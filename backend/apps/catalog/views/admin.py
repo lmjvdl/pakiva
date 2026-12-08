@@ -38,6 +38,14 @@ class CategoryAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
     def perform_update(self, serializer: CategoryAdminSerializer) -> None:
         refresh_category_path(serializer.save())
 
+    def perform_destroy(self, instance: Category) -> None:
+        """Refuse deletion that would drop a subtree or orphan products; deactivation is the safe alternative."""
+        if instance.children.exists():
+            raise DomainError(messages.CATEGORY_HAS_CHILDREN)
+        if instance.products.exists():
+            raise DomainError(messages.CATEGORY_HAS_PRODUCTS)
+        instance.delete()
+
     @action(detail=False, methods=["get"], pagination_class=None)
     def tree(self, request: Request) -> Response:
         """Full tree including inactive categories."""

@@ -15,7 +15,7 @@ def build_tree(categories: list[Category]) -> list[dict[str, Any]]:
     """Nest a flat, ordered category list into a tree (single query, O(n))."""
     nodes: dict[int, dict[str, Any]] = {
         c.pk: {"id": c.pk, "name": c.name, "slug": c.slug, "icon": c.icon.url if c.icon else None,
-               "image": c.image.url if c.image else None, "depth": c.depth, "children": []}
+               "image": c.image.url if c.image else None, "depth": c.depth, "is_active": c.is_active, "children": []}
         for c in categories
     }
     roots: list[dict[str, Any]] = []
