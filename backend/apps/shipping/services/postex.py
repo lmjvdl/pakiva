@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import httpx
@@ -59,21 +60,22 @@ def _payload(provider: ShippingProvider, from_code: int, to_code: int, items_tot
     }
 
 
-def postex_quote(provider: ShippingProvider, address: Address, items_total: int, parcel: Parcel) -> int:
-    """Customer shipping price (Rial, VAT included) from the Postex quote API; pickup cost is the shop's."""
+def postex_quote_request(provider: ShippingProvider, address: Address, items_total: int, parcel: Parcel) -> Callable[[], int]:
+    """Prepare a quote (database work now) and return the network call that prices it, safe to run in a worker thread."""
     from_code, to_code = _city_codes(provider, ShippingOrigin.load(), address.city_id)
-    try:
-        response = httpx.post(
-            f"{settings.POSTEX_API_URL.rstrip('/')}/api/v1/shipping/quotes",
-            json=_payload(provider, from_code, to_code, items_total, parcel),
-            headers=_headers(), timeout=settings.EXTERNAL_HTTP_TIMEOUT,
-        )
-        response.raise_for_status()
-        return int(response.json()["shipping_price"])
-    except (httpx.HTTPError, KeyError, ValueError, TypeError):
-        if provider.fallback_cost:
-            return provider.fallback_cost
-        raise DomainError(SHIPPING_UNAVAILABLE, 503) from None
+    payload = _payload(provider, from_code, to_code, items_total, parcel)
+
+    def send() -> int:
+        try:
+            response = httpx.post(_url("/api/v1/shipping/quotes"), json=payload, headers=_headers(), timeout=settings.EXTERNAL_HTTP_TIMEOUT)
+            response.raise_for_status()
+            return int(response.json()["shipping_price"])
+        except (httpx.HTTPError, KeyError, ValueError, TypeError):
+            if provider.fallback_cost:
+                return provider.fallback_cost
+            raise DomainError(SHIPPING_UNAVAILABLE, 503) from None
+
+    return send
 
 
 def _split_name(full_name: str) -> tuple[str, str]:

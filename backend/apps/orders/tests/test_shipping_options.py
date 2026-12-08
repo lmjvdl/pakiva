@@ -60,3 +60,39 @@ def test_failing_provider_is_left_out_of_options(api, address, product, shipping
     fill_cart(api, product)
     data = _quote(api, address)
     assert [o["title"] for o in data["shipping_options"]] == ["پست"]
+
+
+@pytest.mark.django_db
+def test_options_are_quoted_concurrently(api, address, product, shipping) -> None:
+    import threading
+    import time
+    from unittest.mock import MagicMock, patch
+
+    from apps.geo.tests.helpers import tehran_city
+    from apps.shipping.models import CarrierCity, ShippingOrigin
+    from apps.shipping.services.postex_cities import CARRIER
+
+    city = tehran_city()
+    origin = ShippingOrigin.load()
+    origin.province, origin.city = city.province, city
+    origin.save()
+    CarrierCity.objects.create(carrier=CARRIER, city=city, code=1)
+    for name in ("الف", "ب", "ج"):
+        ShippingProvider.objects.create(
+            kind=ShippingProviderKind.POSTEX, title=name, courier_code=name, service_type="X", box_type_id=7,
+        )
+    threads: set[int] = set()
+
+    def slow_post(*args, **kwargs):
+        threads.add(threading.get_ident())
+        time.sleep(0.3)
+        response = MagicMock()
+        response.json.return_value = {"shipping_price": 50_000}
+        return response
+
+    fill_cart(api, product)
+    started = time.monotonic()
+    with patch("apps.shipping.services.postex.httpx.post", side_effect=slow_post):
+        data = _quote(api, address)
+    assert len(data["shipping_options"]) == 4
+    assert len(threads) == 3 and time.monotonic() - started < 0.8
