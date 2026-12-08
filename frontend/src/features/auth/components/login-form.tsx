@@ -9,6 +9,8 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { NumericInput } from "@/components/ui/numeric-input";
+import { OtpInput } from "@/components/ui/otp-input";
+import { publicEnv } from "@/lib/env/public";
 import { notify, postJson, requestJson } from "@/lib/api/client";
 import { useCountdown } from "@/lib/hooks/use-countdown";
 import { toPersianDigits } from "@/lib/format";
@@ -20,7 +22,6 @@ import { codeSchema, requestOtpSchema, sessionResponseSchema, type RequestOtpInp
 
 const RESEND_SECONDS = 60;
 const MOBILE_LENGTH = 11;
-const CODE_MAX_LENGTH = 8;
 
 const inputClass =
   "h-13 w-full rounded-2xl border border-border bg-surface text-lg outline-none transition-smooth focus:border-primary focus:ring-4 focus:ring-primary-soft";
@@ -137,15 +138,17 @@ function CodeStep({ mobile, fakeCode, next, onEdit }: { mobile: string; fakeCode
           حالت آزمایشی: پیامکی ارسال نمی‌شود. کد تأیید <b dir="ltr">{fakeCode}</b> به‌طور خودکار وارد شده است؛ فقط «ورود» را بزنید.
         </p>
       )}
-      <Field id="code" label={strings.code} error={formState.errors.code?.message}>
+      <div className="flex flex-col gap-2">
+        <span id="code-label" className="text-sm font-medium">{strings.code}</span>
         <Controller
           control={control}
           name="code"
           render={({ field: { value, onChange } }) => (
-            <NumericInput id="code" value={value} onValueChange={onChange} maxLength={CODE_MAX_LENGTH} autoComplete="one-time-code" autoFocus className={`${inputClass} px-4 text-center text-2xl font-bold tracking-[0.5em]`} />
+            <OtpInput labelledBy="code-label" length={publicEnv.NEXT_PUBLIC_OTP_LENGTH} value={value} onChange={onChange} invalid={Boolean(formState.errors.code)} autoFocus />
           )}
         />
-      </Field>
+        {formState.errors.code && <p role="alert" className="text-xs text-danger">{formState.errors.code.message}</p>}
+      </div>
       <Button type="submit" disabled={formState.isSubmitting} className="h-13 rounded-2xl text-base font-bold">{strings.confirmCode}</Button>
       <ResendButton mobile={mobile} />
     </form>

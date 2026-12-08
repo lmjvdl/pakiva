@@ -32,9 +32,9 @@ describe("LoginForm keyboard support", () => {
     const fetchMock = mockFetch();
     render(<LoginForm next="/profile" />);
     await userEvent.type(screen.getByLabelText("شماره موبایل"), "09123456789{Enter}");
-    const code = await screen.findByLabelText("کد تأیید");
+    const code = await screen.findByLabelText("1");
     expect(code).toHaveFocus();
-    await userEvent.type(code, "12345{Enter}");
+    await userEvent.keyboard("12345{Enter}");
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     expect(String(fetchMock.mock.calls[1]?.[0])).toContain("/session/verify");
   });
@@ -43,8 +43,9 @@ describe("LoginForm keyboard support", () => {
     const fetchMock = mockFetch("12345");
     render(<LoginForm next="/profile" />);
     await userEvent.type(screen.getByLabelText("شماره موبایل"), "09123456789{Enter}");
-    const code = await screen.findByLabelText("کد تأیید");
-    expect(code).toHaveValue("12345");
+    const code = await screen.findByLabelText("1");
+    expect(code).toHaveValue("1");
+    expect(screen.getByLabelText("5")).toHaveValue("5");
     expect(screen.getByRole("note")).toHaveTextContent("12345");
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
