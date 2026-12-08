@@ -142,4 +142,4 @@ backend/.venv/bin/python scripts/smoke_test.py --front http://localhost:8080 --a
 - `NEXT_PUBLIC_GA_MEASUREMENT_ID`: شناسه‌ی اندازه‌گیری GA4 به شکل `G-XXXXXXXXXX`. فقط در حالت production بارگذاری می‌شود.
 - `NEXT_PUBLIC_GSC_VERIFICATION`: مقدار `content` متای `google-site-verification` در روش «HTML tag» سرچ کنسول.
 
-رویدادهای ثبت‌شده (مبلغ‌ها به ریال و ارز `IRR`): `page_view`، `view_item`، `add_to_cart`، `begin_checkout` و `purchase` (فقط برای سفارش پرداخت‌شده و یک‌بار در هر نشست مرورگر). صفحه‌های ادمین، ورود، پروفایل، سفارش‌ها، تیکت‌ها، پرداخت و تسویه هرگز ردیابی نمی‌شوند.
+رویدادهای ثبت‌شده (عددها مبلغ ریالی‌اند ولی چون property در GA ارز ریال ندارد، با برچسب `USD` ارسال می‌شوند؛ در گزارش‌ها عدد ۵٬۰۰۰٬۰۰۰ یعنی پنج میلیون ریال، نه دلار): `page_view`، `view_item`، `add_to_cart`، `begin_checkout` و `purchase` (فقط برای سفارش پرداخت‌شده و یک‌بار در هر نشست مرورگر). صفحه‌های ادمین، ورود، پروفایل، سفارش‌ها، تیکت‌ها، پرداخت و تسویه هرگز ردیابی نمی‌شوند.
