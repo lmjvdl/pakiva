@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { getCategoryTree } from "@/features/catalog/api";
-import { RootCategoryChips } from "@/features/catalog/components/root-category-chips";
+import { RootCategoryTiles } from "@/features/catalog/components/root-category-tiles";
 import { ProductListing } from "@/features/catalog/components/product-listing";
 import { hasActiveFilters, pickListingParams, type RawSearchParams } from "@/features/catalog/lib/listing-params";
 import { publicEnv } from "@/lib/env/public";
@@ -31,7 +31,7 @@ export default async function ProductsPage({ searchParams }: PageProps) {
     <div className="flex flex-col gap-3">
       <Breadcrumbs items={[{ name: strings.products, href: "/products" }]} structuredData />
       <h1 className="text-xl font-black">{strings.products}</h1>
-      <RootCategoryChips categories={categories} activeSlug={params.category} basePath="/products" />
+      <RootCategoryTiles categories={categories} activeSlug={params.category} basePath="/products" />
     </div>
   );
   return (

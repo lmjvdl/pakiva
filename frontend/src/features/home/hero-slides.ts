@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Sparkles, WashingMachine } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
 /** Serializable icon keys so slides can cross the server/client boundary. */
 export type HeroIconName = "appliance" | "offer" | "kitchen";
@@ -33,8 +33,7 @@ export const defaultHeroSlides: HeroSlide[] = [
   { eyebrow: "لوازم آشپزخانه", title: "آشپزخانه‌ای کامل و مدرن", subtitle: "اجاق گاز، مایکروویو، هود و ظرفشویی از برندهای معتبر", href: "/products", tone: "primary", cta: "خرید محصولات", icon: "kitchen" },
 ];
 
-/** Side tiles shown next to the main slider on larger screens. */
+/** Secondary tiles shown beside the main slider on larger screens. */
 export const heroPromos: HeroPromo[] = [
   { title: "شگفت‌انگیزها", subtitle: "تخفیف‌های محدود", href: "/amazing", icon: Sparkles, tone: "accent" },
-  { title: "لوازم آشپزخانه", subtitle: "از لباسشویی تا اجاق", href: "/categories", icon: WashingMachine, tone: "primary" },
 ];

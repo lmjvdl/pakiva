@@ -9,16 +9,16 @@ const tones = {
   accent: "bg-surface-raised text-fg [--tile:var(--accent)]",
 } as const;
 
-/** Compact promo tiles shown beside the slider (stacked on desktop, side by side on mobile). */
+/** Secondary promo tiles shown beside the slider. */
 export function HeroPromoTiles() {
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:gap-4">
+    <div className="grid gap-3 lg:gap-4">
       {heroPromos.map(({ title, subtitle, href, icon: Icon, tone }) => (
         <Link
           key={href + title}
           href={href}
           className={cn(
-            "transition-smooth group relative flex min-h-28 flex-col justify-between overflow-hidden rounded-card border border-border p-4 shadow-card hover:-translate-y-0.5 lg:p-5",
+            "transition-smooth group relative flex min-h-28 flex-col justify-between lg:h-full overflow-hidden rounded-card border border-border p-4 shadow-card hover:-translate-y-0.5 lg:p-5",
             tones[tone],
           )}
         >
