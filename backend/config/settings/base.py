@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "apps.catalog",
     "apps.sms",
     "apps.shipping",
+    "apps.errorlog",
     "apps.payments",
     "apps.cart",
     "apps.orders",

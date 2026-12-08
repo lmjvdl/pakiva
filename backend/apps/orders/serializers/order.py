@@ -42,7 +42,7 @@ class OrderSerializer(serializers.ModelSerializer):
         fields = (
             "number", "status", "status_label", "status_message", "receiver_name", "receiver_mobile", "province",
             "city", "postal_code", "address_line", "items_total", "insurance_total", "shipping_cost",
-            "shipping_provider", "total", "tracking_code", "paid_at", "created_at", "timeline", "items",
+            "shipping_provider", "shipping_pay_on_delivery", "total", "tracking_code", "paid_at", "created_at", "timeline", "items",
         )
 
     def get_status_message(self, obj: Order) -> str:

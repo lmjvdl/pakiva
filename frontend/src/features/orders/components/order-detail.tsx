@@ -39,7 +39,7 @@ export function OrderDetail({ order }: { order: Order }) {
         ))}
       </ul>
       <p className="text-sm text-fg-muted">{order.province}، {order.city}، {order.address_line}</p>
-      <CartSummary itemsTotal={order.items_total} insuranceTotal={order.insurance_total} shippingCost={order.shipping_cost} total={order.total} />
+      <CartSummary itemsTotal={order.items_total} insuranceTotal={order.insurance_total} shippingCost={order.shipping_cost} shippingPayOnDelivery={order.shipping_pay_on_delivery} total={order.total} />
     </div>
   );
 }

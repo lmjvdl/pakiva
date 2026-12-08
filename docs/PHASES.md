@@ -34,6 +34,7 @@ Status legend: [ ] todo, [~] in progress, [x] done. A phase closes only when its
 - [x] Payment gateway abstraction + admin-configurable gateways (Zarinpal etc.), callbacks, verification
 - [x] SMS provider abstraction + admin-configurable providers, templates, logs
 - [x] 43-2 guest cart flow (spec item was left empty; implemented: guest cart in localStorage priced via /api/cart/guest-preview/, merged on login)
+- [x] Checkout shipping resilience: concurrent quotes, explained waiting state (slow hint after 4 s), clear retry when the carrier does not answer, and a pay-on-delivery fallback method (provider flag `pay_on_delivery`, order flag `shipping_pay_on_delivery`, no carrier fee charged, no Postex registration)
 
 ## Phase 5 — Tickets
 - [x] Ticket/message/attachments, departments, priority, status workflow, SLA timestamps, assignment, notifications
@@ -48,6 +49,7 @@ Status legend: [ ] todo, [~] in progress, [x] done. A phase closes only when its
 - [x] CRUD: categories (tree editor), brands, attributes, products (cost price, discount, images, attributes), orders, users, tickets, articles (JSX editor), banners, payment/SMS/shipping settings, roles, departments (marketplace settings: Phase 8; general site settings not built yet)
 - [x] Reports (charts + tables + export CSV; XLSX not built): sales, profit (by range/sub-range using cost price), products, categories, brands, customers, inventory, discounts, payments, tickets
 - [x] Admin users section: stats list (orders, total spent, last purchase), filters/sort/search, summary cards, detail page (profile edit, activate/deactivate with self/superuser lock-out guard, recent orders, addresses)
+- [x] Admin "Errors" section (apps/errorlog): failures of external services with time, affected user/order, request context and raw answer; Postex quote/register/status/label failures are logged; filter, review/resolve, delete
 
 ## Phase 8 — Marketplace integration (Torob, Snapp etc.)
 - [x] Token-protected product feeds (JSON with Torob-style field names, XML RSS 2.0/Google Merchant, CSV) per marketplace; exact Torob/Snapp specs still to be verified against their official docs/seller panels

@@ -15,6 +15,7 @@ from apps.orders.serializers.order import (
 from apps.orders.services.checkout import create_order, quote_checkout
 from apps.orders.services.status import change_status
 from apps.payments.services.payment import start_payment
+from apps.shipping.messages import PAY_ON_DELIVERY_NOTE, SHIPPING_TEMPORARILY_UNAVAILABLE
 from apps.rbac.mixins import PermissionByActionMixin
 from apps.rbac.permissions import has_permission
 
@@ -31,9 +32,15 @@ class CheckoutQuoteView(APIView):
         quote = quote_checkout(request.user, data["address_id"], data.get("shipping_provider_id"))
         return success_response({
             "items_total": quote.cart["items_total"], "insurance_total": quote.cart["insurance_total"],
-            "shipping_cost": quote.shipping.amount, "shipping_provider": quote.shipping.provider,
-            "shipping_provider_id": quote.shipping.provider_id, "total": quote.total,
+            "shipping_cost": quote.shipping.amount if quote.shipping else None,
+            "shipping_provider": quote.shipping.provider if quote.shipping else None,
+            "shipping_provider_id": quote.shipping.provider_id if quote.shipping else None,
+            "shipping_pay_on_delivery": bool(quote.shipping and quote.shipping.pay_on_delivery),
+            "total": quote.total,
             "shipping_options": [{"id": option.provider_id, "title": option.provider, "amount": option.amount} for option in quote.options],
+            "shipping_unavailable": quote.shipping is None,
+            "shipping_message": SHIPPING_TEMPORARILY_UNAVAILABLE if quote.shipping is None else (PAY_ON_DELIVERY_NOTE if quote.shipping.pay_on_delivery else None),
+            "fallback_option": {"id": quote.fallback.provider_id, "title": quote.fallback.provider, "note": PAY_ON_DELIVERY_NOTE} if quote.fallback else None,
         })
 
 

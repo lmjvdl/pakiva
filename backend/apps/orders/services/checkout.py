@@ -12,18 +12,19 @@ from apps.catalog.services.variant import adjust_stock
 from apps.orders.models import Order, OrderItem
 from apps.orders.services.status import record_status
 from apps.shipping.services.parcel import Parcel
-from apps.shipping.services.quote import ShippingQuote, quote_options, quote_shipping
+from apps.shipping.services.quote import ShippingQuote, fallback_option, quote_options, quote_shipping
 
 
 @dataclass(frozen=True)
 class CheckoutQuote:
     cart: dict
-    shipping: ShippingQuote
+    shipping: ShippingQuote | None
     options: list[ShippingQuote]
+    fallback: ShippingQuote | None = None
 
     @property
     def total(self) -> int:
-        return self.cart["total"] + self.shipping.amount
+        return self.cart["total"] + (self.shipping.amount if self.shipping else 0)
 
 
 def _user_address(user: User, address_id: int) -> Address:
@@ -48,7 +49,12 @@ def quote_checkout(user: User, address_id: int, provider_id: int | None = None) 
     """Cart totals plus every shipping option for the chosen address; the chosen (else default) one is priced in."""
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
-    options = quote_options(address, cart["items_total"], _parcel(cart))
+    parcel = _parcel(cart)
+    if provider_id is not None and (fallback := fallback_option()) and fallback.provider_id == provider_id:
+        return CheckoutQuote(cart, fallback, [], fallback)
+    options = quote_options(address, cart["items_total"], parcel, user)
+    if not options:
+        return CheckoutQuote(cart, None, [], fallback_option())
     chosen = next((option for option in options if option.provider_id == provider_id), options[0])
     return CheckoutQuote(cart, chosen, options)
 
@@ -65,7 +71,7 @@ def create_order(user: User, address_id: int, provider_id: int | None = None) ->
     """Snapshot the cart into a pending order and reserve stock."""
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
-    shipping = quote_shipping(address, cart["items_total"], _parcel(cart), provider_id)
+    shipping = quote_shipping(address, cart["items_total"], _parcel(cart), provider_id, user)
     ids = [line["product_id"] for line in cart["items"]]
     locked = {p.pk: p for p in Product.objects.select_for_update().filter(pk__in=ids)}
     variants = {v.pk: v for v in ProductVariant.objects.select_for_update().select_related("color").filter(pk__in=[ln["variant_id"] for ln in cart["items"] if ln["variant_id"]])}
@@ -74,7 +80,7 @@ def create_order(user: User, address_id: int, provider_id: int | None = None) ->
         number=_new_number(), user=user, receiver_name=address.receiver_name, receiver_mobile=address.receiver_mobile,
         province=address.province.name, city=address.city.name, postal_code=address.postal_code, address_line=address.address_line,
         items_total=cart["items_total"], insurance_total=cart["insurance_total"], shipping_cost=shipping.amount,
-        shipping_provider=shipping.provider, shipping_provider_ref_id=shipping.provider_id, destination_city=address.city,
+        shipping_provider=shipping.provider, shipping_pay_on_delivery=shipping.pay_on_delivery, shipping_provider_ref_id=shipping.provider_id, destination_city=address.city,
         parcel_weight_grams=cart["weight_grams"], parcel_length_cm=cart["length_cm"], parcel_width_cm=cart["width_cm"],
         parcel_height_cm=cart["height_cm"], total=cart["total"] + shipping.amount,
     )
