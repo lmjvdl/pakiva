@@ -20,6 +20,8 @@ export const strings = {
   showAll: "نمایش همه",
   showLess: "نمایش کمتر",
   subcategories: "زیردسته‌ها",
+  previous: "قبلی",
+  next: "بعدی",
   brands: "برندها",
   bestSellers: "پرفروش‌ترین‌ها",
   filters: "فیلترها",

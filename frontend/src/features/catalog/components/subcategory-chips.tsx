@@ -1,28 +1,18 @@
-import Link from "next/link";
-
-import { MediaImage } from "@/components/ui/media-image";
-import { strings } from "@/lib/strings";
+import { CategoryTile } from "@/features/catalog/components/category-tile";
+import { ScrollRow } from "@/features/catalog/components/scroll-row";
 import type { CategoryNode } from "@/features/catalog/schemas";
+import { strings } from "@/lib/strings";
 
-const CHIP_CLASS =
-  "transition-smooth flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-border bg-surface-raised ps-1.5 pe-3.5 text-sm active:scale-95 hover:border-primary hover:bg-primary-soft";
+const TILE_WIDTH = "w-20 shrink-0 snap-start sm:w-24 lg:w-28";
 
-/** Single-row pills for subcategories; overflow scrolls horizontally. */
+/** Compact category tiles for subcategories in one row; overflow scrolls horizontally (arrows on desktop). */
 export function SubcategoryChips({ categories }: { categories: CategoryNode[] }) {
   if (categories.length === 0) return null;
   return (
-    <nav
-      aria-label={strings.subcategories}
-      className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-    >
+    <ScrollRow label={strings.subcategories}>
       {categories.map((child) => (
-        <Link key={child.id} href={`/category/${child.slug}`} className={CHIP_CLASS}>
-          <span className="relative size-8 shrink-0 overflow-hidden rounded-full bg-primary-soft">
-            <MediaImage src={child.icon} alt="" sizes="96px" quality={95} className="rounded-full" />
-          </span>
-          {child.name}
-        </Link>
+        <CategoryTile key={child.id} category={child} compact className={TILE_WIDTH} />
       ))}
-    </nav>
+    </ScrollRow>
   );
 }
