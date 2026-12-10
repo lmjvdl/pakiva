@@ -42,7 +42,7 @@ export function AuditModal({ onClose, onFixed }: AuditModalProps) {
       {result !== null && result.rows.length > 0 && (
         <>
           <p className="mb-3 text-sm text-fg-muted">موجودی این کالاها با مجموع حرکات ثبت‌شده‌شان برابر نیست. «اصلاح» یک حرکت جبرانی ثبت می‌کند و عدد موجودی را تغییر نمی‌دهد.</p>
-          <ul className="grid gap-2">
+          <ul className="grid grid-cols-1 gap-2">
             {result.rows.map((row) => (
               <li key={`${str(row, "product")}-${str(row, "variant")}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3 text-sm">
                 <span>{str(row, "title")}{str(row, "color_name") && <span className="text-fg-muted"> — {str(row, "color_name")}</span>}</span>

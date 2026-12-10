@@ -52,30 +52,35 @@ interface TreeActions {
   onDelete: (node: TreeNode) => void;
 }
 
+/** Icon-only row action: a 40px touch target on phones, compact from `sm` up. */
+const TREE_ACTION = "grid size-10 place-items-center rounded-lg sm:size-8";
+
 function TreeItem({ node, onAdd, onEdit, onToggle, onDelete }: TreeActions & { node: TreeNode }) {
   const [open, setOpen] = useState(node.depth < 1);
   const hasChildren = node.children.length > 0;
   return (
     <li>
-      <div className="transition-smooth group flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-surface-sunken">
-        <button type="button" aria-label="باز/بسته" onClick={() => setOpen((v) => !v)} className={cn("p-1", !hasChildren && "invisible")}>
+      <div className="transition-smooth group flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl px-2 py-1.5 hover:bg-surface-sunken">
+        <button type="button" aria-label="باز/بسته" onClick={() => setOpen((v) => !v)} className={cn("grid size-9 place-items-center", !hasChildren && "invisible")}>
           <ChevronDown className={cn("transition-smooth size-4", !open && "-rotate-90")} />
         </button>
         <span className={cn("relative size-8 shrink-0 overflow-hidden rounded-lg", !node.is_active && "opacity-50")}><MediaImage src={node.icon} alt="" sizes="32px" /></span>
-        <span className={cn("flex-1 text-sm font-medium", !node.is_active && "text-fg-muted")}>{node.name}</span>
-        {!node.is_active && <ToneBadge>غیرفعال</ToneBadge>}
-        <ToneBadge>{formatNumber(node.children.length)} زیرمجموعه</ToneBadge>
-        <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
-          <button type="button" aria-label="افزودن زیرمجموعه" title="افزودن زیرمجموعه" onClick={() => onAdd(node)} className="rounded-lg p-1.5 text-primary-ink hover:bg-primary-soft"><Plus className="size-4" /></button>
-          <button type="button" aria-label={node.is_active ? "غیرفعال کردن" : "فعال کردن"} title={node.is_active ? "غیرفعال کردن" : "فعال کردن"} onClick={() => onToggle(node)} className="rounded-lg p-1.5 hover:bg-surface-raised">
+        <div className="flex min-w-0 flex-1 basis-28 flex-wrap items-center gap-x-2 gap-y-1">
+          <span className={cn("break-words text-sm font-medium", !node.is_active && "text-fg-muted")}>{node.name}</span>
+          {!node.is_active && <ToneBadge>غیرفعال</ToneBadge>}
+          <ToneBadge>{formatNumber(node.children.length)} زیرمجموعه</ToneBadge>
+        </div>
+        <div className="ms-auto flex items-center opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+          <button type="button" aria-label="افزودن زیرمجموعه" title="افزودن زیرمجموعه" onClick={() => onAdd(node)} className={cn(TREE_ACTION, "text-primary-ink hover:bg-primary-soft")}><Plus className="size-4" /></button>
+          <button type="button" aria-label={node.is_active ? "غیرفعال کردن" : "فعال کردن"} title={node.is_active ? "غیرفعال کردن" : "فعال کردن"} onClick={() => onToggle(node)} className={cn(TREE_ACTION, "hover:bg-surface-raised")}>
             {node.is_active ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
           </button>
-          <button type="button" aria-label="ویرایش" onClick={() => onEdit(node)} className="rounded-lg p-1.5 hover:bg-surface-raised"><Pencil className="size-4" /></button>
-          <button type="button" aria-label="حذف" onClick={() => onDelete(node)} className="rounded-lg p-1.5 text-danger hover:bg-danger/10"><Trash2 className="size-4" /></button>
+          <button type="button" aria-label="ویرایش" onClick={() => onEdit(node)} className={cn(TREE_ACTION, "hover:bg-surface-raised")}><Pencil className="size-4" /></button>
+          <button type="button" aria-label="حذف" onClick={() => onDelete(node)} className={cn(TREE_ACTION, "text-danger hover:bg-danger/10")}><Trash2 className="size-4" /></button>
         </div>
       </div>
       {hasChildren && open && (
-        <ul className="ms-6 border-s border-border ps-2">
+        <ul className="ms-3 border-s border-border ps-1 sm:ms-6 sm:ps-2">
           {node.children.map((child) => <TreeItem key={child.id} node={child} onAdd={onAdd} onEdit={onEdit} onToggle={onToggle} onDelete={onDelete} />)}
         </ul>
       )}

@@ -46,7 +46,7 @@ export function ResourceForm({ fields, endpoint, row, defaults, submit, onSaved,
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-4 sm:grid-cols-2">
+    <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {fields.map((field) => (
         <FieldRenderer
           key={field.name}

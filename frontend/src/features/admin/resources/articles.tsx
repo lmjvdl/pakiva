@@ -137,7 +137,7 @@ function ArticleForm({ id, row, onChanged, onSaved }: { id: string | null; row: 
         }
       />
       <Card>
-        <form onSubmit={onSubmit} noValidate className="grid gap-4 sm:grid-cols-2">
+        <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {fields.map((field) => (
             <FieldRenderer key={field.name} field={field} register={register} control={control} errors={formState.errors} currentImage={field.kind === "image" ? str(row ?? {}, field.name) || null : undefined} />
           ))}

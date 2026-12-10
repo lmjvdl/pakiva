@@ -75,7 +75,7 @@ export function CounterScreen() {
         {query && <button type="button" aria-label="پاک کردن جستجو" onClick={() => setQuery("")} className="absolute end-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full hover:bg-surface-sunken"><X className="size-5" /></button>}
       </div>
       <p className="mb-2 text-sm text-fg-muted">{query ? "نتیجه‌ی جستجو" : "پرفروش‌ترین کالاها"}</p>
-      <ul data-tour="counter-results" className="grid gap-3">
+      <ul data-tour="counter-results" className="grid grid-cols-1 gap-3">
         {products.map((product) => {
           const id = str(product, "id");
           const open = expanded === id;
@@ -84,9 +84,9 @@ export function CounterScreen() {
           const price = num(product, "final_price");
           return (
             <li key={id} className="rounded-2xl border border-border bg-surface-raised">
-              <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? "" : id)} className="flex min-h-16 w-full items-center gap-3 p-4 text-start">
+              <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? "" : id)} className="flex min-h-16 w-full min-w-0 items-center gap-3 p-4 text-start">
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-base font-bold">{str(product, "title")}</span>
+                  <span className="line-clamp-2 break-words text-base font-bold">{str(product, "title")}</span>
                   <span className="block text-xs text-fg-muted" dir="ltr">{str(product, "sku")}</span>
                 </span>
                 <StockBadge status={str(product, "status")} />
@@ -94,7 +94,7 @@ export function CounterScreen() {
                 <ChevronDown className={cn("size-5 text-fg-muted transition-smooth", open && "rotate-180")} />
               </button>
               {open && (
-                <ul className="grid gap-2 border-t border-border p-3">
+                <ul className="grid grid-cols-1 gap-2 border-t border-border p-3">
                   {variants.length === 0 && <CounterUnitRow label={str(product, "title")} stock={num(product, "stock")} price={price} onSell={(quantity, unitPrice) => sell(null, quantity, unitPrice)} />}
                   {variants.map((variant) => (
                     <CounterUnitRow

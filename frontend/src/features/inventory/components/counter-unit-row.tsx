@@ -34,7 +34,7 @@ export function CounterUnitRow({ label, stock, price, onSell }: CounterUnitRowPr
     }
   };
   return (
-    <li className="grid gap-2 rounded-2xl bg-surface-sunken p-3">
+    <li className="grid grid-cols-1 gap-2 rounded-2xl bg-surface-sunken p-3">
       <div className="flex flex-wrap items-center gap-3">
         <span className="flex min-w-32 flex-1 items-center gap-2 text-base font-medium">{label}</span>
         <span className="text-center leading-tight"><b className="block text-2xl">{formatNumber(stock)}</b><span className="text-xs text-fg-muted">موجود</span></span>
