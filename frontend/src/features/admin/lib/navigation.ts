@@ -1,4 +1,4 @@
-import { BarChart3, FileText, MessagesSquare, Headset, LayoutDashboard, Package, Receipt, Settings, Store, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Warehouse, BarChart3, FileText, MessagesSquare, Headset, LayoutDashboard, Package, Receipt, Settings, Store, TriangleAlert, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -24,6 +24,16 @@ export const adminNavigation: NavGroup[] = [
       { href: "/admin/colors", label: "رنگ‌ها" },
       { href: "/admin/owners", label: "مالکان" },
       { href: "/admin/attributes", label: "ویژگی‌ها" },
+    ],
+  },
+  {
+    label: "انبار", icon: Warehouse,
+    items: [
+      { href: "/admin/inventory/stock", label: "موجودی کالاها" },
+      { href: "/admin/inventory/movements", label: "تاریخچه حرکات" },
+      { href: "/admin/inventory/receipts", label: "رسید ورود کالا" },
+      { href: "/admin/inventory/stocktakes", label: "انبارگردانی" },
+      { href: "/admin/inventory/suppliers", label: "تأمین‌کنندگان" },
     ],
   },
   {

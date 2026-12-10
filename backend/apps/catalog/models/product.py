@@ -30,6 +30,7 @@ class Product(SeoModel, TimeStampedModel):
     height_cm = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
 
     stock = models.PositiveIntegerField(default=0)
+    reorder_level = models.PositiveIntegerField(default=0, help_text="Low-stock alert level for this product; 0 means use the global default.")
     sold_count = models.PositiveIntegerField(default=0, db_index=True)
     is_active = models.BooleanField(default=True, db_index=True)
     is_featured = models.BooleanField(default=False)

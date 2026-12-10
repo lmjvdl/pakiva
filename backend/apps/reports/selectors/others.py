@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.catalog.models import Product
+from apps.inventory.selectors.stock import with_low_level
 from apps.orders.models import Order, OrderStatus
 from apps.payments.models import Payment
 from apps.reports.selectors.sales import REVENUE_STATUSES, paid_items
@@ -57,11 +58,11 @@ def customers_report(date_range: DateRange, limit: int = 50) -> dict[str, Any]:
 
 def inventory_report(limit: int = 100) -> dict[str, Any]:
     threshold = settings.LOW_STOCK_THRESHOLD
-    products = Product.objects.filter(is_active=True)
+    products = with_low_level(Product.objects.filter(is_active=True))
     value = ExpressionWrapper(F("stock") * F("cost_price"), output_field=BigIntegerField())
     retail = ExpressionWrapper(F("stock") * F("price"), output_field=BigIntegerField())
     totals = products.aggregate(units=Sum("stock"), cost_value=Sum(value), retail_value=Sum(retail))
-    low = products.filter(stock__lte=threshold).order_by("stock").values("id", "title", "sku", "stock")[:limit]
+    low = products.filter(stock__lte=F("low_level")).order_by("stock").values("id", "title", "sku", "stock")[:limit]
     return {
         "summary": {
             "threshold": threshold,
@@ -69,7 +70,7 @@ def inventory_report(limit: int = 100) -> dict[str, Any]:
             "cost_value": int(totals["cost_value"] or 0),
             "retail_value": int(totals["retail_value"] or 0),
             "out_of_stock": products.filter(stock=0).count(),
-            "low_stock": products.filter(stock__gt=0, stock__lte=threshold).count(),
+            "low_stock": products.filter(stock__gt=0, stock__lte=F("low_level")).count(),
         },
         "rows": list(low),
     }
@@ -134,7 +135,7 @@ def live_counters() -> dict[str, int]:
         "orders_to_process": Order.objects.filter(status=OrderStatus.PAID).count(),
         "open_tickets": Ticket.objects.exclude(status=TicketStatus.CLOSED).count(),
         "overdue_tickets": with_overdue(Ticket.objects.all()).filter(is_overdue=True).count(),
-        "low_stock": Product.objects.filter(is_active=True, stock__lte=settings.LOW_STOCK_THRESHOLD).count(),
+        "low_stock": with_low_level(Product.objects.filter(is_active=True)).filter(stock__lte=F("low_level")).count(),
         "pending_reviews": Review.objects.filter(status=ModerationStatus.PENDING).count(),
         "pending_questions": Question.objects.filter(status=ModerationStatus.PENDING).count(),
         "pending_comments": ArticleComment.objects.filter(status=ModerationStatus.PENDING).count(),

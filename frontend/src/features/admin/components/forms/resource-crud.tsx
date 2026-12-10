@@ -32,12 +32,16 @@ interface ResourceCrudProps {
   filterParams?: Record<string, string | undefined>;
   wide?: boolean;
   header?: ReactNode;
+  /** Extra controls placed next to the add button (e.g. a guide button). */
+  actionsBefore?: ReactNode;
+  /** `data-tour` value for the add button, so a guided tour can point at it. */
+  addTourId?: string;
 }
 
 /** List + modal create/edit + delete for any admin collection endpoint. */
 export function ResourceCrud({
   title, description, endpoint, columns, fields, searchable, extraActions, readOnly, canCreate = true, canDelete = true,
-  filters, filterParams, wide, header,
+  filters, filterParams, wide, header, actionsBefore, addTourId,
 }: ResourceCrudProps) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -57,7 +61,12 @@ export function ResourceCrud({
       <PageHeader
         title={title}
         description={description}
-        actions={!readOnly && canCreate ? <Button onClick={() => setEditing("new")}><Plus className="size-4" />افزودن</Button> : undefined}
+        actions={
+          <>
+            {actionsBefore}
+            {!readOnly && canCreate && <Button data-tour={addTourId} onClick={() => setEditing("new")}><Plus className="size-4" />افزودن</Button>}
+          </>
+        }
       />
       {header}
       <div className="mb-3 flex flex-wrap items-center gap-3">

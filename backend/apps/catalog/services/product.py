@@ -2,8 +2,11 @@ from typing import Any
 
 from django.db import transaction
 
+from apps.accounts.models import User
 from apps.catalog.models import AttributeKind, Product, ProductAttributeValue
 from apps.catalog.services.variant import recompute_stock, sync_variants
+from apps.inventory.models import MovementKind
+from apps.inventory.services.stock import set_stock
 
 
 @transaction.atomic
@@ -12,19 +15,30 @@ def save_product(
     data: dict[str, Any],
     attributes: list[dict[str, Any]] | None,
     variants: list[dict[str, Any]] | None = None,
+    actor: User | None = None,
 ) -> Product:
     """Create/update a product; replaces attribute values and color variants when provided.
 
     A product with color variants owns no free-standing stock: its stock is always the variants' sum.
+    Stock is never written with the other fields: it goes through the inventory ledger, so a stale
+    form value cannot overwrite units sold in the meantime.
     """
+    fields = {name: value for name, value in data.items() if name != "stock"}
+    stock = data.get("stock")
     product = instance or Product()
-    for field, value in data.items():
+    for field, value in fields.items():
         setattr(product, field, value)
-    product.save()
+    if instance is None:
+        product.save()
+    else:
+        product.save(update_fields=[*fields, "updated_at"])
     if variants is not None:
-        sync_variants(product, variants)
+        sync_variants(product, variants, actor)
     else:
         recompute_stock(product)
+    if stock is not None and not product.variants.exists():
+        kind = MovementKind.INITIAL if instance is None else MovementKind.MANUAL_EDIT
+        set_stock(product_id=product.pk, quantity=stock, kind=kind, actor=actor)
     if attributes is not None:
         product.attribute_values.all().delete()
         ProductAttributeValue.objects.bulk_create(

@@ -28,3 +28,12 @@ describe("groupBadge", () => {
     expect(groupBadge(group, counts)).toBe(5);
   });
 });
+
+describe("low stock badge", () => {
+  it("shows the live low-stock count on the warehouse stock item and sums it into the group", () => {
+    const counts = { ...ZERO_COUNTS, low_stock: 4 };
+    expect(itemBadge({ href: "/admin/inventory/stock", label: "موجودی کالاها" }, counts)).toBe(4);
+    const group = { label: "انبار", icon: Package, items: [{ href: "/admin/inventory/stock", label: "a" }, { href: "/admin/inventory/movements", label: "b" }] };
+    expect(groupBadge(group, counts)).toBe(4);
+  });
+});

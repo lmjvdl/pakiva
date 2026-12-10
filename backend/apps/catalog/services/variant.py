@@ -1,8 +1,11 @@
 from typing import Any
 
-from django.db.models import F, Sum
+from django.db.models import Sum
 
+from apps.accounts.models import User
 from apps.catalog.models import Product, ProductVariant
+from apps.inventory.models import MovementKind
+from apps.inventory.services.stock import set_stock
 
 
 def recompute_stock(product: Product) -> None:
@@ -14,25 +17,25 @@ def recompute_stock(product: Product) -> None:
     product.stock = total
 
 
-def sync_variants(product: Product, rows: list[dict[str, Any]]) -> None:
+def sync_variants(product: Product, rows: list[dict[str, Any]], actor: User | None = None) -> None:
     """Upsert the product's color variants to match `rows`; variants not listed are removed.
 
-    Existing rows are updated in place so carts and orders keep pointing at them.
+    Existing rows are updated in place so carts and orders keep pointing at them. Every stock
+    change goes through the inventory ledger.
     """
     wanted = {row["color"].pk: (index, row["stock"]) for index, row in enumerate(rows)}
-    product.variants.exclude(color_id__in=wanted).delete()
+    for variant in product.variants.exclude(color_id__in=wanted):
+        set_stock(product_id=product.pk, variant_id=variant.pk, quantity=0, actor=actor, note="حذف رنگ")
+        variant.delete()
     existing = {variant.color_id: variant for variant in product.variants.all()}
     for color_id, (index, stock) in wanted.items():
         variant = existing.get(color_id)
         if variant is None:
-            ProductVariant.objects.create(product=product, color_id=color_id, stock=stock, sort_order=index)
-        elif (variant.stock, variant.sort_order) != (stock, index):
-            ProductVariant.objects.filter(pk=variant.pk).update(stock=stock, sort_order=index)
+            variant = ProductVariant.objects.create(product=product, color_id=color_id, stock=0, sort_order=index)
+            kind = MovementKind.INITIAL
+        else:
+            if variant.sort_order != index:
+                ProductVariant.objects.filter(pk=variant.pk).update(sort_order=index)
+            kind = MovementKind.MANUAL_EDIT
+        set_stock(product_id=product.pk, variant_id=variant.pk, quantity=stock, kind=kind, actor=actor)
     recompute_stock(product)
-
-
-def adjust_stock(product_id: int, variant_id: int | None, delta: int) -> None:
-    """Add `delta` (negative to reserve) to the sellable unit's stock, keeping the product total in sync."""
-    if variant_id is not None:
-        ProductVariant.objects.filter(pk=variant_id).update(stock=F("stock") + delta)
-    Product.objects.filter(pk=product_id).update(stock=F("stock") + delta)

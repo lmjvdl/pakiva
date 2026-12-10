@@ -1,7 +1,7 @@
 /** Short, distinct Web Audio tones for admin live events, so each event type is recognisable by ear
  * without shipping audio files. Every event key in `apps.common.realtime.EVENT_DEFS` maps to one. */
 export type SoundName =
-  "order" | "ticket" | "review" | "question" | "comment" | "feedback";
+  "order" | "ticket" | "review" | "question" | "comment" | "feedback" | "stock";
 
 const PATTERNS: Record<SoundName, { freqs: number[]; durationMs: number }> = {
   order: { freqs: [880, 1320], durationMs: 110 },
@@ -10,6 +10,7 @@ const PATTERNS: Record<SoundName, { freqs: number[]; durationMs: number }> = {
   question: { freqs: [523, 659, 784], durationMs: 90 },
   comment: { freqs: [587, 784], durationMs: 100 },
   feedback: { freqs: [440, 554, 659], durationMs: 100 },
+  stock: { freqs: [392, 330], durationMs: 130 },
 };
 
 let sharedContext: AudioContext | null = null;

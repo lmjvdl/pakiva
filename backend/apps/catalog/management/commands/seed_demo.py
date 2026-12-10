@@ -10,6 +10,8 @@ from apps.owners.models import Owner
 from apps.orders.models import Order, OrderItem, OrderStatus
 from apps.catalog.models import AttributeDefinition, AttributeKind, AttributeOption, Category, Product, ProductAttributeValue
 from apps.catalog.services.category import refresh_category_path
+from apps.inventory.models import MovementKind
+from apps.inventory.services.stock import set_stock
 
 TREE = {
     "یخچال و فریزر": {"یخچال": ["یخچال ساید بای ساید", "یخچال فریزر بالا"], "فریزر": []},
@@ -59,12 +61,13 @@ class Command(BaseCommand):
                     "price": price, "cost_price": int(price * 0.65), "discount_percent": discount,
                     "discount_ends_at": now + timedelta(days=7) if discount else None,
                     "insurance_cost": random.choice([0, 5000, 10000]), "weight_grams": random.randrange(5, 60) * 1000,
-                    "length_cm": random.randrange(30, 80), "width_cm": random.randrange(30, 70), "height_cm": random.randrange(30, 90), "stock": random.choice([0, 5, 40, 200]),
+                    "length_cm": random.randrange(30, 80), "width_cm": random.randrange(30, 70), "height_cm": random.randrange(30, 90),
                     "sold_count": random.randrange(0, 300), "short_description": f"{leaf.name} با کیفیت عالی",
                     "description": "توضیحات نمونه برای محصول آزمایشی.",
                 },
             )
             if created:
+                set_stock(product_id=product.pk, quantity=random.choice([0, 5, 40, 200]), kind=MovementKind.INITIAL)
                 ProductAttributeValue.objects.create(product=product, attribute=volume, value_number=random.choice([7, 10, 14, 18, 24]))
                 ProductAttributeValue.objects.create(product=product, attribute=color, option=random.choice(options))
         self.seed_orders(now)

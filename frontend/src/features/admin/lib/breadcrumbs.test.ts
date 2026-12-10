@@ -22,4 +22,9 @@ describe("buildAdminCrumbs", () => {
     expect(labels("/admin/settings/sms-templates")).toEqual(["پنل مدیریت", "تنظیمات", "قالب‌های پیامک"]);
     expect(labels("/admin/marketplace-logs/feed")).toEqual(["پنل مدیریت", "مارکت‌پلیس‌ها", "لاگ دریافت فید"]);
   });
+  it("resolves the warehouse pages and the stocktake count sheet", () => {
+    expect(labels("/admin/inventory/stock")).toEqual(["پنل مدیریت", "انبار", "موجودی کالاها"]);
+    expect(labels("/admin/inventory/movements")).toEqual(["پنل مدیریت", "انبار", "تاریخچه حرکات"]);
+    expect(labels("/admin/inventory/stocktakes/4")).toEqual(["پنل مدیریت", "انبار", "انبارگردانی", "جزئیات"]);
+  });
 });

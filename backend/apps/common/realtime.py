@@ -17,6 +17,7 @@ EVENT_DEFS: dict[str, dict[str, str]] = {
     "pending_reviews": {"title": "دیدگاه جدید", "url": "/admin/reviews", "sound": "review"},
     "pending_questions": {"title": "پرسش جدید", "url": "/admin/questions", "sound": "question"},
     "pending_comments": {"title": "دیدگاه مقاله", "url": "/admin/comments", "sound": "comment"},
+    "low_stock": {"title": "کمبود موجودی", "url": "/admin/inventory/stock?status=low", "sound": "stock"},
     "new_feedback": {"title": "انتقاد یا پیشنهاد جدید", "url": "/admin/feedback", "sound": "feedback"},
 }
 

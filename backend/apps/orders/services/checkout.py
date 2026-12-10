@@ -8,7 +8,8 @@ from apps.cart.selectors.cart import build_cart_view, cart_pairs, priced_product
 from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.catalog.models import Product, ProductVariant
-from apps.catalog.services.variant import adjust_stock
+from apps.inventory.models import MovementKind
+from apps.inventory.services.stock import change_stock
 from apps.orders.models import Order, OrderItem
 from apps.orders.services.status import record_status
 from apps.shipping.services.parcel import Parcel
@@ -91,7 +92,7 @@ def create_order(user: User, address_id: int, provider_id: int | None = None) ->
         variant = variants.get(line["variant_id"]) if line["variant_id"] else None
         if (variant.stock if variant else stored.stock) < quantity:
             raise DomainError("موجودی یکی از کالاها کافی نیست.")
-        adjust_stock(stored.pk, variant.pk if variant else None, -quantity)
+        change_stock(product_id=stored.pk, variant_id=variant.pk if variant else None, delta=-quantity, kind=MovementKind.ORDER_RESERVE, reference=order.number)
         OrderItem.objects.create(
             order=order, product=stored, variant=variant, color_name=variant.color.name if variant else "",
             color_hex=variant.color.hex_code if variant else "", title=stored.title, sku=stored.sku, brand_name=stored.brand.name, owner_name=stored.owner.name,
