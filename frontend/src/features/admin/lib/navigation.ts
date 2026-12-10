@@ -29,6 +29,7 @@ export const adminNavigation: NavGroup[] = [
   {
     label: "انبار", icon: Warehouse,
     items: [
+      { href: "/admin/inventory/counter", label: "فروش حضوری" },
       { href: "/admin/inventory/stock", label: "موجودی کالاها" },
       { href: "/admin/inventory/movements", label: "تاریخچه حرکات" },
       { href: "/admin/inventory/receipts", label: "رسید ورود کالا" },

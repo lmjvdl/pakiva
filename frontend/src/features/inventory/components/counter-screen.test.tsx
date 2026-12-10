@@ -1,0 +1,114 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { markTourSeen } from "@/features/onboarding/lib/tour-store";
+
+import { CounterScreen } from "./counter-screen";
+
+const adminList = vi.fn();
+const adminAction = vi.fn();
+vi.mock("@/features/admin/lib/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/admin/lib/api")>()),
+  adminList: (url: string) => adminList(url),
+  adminAction: (method: string, path: string, body: unknown) => adminAction(method, path, body),
+}));
+vi.mock("@/lib/api/client", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/api/client")>()), notify: vi.fn() }));
+
+const grinder = {
+  id: 1, title: "خردکن کاخلر", sku: "KH-1", stock: 5, status: "ok", low_level: 2,
+  variants: [{ id: 10, color_name: "سفید", color_hex: "#ffffff", stock: 3 }, { id: 11, color_name: "مشکی", color_hex: "#000000", stock: 2 }],
+};
+const kettle = { id: 2, title: "کتری برقی", sku: "KT-1", stock: 4, status: "ok", low_level: 2, variants: [] };
+
+const unitRow = (name: string) => screen.getByText(name).closest("li") as HTMLElement;
+
+describe("CounterScreen", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    window.localStorage.clear();
+    markTourSeen("inventory-counter");
+    adminList.mockResolvedValue({ ok: true, data: { count: 2, results: [grinder, kettle] } });
+    adminAction.mockResolvedValue({ ok: true, data: {}, message: "فروش حضوری ثبت شد و از موجودی کم شد." });
+  });
+
+  it("lists the best sellers first when nothing is typed", async () => {
+    render(<CounterScreen />);
+    expect(await screen.findByText("خردکن کاخلر")).toBeInTheDocument();
+    expect(screen.getByText("پرفروش‌ترین کالاها")).toBeInTheDocument();
+    expect(adminList.mock.calls.at(0)?.[0]).toContain("ordering=-sold_count");
+  });
+
+  it("sells one black unit with a single tap on «فروختم»", async () => {
+    render(<CounterScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: /خردکن کاخلر/ }));
+    expect(within(unitRow("سفید")).getByText("۳")).toBeInTheDocument();
+    fireEvent.click(within(unitRow("مشکی")).getByRole("button", { name: "فروختم" }));
+    await waitFor(() => expect(adminAction).toHaveBeenCalledWith("POST", "inventory/stock/adjust/", { product: 1, variant: 11, kind: "in_store_sale", delta: -1 }));
+    expect(await screen.findByRole("status")).toHaveTextContent("«خردکن کاخلر — مشکی» فروخته شد");
+  });
+
+  it("sells several at once with the stepper, never more than the stock", async () => {
+    render(<CounterScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: /خردکن کاخلر/ }));
+    const black = within(unitRow("مشکی"));
+    fireEvent.click(black.getByRole("button", { name: "بیشتر" }));
+    expect(black.getByRole("button", { name: "بیشتر" })).toBeDisabled();
+    fireEvent.click(black.getByRole("button", { name: "فروختم" }));
+    await waitFor(() => expect(adminAction).toHaveBeenCalledWith("POST", "inventory/stock/adjust/", expect.objectContaining({ variant: 11, delta: -2 })));
+  });
+
+  it("sells a product without colors directly", async () => {
+    render(<CounterScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: /کتری برقی/ }));
+    fireEvent.click(screen.getByRole("button", { name: "فروختم" }));
+    await waitFor(() => expect(adminAction).toHaveBeenCalledWith("POST", "inventory/stock/adjust/", { product: 2, variant: null, kind: "in_store_sale", delta: -1 }));
+  });
+
+  it("undoes the last sale by putting the units back", async () => {
+    render(<CounterScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: /خردکن کاخلر/ }));
+    fireEvent.click(within(unitRow("مشکی")).getByRole("button", { name: "فروختم" }));
+    fireEvent.click(await screen.findByRole("button", { name: "برگردان" }));
+    await waitFor(() => expect(adminAction).toHaveBeenLastCalledWith("POST", "inventory/stock/adjust/", { product: 1, variant: 11, kind: "adjustment", delta: 1, note: "برگشت فروش حضوری ثبت‌شده" }));
+    await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+  });
+
+  it("does not claim a sale when the server refuses it", async () => {
+    adminAction.mockResolvedValue({ ok: false, message: "موجودی کافی نیست.", errors: null, status: 400 });
+    render(<CounterScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: /کتری برقی/ }));
+    fireEvent.click(screen.getByRole("button", { name: "فروختم" }));
+    await waitFor(() => expect(adminAction).toHaveBeenCalled());
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("blocks selling a color that is out of stock", async () => {
+    adminList.mockResolvedValue({ ok: true, data: { count: 1, results: [{ ...grinder, variants: [{ id: 10, color_name: "سفید", color_hex: "#ffffff", stock: 0 }] }] } });
+    render(<CounterScreen />);
+    expect(await screen.findByRole("button", { name: "ناموجود" })).toBeDisabled();
+  });
+
+  it("opens the only match automatically and searches as the person types", async () => {
+    render(<CounterScreen />);
+    await screen.findByText("خردکن کاخلر");
+    adminList.mockResolvedValue({ ok: true, data: { count: 1, results: [kettle] } });
+    fireEvent.change(screen.getByLabelText("جستجوی کالا"), { target: { value: "کتری" } });
+    expect(await screen.findByRole("button", { name: "فروختم" })).toBeInTheDocument();
+    expect(adminList.mock.calls.at(-1)?.[0]).toContain("search=");
+    expect(screen.getByText("نتیجه‌ی جستجو")).toBeInTheDocument();
+  });
+
+  it("says so when nothing matches", async () => {
+    render(<CounterScreen />);
+    await screen.findByText("خردکن کاخلر");
+    adminList.mockResolvedValue({ ok: true, data: { count: 0, results: [] } });
+    fireEvent.change(screen.getByLabelText("جستجوی کالا"), { target: { value: "xyz" } });
+    expect(await screen.findByText("کالایی با این نام یا کد پیدا نشد.")).toBeInTheDocument();
+  });
+
+  it("guides a first-time user once", async () => {
+    window.localStorage.clear();
+    render(<CounterScreen />);
+    expect(await screen.findByRole("dialog", { name: "کالا را پیدا کنید" }, { timeout: 3000 })).toBeInTheDocument();
+  });
+});

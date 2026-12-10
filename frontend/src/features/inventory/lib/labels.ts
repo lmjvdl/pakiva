@@ -26,6 +26,7 @@ export const defaultAdjustKind: AdjustKind = { value: "adjustment", label: "اص
 
 /** Reasons offered for a manual stock change (receipts, orders and stocktakes have their own flows). */
 export const adjustKinds: AdjustKind[] = [
+  { value: "in_store_sale", label: "فروش حضوری", direction: "out", hint: "کالایی که در فروشگاه حضوری فروخته‌اید." },
   defaultAdjustKind,
   { value: "damage", label: "ضایعات و خرابی", direction: "out", hint: "کالای آسیب‌دیده یا خراب که قابل فروش نیست." },
   { value: "loss", label: "مفقودی", direction: "out", hint: "کالایی که پیدا نمی‌شود." },
@@ -39,6 +40,7 @@ export const movementKindOptions = [
   { value: "order_release", label: "آزادسازی سفارش" },
   { value: "manual_edit", label: "ویرایش دستی موجودی" },
   { value: "adjustment", label: "تعدیل" },
+  { value: "in_store_sale", label: "فروش حضوری" },
   { value: "damage", label: "ضایعات و خرابی" },
   { value: "loss", label: "مفقودی" },
   { value: "return", label: "مرجوعی مشتری" },

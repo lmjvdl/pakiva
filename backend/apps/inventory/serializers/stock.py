@@ -5,7 +5,7 @@ from apps.catalog.codenames import PRODUCT_COST_VIEW
 from apps.inventory.models import MovementKind, StockMovement
 from apps.rbac.services.access import user_has_permission
 
-ADJUST_KINDS = (MovementKind.ADJUSTMENT, MovementKind.DAMAGE, MovementKind.LOSS, MovementKind.RETURN)
+ADJUST_KINDS = (MovementKind.IN_STORE_SALE, MovementKind.ADJUSTMENT, MovementKind.DAMAGE, MovementKind.LOSS, MovementKind.RETURN)
 
 
 def can_see_cost(serializer: serializers.Serializer) -> bool:
