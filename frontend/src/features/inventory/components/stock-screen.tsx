@@ -42,7 +42,8 @@ function ColorChips({ row }: { row: Row }) {
 }
 
 /** Warehouse home: overview numbers, filterable stock list and the quick actions on each product. */
-const ACTION = "inline-flex items-center gap-1 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-surface-sunken";
+const ACTION = "inline-flex size-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border text-xs font-medium transition-colors hover:bg-surface-sunken 2xl:size-auto 2xl:px-2.5 2xl:py-1.5";
+const LABEL = "sr-only 2xl:not-sr-only";
 
 export function StockScreen({ initialStatus = "" }: { initialStatus?: string }) {
   const [status, setStatus] = useState(initialStatus);
@@ -69,9 +70,9 @@ export function StockScreen({ initialStatus = "" }: { initialStatus?: string }) 
       key: "actions", label: "عملیات",
       render: (row) => (
         <span className="flex flex-nowrap items-center gap-1.5" onClick={(event) => event.stopPropagation()}>
-          <button type="button" data-tour="stock-adjust" onClick={() => setDialog({ kind: "adjust", product: row })} className={`${ACTION} border-transparent bg-primary-soft text-primary-ink`}><SlidersHorizontal className="size-3.5" />تعدیل</button>
-          <button type="button" data-tour="stock-reorder" onClick={() => setDialog({ kind: "reorder", product: row })} className={`${ACTION} border-border`}><Bell className="size-3.5" />حد سفارش</button>
-          <Link href={`/admin/inventory/movements?product=${str(row, "id")}`} className={`${ACTION} border-border`}><History className="size-3.5" />تاریخچه</Link>
+          <button type="button" data-tour="stock-adjust" onClick={() => setDialog({ kind: "adjust", product: row })} title="تعدیل" className={`${ACTION} border-transparent bg-primary-soft text-primary-ink`}><SlidersHorizontal className="size-4" /><span className={LABEL}>تعدیل</span></button>
+          <button type="button" data-tour="stock-reorder" onClick={() => setDialog({ kind: "reorder", product: row })} title="حد سفارش" className={`${ACTION} border-border`}><Bell className="size-4" /><span className={LABEL}>حد سفارش</span></button>
+          <Link href={`/admin/inventory/movements?product=${str(row, "id")}`} title="تاریخچه" className={`${ACTION} border-border`}><History className="size-4" /><span className={LABEL}>تاریخچه</span></Link>
         </span>
       ),
     },
