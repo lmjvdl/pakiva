@@ -5,6 +5,7 @@ import type { ProductDetail } from "@/features/catalog/schemas";
 import { ProductPurchase } from "./product-purchase";
 
 const addToCart = vi.fn();
+vi.mock("@/features/alerts/components/notify-me", () => ({ NotifyMe: () => <span>notify</span> }));
 vi.mock("@/features/cart/components/add-to-cart", () => ({
   AddToCart: (props: { variantId: number | null; inStock: boolean; maxQuantity: number }) => (
     <button type="button" disabled={!props.inStock} onClick={() => addToCart(props.variantId, props.maxQuantity)}>add</button>

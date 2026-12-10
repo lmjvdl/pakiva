@@ -59,7 +59,7 @@ def test_my_feedback_is_private(user_api, other_api, guest_api) -> None:
 
 
 def test_admin_triage_note_and_response(user_api, staff_api, community_customer) -> None:
-    SmsTemplate.objects.create(key="feedback_reply", title="t", body="پاسخ {code}")
+    SmsTemplate.objects.update_or_create(key="feedback_reply", defaults={"title": "t", "body": "پاسخ {code}"})
     send(user_api)
     row = Feedback.objects.get()
     noted = staff_api.patch(f"{ADMIN}{row.id}/manage/", {"admin_note": "به تیم فنی ارجاع شد"}, format="json").json()["data"]

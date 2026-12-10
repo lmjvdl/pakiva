@@ -53,4 +53,4 @@ def gateway(db) -> PaymentGateway:
 
 @pytest.fixture
 def paid_template(db) -> SmsTemplate:
-    return SmsTemplate.objects.create(key="order_paid", title="پرداخت", body="سفارش {order_number} ثبت شد")
+    return SmsTemplate.objects.update_or_create(key="order_paid", defaults={"title": "پرداخت", "body": "سفارش {order_number} ثبت شد"})[0]

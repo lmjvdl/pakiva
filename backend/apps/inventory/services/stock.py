@@ -3,11 +3,13 @@ from django.db import transaction
 from django.db.models import F
 
 from apps.accounts.models import User
+from apps.alerts.services.alerts import notify_back_in_stock
 from apps.catalog.models import Product, ProductVariant
 from apps.common.exceptions import DomainError
 from apps.common.realtime import publish_event
 from apps.inventory import messages
 from apps.inventory.models import DECREASE_ONLY_KINDS, INCREASE_ONLY_KINDS, MovementKind, StockMovement
+from apps.sms.services.send import send_admin_template
 
 
 def low_stock_level(product: Product) -> int:
@@ -43,6 +45,12 @@ def _notify_if_running_low(product: Product, before: int, after: int) -> None:
         return
     text = f"«{product.title}» ناموجود شد." if after == 0 else f"موجودی «{product.title}» به {after} عدد رسید."
     transaction.on_commit(lambda: publish_event("low_stock", text))
+    transaction.on_commit(lambda: _sms_admins_low_stock(product, after))
+
+
+def _sms_admins_low_stock(product: Product, after: int) -> None:
+    template = "out_of_stock_admin" if after == 0 else "low_stock_admin"
+    send_admin_template(template, quiet_key=f"{product.pk}:{after}", product=product.title, stock=after)
 
 
 def _apply(
@@ -61,6 +69,8 @@ def _apply(
     )
     if delta < 0:
         _notify_if_running_low(product, before_total, before_total + delta)
+    if delta > 0 and before_total == 0:
+        transaction.on_commit(lambda: notify_back_in_stock(product.pk))
     return movement
 
 

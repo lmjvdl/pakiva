@@ -14,8 +14,8 @@ class SmsSendError(Exception):
 
 
 class SmsBackend(Protocol):
-    def send(self, mobile: str, text: str) -> str:
-        """Send a message; return the provider's raw response."""
+    def send(self, mobile: str, text: str, *, pattern_code: str = "", params: dict[str, str] | None = None) -> str:
+        """Send a message (a provider pattern when `pattern_code` is set); return the provider's raw response."""
 
 
 class ConsoleBackend:
@@ -24,7 +24,7 @@ class ConsoleBackend:
     def __init__(self, provider: SmsProvider | None = None) -> None:
         self.provider = provider
 
-    def send(self, mobile: str, text: str) -> str:
+    def send(self, mobile: str, text: str, *, pattern_code: str = "", params: dict[str, str] | None = None) -> str:
         logger.info("SMS to %s: %s", mobile, text)
         return "logged"
 
@@ -35,7 +35,7 @@ class KavenegarBackend:
     def __init__(self, provider: SmsProvider) -> None:
         self.provider = provider
 
-    def send(self, mobile: str, text: str) -> str:
+    def send(self, mobile: str, text: str, *, pattern_code: str = "", params: dict[str, str] | None = None) -> str:
         url = f"https://api.kavenegar.com/v1/{self.provider.api_key}/sms/send.json"
         params = {"receptor": mobile, "message": text}
         if self.provider.sender:
@@ -55,7 +55,7 @@ class MelipayamakBackend:
     def __init__(self, provider: SmsProvider) -> None:
         self.provider = provider
 
-    def send(self, mobile: str, text: str) -> str:
+    def send(self, mobile: str, text: str, *, pattern_code: str = "", params: dict[str, str] | None = None) -> str:
         payload = {
             "username": self.provider.username, "password": self.provider.password,
             "to": mobile, "from": self.provider.sender, "text": text,
@@ -67,7 +67,56 @@ class MelipayamakBackend:
         return body
 
 
+class IppanelBackend:
+    """IPPanel Edge API (https://docs.ippanel.com): pattern messages when a pattern code is set, plain webservice otherwise."""
+
+    URL = "https://edge.ippanel.com/v1/api/send"
+
+    def __init__(self, provider: SmsProvider) -> None:
+        self.provider = provider
+
+    @staticmethod
+    def _e164(mobile: str) -> str:
+        return "+98" + mobile[1:] if mobile.startswith("0") else mobile
+
+    def _payload(self, mobile: str, text: str, pattern_code: str, params: dict[str, str] | None) -> dict[str, object]:
+        sender = self.provider.sender if self.provider.sender.startswith("+") else "+" + self.provider.sender
+        if pattern_code:
+            return {
+                "sending_type": "pattern", "from_number": sender, "code": pattern_code,
+                "recipients": [self._e164(mobile)], "params": params or {},
+            }
+        return {
+            "sending_type": "webservice", "from_number": sender, "message": text,
+            "params": {"recipients": [self._e164(mobile)]},
+        }
+
+    def send(self, mobile: str, text: str, *, pattern_code: str = "", params: dict[str, str] | None = None) -> str:
+        headers = {"Authorization": self.provider.api_key, "Content-Type": "application/json"}
+        response = httpx.post(self.URL, json=self._payload(mobile, text, pattern_code, params), headers=headers, timeout=settings.EXTERNAL_HTTP_TIMEOUT)
+        body = response.text
+        try:
+            accepted = response.status_code == 200 and response.json()["meta"]["status"] is True
+        except (ValueError, KeyError, TypeError):
+            accepted = False
+        if not accepted:
+            raise SmsSendError(body)
+        return body
+
+    def credit(self) -> str:
+        """Remaining credit as reported by the panel."""
+        response = httpx.get(
+            "https://edge.ippanel.com/v1/api/payment/credit/mine",
+            headers={"Authorization": self.provider.api_key}, timeout=settings.EXTERNAL_HTTP_TIMEOUT,
+        )
+        try:
+            return str(response.json()["data"]["credit"])
+        except (ValueError, KeyError, TypeError) as error:
+            raise SmsSendError(response.text) from error
+
+
 _BACKENDS = {
+    SmsProviderKind.IPPANEL: IppanelBackend,
     SmsProviderKind.CONSOLE: ConsoleBackend,
     SmsProviderKind.KAVENEGAR: KavenegarBackend,
     SmsProviderKind.MELIPAYAMAK: MelipayamakBackend,

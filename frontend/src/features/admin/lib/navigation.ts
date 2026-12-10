@@ -1,4 +1,4 @@
-import { Warehouse, BarChart3, FileText, MessagesSquare, Headset, LayoutDashboard, Package, Receipt, Settings, Store, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Warehouse, BarChart3, FileText, MessagesSquare, Headset, LayoutDashboard, Package, Receipt, Settings, Megaphone, Store, TriangleAlert, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -99,6 +99,13 @@ export const adminNavigation: NavGroup[] = [
       { href: "/admin/marketplace-logs/push", label: "لاگ وب‌هوک" },
     ],
   },
+  {
+    label: "بازاریابی", icon: Megaphone,
+    items: [
+      { href: "/admin/marketing/discount-codes", label: "کدهای تخفیف" },
+      { href: "/admin/marketing/campaigns", label: "کمپین‌های پیامکی" },
+    ],
+  },
   { label: "خطاها", icon: TriangleAlert, href: "/admin/errors" },
   {
     label: "تنظیمات", icon: Settings,
@@ -106,6 +113,7 @@ export const adminNavigation: NavGroup[] = [
       { href: "/admin/settings/payment", label: "درگاه‌های پرداخت" },
       { href: "/admin/settings/sms", label: "سرویس پیامک" },
       { href: "/admin/settings/sms-templates", label: "قالب‌های پیامک" },
+      { href: "/admin/settings/sms-recipients", label: "پیامک مدیران" },
       { href: "/admin/settings/sms-logs", label: "گزارش پیامک‌ها" },
       { href: "/admin/settings/shipping", label: "روش‌های ارسال" },
       { href: "/admin/settings/returns", label: "قوانین مرجوعی" },

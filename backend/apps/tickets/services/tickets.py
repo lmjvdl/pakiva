@@ -10,7 +10,7 @@ from apps.accounts.models import User
 from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.common.realtime import publish_event
-from apps.sms.services.send import send_template
+from apps.sms.services.send import send_admin_template, send_template
 from apps.tickets.models import Department, Ticket, TicketAttachment, TicketMessage, TicketStatus
 from apps.tickets.validators.attachments import validate_attachments
 
@@ -48,6 +48,7 @@ def create_ticket(user: User, *, department: Department, subject: str, priority:
     )
     _add_message(ticket, user, body, files, is_staff=False)
     publish_event("open_tickets", f"تیکت جدید: {ticket.subject}")
+    send_admin_template("ticket_created_admin", ticket_number=ticket.number, subject=ticket.subject)
     return ticket
 
 

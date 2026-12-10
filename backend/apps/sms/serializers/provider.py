@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
-from apps.sms.models import SmsLog, SmsProvider, SmsTemplate
+from apps.sms.models import SmsAdminRecipient, SmsLog, SmsProvider, SmsTemplate
+from apps.sms.services.send import placeholders, provider_pattern_text
 
 
 class SmsProviderSerializer(serializers.ModelSerializer):
@@ -25,15 +26,32 @@ class SmsProviderSerializer(serializers.ModelSerializer):
 
 
 class SmsTemplateSerializer(serializers.ModelSerializer):
+    variables = serializers.SerializerMethodField()
+    pattern_text = serializers.SerializerMethodField()
+
     class Meta:
         model = SmsTemplate
-        fields = ("id", "key", "title", "body", "is_active")
+        fields = ("id", "key", "title", "body", "audience", "pattern_code", "is_active", "variables", "pattern_text")
+
+    def get_variables(self, obj: SmsTemplate) -> list[str]:
+        return placeholders(obj.body)
+
+    def get_pattern_text(self, obj: SmsTemplate) -> str:
+        return provider_pattern_text(obj.body)
+
+
+class SmsAdminRecipientSerializer(serializers.ModelSerializer):
+    mobile = serializers.RegexField(r"^09\d{9}$")
+
+    class Meta:
+        model = SmsAdminRecipient
+        fields = ("id", "title", "mobile", "is_active")
 
 
 class SmsLogSerializer(serializers.ModelSerializer):
     class Meta:
         model = SmsLog
-        fields = ("id", "mobile", "text", "provider", "success", "response", "created_at")
+        fields = ("id", "mobile", "text", "provider", "success", "response", "template_key", "created_at")
 
 
 class TestSmsSerializer(serializers.Serializer):

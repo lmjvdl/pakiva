@@ -15,12 +15,16 @@ import { Card } from "@/features/admin/components/ui/card";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { notify } from "@/lib/api/client";
 
 const active = (row: Row) => <ToneBadge tone={bool(row, "is_active") ? "success" : "neutral"}>{bool(row, "is_active") ? "فعال" : "غیرفعال"}</ToneBadge>;
 const dateCell = (key: string) => (row: Row) => (str(row, key) ? formatDateTime(str(row, key)) : "—");
 
 const providerKinds = [
   { value: "console", label: "کنسول (آزمایشی)" }, { value: "kavenegar", label: "کاوه‌نگار" }, { value: "melipayamak", label: "ملی‌پیامک" },
+  { value: "ippanel", label: "آی‌پی‌پنل" },
 ];
 const gatewayKinds = [
   { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
@@ -147,18 +151,48 @@ export function SmsProvidersScreen() {
     { key: "has_api_key", label: "کلید API", render: (r) => (bool(r, "has_api_key") ? "ثبت‌شده" : "—") },
     { key: "is_active", label: "وضعیت", render: active },
   ];
-  return <ResourceCrud title="سرویس پیامک" description="کلیدها فقط نوشتنی‌اند و پس از ذخیره نمایش داده نمی‌شوند." endpoint="sms/providers/" columns={columns} fields={fields} />;
+  const credit = (row: Row) =>
+    str(row, "kind") === "ippanel" ? (
+      <Button variant="soft" className="h-8 px-3" onClick={async () => {
+        const result = await adminGet(`sms/providers/${num(row, "id")}/credit/`);
+        notify(result);
+        if (result.ok) toast.info(`اعتبار پنل: ${formatNumber(Number(result.data.credit))}`);
+      }}>اعتبار</Button>
+    ) : null;
+  return (
+    <ResourceCrud
+      title="سرویس پیامک" description="کلیدها فقط نوشتنی‌اند و پس از ذخیره نمایش داده نمی‌شوند. برای آی‌پی‌پنل، کلید API و شماره خط ارسال را وارد کنید."
+      endpoint="sms/providers/" columns={columns} fields={fields} extraActions={credit}
+    />
+  );
+}
+
+export function SmsAdminRecipientsScreen() {
+  const fields: FieldDef[] = [
+    { name: "title", label: "عنوان", kind: "text", required: true, hint: "مثلاً: مدیر فروشگاه" },
+    { name: "mobile", label: "موبایل", kind: "text", required: true, ltr: true, hint: "09120000000" },
+    { name: "is_active", label: "فعال", kind: "checkbox" },
+  ];
+  const columns: Column[] = [
+    { key: "title", label: "عنوان" }, { key: "mobile", label: "موبایل", className: "font-mono text-left [direction:ltr]" },
+    { key: "is_active", label: "وضعیت", render: active },
+  ];
+  return <ResourceCrud title="دریافت‌کنندگان پیامک مدیران" description="هشدارهای مدیریتی (تیکت جدید، سفارش، کمبود موجودی، خطاها) به این شماره‌ها پیامک می‌شود." endpoint="sms/admin-recipients/" columns={columns} fields={fields} />;
 }
 
 export function SmsTemplatesScreen() {
   const fields: FieldDef[] = [
     { name: "key", label: "کلید قالب", kind: "text", required: true, ltr: true, hint: "order_paid، order_shipped، ticket_reply" },
     { name: "title", label: "عنوان", kind: "text", required: true },
-    { name: "body", label: "متن پیامک", kind: "textarea", required: true, span: 2, hint: "متغیرها: {order_number} {total} {tracking_code} {ticket_number}" },
+    { name: "audience", label: "گیرنده", kind: "select", required: true, options: [{ value: "customer", label: "مشتری" }, { value: "admin", label: "مدیران" }] },
+    { name: "pattern_code", label: "کد پترن آی‌پی‌پنل", kind: "text", ltr: true, hint: "پس از تأیید پترن در پنل آی‌پی‌پنل وارد کنید؛ خالی یعنی ارسال متن ساده" },
+    { name: "body", label: "متن پیامک", kind: "textarea", required: true, span: 2, hint: "متغیرها با آکولاد نوشته می‌شوند، مثل {order_number} {code} {product}. نام متغیرها باید با پترن یکی باشد." },
     { name: "is_active", label: "فعال", kind: "checkbox" },
   ];
   const columns: Column[] = [
     { key: "key", label: "کلید", className: "font-mono text-xs" }, { key: "title", label: "عنوان" },
+    { key: "audience", label: "گیرنده", render: (r) => (str(r, "audience") === "admin" ? "مدیران" : "مشتری") },
+    { key: "pattern_code", label: "پترن", render: (r) => (str(r, "pattern_code") ? <ToneBadge tone="success">دارد</ToneBadge> : <ToneBadge tone="neutral">متن ساده</ToneBadge>) },
     { key: "body", label: "متن", className: "max-w-sm truncate text-fg-muted" }, { key: "is_active", label: "وضعیت", render: active },
   ];
   return <ResourceCrud title="قالب‌های پیامک" endpoint="sms/templates/" columns={columns} fields={fields} />;
@@ -167,7 +201,7 @@ export function SmsTemplatesScreen() {
 export function SmsLogsScreen() {
   const columns: Column[] = [
     { key: "created_at", label: "زمان", render: dateCell("created_at") }, { key: "mobile", label: "موبایل", className: "font-mono text-left [direction:ltr]" },
-    { key: "text", label: "متن", className: "max-w-sm truncate" }, { key: "provider", label: "ارائه‌دهنده" },
+    { key: "text", label: "متن", className: "max-w-sm truncate" }, { key: "provider", label: "ارائه‌دهنده" }, { key: "template_key", label: "قالب", className: "font-mono text-xs" },
     { key: "success", label: "نتیجه", render: (r) => <ToneBadge tone={bool(r, "success") ? "success" : "danger"}>{bool(r, "success") ? "ارسال شد" : "ناموفق"}</ToneBadge> },
   ];
   return <ResourceCrud title="گزارش پیامک‌ها" endpoint="sms/logs/" columns={columns} fields={[]} readOnly searchable />;

@@ -14,6 +14,7 @@ from apps.accounts.services import otp
 from apps.accounts.services.tokens import issue_tokens
 from apps.common import messages
 from apps.common.responses import success_response
+from apps.sms.services.send import send_admin_template
 
 
 def _otp_error(error: otp.OtpError) -> Response:
@@ -77,7 +78,12 @@ class AdminLoginView(APIView):
             )
         user = authenticate(request, **serializer.validated_data)
         if user is None or not user.is_superuser:
-            cache.set(lock_key, cache.get(lock_key, 0) + 1, settings.ADMIN_LOGIN_LOCK_SECONDS)
+            failures = cache.get(lock_key, 0) + 1
+            cache.set(lock_key, failures, settings.ADMIN_LOGIN_LOCK_SECONDS)
+            if failures == settings.ADMIN_LOGIN_MAX_FAILURES:
+                send_admin_template(
+                    "admin_login_locked", quiet_key=lock_key, username=serializer.validated_data["username"][:30], ip=request.META.get("REMOTE_ADDR", ""),
+                )
             return Response(
                 {"success": False, "message": messages.LOGIN_FAILED, "data": None, "errors": None},
                 status=status.HTTP_401_UNAUTHORIZED,

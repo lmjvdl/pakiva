@@ -53,3 +53,49 @@ def test_only_one_default_provider() -> None:
     api.post("/api/admin/sms/providers/", {"kind": "console", "title": "A", "is_default": True}, format="json")
     api.post("/api/admin/sms/providers/", {"kind": "console", "title": "B", "is_default": True}, format="json")
     assert SmsProvider.objects.filter(is_default=True).count() == 1
+
+
+@pytest.mark.django_db
+def test_ippanel_pattern_and_plain_payloads() -> None:
+    from apps.sms.services.send import placeholders, provider_pattern_text
+
+    SmsProvider.objects.create(kind=SmsProviderKind.IPPANEL, title="I", api_key="tok", sender="3000505", is_default=True)
+    SmsTemplate.objects.update_or_create(key="otp_login", defaults={"title": "t", "body": "کد {code}", "pattern_code": "abc123"})
+    ok = MagicMock(status_code=200, text="{}")
+    ok.json.return_value = {"meta": {"status": True}}
+    with patch("apps.sms.services.backends.httpx.post", return_value=ok) as post:
+        send_template("otp_login", "09120000000", code="123456")
+        send_message("09120000000", "plain text")
+    pattern_call, plain_call = post.call_args_list
+    assert pattern_call.kwargs["headers"]["Authorization"] == "tok"
+    assert pattern_call.kwargs["json"] == {
+        "sending_type": "pattern", "from_number": "+3000505", "code": "abc123",
+        "recipients": ["+989120000000"], "params": {"code": "123456"},
+    }
+    assert plain_call.kwargs["json"]["sending_type"] == "webservice"
+    assert plain_call.kwargs["json"]["params"] == {"recipients": ["+989120000000"]}
+    assert placeholders("a {x} {y} {x}") == ["x", "y"]
+    assert provider_pattern_text("کد {code}") == "کد %code%"
+
+
+@pytest.mark.django_db
+def test_ippanel_rejection_is_logged_as_failure() -> None:
+    SmsProvider.objects.create(kind=SmsProviderKind.IPPANEL, title="I", api_key="tok", sender="+983000505", is_default=True)
+    rejected = MagicMock(status_code=422, text="bad")
+    rejected.json.return_value = {"meta": {"status": False}}
+    with patch("apps.sms.services.backends.httpx.post", return_value=rejected):
+        assert not send_message("09120000000", "x")
+    assert SmsLog.objects.get().success is False
+
+
+@pytest.mark.django_db
+def test_admin_template_goes_to_active_recipients_and_respects_quiet_window() -> None:
+    from apps.sms.models import SmsAdminRecipient
+    from apps.sms.services.send import send_admin_template
+
+    SmsAdminRecipient.objects.create(title="A", mobile="09120000001")
+    SmsAdminRecipient.objects.create(title="B", mobile="09120000002", is_active=False)
+    send_admin_template("low_stock_admin", quiet_key="p1", product="یخچال", stock=1)
+    send_admin_template("low_stock_admin", quiet_key="p1", product="یخچال", stock=1)
+    assert list(SmsLog.objects.values_list("mobile", flat=True)) == ["09120000001"]
+    assert "یخچال" in SmsLog.objects.get().text
