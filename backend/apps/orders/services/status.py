@@ -6,6 +6,7 @@ from django.db.models import F
 from django.utils import timezone
 
 from apps.cart.services.cart import clear as clear_cart
+from apps.common.realtime import publish_event
 from apps.catalog.models import Product
 from apps.catalog.services.variant import adjust_stock
 from apps.common import messages
@@ -49,6 +50,7 @@ def mark_order_paid(order_id: int) -> Order:
     clear_cart(order.user)
     send_template("order_paid", order.receiver_mobile, order_number=order.number, total=order.total)
     schedule_parcel_registration(order)
+    publish_event("orders_to_process", f"سفارش {order.number} پرداخت شد و در انتظار پردازش است.")
     return order
 
 

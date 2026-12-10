@@ -87,6 +87,21 @@ def test_overview_has_deltas_and_live_counters(admin, customer) -> None:
 
 
 @pytest.mark.django_db
+def test_overview_surfaces_pending_community_items_and_negative_review_points(admin, customer) -> None:
+    from apps.catalog.tests.factories import ProductFactory
+    from apps.common.models import ModerationStatus
+    from apps.reviews.models import Review
+
+    product_a, product_b = ProductFactory(), ProductFactory()
+    Review.objects.create(product=product_a, user=customer, rating=2, cons=["بسته‌بندی ضعیف"], status=ModerationStatus.PENDING)
+    Review.objects.create(product=product_b, user=customer, rating=5, cons=[], status=ModerationStatus.APPROVED)
+    data = admin.get("/api/admin/reports/overview/", RANGE).json()["data"]
+    assert data["live"]["pending_reviews"] == 1
+    assert data["community"]["reviews_total"] == 1 and data["community"]["avg_rating"] == 5.0
+    assert data["community"]["recent_negative_points"][0]["cons"] == ["بسته‌بندی ضعیف"]
+
+
+@pytest.mark.django_db
 def test_customers_new_vs_returning(admin, customer) -> None:
     other = User.objects.create(username="09121110001", mobile="09121110001")
     make_order(customer, paid_at=at(60), number="PK800000001")

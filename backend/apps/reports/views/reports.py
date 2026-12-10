@@ -61,7 +61,7 @@ class OverviewReportView(ProfitReportView):
         series = sales.timeseries(date_range, granularity)
         return {
             "summary": current, "previous": previous, "deltas": deltas, "series": series,
-            "live": others.live_counters(), "orders": others.orders_report(date_range),
+            "live": others.live_counters(), "orders": others.orders_report(date_range), "community": others.community_overview(),
             "table": {"columns": [{"key": "label", "label": "بازه"}, *MONEY_COLUMNS], "rows": series},
         }
 

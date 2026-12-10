@@ -12,6 +12,11 @@ from apps.orders.models import Order, OrderStatus
 from apps.payments.models import Payment
 from apps.reports.selectors.sales import REVENUE_STATUSES, paid_items
 from apps.reports.services.periods import DateRange
+from apps.comments.models import ArticleComment
+from apps.common.models import ModerationStatus
+from apps.feedback.models import Feedback, FeedbackStatus
+from apps.qa.models import Question
+from apps.reviews.models import Review
 from apps.tickets.models import Ticket, TicketStatus
 
 
@@ -130,4 +135,39 @@ def live_counters() -> dict[str, int]:
         "open_tickets": Ticket.objects.exclude(status=TicketStatus.CLOSED).count(),
         "overdue_tickets": with_overdue(Ticket.objects.all()).filter(is_overdue=True).count(),
         "low_stock": Product.objects.filter(is_active=True, stock__lte=settings.LOW_STOCK_THRESHOLD).count(),
+        "pending_reviews": Review.objects.filter(status=ModerationStatus.PENDING).count(),
+        "pending_questions": Question.objects.filter(status=ModerationStatus.PENDING).count(),
+        "pending_comments": ArticleComment.objects.filter(status=ModerationStatus.PENDING).count(),
+        "new_feedback": Feedback.objects.filter(status=FeedbackStatus.NEW).count(),
+    }
+
+
+def community_overview() -> dict[str, Any]:
+    """Dashboard widget: review/recommendation stats and the shoppers' own negative points (cons).
+
+    Cons are free text the shopper chose to highlight as a drawback; unlike the star rating, nothing else
+    on the site aggregates or surfaces them, so without this widget staff would have to open every review.
+    """
+    approved = Review.objects.filter(status=ModerationStatus.APPROVED)
+    rating = approved.aggregate(avg=Avg("rating"))["avg"]
+    negative_reviews = (
+        Review.objects.exclude(cons=[])
+        .select_related("product", "user")
+        .order_by("-created_at")[:8]
+    )
+    return {
+        "reviews_total": approved.count(),
+        "avg_rating": round(float(rating), 2) if rating is not None else None,
+        "low_rated": approved.filter(rating__lte=2).count(),
+        "recent_negative_points": [
+            {
+                "review_id": review.pk,
+                "product": review.product.title,
+                "product_slug": review.product.slug,
+                "rating": review.rating,
+                "cons": review.cons,
+                "created_at": review.created_at.isoformat(),
+            }
+            for review in negative_reviews
+        ],
     }

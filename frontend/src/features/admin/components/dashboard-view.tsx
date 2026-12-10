@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Clock, PackageX, Truck } from "lucide-react";
+import { AlertTriangle, Clock, Megaphone, MessageCircle, MessageSquareText, MessagesSquare, PackageX, Truck } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -16,12 +16,20 @@ import { record, rows as rowsOf, str, num } from "@/features/admin/lib/row";
 import { useAdminRow } from "@/features/admin/lib/use-admin-row";
 import { cn } from "@/lib/cn";
 import { formatNumber, formatRial } from "@/lib/format";
+import { NegativePointsCard } from "@/features/admin/components/negative-points-card";
 
 const attention = [
   { key: "orders_to_process", label: "سفارش در انتظار پردازش", href: "/admin/orders?status=paid", icon: Truck },
   { key: "open_tickets", label: "تیکت باز", href: "/admin/tickets", icon: Clock },
   { key: "overdue_tickets", label: "تیکت خارج از SLA", href: "/admin/tickets?overdue=true", icon: AlertTriangle },
   { key: "low_stock", label: "کالای کم‌موجود", href: "/admin/products?low=true", icon: PackageX },
+] as const;
+
+const communityAttention = [
+  { key: "pending_reviews", label: "دیدگاه در انتظار بررسی", href: "/admin/reviews", icon: MessageSquareText },
+  { key: "pending_questions", label: "پرسش در انتظار بررسی", href: "/admin/questions", icon: MessagesSquare },
+  { key: "pending_comments", label: "دیدگاه مقاله در انتظار بررسی", href: "/admin/comments", icon: MessageCircle },
+  { key: "new_feedback", label: "پیام جدید انتقادات و پیشنهادات", href: "/admin/feedback", icon: Megaphone },
 ] as const;
 
 /** Admin home: KPIs vs previous period, action items, trend, status split and top products. */
@@ -37,16 +45,28 @@ export function DashboardView() {
   const series = data ? rowsOf(data, "series") : [];
   const byStatus = data ? rowsOf(record(data, "orders"), "by_status") : [];
   const topRows = top.data ? rowsOf(record(top.data, "table"), "rows").slice(0, 6) : [];
+  const community = data ? record(data, "community") : {};
   const delta = (key: string): number | null => (typeof deltas[key] === "number" ? (deltas[key] as number) : null);
 
   return (
     <div>
       <PageHeader title="داشبورد" description="نمای کلی کسب‌وکار در بازه‌ی انتخابی؛ مقایسه با بازه‌ی قبل از همان طول." />
-      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {attention.map(({ key, label, href, icon: Icon }) => {
           const count = num(live, key);
           return (
             <Link key={key} href={href} className={cn("transition-smooth flex items-center gap-3 rounded-card border p-4 hover:-translate-y-0.5 hover:shadow-card", count > 0 ? "border-warning/50 bg-warning/10" : "border-border bg-surface-raised")}>
+              <Icon className="size-6 shrink-0 text-fg-muted" />
+              <span><b className="block text-lg">{formatNumber(count)}</b><span className="text-xs text-fg-muted">{label}</span></span>
+            </Link>
+          );
+        })}
+      </div>
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {communityAttention.map(({ key, label, href, icon: Icon }) => {
+          const count = num(live, key);
+          return (
+            <Link key={key} href={href} className={cn("transition-smooth flex items-center gap-3 rounded-card border p-4 hover:-translate-y-0.5 hover:shadow-card", count > 0 ? "border-primary/50 bg-primary-soft" : "border-border bg-surface-raised")}>
               <Icon className="size-6 shrink-0 text-fg-muted" />
               <span><b className="block text-lg">{formatNumber(count)}</b><span className="text-xs text-fg-muted">{label}</span></span>
             </Link>
@@ -79,6 +99,16 @@ export function DashboardView() {
           <Card title="پرسودترین محصولات" className="lg:col-span-3">
             <BarList items={topRows.map((row) => ({ label: str(row, "title"), value: num(row, "profit") }))} format={formatRial} />
           </Card>
+          {Object.keys(community).length > 0 && (
+            <Card title="دیدگاه و امتیاز محصولات" className="lg:col-span-3">
+              <div className="grid grid-cols-3 gap-3 text-center sm:grid-cols-3">
+                <div><b className="block text-xl">{formatNumber(num(community, "reviews_total"))}</b><span className="text-xs text-fg-muted">دیدگاه منتشرشده</span></div>
+                <div><b className="block text-xl">{num(community, "avg_rating") ? formatNumber(num(community, "avg_rating")) : "—"}</b><span className="text-xs text-fg-muted">میانگین امتیاز</span></div>
+                <div><b className="block text-xl text-danger">{formatNumber(num(community, "low_rated"))}</b><span className="text-xs text-fg-muted">دیدگاه ۱ یا ۲ ستاره</span></div>
+              </div>
+            </Card>
+          )}
+          {Object.keys(community).length > 0 && <NegativePointsCard community={community} />}
         </div>
       </div>
     </div>

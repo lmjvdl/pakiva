@@ -4,6 +4,7 @@ from typing import Any
 from django.utils import timezone
 
 from apps.accounts.models import User
+from apps.common.realtime import publish_event
 from apps.feedback.models import Feedback, FeedbackStatus
 from apps.sms.services.send import send_template
 
@@ -21,7 +22,9 @@ def submit_feedback(user: User | None, data: dict[str, Any]) -> Feedback:
     if user is not None:
         fields.setdefault("mobile", "")
         fields["mobile"] = fields["mobile"] or (user.mobile or "")
-    return Feedback.objects.create(code=_code(), user=user, **fields)
+    feedback = Feedback.objects.create(code=_code(), user=user, **fields)
+    publish_event("new_feedback", f"پیام جدید: {feedback.get_kind_display()}")
+    return feedback
 
 
 def update_feedback(feedback: Feedback, data: dict[str, Any]) -> Feedback:
