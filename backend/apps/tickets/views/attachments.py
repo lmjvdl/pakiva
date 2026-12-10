@@ -1,25 +1,16 @@
-import mimetypes
-from pathlib import PurePath
-
 from django.http import FileResponse, Http404
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.request import Request
 from rest_framework.views import APIView
 
+from apps.common.files import private_file_response
 from apps.rbac.permissions import has_permission
 from apps.tickets.codenames import TICKET_VIEW
 from apps.tickets.models import TicketAttachment
 
 
 def _file_response(attachment: TicketAttachment) -> FileResponse:
-    content_type = mimetypes.guess_type(PurePath(attachment.file.name).name)[0] or "application/octet-stream"
-    response = FileResponse(attachment.file.open("rb"), content_type=content_type)
-    safe_name = attachment.original_name.replace('"', "").replace("\r", "").replace("\n", "")
-    response["Content-Disposition"] = f"inline; filename*=UTF-8''{safe_name}"
-    response["X-Content-Type-Options"] = "nosniff"
-    response["Content-Security-Policy"] = "sandbox; default-src 'none'"
-    response["Cache-Control"] = "private, no-store"
-    return response
+    return private_file_response(attachment.file, attachment.original_name)
 
 
 class CustomerAttachmentView(APIView):

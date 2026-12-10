@@ -87,6 +87,7 @@ export function OrderDetail({ id }: { id: string }) {
 
   if (!order) return <p className="text-sm text-fg-muted">در حال بارگذاری...</p>;
   const items = rowsOf(order, "items");
+  const returns = rowsOf(order, "returns");
   const lineProfit = (row: Row) => (num(row, "unit_price") - num(row, "cost_price")) * num(row, "quantity");
   const totalProfit = items.reduce((sum, row) => sum + lineProfit(row), 0);
   const columns: Column[] = [
@@ -128,6 +129,21 @@ export function OrderDetail({ id }: { id: string }) {
         </Card>
       </div>
       <DataTable columns={columns} rows={items} />
+      {returns.length > 0 && (
+        <Card title="مرجوعی‌های این سفارش">
+          <ul className="flex flex-col gap-2 text-sm">
+            {returns.map((row) => (
+              <li key={num(row, "id")}>
+                <Link href={`/admin/returns/${num(row, "id")}`} className="flex items-center justify-between gap-3 rounded-xl border border-border p-2 hover:bg-surface-sunken">
+                  <span className="font-mono">{str(row, "number")}</span>
+                  <span className="text-xs text-fg-muted">{formatDateTime(str(row, "created_at"))}</span>
+                  <ToneBadge tone={str(row, "status") === "refunded" ? "success" : str(row, "status") === "rejected" ? "danger" : "primary"}>{str(row, "status_label")}</ToneBadge>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       <Card>
         <dl className="grid gap-2 text-sm sm:grid-cols-5">
           {[

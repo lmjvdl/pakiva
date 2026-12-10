@@ -98,6 +98,6 @@ def create_order(user: User, address_id: int, provider_id: int | None = None) ->
             color_hex=variant.color.hex_code if variant else "", title=stored.title, sku=stored.sku, brand_name=stored.brand.name, owner_name=stored.owner.name,
             quantity=quantity, original_price=stored.price,
             discount_percent=stored.discount_percent if priced.is_discounted else 0,
-            unit_price=priced.final_price, cost_price=stored.cost_price, insurance_cost=stored.insurance_cost,
+            unit_price=priced.final_price, cost_price=stored.cost_price, insurance_cost=stored.insurance_cost, is_returnable=stored.is_returnable,
         )
     return order

@@ -40,6 +40,11 @@ export const reportConfigs: Record<string, ReportConfig> = {
   ] },
   payments: { id: "payments", title: "گزارش پرداخت‌ها", description: "تراکنش‌ها به تفکیک درگاه و وضعیت.", summary: [{ key: "paid_amount", label: "مجموع پرداخت موفق", format: "rial" }] },
   orders: { id: "orders", title: "سفارش‌ها و استان‌ها", description: "وضعیت سفارش‌ها و فروش به تفکیک استان.", summary: [], statusDonut: true },
+  returns: { id: "returns", title: "گزارش مرجوعی‌ها", description: "درخواست‌های مرجوعی بازه، مبلغ بازپرداخت‌شده و دلایل مرجوعی. فروش و سود سایر گزارش‌ها «خالص» و پس از کسر مرجوعی‌های بازپرداخت‌شده است.", summary: [
+    { key: "requests", label: "درخواست‌ها", format: "number" }, { key: "open", label: "در جریان", format: "number" }, { key: "refunded", label: "بازپرداخت‌شده", format: "number" },
+    { key: "rejected", label: "ردشده", format: "number" }, { key: "refunded_amount", label: "مجموع بازپرداخت", format: "rial" },
+    { key: "returned_units", label: "تعداد کالای مرجوعی", format: "number" }, { key: "return_rate", label: "نرخ مرجوعی از فروش", format: "percent" },
+  ] },
   tickets: { id: "tickets", title: "گزارش پشتیبانی", description: "حجم تیکت، سرعت پاسخ‌گویی و رضایت.", summary: [
     { key: "total", label: "تعداد تیکت", format: "number" }, { key: "avg_first_response_hours", label: "میانگین اولین پاسخ", format: "hours" },
     { key: "sla_breached", label: "نقض SLA", format: "number" }, { key: "avg_rating", label: "میانگین رضایت", format: "rating" },

@@ -1,7 +1,7 @@
 import type { BaseSyntheticEvent } from "react";
 
-/** Files chosen in the `attachments` input of the submitted form. */
-export function attachedFiles(event: BaseSyntheticEvent | undefined): File[] {
+/** Files chosen in the file input called `field` (default `attachments`) of the submitted form. */
+export function attachedFiles(event: BaseSyntheticEvent | undefined, field = "attachments"): File[] {
   if (!(event?.target instanceof HTMLFormElement)) return [];
-  return new FormData(event.target).getAll("attachments").filter((value): value is File => value instanceof File && value.size > 0);
+  return new FormData(event.target).getAll(field).filter((value): value is File => value instanceof File && value.size > 0);
 }
