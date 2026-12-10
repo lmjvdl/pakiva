@@ -112,7 +112,7 @@ export function StocktakeCountScreen({ id }: { id: string }) {
           ))}
         </div>
       </div>
-      <ul className="grid gap-2">
+      <ul className="grid grid-cols-1 gap-2">
         {visible.map((line, index) => {
           const difference = differenceOf(line);
           return (
