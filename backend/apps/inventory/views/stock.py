@@ -9,7 +9,7 @@ from apps.common.responses import success_response
 from apps.inventory import messages
 from apps.inventory.codenames import INVENTORY_MANAGE, INVENTORY_VIEW
 from apps.inventory.filters.stock import MovementFilter, StockFilter
-from apps.inventory.models import MovementKind, StockMovement
+from apps.inventory.models import StockMovement
 from apps.inventory.selectors.stock import stock_overview, stock_queryset
 from apps.inventory.serializers.stock import AdjustInputSerializer, ReorderLevelInputSerializer, StockMovementSerializer, StockUnitSerializer
 from apps.inventory.services.audit import find_mismatches, fix_mismatches
@@ -50,7 +50,7 @@ class StockViewSet(PermissionByActionMixin, mixins.ListModelMixin, mixins.Retrie
             product_id=data["product"].pk, variant_id=variant.pk if variant else None, delta=data["delta"], kind=data["kind"],
             actor=request.user, note=data.get("note", ""),
         )
-        return success_response(StockMovementSerializer(movement, context={"request": request}).data, message=messages.IN_STORE_SALE_RECORDED if data["kind"] == MovementKind.IN_STORE_SALE else messages.STOCK_ADJUSTED, http_status=status.HTTP_201_CREATED)
+        return success_response(StockMovementSerializer(movement, context={"request": request}).data, message=messages.STOCK_ADJUSTED, http_status=status.HTTP_201_CREATED)
 
     @action(detail=False, methods=["post"], url_path="reorder-level")
     def reorder_level(self, request: Request) -> Response:

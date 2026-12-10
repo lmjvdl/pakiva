@@ -43,3 +43,8 @@ def customer_client(db) -> APIClient:
     client = APIClient()
     client.force_authenticate(User.objects.create(username="09120000000", mobile="09120000000"))
     return client
+
+
+@pytest.fixture
+def customer(db) -> User:
+    return User.objects.create(username="09121110000", mobile="09121110000")

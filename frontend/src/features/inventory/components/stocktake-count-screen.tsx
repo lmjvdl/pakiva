@@ -13,6 +13,7 @@ import { StatCard } from "@/features/admin/components/ui/stat-card";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
 import { num, rows, str } from "@/features/admin/lib/row";
+import { StocktakeEditModal } from "@/features/inventory/components/stocktake-edit-modal";
 import { stocktakeStatusTone } from "@/features/inventory/lib/labels";
 import { stocktakeCountTour } from "@/features/inventory/lib/tours";
 import { Tour, TourHelpButton } from "@/features/onboarding/components/tour";
@@ -32,6 +33,7 @@ export function StocktakeCountScreen({ id }: { id: string }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
+  const [editing, setEditing] = useState(false);
   const tour = useTour({ ...stocktakeCountTour, ready: stocktake !== null && str(stocktake, "status") === "open" });
 
   const load = useCallback(() => {
@@ -87,10 +89,11 @@ export function StocktakeCountScreen({ id }: { id: string }) {
     <div>
       <PageHeader
         title={`انبارگردانی ${str(stocktake, "number")}${str(stocktake, "title") ? ` — ${str(stocktake, "title")}` : ""}`}
-        description="تعداد واقعی هر کالا را وارد کنید. ردیف‌های خالی دست‌نخورده می‌مانند."
+        description={str(stocktake, "note") || "تعداد واقعی هر کالا را وارد کنید. ردیف‌های خالی دست‌نخورده می‌مانند."}
         actions={
           <>
             {open && <TourHelpButton tour={tour} />}
+            <Button variant="ghost" className="h-10" onClick={() => setEditing(true)}>ویرایش عنوان و توضیح</Button>
             <ToneBadge tone={stocktakeStatusTone[str(stocktake, "status")] ?? "neutral"}>{str(stocktake, "status_label")}</ToneBadge>
           </>
         }
@@ -151,6 +154,7 @@ export function StocktakeCountScreen({ id }: { id: string }) {
           </div>
         )}
       </div>
+      {editing && <StocktakeEditModal stocktake={stocktake} onClose={() => setEditing(false)} onSaved={(updated) => { setStocktake((current) => (current ? { ...current, title: updated.title, note: updated.note } : current)); setEditing(false); }} />}
       <Tour tour={tour} />
     </div>
   );

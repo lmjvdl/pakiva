@@ -1,0 +1,51 @@
+from django.db import transaction
+from django.utils import timezone
+
+from apps.accounts.models import User
+from apps.catalog.models import Product
+from apps.catalog.selectors.products import with_pricing
+from apps.common.exceptions import DomainError
+from apps.inventory import messages
+from apps.inventory.models import InStoreSale, MovementKind
+from apps.inventory.services.stock import change_stock
+
+
+def _discount_percent(original: int, actual: int) -> int:
+    return round((1 - actual / original) * 100) if original and actual < original else 0
+
+
+@transaction.atomic
+def record_in_store_sale(
+    *, product_id: int, variant_id: int | None, quantity: int, unit_price: int | None = None, actor: User | None = None,
+) -> InStoreSale:
+    """Sell `quantity` units over the counter: remove them from stock and freeze price and cost for the reports.
+
+    Without `unit_price` the product's current storefront price (with any active discount) is used.
+    """
+    product = with_pricing(Product.objects.select_related("brand", "owner")).get(pk=product_id)
+    movement = change_stock(
+        product_id=product_id, variant_id=variant_id, delta=-quantity, kind=MovementKind.IN_STORE_SALE, actor=actor, unit_cost=product.cost_price,
+    )
+    price = product.final_price if unit_price is None else unit_price
+    return InStoreSale.objects.create(
+        product=product, variant=movement.variant, title=product.title, sku=product.sku, color_name=movement.color_name, brand_name=product.brand.name,
+        owner_name=product.owner.name, quantity=quantity, original_price=product.price, discount_percent=_discount_percent(product.price, price),
+        unit_price=price, cost_price=product.cost_price, actor=actor, movement=movement,
+    )
+
+
+@transaction.atomic
+def undo_in_store_sale(sale: InStoreSale, actor: User | None) -> InStoreSale:
+    """Void a mistaken sale: the units return to stock and the sale leaves the reports."""
+    sale = InStoreSale.objects.select_for_update().get(pk=sale.pk)
+    if sale.voided_at is not None:
+        raise DomainError(messages.IN_STORE_SALE_ALREADY_UNDONE)
+    if sale.product_id is None or (sale.color_name and sale.variant_id is None):
+        raise DomainError(messages.IN_STORE_SALE_CANNOT_RESTORE)
+    sale.undo_movement = change_stock(
+        product_id=sale.product_id, variant_id=sale.variant_id, delta=sale.quantity, kind=MovementKind.IN_STORE_SALE_UNDO, actor=actor,
+        note=f"برگشت فروش حضوری {sale.pk}",
+    )
+    sale.voided_at = timezone.now()
+    sale.save(update_fields=["undo_movement", "voided_at"])
+    return sale

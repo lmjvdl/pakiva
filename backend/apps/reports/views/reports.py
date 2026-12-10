@@ -119,12 +119,12 @@ class DiscountsReportView(ProfitReportView):
     filename = "discounts"
 
     def build(self, date_range: DateRange, granularity: str) -> dict[str, Any]:
-        discounted = sales.paid_items(date_range).filter(discount_percent__gt=0)
+        discounted = [source.filter(discount_percent__gt=0) for source in sales.sources(date_range)]
         rows = [
             {**row, "title": row["title"], "sku": row["sku"]}
             for row in sales.with_profit_rows(discounted, "sku", "title")
         ]
-        overall, part = sales.totals(date_range), sales.with_profit(discounted.aggregate(**sales.METRICS))
+        overall, part = sales.totals(date_range), sales.aggregate(discounted)
         share = round(part["revenue"] / overall["revenue"] * 100, 1) if overall["revenue"] else 0.0
         return {
             "summary": {"discount_given": part["discount"], "discounted_revenue": part["revenue"], "discounted_profit": part["profit"], "share_of_revenue": share},

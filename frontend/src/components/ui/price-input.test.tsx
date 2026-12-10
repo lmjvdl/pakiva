@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { PriceInput } from "./price-input";
 
@@ -41,5 +41,17 @@ describe("PriceInput", () => {
     input.setSelectionRange(1, 1);
     await userEvent.keyboard("9");
     expect(input).toHaveValue("19,234");
+  });
+});
+
+describe("PriceInput stepping", () => {
+  it("steps by the default amount with arrows and keys", async () => {
+    const onValueChange = vi.fn();
+    render(<PriceInput aria-label="p" value="5000" onValueChange={onValueChange} />);
+    await userEvent.click(screen.getByRole("button", { name: "افزایش" }));
+    expect(onValueChange).toHaveBeenLastCalledWith("6000");
+    screen.getByLabelText("p").focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(onValueChange).toHaveBeenLastCalledWith("4000");
   });
 });

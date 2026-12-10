@@ -249,40 +249,13 @@ def test_live_counter_and_report_respect_the_per_product_level(admin, settings) 
 
 
 @pytest.mark.django_db
-def test_in_store_sale_of_one_black_unit_leaves_the_rest_untouched(admin) -> None:
-    """Counter scenario: 3 white + 2 black, one black is sold over the counter."""
-    product, variants = stocked_variants(سفید=3, مشکی=2)
-    response = admin.post(f"{BASE}stock/adjust/", {"product": product.pk, "variant": variants["مشکی"].pk, "kind": "in_store_sale", "delta": -1}, format="json")
-    assert response.status_code == 201 and response.json()["message"] == "فروش حضوری ثبت شد و از موجودی کم شد."
-    product.refresh_from_db()
-    for variant in variants.values():
-        variant.refresh_from_db()
-    assert (variants["سفید"].stock, variants["مشکی"].stock, product.stock) == (3, 1, 4)
-    movement = StockMovement.objects.latest("id")
-    assert movement.kind == "in_store_sale" and movement.color_name == "مشکی" and movement.delta == -1 and movement.actor is not None
-    assert rows(admin.get(f"{BASE}movements/", {"kind": "in_store_sale"}))[0]["kind_label"] == "فروش حضوری"
-
-
-@pytest.mark.django_db
-def test_in_store_sale_cannot_add_stock_or_sell_more_than_there_is(admin) -> None:
-    product = stocked_product(2)
-    assert admin.post(f"{BASE}stock/adjust/", {"product": product.pk, "kind": "in_store_sale", "delta": 1}, format="json").status_code == 400
-    assert admin.post(f"{BASE}stock/adjust/", {"product": product.pk, "kind": "in_store_sale", "delta": -3}, format="json").status_code == 400
-    product.refresh_from_db()
-    assert product.stock == 2
-
-
-@pytest.mark.django_db
-def test_a_mistaken_in_store_sale_can_be_undone_and_stays_in_the_history(admin) -> None:
-    product = stocked_product(5)
-    admin.post(f"{BASE}stock/adjust/", {"product": product.pk, "kind": "in_store_sale", "delta": -2}, format="json")
-    admin.post(f"{BASE}stock/adjust/", {"product": product.pk, "kind": "adjustment", "delta": 2, "note": "برگشت فروش حضوری"}, format="json")
-    product.refresh_from_db()
-    assert product.stock == 5 and StockMovement.objects.filter(product=product).count() == 3
-
-
-@pytest.mark.django_db
 def test_stock_list_can_be_ordered_by_best_sellers_for_the_counter(admin) -> None:
     stocked_product(5, title="کم‌فروش", sold_count=1)
     stocked_product(5, title="پرفروش", sold_count=90)
     assert [r["title"] for r in rows(admin.get(f"{BASE}stock/", {"ordering": "-sold_count"}))] == ["پرفروش", "کم‌فروش"]
+
+
+@pytest.mark.django_db
+def test_stock_rows_carry_the_current_selling_price_for_the_counter(admin) -> None:
+    stocked_product(5, price=1_000_000, discount_percent=10)
+    assert rows(admin.get(f"{BASE}stock/"))[0]["final_price"] == 900_000

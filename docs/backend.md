@@ -72,7 +72,7 @@ OTP: کد ۵ رقمی، hash شده در cache، TTL ۱۲۰ ثانیه، فاص�
 - **انبارگردانی:** `Stocktake` و `StocktakeLine`؛ `expected` هنگام ساخت ثابت می‌شود و اعمال، `counted - expected` را (نه عدد مطلق) روی موجودی لحظه‌ای ثبت می‌کند و هرگز زیر صفر نمی‌رود.
 - **بازبینی همخوانی:** `services/audit.py` اختلاف شمارنده و دفتر را پیدا می‌کند و با یک حرکت `reconciliation` دفتر را با شمارنده یکی می‌کند (شمارنده دست نمی‌خورد، چون همان چیزی است که فروخته شده).
 - **هشدار:** وقتی موجودی کل از بالای حد سفارش به حد یا پایین‌تر برسد، رویداد لحظه‌ای `low_stock` منتشر می‌شود. حد سفارش هر محصول `Product.reorder_level` است و صفر یعنی `LOW_STOCK_THRESHOLD`. شمارنده‌ی `low_stock` داشبورد و گزارش موجودی هم همین حد را رعایت می‌کنند.
-- **API ادمین** (`/api/admin/inventory/`): `stock/` (فهرست، `overview/`، `adjust/`، `reorder-level/`، `audit/`، `audit/fix/`)، `movements/`، `suppliers/`، `receipts/` (+ `confirm/`)، `stocktakes/` (+ `counts/`، `apply/`، `cancel/`).
+- **API ادمین** (`/api/admin/inventory/`): `stock/` (فهرست، `overview/`، `adjust/`، `reorder-level/`، `audit/`، `audit/fix/`)، `movements/`، `suppliers/`، `receipts/` (+ `confirm/`)، `stocktakes/` (+ `counts/`، `apply/`، `cancel/`). همچنین `in-store-sales/` (فهرست، ثبت، `undo/`)؛ `PATCH stocktakes/{id}/` عنوان و توضیح را ویرایش می‌کند. فروش حضوری در مدل `InStoreSale` (اسنپ‌شات قیمت و بهای تمام‌شده) ذخیره می‌شود و `reports/selectors/sales.py` آن را با `OrderItem` ادغام می‌کند؛ برگشت آن حرکت `in_store_sale_undo` است.
 - **دسترسی‌ها:** `inventory.stock.view`، `inventory.stock.manage`، `inventory.purchase.manage`. قیمت خرید در پاسخ‌ها فقط با `catalog.product.cost` (یا سوپریوزر) دیده می‌شود و هرگز در API عمومی نیست.
 
 ## ۵. پرداخت، ارسال، پیامک

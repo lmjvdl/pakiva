@@ -2,9 +2,10 @@ from collections import defaultdict
 from datetime import date
 from typing import Any
 
-from django.db.models import BigIntegerField, Count, ExpressionWrapper, F, QuerySet, Sum
+from django.db.models import BigIntegerField, Count, ExpressionWrapper, F, Model, QuerySet, Sum
 from django.db.models.functions import TruncDate
 
+from apps.inventory.models import InStoreSale
 from apps.orders.models import OrderItem, OrderStatus
 from apps.reports.services.periods import DateRange, bucket_label, bucket_start, iter_bucket_starts
 
@@ -17,11 +18,37 @@ DISCOUNT = Sum(ExpressionWrapper((F("original_price") - F("unit_price")) * F("qu
 METRICS = {"revenue": REVENUE, "cost": COST, "units": Sum("quantity"), "orders": Count("order", distinct=True), "discount": DISCOUNT}
 
 
+STORE_METRICS = {**METRICS, "orders": Count("pk")}
+
+
 def paid_items(date_range: DateRange) -> QuerySet[OrderItem]:
     """Order lines of paid orders whose payment date falls inside the range."""
     return OrderItem.objects.filter(
         order__status__in=REVENUE_STATUSES, order__paid_at__date__gte=date_range.start, order__paid_at__date__lte=date_range.end
     )
+
+
+def store_sales(date_range: DateRange) -> QuerySet[InStoreSale]:
+    """Over-the-counter sales sold inside the range (voided ones never count)."""
+    return InStoreSale.objects.filter(voided_at__isnull=True, sold_at__date__gte=date_range.start, sold_at__date__lte=date_range.end)
+
+
+def sources(date_range: DateRange) -> list[QuerySet[Any]]:
+    """Every place revenue comes from: web order lines and in-store sales share the same snapshot fields."""
+    return [paid_items(date_range), store_sales(date_range)]
+
+
+def _metrics(model: type[Model]) -> dict[str, Any]:
+    return METRICS if model is OrderItem else STORE_METRICS
+
+
+def _day_field(model: type[Model]) -> str:
+    return "order__paid_at" if model is OrderItem else "sold_at"
+
+
+def _add(target: dict[str, int], row: dict[str, Any]) -> None:
+    for key in METRICS:
+        target[key] += int(row.get(key) or 0)
 
 
 def with_profit(row: dict[str, Any]) -> dict[str, Any]:
@@ -32,18 +59,27 @@ def with_profit(row: dict[str, Any]) -> dict[str, Any]:
     return clean
 
 
+def aggregate(querysets: list[QuerySet[Any]]) -> dict[str, Any]:
+    """Totals over several line sources (orders and in-store sales) as one profit row."""
+    total = {key: 0 for key in METRICS}
+    for queryset in querysets:
+        _add(total, queryset.aggregate(**_metrics(queryset.model)))
+    return with_profit(total)
+
+
 def totals(date_range: DateRange) -> dict[str, Any]:
-    return with_profit(paid_items(date_range).aggregate(**METRICS))
+    result = aggregate(sources(date_range))
+    store = aggregate([store_sales(date_range)])
+    return {**result, "store_revenue": store["revenue"], "store_profit": store["profit"]}
 
 
 def timeseries(date_range: DateRange, granularity: str) -> list[dict[str, Any]]:
     """Revenue/cost/profit per bucket with zero-filled gaps."""
-    daily = paid_items(date_range).annotate(day=TruncDate("order__paid_at")).values("day").annotate(**METRICS)
     buckets: dict[date, dict[str, int]] = defaultdict(lambda: {key: 0 for key in METRICS})
-    for row in daily:
-        target = buckets[bucket_start(row["day"], granularity)]
-        for key in METRICS:
-            target[key] += int(row[key] or 0)
+    for queryset in sources(date_range):
+        day = _day_field(queryset.model)
+        for row in queryset.annotate(day=TruncDate(day)).values("day").annotate(**_metrics(queryset.model)):
+            _add(buckets[bucket_start(row["day"], granularity)], row)
     series = []
     for start in iter_bucket_starts(date_range, granularity):
         values = with_profit(buckets.get(start, {}))
@@ -51,13 +87,16 @@ def timeseries(date_range: DateRange, granularity: str) -> list[dict[str, Any]]:
     return series
 
 
+def with_profit_rows(querysets: list[QuerySet[Any]], *fields: str, limit: int = 100) -> list[dict[str, Any]]:
+    """Group the lines of every source by the given fields (equal keys are merged), biggest revenue first."""
+    merged: dict[tuple[Any, ...], dict[str, int]] = {}
+    for queryset in querysets:
+        for row in queryset.values(*fields).annotate(**_metrics(queryset.model)).order_by():
+            _add(merged.setdefault(tuple(row[field] for field in fields), {key: 0 for key in METRICS}), row)
+    rows = [{**dict(zip(fields, key, strict=True)), **with_profit(values)} for key, values in merged.items()]
+    return sorted(rows, key=lambda row: row["revenue"], reverse=True)[:limit]
+
+
 def breakdown(date_range: DateRange, *fields: str, limit: int = 50) -> list[dict[str, Any]]:
-    """Group paid lines by one or more fields, ordered by revenue."""
-    rows = paid_items(date_range).values(*fields).annotate(**METRICS).order_by("-revenue")[:limit]
-    return [{**{field: row[field] for field in fields}, **with_profit(row)} for row in rows]
-
-
-def with_profit_rows(queryset: QuerySet[OrderItem], *fields: str, limit: int = 100) -> list[dict[str, Any]]:
-    """Group an arbitrary OrderItem queryset like `breakdown`."""
-    rows = queryset.values(*fields).annotate(**METRICS).order_by("-revenue")[:limit]
-    return [{**{field: row[field] for field in fields}, **with_profit(row)} for row in rows]
+    """Group paid lines and in-store sales by one or more fields, ordered by revenue."""
+    return with_profit_rows(sources(date_range), *fields, limit=limit)

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { formatRial } from "@/lib/format";
 import { markTourSeen } from "@/features/onboarding/lib/tour-store";
 
 import { CounterScreen } from "./counter-screen";
@@ -15,10 +16,11 @@ vi.mock("@/features/admin/lib/api", async (importOriginal) => ({
 vi.mock("@/lib/api/client", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/api/client")>()), notify: vi.fn() }));
 
 const grinder = {
-  id: 1, title: "خردکن کاخلر", sku: "KH-1", stock: 5, status: "ok", low_level: 2,
+  id: 1, title: "خردکن کاخلر", sku: "KH-1", stock: 5, status: "ok", low_level: 2, final_price: 1_200_000,
   variants: [{ id: 10, color_name: "سفید", color_hex: "#ffffff", stock: 3 }, { id: 11, color_name: "مشکی", color_hex: "#000000", stock: 2 }],
 };
-const kettle = { id: 2, title: "کتری برقی", sku: "KT-1", stock: 4, status: "ok", low_level: 2, variants: [] };
+const kettle = { id: 2, title: "کتری برقی", sku: "KT-1", stock: 4, status: "ok", low_level: 2, final_price: 500_000, variants: [] };
+const sale = { id: 7, title: "خردکن کاخلر", color_name: "مشکی", quantity: 1, total: 1_200_000, sold_at: "2026-12-10T10:00:00Z", actor_name: "علی", is_voided: false };
 
 const unitRow = (name: string) => screen.getByText(name).closest("li") as HTMLElement;
 
@@ -27,15 +29,17 @@ describe("CounterScreen", () => {
     vi.clearAllMocks();
     window.localStorage.clear();
     markTourSeen("inventory-counter");
-    adminList.mockResolvedValue({ ok: true, data: { count: 2, results: [grinder, kettle] } });
-    adminAction.mockResolvedValue({ ok: true, data: {}, message: "فروش حضوری ثبت شد و از موجودی کم شد." });
+    adminList.mockImplementation((url: string) =>
+      Promise.resolve({ ok: true, data: url.startsWith("inventory/in-store-sales") ? { count: 0, results: [] } : { count: 2, results: [grinder, kettle] } }),
+    );
+    adminAction.mockResolvedValue({ ok: true, data: { id: 7 }, message: "فروش حضوری ثبت شد و از موجودی کم شد." });
   });
 
   it("lists the best sellers first when nothing is typed", async () => {
     render(<CounterScreen />);
     expect(await screen.findByText("خردکن کاخلر")).toBeInTheDocument();
     expect(screen.getByText("پرفروش‌ترین کالاها")).toBeInTheDocument();
-    expect(adminList.mock.calls.at(0)?.[0]).toContain("ordering=-sold_count");
+    expect(adminList.mock.calls.some((call) => String(call[0]).includes("ordering=-sold_count"))).toBe(true);
   });
 
   it("sells one black unit with a single tap on «فروختم»", async () => {
@@ -43,7 +47,7 @@ describe("CounterScreen", () => {
     fireEvent.click(await screen.findByRole("button", { name: /خردکن کاخلر/ }));
     expect(within(unitRow("سفید")).getByText("۳")).toBeInTheDocument();
     fireEvent.click(within(unitRow("مشکی")).getByRole("button", { name: "فروختم" }));
-    await waitFor(() => expect(adminAction).toHaveBeenCalledWith("POST", "inventory/stock/adjust/", { product: 1, variant: 11, kind: "in_store_sale", delta: -1 }));
+    await waitFor(() => expect(adminAction).toHaveBeenCalledWith("POST", "inventory/in-store-sales/", { product: 1, variant: 11, quantity: 1 }));
     expect(await screen.findByRole("status")).toHaveTextContent("«خردکن کاخلر — مشکی» فروخته شد");
   });
 
@@ -54,23 +58,53 @@ describe("CounterScreen", () => {
     fireEvent.click(black.getByRole("button", { name: "بیشتر" }));
     expect(black.getByRole("button", { name: "بیشتر" })).toBeDisabled();
     fireEvent.click(black.getByRole("button", { name: "فروختم" }));
-    await waitFor(() => expect(adminAction).toHaveBeenCalledWith("POST", "inventory/stock/adjust/", expect.objectContaining({ variant: 11, delta: -2 })));
+    await waitFor(() => expect(adminAction).toHaveBeenCalledWith("POST", "inventory/in-store-sales/", expect.objectContaining({ variant: 11, quantity: 2 })));
   });
 
   it("sells a product without colors directly", async () => {
     render(<CounterScreen />);
     fireEvent.click(await screen.findByRole("button", { name: /کتری برقی/ }));
     fireEvent.click(screen.getByRole("button", { name: "فروختم" }));
-    await waitFor(() => expect(adminAction).toHaveBeenCalledWith("POST", "inventory/stock/adjust/", { product: 2, variant: null, kind: "in_store_sale", delta: -1 }));
+    await waitFor(() => expect(adminAction).toHaveBeenCalledWith("POST", "inventory/in-store-sales/", { product: 2, variant: null, quantity: 1 }));
   });
 
-  it("undoes the last sale by putting the units back", async () => {
+  it("undoes the last sale through the sale itself, so it also leaves the reports", async () => {
     render(<CounterScreen />);
     fireEvent.click(await screen.findByRole("button", { name: /خردکن کاخلر/ }));
     fireEvent.click(within(unitRow("مشکی")).getByRole("button", { name: "فروختم" }));
     fireEvent.click(await screen.findByRole("button", { name: "برگردان" }));
-    await waitFor(() => expect(adminAction).toHaveBeenLastCalledWith("POST", "inventory/stock/adjust/", { product: 1, variant: 11, kind: "adjustment", delta: 1, note: "برگشت فروش حضوری ثبت‌شده" }));
+    await waitFor(() => expect(adminAction).toHaveBeenLastCalledWith("POST", "inventory/in-store-sales/7/undo/", undefined));
     await waitFor(() => expect(screen.queryByRole("status")).not.toBeInTheDocument());
+  });
+
+  it("shows the price a sale will be recorded at and sends it only when the seller changes it", async () => {
+    render(<CounterScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: /کتری برقی/ }));
+    expect(screen.getByText(formatRial(500_000))).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "تغییر قیمت" }));
+    fireEvent.change(screen.getByLabelText("قیمت فروش هر عدد (ریال)"), { target: { value: "450000" } });
+    fireEvent.click(screen.getByRole("button", { name: "فروختم" }));
+    await waitFor(() => expect(adminAction).toHaveBeenCalledWith("POST", "inventory/in-store-sales/", { product: 2, variant: null, quantity: 1, unit_price: 450_000 }));
+  });
+
+  it("keeps the site price when the price field is left as it was", async () => {
+    render(<CounterScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: /کتری برقی/ }));
+    fireEvent.click(screen.getByRole("button", { name: "تغییر قیمت" }));
+    fireEvent.click(screen.getByRole("button", { name: "فروختم" }));
+    await waitFor(() => expect(adminAction).toHaveBeenCalledWith("POST", "inventory/in-store-sales/", { product: 2, variant: null, quantity: 1 }));
+  });
+
+  it("lists recent sales and undoes an older one", async () => {
+    adminList.mockImplementation((url: string) =>
+      Promise.resolve({ ok: true, data: url.startsWith("inventory/in-store-sales") ? { count: 2, results: [sale, { ...sale, id: 6, title: "کتری برقی", color_name: "", is_voided: true }] } : { count: 1, results: [kettle] } }),
+    );
+    render(<CounterScreen />);
+    expect(await screen.findByText("آخرین فروش‌های حضوری")).toBeInTheDocument();
+    expect(screen.getByText("برگردانده شد")).toBeInTheDocument();
+    const entry = screen.getByText(/خردکن کاخلر — مشکی/).closest("li") as HTMLElement;
+    fireEvent.click(within(entry).getByRole("button", { name: "برگردان" }));
+    await waitFor(() => expect(adminAction).toHaveBeenCalledWith("POST", "inventory/in-store-sales/7/undo/", undefined));
   });
 
   it("does not claim a sale when the server refuses it", async () => {
@@ -83,7 +117,9 @@ describe("CounterScreen", () => {
   });
 
   it("blocks selling a color that is out of stock", async () => {
-    adminList.mockResolvedValue({ ok: true, data: { count: 1, results: [{ ...grinder, variants: [{ id: 10, color_name: "سفید", color_hex: "#ffffff", stock: 0 }] }] } });
+    adminList.mockImplementation((url: string) =>
+      Promise.resolve({ ok: true, data: url.startsWith("inventory/in-store-sales") ? { count: 0, results: [] } : { count: 1, results: [{ ...grinder, variants: [{ id: 10, color_name: "سفید", color_hex: "#ffffff", stock: 0 }] }] } }),
+    );
     render(<CounterScreen />);
     expect(await screen.findByRole("button", { name: "ناموجود" })).toBeDisabled();
   });

@@ -10,6 +10,7 @@ class MovementKind(models.TextChoices):
     MANUAL_EDIT = "manual_edit", "ویرایش دستی موجودی"
     ADJUSTMENT = "adjustment", "تعدیل"
     IN_STORE_SALE = "in_store_sale", "فروش حضوری"
+    IN_STORE_SALE_UNDO = "in_store_sale_undo", "برگشت فروش حضوری"
     DAMAGE = "damage", "ضایعات و خرابی"
     LOSS = "loss", "مفقودی"
     RETURN = "return", "مرجوعی مشتری"
@@ -17,7 +18,7 @@ class MovementKind(models.TextChoices):
     RECONCILIATION = "reconciliation", "اصلاح ناهمخوانی"
 
 
-INCREASE_ONLY_KINDS = frozenset({MovementKind.INITIAL, MovementKind.RECEIPT, MovementKind.ORDER_RELEASE, MovementKind.RETURN})
+INCREASE_ONLY_KINDS = frozenset({MovementKind.INITIAL, MovementKind.IN_STORE_SALE_UNDO, MovementKind.RECEIPT, MovementKind.ORDER_RELEASE, MovementKind.RETURN})
 DECREASE_ONLY_KINDS = frozenset({MovementKind.ORDER_RESERVE, MovementKind.IN_STORE_SALE, MovementKind.DAMAGE, MovementKind.LOSS})
 
 
