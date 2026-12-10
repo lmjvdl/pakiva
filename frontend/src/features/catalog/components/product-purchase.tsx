@@ -7,6 +7,7 @@ import { productItem } from "@/lib/analytics/items";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { strings } from "@/lib/strings";
+import { NotifyMe } from "@/features/alerts/components/notify-me";
 import { AddToCart } from "@/features/cart/components/add-to-cart";
 import type { ProductDetail } from "@/features/catalog/schemas";
 
@@ -20,7 +21,12 @@ export function ProductPurchase({ product }: { product: ProductDetail }) {
   const selected = variants.find((variant) => variant.id === selectedId) ?? null;
 
   if (variants.length === 0) {
-    return <AddToCart productId={product.id} variantId={null} inStock={product.in_stock} maxQuantity={product.stock} analyticsItem={productItem(product)} />;
+    return (
+      <div className="flex flex-col gap-3">
+        <AddToCart productId={product.id} variantId={null} inStock={product.in_stock} maxQuantity={product.stock} analyticsItem={productItem(product)} />
+        <NotifyMe productId={product.id} inStock={product.in_stock} />
+      </div>
+    );
   }
   return (
     <div className="flex flex-col gap-4">
@@ -62,6 +68,7 @@ export function ProductPurchase({ product }: { product: ProductDetail }) {
       ) : (
         <AddToCart productId={product.id} variantId={null} inStock={false} maxQuantity={0} analyticsItem={productItem(product)} />
       )}
+      <NotifyMe productId={product.id} inStock={product.in_stock} />
     </div>
   );
 }

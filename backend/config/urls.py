@@ -18,6 +18,7 @@ from apps.owners.urls import admin_urlpatterns as owners_admin_urls
 from apps.payments.urls import admin_urlpatterns as payments_admin_urls
 from apps.comments.urls import admin_urlpatterns as comments_admin_urls
 from apps.feedback.urls import admin_urlpatterns as feedback_admin_urls
+from apps.marketing.urls import admin_urlpatterns as marketing_admin_urls
 from apps.qa.urls import admin_urlpatterns as qa_admin_urls
 from apps.reviews.urls import admin_urlpatterns as reviews_admin_urls
 from apps.shipping.urls import admin_urlpatterns as shipping_admin_urls
@@ -42,6 +43,8 @@ urlpatterns = [
     path("api/content/", include("apps.contact.urls")),
     path("api/reviews/", include("apps.reviews.urls")),
     path("api/qa/", include("apps.qa.urls")),
+    path("api/alerts/", include("apps.alerts.urls")),
+    path("api/marketing/", include("apps.marketing.urls")),
     path("api/comments/", include("apps.comments.urls")),
     path("api/surveys/", include("apps.surveys.urls")),
     path("api/feedback/", include("apps.feedback.urls")),
@@ -56,6 +59,7 @@ urlpatterns = [
     path("api/admin/errors/", include(errorlog_admin_urls)),
     path("api/admin/inventory/", include(inventory_admin_urls)),
     path("api/admin/sms/", include(sms_admin_urls)),
+    path("api/admin/marketing/", include(marketing_admin_urls)),
     path("api/admin/support/", include(tickets_admin_urls)),
     path("api/admin/content/", include(articles_admin_urls)),
     path("api/admin/content/", include(banners_admin_urls)),

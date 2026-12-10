@@ -57,7 +57,7 @@ def support_agent(db) -> User:
 
 @pytest.fixture
 def reply_template(db) -> SmsTemplate:
-    return SmsTemplate.objects.create(key="ticket_reply", title="t", body="پاسخ {ticket_number}")
+    return SmsTemplate.objects.update_or_create(key="ticket_reply", defaults={"title": "t", "body": "پاسخ {ticket_number}"})[0]
 
 
 def new_ticket(api, department, **extra):

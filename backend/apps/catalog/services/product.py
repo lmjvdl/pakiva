@@ -3,6 +3,7 @@ from typing import Any
 from django.db import transaction
 
 from apps.accounts.models import User
+from apps.alerts.services.alerts import notify_price_drop
 from apps.catalog.models import AttributeKind, Product, ProductAttributeValue
 from apps.catalog.services.variant import recompute_stock, sync_variants
 from apps.inventory.models import MovementKind
@@ -45,6 +46,8 @@ def save_product(
             ProductAttributeValue(product=product, **_clean_value(item)) for item in attributes
         )
     from apps.catalog.selectors.products import with_pricing
+
+    transaction.on_commit(lambda: notify_price_drop(product.pk))
 
     return with_pricing(Product.objects.filter(pk=product.pk)).get()
 

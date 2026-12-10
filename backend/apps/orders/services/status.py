@@ -14,7 +14,7 @@ from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import change_stock
 from apps.orders.models import Order, OrderStatus, OrderStatusEvent
 from apps.shipping.services.dispatch import schedule_parcel_registration
-from apps.sms.services.send import send_template
+from apps.sms.services.send import send_admin_template, send_template
 
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     OrderStatus.PAID: {OrderStatus.PROCESSING, OrderStatus.PACKING, OrderStatus.SHIPPED, OrderStatus.CANCELLED},
@@ -50,6 +50,7 @@ def mark_order_paid(order_id: int) -> Order:
             Product.objects.filter(pk=item.product_id).update(sold_count=F("sold_count") + item.quantity)
     clear_cart(order.user)
     send_template("order_paid", order.receiver_mobile, order_number=order.number, total=order.total)
+    send_admin_template("order_paid_admin", order_number=order.number, total=order.total)
     schedule_parcel_registration(order)
     publish_event("orders_to_process", f"سفارش {order.number} پرداخت شد و در انتظار پردازش است.")
     return order

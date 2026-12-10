@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
+import { ConsentToggle } from "@/features/marketing/components/consent-toggle";
 import { getAccessToken } from "@/features/auth/lib/session";
 import { userSchema } from "@/features/auth/schemas";
 import { ApiError, apiGet } from "@/lib/api/server";
@@ -36,6 +37,7 @@ export default async function ProfilePage() {
       <Link href="/feedback" className="transition-smooth rounded-card border border-border bg-surface-raised p-4 text-sm font-medium hover:shadow-card">
         {strings.profileFeedback}
       </Link>
+      <ConsentToggle />
       <form action="/session/logout" method="post">
         <Button type="submit" variant="soft" className="w-full">{strings.logout}</Button>
       </form>

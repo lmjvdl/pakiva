@@ -1,3 +1,3 @@
-from .provider import SmsLog, SmsProvider, SmsProviderKind, SmsTemplate
+from .provider import SmsAdminRecipient, SmsAudience, SmsLog, SmsProvider, SmsProviderKind, SmsTemplate
 
-__all__ = ("SmsLog", "SmsProvider", "SmsProviderKind", "SmsTemplate")
+__all__ = ("SmsAdminRecipient", "SmsAudience", "SmsLog", "SmsProvider", "SmsProviderKind", "SmsTemplate")
