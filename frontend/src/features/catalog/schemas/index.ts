@@ -69,6 +69,7 @@ export const productDetailSchema = productListItemSchema.extend({
   short_description: z.string(),
   description: z.string(),
   insurance_cost: z.number(),
+  is_returnable: z.boolean(),
   stock: z.number(),
   variants: z.array(productVariantSchema),
   images: z.array(z.object({ id: z.number(), image: z.string(), alt: z.string(), sort_order: z.number() })),

@@ -17,6 +17,7 @@ from apps.comments.models import ArticleComment
 from apps.common.models import ModerationStatus
 from apps.feedback.models import Feedback, FeedbackStatus
 from apps.qa.models import Question
+from apps.returns.models import ReturnItem, ReturnRequest, ReturnStatus
 from apps.reviews.models import Review
 from apps.tickets.models import Ticket, TicketStatus
 
@@ -140,6 +141,8 @@ def live_counters() -> dict[str, int]:
         "pending_questions": Question.objects.filter(status=ModerationStatus.PENDING).count(),
         "pending_comments": ArticleComment.objects.filter(status=ModerationStatus.PENDING).count(),
         "new_feedback": Feedback.objects.filter(status=FeedbackStatus.NEW).count(),
+        "pending_returns": ReturnRequest.objects.filter(status=ReturnStatus.REQUESTED).count(),
+        "returns_to_refund": ReturnRequest.objects.filter(status=ReturnStatus.RECEIVED).count(),
     }
 
 
@@ -171,4 +174,29 @@ def community_overview() -> dict[str, Any]:
             }
             for review in negative_reviews
         ],
+    }
+
+
+def returns_report(date_range: DateRange) -> dict[str, Any]:
+    """Return requests opened in the range: how many, how much was refunded, and why customers return goods."""
+    start, end = _bounds(date_range)
+    requests = ReturnRequest.objects.filter(created_at__gte=start, created_at__lte=end)
+    refunded = requests.filter(status=ReturnStatus.REFUNDED)
+    sold_units = int(paid_items(date_range).aggregate(units=Sum("quantity"))["units"] or 0)
+    returned_units = int(refunded.aggregate(units=Sum("items__accepted_quantity"))["units"] or 0)
+    reasons = (
+        ReturnItem.objects.filter(request__in=requests).values("reason_title")
+        .annotate(requests=Count("request", distinct=True), units=Sum("quantity")).order_by("-units")
+    )
+    return {
+        "summary": {
+            "requests": requests.count(),
+            "open": requests.filter(status__in=(ReturnStatus.REQUESTED, ReturnStatus.APPROVED, ReturnStatus.RECEIVED)).count(),
+            "refunded": refunded.count(),
+            "rejected": requests.filter(status=ReturnStatus.REJECTED).count(),
+            "refunded_amount": int(refunded.aggregate(total=Sum("refund_amount"))["total"] or 0),
+            "returned_units": returned_units,
+            "return_rate": round(returned_units / sold_units * 100, 1) if sold_units else 0.0,
+        },
+        "rows": [{"reason": row["reason_title"], "requests": row["requests"], "units": int(row["units"] or 0)} for row in reasons],
     }

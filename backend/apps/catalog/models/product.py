@@ -34,6 +34,7 @@ class Product(SeoModel, TimeStampedModel):
     sold_count = models.PositiveIntegerField(default=0, db_index=True)
     is_active = models.BooleanField(default=True, db_index=True)
     is_featured = models.BooleanField(default=False)
+    is_returnable = models.BooleanField(default=True, help_text="Whether customers may return this product (see the return policy).")
 
     class Meta:
         ordering = ("-created_at",)

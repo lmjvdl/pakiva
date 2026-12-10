@@ -41,6 +41,7 @@ const productFields: FieldDef[] = [
   { name: "discount_ends_at", label: "پایان تخفیف", kind: "datetime" },
   { name: "cost_price", label: "قیمت فاکتور خرید (ریال) — محرمانه", kind: "price", required: true, hint: "برای گزارش سود؛ هرگز به کاربران نمایش داده نمی‌شود." },
   { name: "insurance_cost", label: "هزینه‌ی بیمه (ریال)", kind: "price" },
+  { name: "is_returnable", label: "قابل مرجوع باشد", kind: "checkbox", hint: "اگر خاموش باشد، مشتری نمی‌تواند این کالا را مرجوع کند و در صفحه‌ی محصول اعلام می‌شود." },
   { name: "weight_grams", label: "وزن (گرم)", kind: "number", hint: "برای محاسبه‌ی هزینه‌ی ارسال" },
   { name: "length_cm", label: "طول بسته‌بندی (سانتی‌متر)", kind: "number", required: true, hint: "ابعاد کالا داخل کارتن؛ برای محاسبه‌ی هزینه‌ی ارسال" },
   { name: "width_cm", label: "عرض بسته‌بندی (سانتی‌متر)", kind: "number", required: true },

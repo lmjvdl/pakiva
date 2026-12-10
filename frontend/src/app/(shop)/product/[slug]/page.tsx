@@ -14,6 +14,8 @@ import { ProductHighlights } from "@/features/catalog/components/product-highlig
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { ProductGrid } from "@/features/catalog/components/product-grid";
 import { ProductSectionNav } from "@/features/catalog/components/product-section-nav";
+import { getReturnPolicy } from "@/features/returns/api";
+import { ProductReturnNote } from "@/features/returns/components/product-return-note";
 import { getQuestions } from "@/features/qa/api";
 import { QuestionsSection } from "@/features/qa/components/questions-section";
 import { getRatingSummary, getReviews } from "@/features/reviews/api";
@@ -63,11 +65,12 @@ export default async function ProductPage({ params }: PageProps) {
   const product = await loadProduct(slug);
   if (!product) notFound();
 
-  const [relatedPage, summary, reviews, questions] = await Promise.all([
+  const [relatedPage, summary, reviews, questions, returnPolicy] = await Promise.all([
     getProducts({ category: product.category.slug, page_size: 9 }),
     getRatingSummary(slug).catch(() => null),
     getReviews(slug).catch(() => null),
     getQuestions(slug).catch(() => null),
+    getReturnPolicy().catch(() => null),
   ]);
   const related = relatedPage.results.filter((p) => p.id !== product.id).slice(0, 8);
   const ratingData = summary && reviews ? { average: summary.average, count: summary.count, reviews: reviews.results } : null;
@@ -78,7 +81,7 @@ export default async function ProductPage({ params }: PageProps) {
 
   return (
     <article className="flex flex-col gap-8">
-      <JsonLd data={productJsonLd(product, ratingData)} />
+      <JsonLd data={productJsonLd(product, ratingData, returnPolicy)} />
       <TrackEvent event={{ name: "view_item", params: { currency: ANALYTICS_CURRENCY, value: product.final_price, items: [productItem(product)] } }} />
       <Breadcrumbs items={[{ name: strings.categories, href: "/categories" }, ...crumbs]} structuredData />
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-12 lg:items-start lg:gap-8">
@@ -97,7 +100,7 @@ export default async function ProductPage({ params }: PageProps) {
           <ProductHighlights attributes={product.attributes} />
         </div>
         <div className="md:col-span-2 lg:col-span-3">
-          <ProductBuyBox product={product} />
+          <ProductBuyBox product={product} returnNote={returnPolicy && <ProductReturnNote enabled={returnPolicy.is_enabled} returnable={product.is_returnable} windowDays={returnPolicy.window_days} />} />
         </div>
       </div>
       <ProductSectionNav hasDescription={Boolean(product.description)} reviewCount={summary?.count ?? null} questionCount={questions ? questions.count : null} />

@@ -73,7 +73,7 @@ class ProductDetailSerializer(ProductListSerializer):
     class Meta(ProductListSerializer.Meta):
         fields = (
             *ProductListSerializer.Meta.fields, "sku", "short_description", "description", "insurance_cost",
-            "stock", "images", "variants", "attributes", "breadcrumbs", "discount_ends_at", "meta_title", "meta_description",
+            "is_returnable", "stock", "images", "variants", "attributes", "breadcrumbs", "discount_ends_at", "meta_title", "meta_description",
         )
 
     def get_attributes(self, obj: Product) -> list[dict]:

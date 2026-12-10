@@ -108,7 +108,24 @@ export function ratingJsonLd(rating: ProductRatingData | null | undefined): Reco
   };
 }
 
-export function productJsonLd(product: ProductDetail, rating?: ProductRatingData | null): Record<string, unknown> {
+/** schema.org return policy of an offer: a finite window for returnable products, "not permitted" otherwise. Omitted when returns are off. */
+export function returnPolicyJsonLd(product: Pick<ProductDetail, "is_returnable">, policy: { is_enabled: boolean; window_days: number } | null | undefined): Record<string, unknown> {
+  if (!policy?.is_enabled) return {};
+  const base = { "@type": "MerchantReturnPolicy", applicableCountry: "IR" };
+  if (!product.is_returnable) return { hasMerchantReturnPolicy: { ...base, returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted" } };
+  return {
+    hasMerchantReturnPolicy: {
+      ...base, returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: policy.window_days,
+      returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+    },
+  };
+}
+
+export function productJsonLd(
+  product: ProductDetail,
+  rating?: ProductRatingData | null,
+  returnPolicy?: { is_enabled: boolean; window_days: number } | null,
+): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -124,6 +141,7 @@ export function productJsonLd(product: ProductDetail, rating?: ProductRatingData
       price: product.final_price,
       availability: product.in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       ...(product.discount_ends_at ? { priceValidUntil: product.discount_ends_at } : {}),
+      ...returnPolicyJsonLd(product, returnPolicy),
     },
     ...ratingJsonLd(rating),
   };

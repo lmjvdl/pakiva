@@ -1,6 +1,7 @@
 import { CartSummary } from "@/features/cart/components/cart-summary";
 import { ColorDot } from "@/components/ui/color-dot";
 import { MediaImage } from "@/components/ui/media-image";
+import { OrderReturns } from "@/features/returns/components/order-returns";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import { OrderTimeline } from "@/features/orders/components/order-timeline";
 import type { Order } from "@/features/orders/schemas";
@@ -38,6 +39,7 @@ export function OrderDetail({ order }: { order: Order }) {
           </li>
         ))}
       </ul>
+      <OrderReturns order={order} />
       <p className="text-sm text-fg-muted">{order.province}، {order.city}، {order.address_line}</p>
       <CartSummary itemsTotal={order.items_total} insuranceTotal={order.insurance_total} shippingCost={order.shipping_cost} shippingPayOnDelivery={order.shipping_pay_on_delivery} total={order.total} />
     </div>

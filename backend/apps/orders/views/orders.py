@@ -18,6 +18,9 @@ from apps.payments.services.payment import start_payment
 from apps.shipping.messages import PAY_ON_DELIVERY_NOTE, SHIPPING_TEMPORARILY_UNAVAILABLE
 from apps.rbac.mixins import PermissionByActionMixin
 from apps.rbac.permissions import has_permission
+from apps.returns.models import ReturnPolicy
+
+ORDER_PREFETCH = ("items__product__images", "items__return_items__request", "events", "return_requests")
 
 
 class CheckoutQuoteView(APIView):
@@ -66,7 +69,10 @@ class MyOrderViewSet(viewsets.ReadOnlyModelViewSet):
     lookup_field = "number"
 
     def get_queryset(self):
-        return Order.objects.filter(user=self.request.user).prefetch_related("items__product__images", "events")
+        return Order.objects.filter(user=self.request.user).prefetch_related(*ORDER_PREFETCH)
+
+    def get_serializer_context(self) -> dict:
+        return {**super().get_serializer_context(), "return_policy": ReturnPolicy.load()}
 
 
 class AdminOrderViewSet(PermissionByActionMixin, viewsets.ReadOnlyModelViewSet):
@@ -80,7 +86,10 @@ class AdminOrderViewSet(PermissionByActionMixin, viewsets.ReadOnlyModelViewSet):
     ordering_fields = ("created_at", "total")
 
     def get_queryset(self):
-        return Order.objects.select_related("user", "shipment").prefetch_related("items__product__images", "events")
+        return Order.objects.select_related("user", "shipment").prefetch_related(*ORDER_PREFETCH)
+
+    def get_serializer_context(self) -> dict:
+        return {**super().get_serializer_context(), "return_policy": ReturnPolicy.load()}
 
     @action(detail=True, methods=["patch"], url_path="status")
     def update_status(self, request: Request, pk: str | None = None) -> Response:

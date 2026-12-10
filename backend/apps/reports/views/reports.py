@@ -175,3 +175,12 @@ class TicketsReportView(ReportView):
         data = others.tickets_report(date_range)
         columns = [{"key": "department", "label": "دپارتمان"}, {"key": "count", "label": "تعداد تیکت"}]
         return {"summary": data["summary"], "by_status": data["by_status"], "table": {"columns": columns, "rows": data["by_department"]}}
+
+
+class ReturnsReportView(ReportView):
+    filename = "returns"
+
+    def build(self, date_range: DateRange, granularity: str) -> dict[str, Any]:
+        data = others.returns_report(date_range)
+        columns = [{"key": "reason", "label": "دلیل مرجوعی"}, {"key": "requests", "label": "تعداد درخواست"}, {"key": "units", "label": "تعداد کالا"}]
+        return {"summary": data["summary"], "table": {"columns": columns, "rows": data["rows"]}}
