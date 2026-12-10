@@ -22,7 +22,7 @@ const attention = [
   { key: "orders_to_process", label: "سفارش در انتظار پردازش", href: "/admin/orders?status=paid", icon: Truck },
   { key: "open_tickets", label: "تیکت باز", href: "/admin/tickets", icon: Clock },
   { key: "overdue_tickets", label: "تیکت خارج از SLA", href: "/admin/tickets?overdue=true", icon: AlertTriangle },
-  { key: "low_stock", label: "کالای کم‌موجود", href: "/admin/products?low=true", icon: PackageX },
+  { key: "low_stock", label: "کالای کم‌موجود", href: "/admin/inventory/stock?status=low", icon: PackageX },
 ] as const;
 
 const communityAttention = [

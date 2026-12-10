@@ -8,9 +8,10 @@ from django.utils import timezone
 from apps.cart.services.cart import clear as clear_cart
 from apps.common.realtime import publish_event
 from apps.catalog.models import Product
-from apps.catalog.services.variant import adjust_stock
 from apps.common import messages
 from apps.common.exceptions import DomainError
+from apps.inventory.models import MovementKind
+from apps.inventory.services.stock import change_stock
 from apps.orders.models import Order, OrderStatus, OrderStatusEvent
 from apps.shipping.services.dispatch import schedule_parcel_registration
 from apps.sms.services.send import send_template
@@ -32,7 +33,7 @@ def _restock(order: Order) -> None:
     """Return reserved units; lines whose color variant was deleted are skipped (the product total is derived)."""
     for item in order.items.all():
         if item.variant_id or (item.product_id and not item.color_name):
-            adjust_stock(item.product_id, item.variant_id, item.quantity)
+            change_stock(product_id=item.product_id, variant_id=item.variant_id, delta=item.quantity, kind=MovementKind.ORDER_RELEASE, reference=order.number)
 
 
 @transaction.atomic

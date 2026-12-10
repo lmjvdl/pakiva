@@ -8,6 +8,7 @@ from apps.banners.urls import admin_urlpatterns as banners_admin_urls
 from apps.brands.urls import admin_urlpatterns as brands_admin_urls
 from apps.catalog.urls import admin_urlpatterns as catalog_admin_urls
 from apps.errorlog.urls import admin_urlpatterns as errorlog_admin_urls
+from apps.inventory.urls import admin_urlpatterns as inventory_admin_urls
 from apps.contact.urls import admin_urlpatterns as contact_admin_urls
 from apps.common.views import OnlineVisitorsView
 from apps.common.views_realtime import RealtimeTicketView
@@ -53,6 +54,7 @@ urlpatterns = [
     path("api/admin/payments/", include(payments_admin_urls)),
     path("api/admin/shipping/", include(shipping_admin_urls)),
     path("api/admin/errors/", include(errorlog_admin_urls)),
+    path("api/admin/inventory/", include(inventory_admin_urls)),
     path("api/admin/sms/", include(sms_admin_urls)),
     path("api/admin/support/", include(tickets_admin_urls)),
     path("api/admin/content/", include(articles_admin_urls)),

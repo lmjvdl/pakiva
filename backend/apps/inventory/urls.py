@@ -1,0 +1,13 @@
+from rest_framework.routers import DefaultRouter
+
+from apps.inventory.views.purchasing import ReceiptViewSet, SupplierViewSet
+from apps.inventory.views.stock import MovementViewSet, StockViewSet
+from apps.inventory.views.stocktake import StocktakeViewSet
+
+router = DefaultRouter()
+router.register("stock", StockViewSet, basename="admin-stock")
+router.register("suppliers", SupplierViewSet, basename="admin-supplier")
+router.register("receipts", ReceiptViewSet, basename="admin-receipt")
+router.register("stocktakes", StocktakeViewSet, basename="admin-stocktake")
+router.register("movements", MovementViewSet, basename="admin-stock-movement")
+admin_urlpatterns = router.urls

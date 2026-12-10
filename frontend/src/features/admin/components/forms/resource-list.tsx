@@ -1,7 +1,7 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { DataTable, type Column } from "@/features/admin/components/ui/data-table";
 import { Pager } from "@/features/admin/components/ui/pager";
@@ -19,14 +19,19 @@ interface ResourceListProps {
   filters?: ReactNode;
   /** Called with a page reset when filters change (parent controls `params`). */
   resetKey?: string;
+  /** Called whenever a fetch has finished and the rows are on screen. */
+  onLoaded?: () => void;
 }
 
 /** Search + table + pager over an admin list endpoint (no create/edit chrome). */
-export function ResourceList({ endpoint, columns, params, searchable, onRowClick, filters, resetKey = "" }: ResourceListProps) {
+export function ResourceList({ endpoint, columns, params, searchable, onRowClick, filters, resetKey = "", onLoaded }: ResourceListProps) {
   const [search, setSearch] = useState("");
   const [pageState, setPageState] = useState({ page: 1, key: resetKey });
   const page = pageState.key === resetKey ? pageState.page : 1;
   const { rows, count, loading } = useAdminList(endpoint, { search: search || undefined, page: page > 1 ? String(page) : undefined, ...params });
+  useEffect(() => {
+    if (!loading) onLoaded?.();
+  }, [loading, onLoaded]);
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-3">

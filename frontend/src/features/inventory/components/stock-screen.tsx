@@ -1,0 +1,105 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { ColorDot } from "@/components/ui/color-dot";
+import { formatNumber } from "@/lib/format";
+import { ResourceList } from "@/features/admin/components/forms/resource-list";
+import type { Column } from "@/features/admin/components/ui/data-table";
+import { FilterSelect } from "@/features/admin/components/ui/filter-select";
+import { PageHeader } from "@/features/admin/components/ui/page-header";
+import type { Row } from "@/features/admin/lib/api";
+import { num, rows, str } from "@/features/admin/lib/row";
+import { AdjustStockModal } from "@/features/inventory/components/adjust-stock-modal";
+import { AuditModal } from "@/features/inventory/components/audit-modal";
+import { ReorderLevelModal } from "@/features/inventory/components/reorder-level-modal";
+import { StockBadge } from "@/features/inventory/components/stock-badge";
+import { StockOverview } from "@/features/inventory/components/stock-overview";
+import { statusOptions } from "@/features/inventory/lib/labels";
+import { stockTour } from "@/features/inventory/lib/tours";
+import { Tour, TourHelpButton } from "@/features/onboarding/components/tour";
+import { useTour } from "@/features/onboarding/hooks/use-tour";
+
+type Dialog = { kind: "adjust" | "reorder"; product: Row } | { kind: "audit" } | null;
+
+function ColorChips({ row }: { row: Row }) {
+  const variants = rows(row, "variants");
+  if (variants.length === 0) return null;
+  return (
+    <span className="mt-1 flex flex-wrap gap-1.5">
+      {variants.map((variant) => (
+        <span key={str(variant, "id")} className="inline-flex items-center gap-1 rounded-full bg-surface-sunken px-2 py-0.5 text-xs">
+          <ColorDot hex={str(variant, "color_hex")} className="size-3" />
+          {str(variant, "color_name")}
+          <b>{formatNumber(num(variant, "stock"))}</b>
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** Warehouse home: overview numbers, filterable stock list and the quick actions on each product. */
+export function StockScreen({ initialStatus = "" }: { initialStatus?: string }) {
+  const [status, setStatus] = useState(initialStatus);
+  const [version, setVersion] = useState(0);
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [listReady, setListReady] = useState(false);
+  const tour = useTour({ ...stockTour, ready: listReady });
+
+  const refresh = () => setVersion((v) => v + 1);
+  const saved = () => {
+    setDialog(null);
+    refresh();
+  };
+  const columns: Column[] = [
+    {
+      key: "title", label: "کالا", primary: true,
+      render: (row) => <span className="block"><span className="font-medium">{str(row, "title")}</span><span className="block text-xs text-fg-muted" dir="ltr">{str(row, "sku")}</span><ColorChips row={row} /></span>,
+    },
+    { key: "category_name", label: "دسته", hideOnMobile: true },
+    { key: "stock", label: "موجودی", render: (row) => <span className="font-bold">{formatNumber(num(row, "stock"))}</span> },
+    { key: "status", label: "وضعیت", render: (row) => <StockBadge status={str(row, "status")} /> },
+    { key: "low_level", label: "حد سفارش", hideOnMobile: true, render: (row) => formatNumber(num(row, "low_level")) },
+    {
+      key: "actions", label: "عملیات",
+      render: (row) => (
+        <span className="flex flex-wrap gap-1" onClick={(event) => event.stopPropagation()}>
+          <button type="button" data-tour="stock-adjust" onClick={() => setDialog({ kind: "adjust", product: row })} className="rounded-lg bg-primary-soft px-2.5 py-1 text-xs text-primary-ink hover:bg-surface-sunken">تعدیل</button>
+          <button type="button" data-tour="stock-reorder" onClick={() => setDialog({ kind: "reorder", product: row })} className="rounded-lg px-2.5 py-1 text-xs hover:bg-surface-sunken">حد سفارش</button>
+          <Link href={`/admin/inventory/movements?product=${str(row, "id")}`} className="rounded-lg px-2.5 py-1 text-xs hover:bg-surface-sunken">تاریخچه</Link>
+        </span>
+      ),
+    },
+  ];
+
+  return (
+    <div>
+      <PageHeader
+        title="موجودی کالاها"
+        description="موجودی همه‌ی کالاها و رنگ‌ها. هر تغییر در تاریخچه‌ی حرکات ثبت می‌شود."
+        actions={
+          <>
+            <TourHelpButton tour={tour} />
+            <Button data-tour="stock-audit" variant="soft" onClick={() => setDialog({ kind: "audit" })}>بررسی همخوانی</Button>
+          </>
+        }
+      />
+      <StockOverview version={version} />
+      <ResourceList
+        endpoint="inventory/stock/"
+        columns={columns}
+        searchable
+        params={{ status: status || undefined, v: String(version) }}
+        resetKey={status}
+        onLoaded={() => setListReady(true)}
+        filters={<span data-tour="stock-filters" className="flex items-center"><FilterSelect label="وضعیت" value={status} options={statusOptions} onChange={setStatus} /></span>}
+      />
+      {dialog?.kind === "adjust" && <AdjustStockModal product={dialog.product} onClose={() => setDialog(null)} onSaved={saved} />}
+      {dialog?.kind === "reorder" && <ReorderLevelModal product={dialog.product} onClose={() => setDialog(null)} onSaved={saved} />}
+      {dialog?.kind === "audit" && <AuditModal onClose={() => setDialog(null)} onFixed={saved} />}
+      <Tour tour={tour} />
+    </div>
+  );
+}

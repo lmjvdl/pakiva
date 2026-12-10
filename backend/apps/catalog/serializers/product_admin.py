@@ -2,6 +2,7 @@ from typing import Any
 
 from rest_framework import serializers
 
+from apps.accounts.models import User
 from apps.catalog.models import AttributeDefinition, AttributeKind, AttributeOption, Product, ProductAttributeValue
 from apps.catalog.serializers.color import ProductVariantAdminSerializer
 from apps.catalog.serializers.product_public import ProductImageSerializer
@@ -73,12 +74,16 @@ class ProductAdminSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"discount_percent": "درصد تخفیف نمی‌تواند بیشتر از ۱۰۰ باشد."})
         return attrs
 
+    def _actor(self) -> User | None:
+        user = getattr(self.context.get("request"), "user", None)
+        return user if user is not None and user.is_authenticated else None
+
     def create(self, validated_data: dict[str, Any]) -> Product:
         attributes = validated_data.pop("attributes", None)
         variants = validated_data.pop("variants", None)
-        return save_product(None, validated_data, attributes, variants)
+        return save_product(None, validated_data, attributes, variants, self._actor())
 
     def update(self, instance: Product, validated_data: dict[str, Any]) -> Product:
         attributes = validated_data.pop("attributes", None)
         variants = validated_data.pop("variants", None)
-        return save_product(instance, validated_data, attributes, variants)
+        return save_product(instance, validated_data, attributes, variants, self._actor())
