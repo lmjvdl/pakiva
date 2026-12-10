@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { PackageCheck, ShieldCheck, Truck } from "lucide-react";
 
 import { Price } from "@/components/ui/price";
@@ -13,7 +14,7 @@ const assurances = [
 ] as const;
 
 /** Price, color picker and add-to-cart; sticks beside the content while scrolling on desktop. */
-export function ProductBuyBox({ product }: { product: ProductDetail }) {
+export function ProductBuyBox({ product, returnNote }: { product: ProductDetail; returnNote?: ReactNode }) {
   return (
     <aside className="flex flex-col gap-4 rounded-card border border-border bg-surface-raised p-4 shadow-card lg:sticky lg:top-24 lg:p-5">
       <Price price={product.price} finalPrice={product.final_price} discountPercent={product.discount_percent} size="lg" />
@@ -23,6 +24,7 @@ export function ProductBuyBox({ product }: { product: ProductDetail }) {
         </p>
       )}
       <ProductPurchase product={product} />
+      {returnNote}
       <ul className="hidden flex-col gap-2.5 border-t border-border pt-4 text-xs text-fg-muted lg:flex">
         {assurances.map(({ icon: Icon, text }) => (
           <li key={text} className="flex items-center gap-2">

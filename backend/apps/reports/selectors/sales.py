@@ -15,10 +15,19 @@ _big = BigIntegerField()
 REVENUE = Sum(ExpressionWrapper(F("unit_price") * F("quantity"), output_field=_big))
 COST = Sum(ExpressionWrapper(F("cost_price") * F("quantity"), output_field=_big))
 DISCOUNT = Sum(ExpressionWrapper((F("original_price") - F("unit_price")) * F("quantity"), output_field=_big))
-METRICS = {"revenue": REVENUE, "cost": COST, "units": Sum("quantity"), "orders": Count("order", distinct=True), "discount": DISCOUNT}
+STORE_METRICS = {"revenue": REVENUE, "cost": COST, "units": Sum("quantity"), "orders": Count("pk"), "discount": DISCOUNT}
 
-
-STORE_METRICS = {**METRICS, "orders": Count("pk")}
+# Web order lines are counted net of returns: refunded units leave revenue, units that did not go back to stock
+# (damaged or lost) stay in the cost, so profit shows the real loss.
+_kept = F("quantity") - F("returned_quantity")
+ORDER_METRICS = {
+    "revenue": Sum(ExpressionWrapper(F("unit_price") * _kept, output_field=_big)),
+    "cost": Sum(ExpressionWrapper(F("cost_price") * (F("quantity") - F("restocked_quantity")), output_field=_big)),
+    "units": Sum(ExpressionWrapper(_kept, output_field=_big)),
+    "orders": Count("order", distinct=True),
+    "discount": Sum(ExpressionWrapper((F("original_price") - F("unit_price")) * _kept, output_field=_big)),
+}
+METRICS = ORDER_METRICS
 
 
 def paid_items(date_range: DateRange) -> QuerySet[OrderItem]:
@@ -39,7 +48,7 @@ def sources(date_range: DateRange) -> list[QuerySet[Any]]:
 
 
 def _metrics(model: type[Model]) -> dict[str, Any]:
-    return METRICS if model is OrderItem else STORE_METRICS
+    return ORDER_METRICS if model is OrderItem else STORE_METRICS
 
 
 def _day_field(model: type[Model]) -> str:

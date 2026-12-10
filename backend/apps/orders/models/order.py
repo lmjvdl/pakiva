@@ -67,6 +67,9 @@ class OrderItem(models.Model):
     unit_price = models.BigIntegerField()
     cost_price = models.BigIntegerField(default=0)
     insurance_cost = models.BigIntegerField(default=0)
+    is_returnable = models.BooleanField(default=True, help_text="Snapshot of the product's returnable flag at purchase time.")
+    returned_quantity = models.PositiveIntegerField(default=0, help_text="Units refunded through a return; reports count the line net of these.")
+    restocked_quantity = models.PositiveIntegerField(default=0, help_text="Returned units that went back to stock (the rest are a loss at cost price).")
 
 
 class OrderStatusEvent(models.Model):

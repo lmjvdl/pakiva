@@ -31,6 +31,9 @@ export default async function ProfilePage() {
       <Link href="/orders" className="transition-smooth rounded-card border border-border bg-surface-raised p-4 text-sm font-medium hover:shadow-card">
         {strings.myOrders}
       </Link>
+      <Link href="/returns" className="transition-smooth rounded-card border border-border bg-surface-raised p-4 text-sm font-medium hover:shadow-card">
+        مرجوعی‌های من
+      </Link>
       <Link href="/tickets" className="transition-smooth rounded-card border border-border bg-surface-raised p-4 text-sm font-medium hover:shadow-card">
         {strings.myTickets}
       </Link>

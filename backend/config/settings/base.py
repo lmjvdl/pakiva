@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     "apps.comments",
     "apps.surveys",
     "apps.feedback",
+    "apps.returns",
     "apps.reports",
     "apps.marketplace",
 ]
@@ -181,6 +182,9 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["login"] = env("THROTTLE_LOGIN", defaul
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["community"] = env("THROTTLE_COMMUNITY", default="20/hour")
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["feedback"] = env("THROTTLE_FEEDBACK", default="5/hour")
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["survey"] = env("THROTTLE_SURVEY", default="30/hour")
+REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["returns"] = env("THROTTLE_RETURNS", default="10/hour")
+RETURN_MAX_PHOTOS = env.int("RETURN_MAX_PHOTOS", default=5)
+RETURN_PHOTO_MAX_MB = env.int("RETURN_PHOTO_MAX_MB", default=5)
 COMMUNITY_AUTO_APPROVE = env.bool("COMMUNITY_AUTO_APPROVE", default=False)
 
 AMAZING_OFFERS_LIMIT = env.int("AMAZING_OFFERS_LIMIT", default=20)

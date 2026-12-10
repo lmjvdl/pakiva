@@ -41,6 +41,7 @@ export const adminNavigation: NavGroup[] = [
     label: "فروش", icon: Receipt,
     items: [
       { href: "/admin/orders", label: "سفارش‌ها" },
+      { href: "/admin/returns", label: "مرجوعی‌ها" },
       { href: "/admin/payments", label: "پرداخت‌ها" },
       { href: "/admin/users", label: "کاربران" },
     ],
@@ -87,6 +88,7 @@ export const adminNavigation: NavGroup[] = [
       { href: "/admin/reports/payments", label: "پرداخت‌ها" },
       { href: "/admin/reports/orders", label: "سفارش‌ها و استان‌ها" },
       { href: "/admin/reports/tickets", label: "پشتیبانی" },
+      { href: "/admin/reports/returns", label: "مرجوعی‌ها" },
     ],
   },
   {
@@ -114,6 +116,7 @@ export const adminNavigation: NavGroup[] = [
       { href: "/admin/settings/sms-recipients", label: "پیامک مدیران" },
       { href: "/admin/settings/sms-logs", label: "گزارش پیامک‌ها" },
       { href: "/admin/settings/shipping", label: "روش‌های ارسال" },
+      { href: "/admin/settings/returns", label: "قوانین مرجوعی" },
       { href: "/admin/roles", label: "نقش‌ها و دسترسی‌ها" },
     ],
   },
