@@ -5,7 +5,7 @@ from apps.catalog.codenames import PRODUCT_COST_VIEW
 from apps.inventory.models import MovementKind, StockMovement
 from apps.rbac.services.access import user_has_permission
 
-ADJUST_KINDS = (MovementKind.IN_STORE_SALE, MovementKind.ADJUSTMENT, MovementKind.DAMAGE, MovementKind.LOSS, MovementKind.RETURN)
+ADJUST_KINDS = (MovementKind.ADJUSTMENT, MovementKind.DAMAGE, MovementKind.LOSS, MovementKind.RETURN)
 
 
 def can_see_cost(serializer: serializers.Serializer) -> bool:
@@ -28,13 +28,14 @@ class StockUnitSerializer(serializers.ModelSerializer):
     variants = StockVariantSerializer(many=True, read_only=True)
     category_name = serializers.CharField(source="category.name", read_only=True)
     low_level = serializers.IntegerField(read_only=True)
+    final_price = serializers.IntegerField(read_only=True)
     status = serializers.SerializerMethodField()
     image = serializers.SerializerMethodField()
     cost_price = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
-        fields = ("id", "title", "sku", "category_name", "stock", "reorder_level", "low_level", "status", "image", "cost_price", "is_active", "variants")
+        fields = ("id", "title", "sku", "category_name", "stock", "reorder_level", "low_level", "final_price", "status", "image", "cost_price", "is_active", "variants")
 
     def get_status(self, obj: Product) -> str:
         if obj.stock == 0:

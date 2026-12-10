@@ -73,6 +73,7 @@ frontend/src/
 ## ۸.۱ انبار و آموزش tooltip
 
 - **انبار** در `src/features/inventory`: صفحه‌ها زیر `/admin/inventory/{stock,movements,receipts,stocktakes,suppliers}` هستند. فرم‌ها با react-hook-form و zod نوشته شده‌اند (`lib/schemas.ts`) و همه‌ی پیام‌های موفقیت و خطا از پاسخ بک‌اند می‌آید.
+- **ورودی عددی:** `NumericInput` و `PriceInput` فلش بالا/پایین داخل ورودی و کلیدهای ArrowUp/ArrowDown دارند (`step`، `min`، `max`؛ پیش‌فرض گام ۱ و برای قیمت ۱۰۰۰). برای ورودی عددی جدید فقط از همین دو کامپوننت استفاده کنید.
 - **آموزش گام‌به‌گام** در `src/features/onboarding`، مستقل از انبار و قابل استفاده در هر صفحه:
   - مراحل را یک بار در یک `TourConfig` (`id`، `version`، `steps[{target, title, body}]`) تعریف کنید و روی عنصر هدف `data-tour="..."` بگذارید.
   - در صفحه: `const tour = useTour({ ...config, ready })` و `<Tour tour={tour} />` و `<TourHelpButton tour={tour} />`. `ready` را وقتی `true` کنید که محتوای صفحه رندر شده است.

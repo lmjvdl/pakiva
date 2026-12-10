@@ -34,3 +34,12 @@ it("shows the empty state", () => {
   render(<DataTable columns={columns} rows={[]} empty="چیزی نیست" />);
   expect(screen.getByText("چیزی نیست")).toBeInTheDocument();
 });
+
+it("falls back to cards when the container cannot fit every column", () => {
+  setDesktop(true);
+  const original = window.ResizeObserver;
+  window.ResizeObserver = class { constructor(private cb: ResizeObserverCallback) {} observe() { this.cb([{ contentRect: { width: 200 } } as ResizeObserverEntry], this as unknown as ResizeObserver); } disconnect() {} unobserve() {} } as unknown as typeof ResizeObserver;
+  render(<DataTable columns={columns} rows={rows} />);
+  expect(screen.queryByRole("table")).toBeNull();
+  window.ResizeObserver = original;
+});

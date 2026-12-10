@@ -199,3 +199,35 @@ def test_permissions() -> None:
     assert viewer.post(BASE, {}, format="json").status_code == 403
     manager = staff_with("inventory.stock.manage")
     assert manager.post(BASE, {}, format="json").status_code == 201
+
+
+@pytest.mark.django_db
+def test_title_and_note_can_be_edited_in_any_status_without_touching_counts_or_stock(admin) -> None:
+    product = stocked_product(5)
+    data = start(admin, title="قدیمی")
+    count(admin, data["id"], **{f"l{data['lines'][0]['id']}": 3})
+    response = admin.patch(f"{BASE}{data['id']}/", {"title": "جدید", "note": "یادداشت", "status": "applied", "number": "X"}, format="json")
+    body = response.json()
+    assert response.status_code == 200 and body["message"] and body["data"]["title"] == "جدید" and body["data"]["note"] == "یادداشت"
+    assert body["data"]["status"] == "open" and body["data"]["number"] == data["number"] and body["data"]["lines_counted"] == 1
+    admin.post(f"{BASE}{data['id']}/apply/")
+    assert admin.patch(f"{BASE}{data['id']}/", {"title": "بعد از اعمال"}, format="json").json()["data"]["title"] == "بعد از اعمال"
+    assert Product.objects.get(pk=product.pk).stock == 3
+
+
+@pytest.mark.django_db
+def test_edit_validation_and_method_limits(admin) -> None:
+    stocked_product(5)
+    data = start(admin)
+    assert admin.patch(f"{BASE}{data['id']}/", {"title": "x" * 151}, format="json").status_code == 400
+    assert admin.put(f"{BASE}{data['id']}/", {"title": "x"}, format="json").status_code == 405
+    assert admin.delete(f"{BASE}{data['id']}/").status_code == 405
+
+
+@pytest.mark.django_db
+def test_only_managers_can_edit() -> None:
+    stocked_product(5)
+    manager = staff_with("inventory.stock.manage")
+    data = manager.post(BASE, {}, format="json").json()["data"]
+    assert staff_with("inventory.stock.view").patch(f"{BASE}{data['id']}/", {"title": "x"}, format="json").status_code == 403
+    assert manager.patch(f"{BASE}{data['id']}/", {"title": "x"}, format="json").status_code == 200

@@ -1,0 +1,42 @@
+"use client";
+
+import { Undo2 } from "lucide-react";
+
+import { formatDateTime, formatNumber, formatRial } from "@/lib/format";
+import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
+import type { Row } from "@/features/admin/lib/api";
+import { bool, num, str } from "@/features/admin/lib/row";
+
+interface RecentSalesProps {
+  sales: Row[];
+  onUndo: (sale: Row) => void;
+}
+
+/** The latest in-store sales; any of them can be undone while it is still active. */
+export function RecentSales({ sales, onUndo }: RecentSalesProps) {
+  if (sales.length === 0) return null;
+  return (
+    <section className="mt-8">
+      <h2 className="mb-2 text-sm font-bold">آخرین فروش‌های حضوری</h2>
+      <ul className="grid gap-2">
+        {sales.map((sale) => {
+          const voided = bool(sale, "is_voided");
+          return (
+            <li key={str(sale, "id")} className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface-raised p-3 text-sm">
+              <span className="min-w-40 flex-1">
+                <span className={voided ? "text-fg-muted line-through" : "font-medium"}>{str(sale, "title")}{str(sale, "color_name") && ` — ${str(sale, "color_name")}`}</span>
+                <span className="block text-xs text-fg-muted">{formatDateTime(str(sale, "sold_at"))} · {str(sale, "actor_name")}</span>
+              </span>
+              <span className="text-xs">{formatNumber(num(sale, "quantity"))} عدد · {formatRial(num(sale, "total"))}</span>
+              {voided ? (
+                <ToneBadge tone="neutral">برگردانده شد</ToneBadge>
+              ) : (
+                <button type="button" onClick={() => onUndo(sale)} className="inline-flex h-9 items-center gap-1 rounded-lg px-3 text-xs hover:bg-surface-sunken"><Undo2 className="size-4" />برگردان</button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

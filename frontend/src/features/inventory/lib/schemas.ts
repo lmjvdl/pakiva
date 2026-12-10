@@ -44,6 +44,9 @@ export const stocktakeSchema = z.object({
 });
 export type StocktakeValues = z.infer<typeof stocktakeSchema>;
 
+export const stocktakeEditSchema = stocktakeSchema.pick({ title: true, note: true });
+export type StocktakeEditValues = z.infer<typeof stocktakeEditSchema>;
+
 /** API payload of a receipt form. Empty optional ids are omitted/nullified. */
 export function receiptPayload(values: ReceiptValues) {
   return {

@@ -16,12 +16,12 @@ const money: ReportConfig["summary"] = [
   { key: "cost", label: "بهای خرید", format: "rial" },
   { key: "profit", label: "سود ناخالص", format: "rial" },
   { key: "margin", label: "حاشیه سود", format: "percent" },
-  { key: "orders", label: "تعداد سفارش", format: "number" },
+  { key: "orders", label: "تعداد فروش (سایت و حضوری)", format: "number" },
   { key: "units", label: "تعداد کالا", format: "number" },
 ];
 
 export const reportConfigs: Record<string, ReportConfig> = {
-  sales: { id: "sales", title: "گزارش فروش و سود", description: "سود = فروش کالا − قیمت فاکتور خرید. هزینه‌ی بیمه و ارسال جزو سود محاسبه نمی‌شود.", summary: [...money, { key: "discount", label: "مجموع تخفیف داده‌شده", format: "rial" }], chart: "timeseries", granularity: true },
+  sales: { id: "sales", title: "گزارش فروش و سود", description: "فروش سایت و فروش حضوری با هم. سود = فروش کالا − قیمت فاکتور خرید. هزینه‌ی بیمه و ارسال جزو سود محاسبه نمی‌شود.", summary: [...money, { key: "discount", label: "مجموع تخفیف داده‌شده", format: "rial" }, { key: "store_revenue", label: "فروش حضوری", format: "rial" }, { key: "store_profit", label: "سود فروش حضوری", format: "rial" }], chart: "timeseries", granularity: true },
   products: { id: "products", title: "سود به تفکیک محصول", description: "پرفروش‌ترین و پرسودترین کالاها در بازه.", summary: money },
   categories: { id: "categories", title: "سود به تفکیک دسته‌بندی", description: "عملکرد هر دسته‌بندی.", summary: money },
   owners: { id: "owners", title: "فروش و سود به تفکیک مالک", description: "فروش و سود هر مالک محصول در بازه.", summary: money },

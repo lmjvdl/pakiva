@@ -44,6 +44,14 @@ class StocktakeDetailSerializer(StocktakeSerializer):
         fields = (*StocktakeSerializer.Meta.fields, "lines")
 
 
+class StocktakeEditSerializer(serializers.ModelSerializer):
+    """Only the descriptive fields can change; the counted lines and the status have their own actions."""
+
+    class Meta:
+        model = Stocktake
+        fields = ("title", "note")
+
+
 class StocktakeCreateSerializer(serializers.Serializer):
     title = serializers.CharField(required=False, allow_blank=True, max_length=150)
     note = serializers.CharField(required=False, allow_blank=True, max_length=300)

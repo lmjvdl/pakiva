@@ -5,6 +5,7 @@ import type { KeyboardEvent, ReactNode } from "react";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/cn";
+import { useElementWidth } from "@/lib/use-element-width";
 import { useMediaQuery } from "@/lib/use-media-query";
 import type { Row } from "@/features/admin/lib/api";
 
@@ -30,6 +31,9 @@ interface DataTableProps {
 }
 
 const SKELETON_ROWS = 6;
+/** Narrowest a column may get before the list switches to cards, so a table never needs horizontal scrolling. */
+const MIN_COLUMN_WIDTH = 128;
+const TRAILING_WIDTH = 72;
 
 const cellText = (value: unknown): ReactNode => {
   if (value === null || value === undefined || value === "") return <span className="text-fg-muted">—</span>;
@@ -66,11 +70,11 @@ function clickable(onRowClick: ((row: Row) => void) | undefined, row: Row) {
 function TableView({ columns, rows, rowKey, onRowClick, actions }: Required<Pick<DataTableProps, "rowKey">> & Omit<DataTableProps, "loading" | "empty" | "rowKey">) {
   const trailing = Boolean(actions) || Boolean(onRowClick);
   return (
-    <table className="w-full min-w-max text-sm">
+    <table className="w-full table-fixed text-sm">
       <thead>
         <tr className="border-b border-border bg-surface-sunken/70 text-xs text-fg-muted">
-          {columns.map((column) => <th key={column.key} scope="col" className="whitespace-nowrap px-4 py-3 text-start font-bold">{column.label}</th>)}
-          {trailing && <th scope="col" className="w-px px-4"><span className="sr-only">عملیات</span></th>}
+          {columns.map((column) => <th key={column.key} scope="col" className="px-4 py-3 text-start font-bold">{column.label}</th>)}
+          {trailing && <th scope="col" style={{ width: TRAILING_WIDTH }} className="px-2"><span className="sr-only">عملیات</span></th>}
         </tr>
       </thead>
       <tbody>
@@ -81,10 +85,10 @@ function TableView({ columns, rows, rowKey, onRowClick, actions }: Required<Pick
             className={cn("group transition-colors border-b border-border/60 last:border-b-0 hover:bg-primary-soft/40", onRowClick && "cursor-pointer outline-none focus-visible:bg-primary-soft/60")}
           >
             {columns.map((column, i) => (
-              <td key={column.key} className={cn("px-4 py-3.5 align-middle", i === 0 && "font-medium", column.className)}>{column.render ? column.render(row) : cellText(row[column.key])}</td>
+              <td key={column.key} className={cn("break-words px-4 py-3.5 align-middle", i === 0 && "font-medium", column.className)}>{column.render ? column.render(row) : cellText(row[column.key])}</td>
             ))}
             {trailing && (
-              <td className="px-4 py-2 text-end" onClick={(event) => event.stopPropagation()}>
+              <td className="px-2 py-2 text-end" onClick={(event) => event.stopPropagation()}>
                 <div className="flex items-center justify-end gap-1">
                   {actions?.(row)}
                   {onRowClick && <ChevronLeft aria-hidden className="size-4 text-fg-muted opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />}
@@ -134,27 +138,28 @@ function CardView({ columns, rows, rowKey, onRowClick, actions }: Required<Pick<
   );
 }
 
-/** Admin data list: a table from `md` up, stacked cards below; skeleton rows while loading and a friendly empty state. */
+/** Admin data list: a table when the container fits every column, stacked cards otherwise (never scrolls sideways); skeleton rows while loading and a friendly empty state. */
 export function DataTable({ columns, rows, loading, empty = "موردی یافت نشد.", rowKey = "id", onRowClick, actions }: DataTableProps) {
   const wide = useMediaQuery("(min-width: 768px)");
+  const [containerRef, width] = useElementWidth<HTMLDivElement>();
+  const needed = columns.length * MIN_COLUMN_WIDTH + (actions || onRowClick ? TRAILING_WIDTH : 0);
+  const asTable = wide && (width === 0 || width >= needed);
   const view = { columns, rows, rowKey, onRowClick, actions };
+  let body: ReactNode;
   if (loading && rows.length === 0) {
-    return (
-      <div role="status" aria-label="در حال بارگذاری" className={cn(wide ? "rounded-card border border-border bg-surface-raised p-3 shadow-card" : "", "flex flex-col gap-2")}>
-        {Array.from({ length: SKELETON_ROWS }, (_, i) => <Skeleton key={i} className={wide ? "h-12 w-full" : "h-28 w-full rounded-2xl"} />)}
+    body = (
+      <div role="status" aria-label="در حال بارگذاری" className={cn(asTable && "rounded-card border border-border bg-surface-raised p-3 shadow-card", "flex flex-col gap-2")}>
+        {Array.from({ length: SKELETON_ROWS }, (_, i) => <Skeleton key={i} className={asTable ? "h-12 w-full" : "h-28 w-full rounded-2xl"} />)}
+      </div>
+    );
+  } else if (rows.length === 0) {
+    body = <div className="rounded-card border border-border bg-surface-raised shadow-card"><EmptyState message={empty} /></div>;
+  } else {
+    body = (
+      <div className={cn("transition-opacity", loading && "opacity-60")}>
+        {asTable ? <div className="overflow-hidden rounded-card border border-border bg-surface-raised shadow-card"><TableView {...view} /></div> : <CardView {...view} />}
       </div>
     );
   }
-  if (rows.length === 0) return <div className="rounded-card border border-border bg-surface-raised shadow-card"><EmptyState message={empty} /></div>;
-  return (
-    <div className={cn("transition-opacity", loading && "opacity-60")}>
-      {wide ? (
-        <div className="overflow-hidden rounded-card border border-border bg-surface-raised shadow-card">
-          <div className="overflow-x-auto"><TableView {...view} /></div>
-        </div>
-      ) : (
-        <CardView {...view} />
-      )}
-    </div>
-  );
+  return <div ref={containerRef} className="min-w-0">{body}</div>;
 }

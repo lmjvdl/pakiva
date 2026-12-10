@@ -4,6 +4,7 @@ from django.conf import settings
 from django.db.models import BigIntegerField, Case, Count, ExpressionWrapper, F, IntegerField, QuerySet, Sum, Value, When
 
 from apps.catalog.models import Product
+from apps.catalog.selectors.products import with_pricing
 from apps.inventory.models import ReceiptStatus, StockReceipt, Stocktake, StocktakeStatus
 
 
@@ -20,7 +21,7 @@ def with_low_level(queryset: QuerySet[Product]) -> QuerySet[Product]:
 
 def stock_queryset() -> QuerySet[Product]:
     """Products with their colors and low-stock level, ready for the warehouse list."""
-    return with_low_level(Product.objects.select_related("category", "brand").prefetch_related("variants__color", "images"))
+    return with_low_level(with_pricing(Product.objects.select_related("category", "brand").prefetch_related("variants__color", "images")))
 
 
 def stock_overview() -> dict[str, Any]:

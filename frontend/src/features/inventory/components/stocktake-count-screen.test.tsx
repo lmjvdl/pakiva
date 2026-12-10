@@ -104,4 +104,26 @@ describe("StocktakeCountScreen", () => {
     expect(screen.queryByRole("button", { name: "اعمال اختلاف‌ها" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "راهنمای این صفحه" })).not.toBeInTheDocument();
   });
+
+  it("edits the title and note without losing typed counts", async () => {
+    adminAction.mockResolvedValue({ ok: true, data: { ...open, title: "عنوان جدید", note: "یادداشت تازه" }, message: "اطلاعات انبارگردانی ذخیره شد." });
+    render(<StocktakeCountScreen id="5" />);
+    fireEvent.change(await screen.findByLabelText("تعداد شمارش‌شده جاروبرقی"), { target: { value: "4" } });
+    fireEvent.click(screen.getByRole("button", { name: "ویرایش عنوان و توضیح" }));
+    const dialog = await screen.findByRole("dialog", { name: /ویرایش انبارگردانی/ });
+    expect(within(dialog).getByLabelText("عنوان")).toHaveValue("پایان سال");
+    fireEvent.change(within(dialog).getByLabelText("عنوان"), { target: { value: "عنوان جدید" } });
+    fireEvent.change(within(dialog).getByLabelText("توضیحات"), { target: { value: "یادداشت تازه" } });
+    fireEvent.click(within(dialog).getByRole("button", { name: "ذخیره" }));
+    await waitFor(() => expect(adminAction).toHaveBeenCalledWith("PATCH", "inventory/stocktakes/5/", { title: "عنوان جدید", note: "یادداشت تازه" }));
+    expect(await screen.findByText("عنوان جدید", { exact: false })).toBeInTheDocument();
+    expect(screen.getByText("یادداشت تازه")).toBeInTheDocument();
+    expect(screen.getByLabelText("تعداد شمارش‌شده جاروبرقی")).toHaveValue("4");
+  });
+
+  it("can still be edited after it was applied", async () => {
+    adminGet.mockResolvedValue({ ok: true, message: "", data: { ...open, status: "applied", status_label: "اعمال‌شده" } });
+    render(<StocktakeCountScreen id="5" />);
+    expect(await screen.findByRole("button", { name: "ویرایش عنوان و توضیح" })).toBeInTheDocument();
+  });
 });

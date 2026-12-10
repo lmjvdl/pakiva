@@ -1,27 +1,25 @@
 "use client";
 
 import { ChevronDown, Search, Undo2, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ColorDot } from "@/components/ui/color-dot";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
-import { adminAction, type Row } from "@/features/admin/lib/api";
+import { adminAction, adminList, type Row } from "@/features/admin/lib/api";
 import { num, rows, str } from "@/features/admin/lib/row";
 import { CounterUnitRow } from "@/features/inventory/components/counter-unit-row";
+import { RecentSales } from "@/features/inventory/components/recent-sales";
 import { StockBadge } from "@/features/inventory/components/stock-badge";
 import { useStockSearch } from "@/features/inventory/hooks/use-stock-search";
 import { counterTour } from "@/features/inventory/lib/tours";
 import { Tour, TourHelpButton } from "@/features/onboarding/components/tour";
 import { useTour } from "@/features/onboarding/hooks/use-tour";
 
-const UNDO_NOTE = "برگشت فروش حضوری ثبت‌شده";
-
 interface Sale {
-  product: number;
-  variant: number | null;
+  id: number;
   quantity: number;
   label: string;
 }
@@ -32,25 +30,35 @@ export function CounterScreen() {
   const [version, setVersion] = useState(0);
   const [openId, setOpenId] = useState("");
   const [lastSale, setLastSale] = useState<Sale | null>(null);
+  const [recent, setRecent] = useState<Row[]>([]);
   const { rows: products, loading } = useStockSearch(query, { ordering: "-sold_count", pageSize: "12", version });
   const tour = useTour({ ...counterTour, ready: !loading });
 
-  const sellProduct = (product: Row) => async (variant: Row | null, quantity: number): Promise<boolean> => {
-    const payload = { product: Number(str(product, "id")), variant: variant ? Number(str(variant, "id")) : null, kind: "in_store_sale", delta: -quantity };
-    const result = await adminAction("POST", "inventory/stock/adjust/", payload);
+  useEffect(() => {
+    let active = true;
+    void adminList("inventory/in-store-sales/?page_size=8").then((result) => {
+      if (active && result.ok) setRecent(result.data.results);
+    });
+    return () => {
+      active = false;
+    };
+  }, [version]);
+
+  const sellProduct = (product: Row) => async (variant: Row | null, quantity: number, unitPrice: number | null): Promise<boolean> => {
+    const result = await adminAction("POST", "inventory/in-store-sales/", {
+      product: Number(str(product, "id")), variant: variant ? Number(str(variant, "id")) : null, quantity, ...(unitPrice === null ? {} : { unit_price: unitPrice }),
+    });
     if (!result.ok) return false;
-    setLastSale({ product: payload.product, variant: payload.variant, quantity, label: variant ? `${str(product, "title")} — ${str(variant, "color_name")}` : str(product, "title") });
+    setLastSale({ id: num(result.data, "id"), quantity, label: variant ? `${str(product, "title")} — ${str(variant, "color_name")}` : str(product, "title") });
     setVersion((v) => v + 1);
     return true;
   };
 
-  const undo = async () => {
-    if (!lastSale) return;
-    const result = await adminAction("POST", "inventory/stock/adjust/", { product: lastSale.product, variant: lastSale.variant, kind: "adjustment", delta: lastSale.quantity, note: UNDO_NOTE });
-    if (result.ok) {
-      setLastSale(null);
-      setVersion((v) => v + 1);
-    }
+  const undo = async (id: number) => {
+    const result = await adminAction("POST", `inventory/in-store-sales/${id}/undo/`);
+    if (!result.ok) return;
+    setLastSale((current) => (current?.id === id ? null : current));
+    setVersion((v) => v + 1);
   };
 
   const expanded = products.length === 1 ? str(products[0] ?? {}, "id") : openId;
@@ -73,6 +81,7 @@ export function CounterScreen() {
           const open = expanded === id;
           const variants = rows(product, "variants");
           const sell = sellProduct(product);
+          const price = num(product, "final_price");
           return (
             <li key={id} className="rounded-2xl border border-border bg-surface-raised">
               <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? "" : id)} className="flex min-h-16 w-full items-center gap-3 p-4 text-start">
@@ -86,10 +95,10 @@ export function CounterScreen() {
               </button>
               {open && (
                 <ul className="grid gap-2 border-t border-border p-3">
-                  {variants.length === 0 && <CounterUnitRow label={str(product, "title")} stock={num(product, "stock")} onSell={(quantity) => sell(null, quantity)} />}
+                  {variants.length === 0 && <CounterUnitRow label={str(product, "title")} stock={num(product, "stock")} price={price} onSell={(quantity, unitPrice) => sell(null, quantity, unitPrice)} />}
                   {variants.map((variant) => (
                     <CounterUnitRow
-                      key={str(variant, "id")} stock={num(variant, "stock")} onSell={(quantity) => sell(variant, quantity)}
+                      key={str(variant, "id")} stock={num(variant, "stock")} price={price} onSell={(quantity, unitPrice) => sell(variant, quantity, unitPrice)}
                       label={<><ColorDot hex={str(variant, "color_hex")} className="size-6" />{str(variant, "color_name")}</>}
                     />
                   ))}
@@ -100,10 +109,11 @@ export function CounterScreen() {
         })}
         {products.length === 0 && !loading && <li className="rounded-2xl border border-dashed border-border p-8 text-center text-fg-muted">کالایی با این نام یا کد پیدا نشد.</li>}
       </ul>
+      <RecentSales sales={recent} onUndo={(sale) => void undo(num(sale, "id"))} />
       {lastSale && (
         <div role="status" className="fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-border bg-surface-raised p-3 shadow-card">
           <p className="min-w-0 flex-1 text-sm"><b>{formatNumber(lastSale.quantity)} عدد</b> «{lastSale.label}» فروخته شد.</p>
-          <Button variant="soft" className="h-11" onClick={() => void undo()}><Undo2 className="size-4" />برگردان</Button>
+          <Button variant="soft" className="h-11" onClick={() => void undo(lastSale.id)}><Undo2 className="size-4" />برگردان</Button>
           <button type="button" aria-label="بستن" onClick={() => setLastSale(null)} className="grid size-9 place-items-center rounded-full hover:bg-surface-sunken"><X className="size-4" /></button>
         </div>
       )}
