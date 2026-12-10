@@ -5,6 +5,7 @@ from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.common.models import ModerationStatus
 from apps.common.moderation import initial_status
+from apps.common.realtime import publish_event
 
 
 def _top_level_parent(article: Article, parent_id: int | None) -> ArticleComment | None:
@@ -22,7 +23,10 @@ def add_comment(user: User, article: Article, body: str, parent_id: int | None =
     parent = _top_level_parent(article, parent_id)
     if ArticleComment.objects.filter(user=user, article=article, body=body).exists():
         raise DomainError(messages.TEXT_DUPLICATE, 409)
-    return ArticleComment.objects.create(user=user, article=article, parent=parent, body=body, status=initial_status())
+    comment = ArticleComment.objects.create(user=user, article=article, parent=parent, body=body, status=initial_status())
+    if comment.status == ModerationStatus.PENDING:
+        publish_event("pending_comments", f"دیدگاه جدید برای «{article.title}»")
+    return comment
 
 
 def add_staff_reply(user: User, comment: ArticleComment, body: str) -> ArticleComment:

@@ -9,6 +9,7 @@ from django.utils import timezone
 from apps.accounts.models import User
 from apps.common import messages
 from apps.common.exceptions import DomainError
+from apps.common.realtime import publish_event
 from apps.sms.services.send import send_template
 from apps.tickets.models import Department, Ticket, TicketAttachment, TicketMessage, TicketStatus
 from apps.tickets.validators.attachments import validate_attachments
@@ -46,6 +47,7 @@ def create_ticket(user: User, *, department: Department, subject: str, priority:
         last_activity_at=timezone.now(), sla_due_at=_sla_due(department),
     )
     _add_message(ticket, user, body, files, is_staff=False)
+    publish_event("open_tickets", f"تیکت جدید: {ticket.subject}")
     return ticket
 
 
@@ -58,6 +60,7 @@ def customer_reply(ticket: Ticket, user: User, body: str, files: list[UploadedFi
     ticket.last_activity_at = timezone.now()
     ticket.sla_due_at = _sla_due(ticket.department)
     ticket.save(update_fields=["status", "last_activity_at", "sla_due_at", "updated_at"])
+    publish_event("open_tickets", f"پاسخ مشتری در تیکت {ticket.number}")
     return message
 
 

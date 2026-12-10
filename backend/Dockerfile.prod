@@ -1,5 +1,8 @@
 FROM python:3.15-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 DJANGO_SETTINGS_MODULE=config.settings.prod
+# daphne pulls in autobahn, which otherwise tries to compile an optional native speedup extension
+# (needs gcc, not present in this slim image); the pure-Python build is fine for our traffic.
+ENV AUTOBAHN_USE_NVX=0
 WORKDIR /app
 ARG APT_MIRROR=deb.debian.org
 RUN sed -i "s|deb.debian.org|${APT_MIRROR}|g" /etc/apt/sources.list.d/debian.sources \

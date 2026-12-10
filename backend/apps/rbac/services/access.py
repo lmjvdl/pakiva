@@ -10,3 +10,14 @@ def user_has_permission(user: AbstractBaseUser, codename: str) -> bool:
     if user.is_superuser:
         return True
     return codename in user_codenames(user)
+
+
+def is_admin_staff(user: AbstractBaseUser) -> bool:
+    """Superuser, or an active user holding at least one admin-panel permission through a role.
+
+    Used to gate panel-wide features (like the realtime notification feed) that are not tied to one
+    specific permission codename, so an ordinary signed-in customer's token cannot reach them.
+    """
+    if not user or not user.is_authenticated or not user.is_active:
+        return False
+    return user.is_superuser or bool(user_codenames(user))

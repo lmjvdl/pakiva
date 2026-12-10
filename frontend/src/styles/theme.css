@@ -26,6 +26,7 @@
   --accent: oklch(0.72 0.13 var(--accent-hue));
   --accent-fg: oklch(0.2 0.05 var(--accent-hue));
   --danger: oklch(0.58 0.2 25);
+  --danger-fg: oklch(0.98 0.005 25);
   --success: oklch(0.6 0.15 150);
   --warning: oklch(0.78 0.15 80);
   --glass: oklch(0.997 0.003 var(--neutral-hue) / 0.72);
@@ -54,6 +55,7 @@
   --accent: oklch(0.74 0.11 var(--accent-hue));
   --accent-fg: oklch(0.2 0.05 var(--accent-hue));
   --danger: oklch(0.7 0.16 22);
+  --danger-fg: oklch(0.18 0.03 22);
   --success: oklch(0.75 0.14 152);
   --warning: oklch(0.82 0.13 82);
   --glass: oklch(0.305 0.018 var(--dark-hue) / 0.72);
@@ -78,6 +80,7 @@
   --color-accent: var(--accent);
   --color-accent-fg: var(--accent-fg);
   --color-danger: var(--danger);
+  --color-danger-fg: var(--danger-fg);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-glass: var(--glass);

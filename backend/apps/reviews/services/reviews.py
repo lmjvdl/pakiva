@@ -8,6 +8,7 @@ from apps.catalog.models import Product
 from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.common.models import ModerationStatus
+from apps.common.realtime import publish_event
 from apps.common.moderation import initial_status
 from apps.reviews.models import Review, ReviewVote
 from apps.reviews.selectors.reviews import has_purchased
@@ -19,12 +20,15 @@ def create_review(user: User, product: Product, data: dict[str, Any]) -> Review:
     """Store a new review; it is public immediately only when auto-approval is on."""
     try:
         with transaction.atomic():
-            return Review.objects.create(
+            review = Review.objects.create(
                 user=user, product=product, status=initial_status(), is_verified_purchase=has_purchased(user, product),
                 **{field: data[field] for field in CONTENT_FIELDS if field in data},
             )
     except IntegrityError as error:
         raise DomainError(messages.REVIEW_EXISTS, 409) from error
+    if review.status == ModerationStatus.PENDING:
+        publish_event("pending_reviews", f"دیدگاه جدید برای «{product.title}»")
+    return review
 
 
 def update_review(review: Review, data: dict[str, Any]) -> Review:

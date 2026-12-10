@@ -44,6 +44,11 @@ services:
       retries: 12
       start_period: 40s
 
+  backend-ws:
+    <<: *backend
+    entrypoint: []
+    command: ["daphne", "-b", "0.0.0.0", "-p", "8001", "config.asgi:application"]
+
   celery-worker:
     <<: *backend
     entrypoint: []
@@ -102,7 +107,7 @@ services:
       - ./nginx/acme:/var/www/certbot:ro
       - static:/var/www/static:ro
       - media:/var/www/media:ro
-    depends_on: [backend, frontend]
+    depends_on: [backend, backend-ws, frontend]
     restart: unless-stopped
 
 volumes:

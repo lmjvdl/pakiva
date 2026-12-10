@@ -5,6 +5,7 @@ from apps.catalog.models import Product
 from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.common.models import ModerationStatus
+from apps.common.realtime import publish_event
 from apps.common.moderation import initial_status
 from apps.qa.models import Answer, AnswerVote, Question
 from apps.reviews.selectors.reviews import has_purchased
@@ -17,7 +18,10 @@ def _reject_duplicate(exists: bool) -> None:
 
 def ask_question(user: User, product: Product, body: str) -> Question:
     _reject_duplicate(Question.objects.filter(user=user, product=product, body=body).exists())
-    return Question.objects.create(user=user, product=product, body=body, status=initial_status())
+    question = Question.objects.create(user=user, product=product, body=body, status=initial_status())
+    if question.status == ModerationStatus.PENDING:
+        publish_event("pending_questions", f"پرسش جدید برای «{product.title}»")
+    return question
 
 
 def post_answer(user: User, question: Question, body: str) -> Answer:
