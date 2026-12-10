@@ -31,7 +31,7 @@ export function VpnNotice() {
     >
       <div className="relative overflow-hidden rounded-3xl border border-border bg-glass p-4 shadow-card backdrop-blur-xl">
         <div aria-hidden className="pointer-events-none absolute -top-10 -end-10 size-32 rounded-full bg-primary-soft blur-2xl" />
-        <button type="button" aria-label={strings.vpnNoticeClose} onClick={dismiss} className="transition-smooth absolute end-2 top-2 grid size-9 place-items-center rounded-full text-fg-muted hover:bg-surface-sunken hover:text-fg">
+        <button type="button" aria-label={strings.vpnNoticeClose} onClick={dismiss} className="transition-smooth absolute end-2 top-2 z-10 grid size-9 place-items-center rounded-full text-fg-muted hover:bg-surface-sunken hover:text-fg">
           <X className="size-4" />
         </button>
         <div className="relative flex items-start gap-3">
