@@ -31,7 +31,7 @@ export function CounterScreen() {
   const [openId, setOpenId] = useState("");
   const [lastSale, setLastSale] = useState<Sale | null>(null);
   const [recent, setRecent] = useState<Row[]>([]);
-  const { rows: products, loading } = useStockSearch(query, { ordering: "-sold_count", pageSize: "12", version });
+  const { rows: products, loading } = useStockSearch(query, { ordering: "-sold_count", pageSize: "30", version });
   const tour = useTour({ ...counterTour, ready: !loading });
 
   useEffect(() => {
