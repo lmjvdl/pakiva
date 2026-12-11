@@ -69,7 +69,7 @@ class ProductDetailSerializer(ProductListSerializer):
     """Full storefront product page data."""
 
     images = ProductImageSerializer(many=True)
-    variants = ProductVariantPublicSerializer(many=True)
+    variants = serializers.SerializerMethodField()
     attributes = serializers.SerializerMethodField()
     breadcrumbs = serializers.SerializerMethodField()
 
@@ -78,6 +78,9 @@ class ProductDetailSerializer(ProductListSerializer):
             *ProductListSerializer.Meta.fields, "sku", "short_description", "description", "insurance_cost",
             "is_returnable", "stock", "images", "variants", "attributes", "breadcrumbs", "meta_title", "meta_description",
         )
+
+    def get_variants(self, obj: Product) -> list[dict]:
+        return ProductVariantPublicSerializer(obj.variants.all(), many=True, context={**self.context, "product": obj}).data
 
     def get_attributes(self, obj: Product) -> list[dict]:
         rows = []

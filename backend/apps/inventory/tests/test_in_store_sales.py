@@ -176,3 +176,16 @@ def test_sales_outside_the_range_do_not_count(admin) -> None:
     sell(admin, product)
     InStoreSale.objects.update(sold_at=timezone.now() - timedelta(days=30))
     assert admin.get("/api/admin/reports/sales/", RANGE).json()["data"]["summary"]["revenue"] == 0
+
+
+@pytest.mark.django_db
+def test_counter_uses_the_colors_own_price(admin) -> None:
+    product, variants = stocked_variants(سفید=3, مشکی=2)
+    Product.objects.filter(pk=product.pk).update(price=1_000_000, cost_price=600_000)
+    ProductVariant.objects.filter(pk=variants["مشکی"].pk).update(price_delta=500_000)
+    sale = sell(admin, product, variants["مشکی"]).json()["data"]
+    assert sale["unit_price"] == 1_500_000
+    stored = InStoreSale.objects.get(pk=sale["id"])
+    assert stored.original_price == 1_500_000 and stored.discount_percent == 0
+    listing = admin.get(f"{BASE}stock/").json()["data"]["results"][0]
+    assert {v["color_name"]: v["final_price"] for v in listing["variants"]} == {"سفید": 1_000_000, "مشکی": 1_500_000}

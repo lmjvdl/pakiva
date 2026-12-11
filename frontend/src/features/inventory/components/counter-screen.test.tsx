@@ -17,7 +17,7 @@ vi.mock("@/lib/api/client", async (importOriginal) => ({ ...(await importOrigina
 
 const grinder = {
   id: 1, title: "خردکن کاخلر", sku: "KH-1", stock: 5, status: "ok", low_level: 2, final_price: 1_200_000,
-  variants: [{ id: 10, color_name: "سفید", color_hex: "#ffffff", stock: 3 }, { id: 11, color_name: "مشکی", color_hex: "#000000", stock: 2 }],
+  variants: [{ id: 10, color_name: "سفید", color_hex: "#ffffff", stock: 3, final_price: 1_200_000 }, { id: 11, color_name: "مشکی", color_hex: "#000000", stock: 2, final_price: 1_700_000 }],
 };
 const kettle = { id: 2, title: "کتری برقی", sku: "KT-1", stock: 4, status: "ok", low_level: 2, final_price: 500_000, variants: [] };
 const sale = { id: 7, title: "خردکن کاخلر", color_name: "مشکی", quantity: 1, total: 1_200_000, sold_at: "2026-12-10T10:00:00Z", actor_name: "علی", is_voided: false };
@@ -40,6 +40,13 @@ describe("CounterScreen", () => {
     expect(await screen.findByText("خردکن کاخلر")).toBeInTheDocument();
     expect(screen.getByText("پرفروش‌ترین کالاها")).toBeInTheDocument();
     expect(adminList.mock.calls.some((call) => String(call[0]).includes("ordering=-sold_count"))).toBe(true);
+  });
+
+  it("shows each color at its own price", async () => {
+    render(<CounterScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: /خردکن کاخلر/ }));
+    expect(within(unitRow("مشکی")).getByText(new RegExp(formatRial(1_700_000).replace(/[()]/g, "\\$&")))).toBeInTheDocument();
+    expect(within(unitRow("سفید")).getByText(new RegExp(formatRial(1_200_000).replace(/[()]/g, "\\$&")))).toBeInTheDocument();
   });
 
   it("sells one black unit with a single tap on «فروختم»", async () => {

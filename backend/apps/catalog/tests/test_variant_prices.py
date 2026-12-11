@@ -1,0 +1,71 @@
+import pytest
+
+from apps.cart.selectors.cart import build_cart_view
+from apps.catalog.models import Color, Product, ProductVariant
+from apps.catalog.selectors.products import variant_prices, with_pricing
+from apps.catalog.tests.factories import ProductFactory
+from apps.catalog.tests.test_variants import payload
+
+
+def priced(product: Product) -> Product:
+    return with_pricing(Product.objects.filter(pk=product.pk)).get()
+
+
+@pytest.fixture
+def grinder(db) -> tuple[Product, ProductVariant, ProductVariant]:
+    product = ProductFactory(price=10_000_000, discount_percent=0, stock=0)
+    white = ProductVariant.objects.create(product=product, color=Color.objects.get(name="سفید"), stock=3)
+    black = ProductVariant.objects.create(product=product, color=Color.objects.get(name="مشکی"), stock=2, price_delta=5_000_000)
+    return product, white, black
+
+
+@pytest.mark.django_db
+def test_color_without_delta_uses_the_product_price(grinder) -> None:
+    product, white, black = grinder
+    assert variant_prices(priced(product), white) == (10_000_000, 10_000_000)
+    assert variant_prices(priced(product), black) == (15_000_000, 15_000_000)
+    assert variant_prices(priced(product), None) == (10_000_000, 10_000_000)
+
+
+@pytest.mark.django_db
+def test_active_discount_applies_on_top_of_the_shifted_price(grinder) -> None:
+    product, _, black = grinder
+    Product.objects.filter(pk=product.pk).update(discount_percent=10)
+    assert variant_prices(priced(product), black) == (15_000_000, 13_500_000)
+
+
+@pytest.mark.django_db
+def test_negative_delta_never_goes_below_zero(grinder) -> None:
+    product, white, _ = grinder
+    ProductVariant.objects.filter(pk=white.pk).update(price_delta=-99_000_000)
+    white.refresh_from_db()
+    assert variant_prices(priced(product), white) == (0, 0)
+
+
+@pytest.mark.django_db
+def test_cart_prices_each_color_by_its_own_price(grinder) -> None:
+    product, white, black = grinder
+    view = build_cart_view([(product.pk, white.pk, 1), (product.pk, black.pk, 2)])
+    unit = {line["variant_id"]: line["unit_price"] for line in view["items"]}
+    assert unit == {white.pk: 10_000_000, black.pk: 15_000_000}
+    assert view["items_total"] == 10_000_000 + 2 * 15_000_000
+
+
+@pytest.mark.django_db
+def test_public_detail_exposes_a_price_per_color(client, grinder) -> None:
+    product, white, black = grinder
+    body = client.get(f"/api/catalog/products/{product.slug}/").json()["data"]
+    by_name = {v["name"]: v for v in body["variants"]}
+    assert by_name["سفید"]["final_price"] == 10_000_000 and by_name["مشکی"]["final_price"] == 15_000_000
+    assert body["final_price"] == 10_000_000
+
+
+@pytest.mark.django_db
+def test_admin_saves_and_updates_the_price_delta(admin_client) -> None:
+    white, black = Color.objects.get(name="سفید"), Color.objects.get(name="مشکی")
+    created = admin_client.post("/api/admin/catalog/products/", payload(variants=[{"color": white.pk, "stock": 1}, {"color": black.pk, "stock": 1, "price_delta": 500_000}]), format="json")
+    assert created.status_code == 201, created.json()
+    data = created.json()["data"]
+    assert [v["price_delta"] for v in data["variants"]] == [0, 500_000]
+    updated = admin_client.patch(f"/api/admin/catalog/products/{data['id']}/", {"variants": [{"color": white.pk, "stock": 1}, {"color": black.pk, "stock": 1}]}, format="json")
+    assert [v["price_delta"] for v in updated.json()["data"]["variants"]] == [0, 0]

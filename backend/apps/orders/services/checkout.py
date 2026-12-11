@@ -8,6 +8,7 @@ from apps.cart.selectors.cart import build_cart_view, cart_pairs, priced_product
 from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.catalog.models import Product, ProductVariant
+from apps.catalog.selectors.products import variant_prices
 from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import change_stock
 from apps.orders.models import Order, OrderItem
@@ -93,11 +94,12 @@ def create_order(user: User, address_id: int, provider_id: int | None = None) ->
         if (variant.stock if variant else stored.stock) < quantity:
             raise DomainError("موجودی یکی از کالاها کافی نیست.")
         change_stock(product_id=stored.pk, variant_id=variant.pk if variant else None, delta=-quantity, kind=MovementKind.ORDER_RESERVE, reference=order.number)
+        original_price, unit_price = variant_prices(priced, variant)
         OrderItem.objects.create(
             order=order, product=stored, variant=variant, color_name=variant.color.name if variant else "",
             color_hex=variant.color.hex_code if variant else "", title=stored.title, sku=stored.sku, brand_name=stored.brand.name, owner_name=stored.owner.name,
-            quantity=quantity, original_price=stored.price,
+            quantity=quantity, original_price=original_price,
             discount_percent=stored.discount_percent if priced.is_discounted else 0,
-            unit_price=priced.final_price, cost_price=stored.cost_price, insurance_cost=stored.insurance_cost, is_returnable=stored.is_returnable,
+            unit_price=unit_price, cost_price=stored.cost_price, insurance_cost=stored.insurance_cost, is_returnable=stored.is_returnable,
         )
     return order
