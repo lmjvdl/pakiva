@@ -99,3 +99,34 @@ def test_admin_template_goes_to_active_recipients_and_respects_quiet_window() ->
     send_admin_template("low_stock_admin", quiet_key="p1", product="یخچال", stock=1)
     assert list(SmsLog.objects.values_list("mobile", flat=True)) == ["09120000001"]
     assert "یخچال" in SmsLog.objects.get().text
+
+
+@pytest.mark.django_db
+def test_log_delivery_tells_simulated_from_really_sent() -> None:
+    from apps.sms.serializers.provider import SmsLogSerializer
+
+    send_message("09120000000", "no provider configured")
+    simulated = SmsLog.objects.get()
+    assert simulated.provider_kind == "console"
+    assert SmsLogSerializer(simulated).data["delivery"] == "simulated"
+
+    SmsProvider.objects.create(kind=SmsProviderKind.KAVENEGAR, title="K", api_key="secret", is_default=True)
+    with patch("apps.sms.services.backends.httpx.post", return_value=MagicMock(status_code=200, text="{}")):
+        send_message("09120000000", "real")
+    with patch("apps.sms.services.backends.httpx.post", return_value=MagicMock(status_code=500, text="boom")):
+        send_message("09120000000", "bad")
+    deliveries = [SmsLogSerializer(log).data["delivery"] for log in SmsLog.objects.order_by("id")]
+    assert deliveries == ["simulated", "sent", "failed"]
+
+
+@pytest.mark.django_db
+def test_log_list_filters_by_delivery() -> None:
+    root = APIClient()
+    root.force_authenticate(User.objects.create_superuser(username="root", password="pw-123456"))
+    SmsLog.objects.create(mobile="09120000000", text="a", provider="console", provider_kind="console", success=True)
+    SmsLog.objects.create(mobile="09120000000", text="b", provider="K", provider_kind="kavenegar", success=True)
+    SmsLog.objects.create(mobile="09120000000", text="c", provider="K", provider_kind="kavenegar", success=False)
+    for delivery, text in (("simulated", "a"), ("sent", "b"), ("failed", "c")):
+        rows = root.get(f"/api/admin/sms/logs/?delivery={delivery}").json()["data"]
+        rows = rows["results"] if isinstance(rows, dict) else rows
+        assert [row["text"] for row in rows] == [text]

@@ -12,9 +12,11 @@ import { MediaImage } from "@/components/ui/media-image";
 import { ColorDot } from "@/components/ui/color-dot";
 import { LocationSelect } from "@/features/geo/components/location-select";
 import { Card } from "@/features/admin/components/ui/card";
+import { FilterSelect } from "@/features/admin/components/ui/filter-select";
+import { Modal } from "@/features/admin/components/ui/modal";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { notify } from "@/lib/api/client";
@@ -198,13 +200,76 @@ export function SmsTemplatesScreen() {
   return <ResourceCrud title="قالب‌های پیامک" endpoint="sms/templates/" columns={columns} fields={fields} />;
 }
 
+type DeliveryInfo = { label: string; tone: "success" | "warning" | "danger" };
+const failedDelivery: DeliveryInfo = { label: "ناموفق", tone: "danger" };
+const deliveryBadge: Record<string, DeliveryInfo> = {
+  sent: { label: "ارسال شد (تحویل به پنل پیامک)", tone: "success" },
+  simulated: { label: "سیستمی (ارسال نشده)", tone: "warning" },
+  failed: failedDelivery,
+};
+const deliveryShort: Record<string, string> = { sent: "ارسال شد", simulated: "سیستمی", failed: "ناموفق" };
+
+function DeliveryBadge({ row, short }: { row: Row; short?: boolean }) {
+  const info = deliveryBadge[str(row, "delivery")] ?? failedDelivery;
+  return <ToneBadge tone={info.tone}>{short ? (deliveryShort[str(row, "delivery")] ?? info.label) : info.label}</ToneBadge>;
+}
+
+function LogField({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <dt className="text-xs text-fg-muted">{label}</dt>
+      <dd className="text-sm font-medium">{children}</dd>
+    </div>
+  );
+}
+
+function SmsLogDetail({ row, onClose }: { row: Row; onClose: () => void }) {
+  const kindLabel = providerKinds.find((kind) => kind.value === str(row, "provider_kind"))?.label ?? "—";
+  return (
+    <Modal open onClose={onClose} title="جزئیات پیامک" wide>
+      <dl className="grid gap-4 sm:grid-cols-2">
+        <LogField label="زمان">{dateCell("created_at")(row)}</LogField>
+        <LogField label="موبایل"><span className="font-mono" dir="ltr">{str(row, "mobile")}</span></LogField>
+        <LogField label="وضعیت"><DeliveryBadge row={row} /></LogField>
+        <LogField label="ارائه‌دهنده">{str(row, "provider") || "—"} <span className="text-xs text-fg-muted">({kindLabel})</span></LogField>
+        <LogField label="قالب"><span className="font-mono text-xs" dir="ltr">{str(row, "template_key") || "متن آزاد"}</span></LogField>
+        <LogField label="کد پترن"><span className="font-mono text-xs" dir="ltr">{str(row, "pattern_code") || "—"}</span></LogField>
+      </dl>
+      {str(row, "delivery") === "simulated" && (
+        <p className="mt-4 rounded-xl bg-surface-sunken p-3 text-xs text-fg-muted">
+          هیچ سرویس پیامکی واقعی فعال نبود، پس این پیام فقط در سیستم ثبت شد و به گوشی نرسید.
+        </p>
+      )}
+      <section className="mt-5">
+        <h3 className="mb-2 text-sm font-bold">متن پیامک</h3>
+        <p className="whitespace-pre-wrap rounded-xl bg-surface-sunken p-3 text-sm">{str(row, "text")}</p>
+      </section>
+      <section className="mt-5">
+        <h3 className="mb-2 text-sm font-bold">پاسخ خام ارائه‌دهنده</h3>
+        <pre dir="ltr" className="max-h-64 overflow-auto whitespace-pre-wrap break-all rounded-xl bg-surface-sunken p-3 text-left text-xs">{str(row, "response") || "—"}</pre>
+      </section>
+    </Modal>
+  );
+}
+
 export function SmsLogsScreen() {
+  const [open, setOpen] = useState<Row | null>(null);
+  const [delivery, setDelivery] = useState("");
   const columns: Column[] = [
     { key: "created_at", label: "زمان", render: dateCell("created_at") }, { key: "mobile", label: "موبایل", className: "font-mono text-left [direction:ltr]" },
     { key: "text", label: "متن", className: "max-w-sm truncate" }, { key: "provider", label: "ارائه‌دهنده" }, { key: "template_key", label: "قالب", className: "font-mono text-xs" },
-    { key: "success", label: "نتیجه", render: (r) => <ToneBadge tone={bool(r, "success") ? "success" : "danger"}>{bool(r, "success") ? "ارسال شد" : "ناموفق"}</ToneBadge> },
+    { key: "delivery", label: "وضعیت", render: (r) => <DeliveryBadge row={r} short /> },
   ];
-  return <ResourceCrud title="گزارش پیامک‌ها" endpoint="sms/logs/" columns={columns} fields={[]} readOnly searchable />;
+  return (
+    <>
+      <ResourceCrud
+        title="گزارش پیامک‌ها" description="برای دیدن جزئیات کامل هر پیام، روی ردیف آن بزنید. «سیستمی» یعنی پیام فقط ثبت شده و به پنل پیامکی داده نشده است."
+        endpoint="sms/logs/" columns={columns} fields={[]} readOnly searchable onRowOpen={setOpen} filterParams={{ delivery: delivery || undefined }}
+        filters={<FilterSelect label="وضعیت" value={delivery} onChange={setDelivery} options={Object.entries(deliveryShort).map(([value, label]) => ({ value, label }))} />}
+      />
+      {open && <SmsLogDetail row={open} onClose={() => setOpen(null)} />}
+    </>
+  );
 }
 
 export function GatewaysScreen() {

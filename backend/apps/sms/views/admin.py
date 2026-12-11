@@ -69,4 +69,15 @@ class SmsLogViewSet(viewsets.ReadOnlyModelViewSet):
     serializer_class = SmsLogSerializer
     permission_classes = [has_permission(SMS_LOG_VIEW)]
     search_fields = ("mobile", "text")
-    filterset_fields = ("success", "provider")
+    filterset_fields = ("success", "provider", "provider_kind", "template_key")
+
+    def filter_queryset(self, queryset):
+        queryset = super().filter_queryset(queryset)
+        delivery = self.request.query_params.get("delivery")
+        if delivery == "failed":
+            return queryset.filter(success=False)
+        if delivery == "simulated":
+            return queryset.filter(success=True, provider_kind=SmsProviderKind.CONSOLE)
+        if delivery == "sent":
+            return queryset.filter(success=True).exclude(provider_kind=SmsProviderKind.CONSOLE)
+        return queryset
