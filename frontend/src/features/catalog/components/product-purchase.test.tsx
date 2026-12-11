@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { formatNumber } from "@/lib/format";
 import type { ProductDetail } from "@/features/catalog/schemas";
 import { ProductPurchase } from "./product-purchase";
 
@@ -15,9 +16,9 @@ vi.mock("@/features/cart/components/add-to-cart", () => ({
 const base = {
   id: 1, title: "یخچال", final_price: 1000, brand: { id: 1, name: "برند", slug: "b" }, category: { id: 1, name: "دسته", slug: "c" },
   in_stock: true, stock: 7, variants: [
-    { id: 10, name: "قرمز", hex_code: "#FF0000", stock: 0, in_stock: false },
-    { id: 11, name: "آبی", hex_code: "#0000FF", stock: 3, in_stock: true },
-    { id: 12, name: "سبز", hex_code: "#00FF00", stock: 4, in_stock: true },
+    { id: 10, name: "قرمز", hex_code: "#FF0000", stock: 0, in_stock: false, price: 1000, final_price: 1000 },
+    { id: 11, name: "آبی", hex_code: "#0000FF", stock: 3, in_stock: true, price: 1000, final_price: 1000 },
+    { id: 12, name: "سبز", hex_code: "#00FF00", stock: 4, in_stock: true, price: 1500, final_price: 1500 },
   ],
 } as unknown as ProductDetail;
 
@@ -34,6 +35,12 @@ describe("ProductPurchase", () => {
     fireEvent.click(screen.getByRole("radio", { name: "سبز" }));
     fireEvent.click(screen.getByText("add"));
     expect(addToCart).toHaveBeenLastCalledWith(12, 4);
+  });
+  it("shows the price of the chosen color", () => {
+    render(<ProductPurchase product={base} />);
+    expect(screen.getByText(formatNumber(1000))).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("radio", { name: "سبز" }));
+    expect(screen.getByText(formatNumber(1500))).toBeInTheDocument();
   });
   it("warns when few units are left", () => {
     render(<ProductPurchase product={base} />);

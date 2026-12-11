@@ -98,7 +98,7 @@ export function CounterScreen() {
                   {variants.length === 0 && <CounterUnitRow label={str(product, "title")} stock={num(product, "stock")} price={price} onSell={(quantity, unitPrice) => sell(null, quantity, unitPrice)} />}
                   {variants.map((variant) => (
                     <CounterUnitRow
-                      key={str(variant, "id")} stock={num(variant, "stock")} price={price} onSell={(quantity, unitPrice) => sell(variant, quantity, unitPrice)}
+                      key={str(variant, "id")} stock={num(variant, "stock")} price={num(variant, "final_price") || price} onSell={(quantity, unitPrice) => sell(variant, quantity, unitPrice)}
                       label={<><ColorDot hex={str(variant, "color_hex")} className="size-6" />{str(variant, "color_name")}</>}
                     />
                   ))}

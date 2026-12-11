@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.catalog.models import Color, ProductVariant
+from apps.catalog.selectors.products import variant_prices
 
 
 class ColorAdminSerializer(serializers.ModelSerializer):
@@ -18,7 +19,7 @@ class ProductVariantAdminSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProductVariant
-        fields = ("id", "color", "color_name", "color_hex", "stock")
+        fields = ("id", "color", "color_name", "color_hex", "stock", "price_delta")
         read_only_fields = ("id",)
 
 
@@ -28,10 +29,21 @@ class ProductVariantPublicSerializer(serializers.ModelSerializer):
     name = serializers.CharField(source="color.name")
     hex_code = serializers.CharField(source="color.hex_code")
     in_stock = serializers.SerializerMethodField()
+    price = serializers.SerializerMethodField()
+    final_price = serializers.SerializerMethodField()
 
     class Meta:
         model = ProductVariant
-        fields = ("id", "name", "hex_code", "stock", "in_stock")
+        fields = ("id", "name", "hex_code", "stock", "in_stock", "price", "final_price")
+
+    def _prices(self, obj: ProductVariant) -> tuple[int, int]:
+        return variant_prices(self.context["product"], obj)
+
+    def get_price(self, obj: ProductVariant) -> int:
+        return self._prices(obj)[0]
+
+    def get_final_price(self, obj: ProductVariant) -> int:
+        return self._prices(obj)[1]
 
     def get_in_stock(self, obj: ProductVariant) -> bool:
         return obj.stock > 0

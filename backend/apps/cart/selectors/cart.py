@@ -2,7 +2,7 @@ from typing import Any
 
 from apps.accounts.models import User
 from apps.catalog.models import Product
-from apps.catalog.selectors.products import public_products
+from apps.catalog.selectors.products import public_products, variant_prices
 from apps.catalog.serializers.product_public import ProductListSerializer
 from apps.cart.models import Cart
 
@@ -57,7 +57,8 @@ def build_cart_view(pairs: list[CartLine], context: dict[str, Any] | None = None
             continue
         stock = variant.stock if variant else product.stock
         quantity = min(quantity, stock) if stock else quantity
-        line_total = product.final_price * quantity
+        unit_price = variant_prices(product, variant)[1]
+        line_total = unit_price * quantity
         line_insurance = product.insurance_cost * quantity
         available = stock >= quantity > 0
         lines.append({
@@ -66,7 +67,7 @@ def build_cart_view(pairs: list[CartLine], context: dict[str, Any] | None = None
             "variant": {"id": variant.pk, "name": variant.color.name, "hex_code": variant.color.hex_code} if variant else None,
             "product": ProductListSerializer(product, context=context or {}).data,
             "quantity": quantity,
-            "unit_price": product.final_price,
+            "unit_price": unit_price,
             "insurance_cost": product.insurance_cost,
             "line_total": line_total,
             "line_insurance": line_insurance,

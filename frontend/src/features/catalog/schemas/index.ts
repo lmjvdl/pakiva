@@ -46,6 +46,8 @@ export const productVariantSchema = z.object({
   hex_code: z.string(),
   stock: z.number(),
   in_stock: z.boolean(),
+  price: z.number(),
+  final_price: z.number(),
 });
 
 export const productListItemSchema = z.object({

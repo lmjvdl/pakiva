@@ -1,7 +1,7 @@
 from django.db.models import BigIntegerField, BooleanField, Case, ExpressionWrapper, F, Q, QuerySet, Value, When
 from django.utils import timezone
 
-from apps.catalog.models import Product
+from apps.catalog.models import Product, ProductVariant
 
 
 def discount_active_q() -> Q:
@@ -24,6 +24,16 @@ def with_pricing(queryset: QuerySet[Product]) -> QuerySet[Product]:
         is_discounted=Case(When(active, then=Value(True)), default=Value(False), output_field=BooleanField()),
         final_price=Case(When(active, then=discounted_price), default=F("price"), output_field=BigIntegerField()),
     )
+
+
+def variant_prices(product: Product, variant: "ProductVariant | None") -> tuple[int, int]:
+    """(original, final) unit price in Rials for a product, shifted by the color's price delta.
+
+    `product` must carry the `with_pricing` annotations; the active discount applies on top of the shifted price.
+    """
+    original = max(0, product.price + (variant.price_delta if variant else 0))
+    final = original - original * product.discount_percent // 100 if product.is_discounted else original
+    return original, final
 
 
 def public_products() -> QuerySet[Product]:
