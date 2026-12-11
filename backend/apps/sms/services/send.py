@@ -3,7 +3,7 @@ from typing import Any
 
 from django.core.cache import cache
 
-from apps.sms.models import SmsAdminRecipient, SmsLog, SmsTemplate
+from apps.sms.models import SmsAdminRecipient, SmsLog, SmsProviderKind, SmsTemplate
 from apps.sms.selectors.provider import active_provider
 from apps.sms.services.backends import SmsSendError, build_backend
 
@@ -21,7 +21,7 @@ def send_message(mobile: str, text: str, *, pattern_code: str = "", params: dict
         response, success = str(error), False
     SmsLog.objects.create(
         mobile=mobile, text=text, provider=provider.title if provider else "console", success=success, response=response,
-        template_key=template_key,
+        template_key=template_key, provider_kind=provider.kind if provider else SmsProviderKind.CONSOLE, pattern_code=pattern_code,
     )
     return success
 

@@ -71,6 +71,8 @@ class SmsLog(models.Model):
     success = models.BooleanField(default=False)
     response = models.TextField(blank=True)
     template_key = models.CharField(max_length=50, blank=True, db_index=True)
+    provider_kind = models.CharField(max_length=20, blank=True, db_index=True)
+    pattern_code = models.CharField(max_length=100, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:
