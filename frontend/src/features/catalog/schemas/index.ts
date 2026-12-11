@@ -59,6 +59,7 @@ export const productListItemSchema = z.object({
   final_price: z.number(),
   discount_percent: z.number(),
   has_discount: z.boolean(),
+  discount_ends_at: z.string().nullable(),
   in_stock: z.boolean(),
   sold_count: z.number(),
   colors: z.array(colorSwatchSchema),
@@ -82,7 +83,6 @@ export const productDetailSchema = productListItemSchema.extend({
     }),
   ),
   breadcrumbs: z.array(z.object({ name: z.string(), slug: z.string() })),
-  discount_ends_at: z.string().nullable(),
   meta_title: z.string(),
   meta_description: z.string(),
 });

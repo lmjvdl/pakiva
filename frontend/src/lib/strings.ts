@@ -143,6 +143,8 @@ export const strings = {
   unsubscribeHint: "با تأیید، دیگر پیامک تخفیف و پیشنهاد برای شما ارسال نمی‌شود. پیامک‌های سفارش و پشتیبانی ادامه دارد.",
   unsubscribeAction: "لغو دریافت",
   unsubscribeDone: "انجام شد",
+  discountEndsIn: "پایان تخفیف تا",
+  dayUnit: "روز",
   noResults: "محصولی با این مشخصات پیدا نشد.",
   specs: "مشخصات",
   keySpecs: "ویژگی‌های کلیدی",

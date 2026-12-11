@@ -33,6 +33,7 @@ class ProductListSerializer(serializers.ModelSerializer):
     final_price = serializers.IntegerField()
     discount_percent = serializers.SerializerMethodField()
     has_discount = serializers.BooleanField(source="is_discounted")
+    discount_ends_at = serializers.SerializerMethodField()
     in_stock = serializers.SerializerMethodField()
     colors = serializers.SerializerMethodField()
 
@@ -40,7 +41,7 @@ class ProductListSerializer(serializers.ModelSerializer):
         model = Product
         fields = (
             "id", "title", "slug", "brand", "category", "cover", "price", "final_price",
-            "discount_percent", "has_discount", "in_stock", "sold_count", "colors",
+            "discount_percent", "has_discount", "discount_ends_at", "in_stock", "sold_count", "colors",
         )
 
     def get_colors(self, obj: Product) -> list[dict[str, str]]:
@@ -57,6 +58,9 @@ class ProductListSerializer(serializers.ModelSerializer):
     def get_discount_percent(self, obj: Product) -> int:
         return obj.discount_percent if obj.is_discounted else 0
 
+    def get_discount_ends_at(self, obj: Product):
+        return obj.discount_ends_at if obj.is_discounted else None
+
     def get_in_stock(self, obj: Product) -> bool:
         return obj.stock > 0
 
@@ -68,12 +72,11 @@ class ProductDetailSerializer(ProductListSerializer):
     variants = ProductVariantPublicSerializer(many=True)
     attributes = serializers.SerializerMethodField()
     breadcrumbs = serializers.SerializerMethodField()
-    discount_ends_at = serializers.SerializerMethodField()
 
     class Meta(ProductListSerializer.Meta):
         fields = (
             *ProductListSerializer.Meta.fields, "sku", "short_description", "description", "insurance_cost",
-            "is_returnable", "stock", "images", "variants", "attributes", "breadcrumbs", "discount_ends_at", "meta_title", "meta_description",
+            "is_returnable", "stock", "images", "variants", "attributes", "breadcrumbs", "meta_title", "meta_description",
         )
 
     def get_attributes(self, obj: Product) -> list[dict]:
@@ -91,6 +94,3 @@ class ProductDetailSerializer(ProductListSerializer):
 
     def get_breadcrumbs(self, obj: Product) -> list[dict[str, str]]:
         return breadcrumbs(obj.category)
-
-    def get_discount_ends_at(self, obj: Product):
-        return obj.discount_ends_at if obj.is_discounted else None
