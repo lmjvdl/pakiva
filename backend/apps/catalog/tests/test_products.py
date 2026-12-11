@@ -32,6 +32,15 @@ def test_final_price_with_discount_and_expiry(client) -> None:
 
 
 @pytest.mark.django_db
+def test_listing_exposes_discount_end_only_while_active(client) -> None:
+    ProductFactory(slug="timed", price=100_000, discount_percent=20, discount_ends_at=timezone.now() + timedelta(hours=5))
+    ProductFactory(slug="plain", price=100_000)
+    data = {p["slug"]: p for p in results(client.get(URL))}
+    assert data["timed"]["discount_ends_at"] is not None
+    assert data["plain"]["discount_ends_at"] is None
+
+
+@pytest.mark.django_db
 def test_amazing_only_active_discounts_limited(client, settings) -> None:
     settings.AMAZING_OFFERS_LIMIT = 2
     for i in range(3):
