@@ -34,7 +34,7 @@ export function AdminShell({
         )}
       >
         <RealtimeToast />
-        <aside className="hidden border-e border-border bg-surface-raised lg:block">
+        <aside className="relative z-40 hidden border-e border-border bg-surface-raised lg:block">
           <div
             className={cn(
               "sticky top-0 flex max-h-dvh flex-col gap-4 p-3",
