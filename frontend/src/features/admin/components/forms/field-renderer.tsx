@@ -118,7 +118,7 @@ export function FieldRenderer({ field, register, control, errors, currentImage }
           control={control}
           name={field.name}
           render={({ field: { value, onChange } }) => (
-            <NumericInput id={id} decimal value={String(value ?? "")} onValueChange={onChange} readOnly={field.readOnly} className={cn(inputClass, field.readOnly && "opacity-60")} />
+            <NumericInput id={id} decimal stepper={field.stepper !== false} value={String(value ?? "")} onValueChange={onChange} readOnly={field.readOnly} className={cn(inputClass, field.readOnly && "opacity-60")} />
           )}
         />
       );

@@ -28,7 +28,7 @@ export function DiscountCodesScreen() {
     { name: "code", label: "کد", kind: "text", required: true, ltr: true, hint: "حروف انگلیسی و عدد؛ مشتری با هر حالتی از حروف می‌تواند وارد کند" },
     { name: "title", label: "عنوان داخلی", kind: "text" },
     { name: "kind", label: "نوع تخفیف", kind: "select", required: true, options: discountKinds },
-    { name: "value", label: "مقدار", kind: "number", required: true, hint: "درصد (۱ تا ۱۰۰) یا مبلغ به ریال" },
+    { name: "value", label: "مقدار", kind: "number", stepper: false, required: true, hint: "درصد (۱ تا ۱۰۰) یا مبلغ به ریال" },
     { name: "max_discount", label: "سقف تخفیف درصدی (ریال)", kind: "price", hint: "۰ یعنی بدون سقف" },
     { name: "min_order_amount", label: "حداقل مبلغ سفارش (ریال)", kind: "price" },
     { name: "usage_limit", label: "تعداد کل استفاده", kind: "number", hint: "۰ یعنی نامحدود" },

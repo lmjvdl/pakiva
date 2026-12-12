@@ -77,6 +77,7 @@ function Stepper({ name, value, max, onChange }: { name: string; value: number; 
     <div className="flex items-center gap-1" role="group" aria-label={name}>
       <button type="button" aria-label={`${name} +`} onClick={() => onChange(wrap(value + 1))} className={button}><Plus className="size-4" /></button>
       <NumericInput
+        stepper={false}
         aria-label={name}
         value={toPersianDigits(pad(value))}
         onValueChange={(next) => next !== "" && onChange(Math.min(max, Number(next)))}

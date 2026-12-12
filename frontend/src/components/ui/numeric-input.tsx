@@ -16,12 +16,14 @@ interface NumericInputProps extends Omit<ComponentProps<"input">, "value" | "onC
   step?: number;
   min?: number;
   max?: number;
+  /** Show the arrows and step with ArrowUp/ArrowDown (default true); turn off for identifiers such as phone numbers. */
+  stepper?: boolean;
 }
 
 /** Plain numeric field that accepts Persian, Arabic and Latin digits, reports ASCII and steps with arrows or keys. */
-export function NumericInput({ value, onValueChange, decimal = false, step = 1, min, max, onKeyDown, ...rest }: NumericInputProps) {
+export function NumericInput({ value, onValueChange, decimal = false, step = 1, min, max, stepper = true, onKeyDown, ...rest }: NumericInputProps) {
   const options = { step, min, max };
-  const interactive = !rest.disabled && !rest.readOnly;
+  const interactive = stepper && !rest.disabled && !rest.readOnly;
   return (
     <StepperField value={value} options={options} disabled={!interactive} onStep={onValueChange}>
       <input

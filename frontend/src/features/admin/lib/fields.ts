@@ -30,6 +30,8 @@ export interface FieldDef {
   span?: 1 | 2;
   /** Shown but not editable (value is still submitted). */
   readOnly?: boolean;
+  /** Set to false to hide the +/- arrows on a number field (identifiers, codes, free values). */
+  stepper?: boolean;
 }
 
 export type FormValues = Record<string, unknown>;
