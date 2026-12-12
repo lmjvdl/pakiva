@@ -3,7 +3,7 @@
 import { ChevronDown, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 import {
@@ -183,6 +183,18 @@ function ExpandedGroup({
   );
 }
 
+/** Fixed-position anchor for a flyout: beside the trigger, growing toward the roomier half of the viewport. */
+function flyoutPlacement(anchor: HTMLElement): CSSProperties {
+  const rect = anchor.getBoundingClientRect();
+  const rtl = getComputedStyle(anchor).direction === "rtl";
+  const side: CSSProperties = rtl
+    ? { right: window.innerWidth - rect.left }
+    : { left: rect.right };
+  return rect.top > window.innerHeight / 2
+    ? { ...side, bottom: window.innerHeight - rect.bottom }
+    : { ...side, top: rect.top };
+}
+
 /** Collapsed rail entry: just the icon; hover or focus reveals a flyout with the label and sub-items. */
 function RailGroup({ group, pathname }: { group: NavGroup; pathname: string }) {
   const { counts } = useRealtime();
@@ -190,12 +202,28 @@ function RailGroup({ group, pathname }: { group: NavGroup; pathname: string }) {
     ? isActive(pathname, group.href)
     : (group.items?.some((item) => isActive(pathname, item.href)) ?? false);
   const first = group.href ?? group.items?.[0]?.href ?? "/admin";
+  const [placement, setPlacement] = useState<CSSProperties>({});
+  const [open, setOpen] = useState(false);
+  const show = (anchor: HTMLElement) => {
+    setPlacement(flyoutPlacement(anchor));
+    setOpen(true);
+  };
+  const hide = () => setOpen(false);
   return (
-    <div className="group/flyout relative">
+    <div
+      className="relative"
+      onMouseEnter={(event) => show(event.currentTarget)}
+      onMouseLeave={hide}
+      onFocus={(event) => show(event.currentTarget)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) hide();
+      }}
+    >
       <Link
         href={first}
         aria-label={group.label}
         aria-current={groupActive ? "page" : undefined}
+        onClick={hide}
         className={cn(
           "group/row transition-smooth grid size-12 place-items-center rounded-xl hover:bg-surface-sunken",
           ring,
@@ -207,7 +235,13 @@ function RailGroup({ group, pathname }: { group: NavGroup; pathname: string }) {
           badge={groupBadge(group, counts)}
         />
       </Link>
-      <div className="invisible absolute start-full top-0 z-50 ps-2 opacity-0 transition-opacity group-focus-within/flyout:visible group-focus-within/flyout:opacity-100 group-hover/flyout:visible group-hover/flyout:opacity-100">
+      <div
+        style={placement}
+        className={cn(
+          "fixed z-50 px-2 transition-opacity",
+          open ? "visible opacity-100" : "invisible opacity-0",
+        )}
+      >
         <div className="min-w-44 rounded-2xl border border-border bg-surface-raised p-2 shadow-card">
           <p className="px-3 py-2 text-xs font-black text-fg-muted">
             {group.label}
@@ -219,7 +253,7 @@ function RailGroup({ group, pathname }: { group: NavGroup; pathname: string }) {
                   key={item.href}
                   item={item}
                   pathname={pathname}
-                  onNavigate={() => undefined}
+                  onNavigate={hide}
                   badge={itemBadge(item, counts)}
                 />
               ))}
