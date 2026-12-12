@@ -168,7 +168,7 @@ function AttributesEditor({ productId, row, onSaved }: { productId: string; row:
             <Select label={def.name} clearable value={values[def.id] ?? ""} onChange={(next) => setValues({ ...values, [def.id]: next })} options={[{ value: "true", label: "بله" }, { value: "false", label: "خیر" }]} placeholder="—" />
           ) : (
             def.kind === "number" ? (
-              <NumericInput decimal className={input} value={values[def.id] ?? ""} onValueChange={(value) => setValues({ ...values, [def.id]: value })} />
+              <NumericInput decimal stepper={false} className={input} value={values[def.id] ?? ""} onValueChange={(value) => setValues({ ...values, [def.id]: value })} />
             ) : (
               <input className={input} value={values[def.id] ?? ""} onChange={(e) => setValues({ ...values, [def.id]: e.target.value })} />
             )

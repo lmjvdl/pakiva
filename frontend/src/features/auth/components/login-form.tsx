@@ -74,7 +74,7 @@ function MobileStep({ onSent }: { onSent: (mobile: string, fakeCode: string | nu
             control={control}
             name="mobile"
             render={({ field: { value, onChange } }) => (
-              <NumericInput id="mobile" value={value} onValueChange={onChange} maxLength={MOBILE_LENGTH} autoComplete="tel" placeholder="09123456789" autoFocus className={`${inputClass} ps-12 pe-4 tracking-wider`} />
+              <NumericInput id="mobile" stepper={false} value={value} onValueChange={onChange} maxLength={MOBILE_LENGTH} autoComplete="tel" placeholder="09123456789" autoFocus className={`${inputClass} ps-12 pe-4 tracking-wider`} />
             )}
           />
         </div>

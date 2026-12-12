@@ -14,14 +14,16 @@ interface PriceInputProps extends Omit<ComponentProps<"input">, "value" | "onCha
   step?: number;
   min?: number;
   max?: number;
+  /** Show the arrows and step with ArrowUp/ArrowDown (default false: stepping an amount rarely helps). */
+  stepper?: boolean;
 }
 
 /** Numeric input that shows thousands separators while typing and reports raw digits. */
-export function PriceInput({ value, onValueChange, step = 1000, min, max, onKeyDown, ...rest }: PriceInputProps) {
+export function PriceInput({ value, onValueChange, step = 1000, min, max, stepper = false, onKeyDown, ...rest }: PriceInputProps) {
   const ref = useRef<HTMLInputElement>(null);
   const caretDigits = useRef<number | null>(null);
   const options = { step, min, max };
-  const interactive = !rest.disabled && !rest.readOnly;
+  const interactive = stepper && !rest.disabled && !rest.readOnly;
   const display = groupDigits(toDigits(value));
 
   useLayoutEffect(() => {
