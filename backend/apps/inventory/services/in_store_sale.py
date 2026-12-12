@@ -2,8 +2,8 @@ from django.db import transaction
 from django.utils import timezone
 
 from apps.accounts.models import User
-from apps.catalog.models import Product
-from apps.catalog.selectors.products import variant_prices, with_pricing
+from apps.catalog.models import Product, ProductVariant
+from apps.catalog.selectors.products import variant_cost, variant_prices, with_pricing
 from apps.common.exceptions import DomainError
 from apps.inventory import messages
 from apps.inventory.models import InStoreSale, MovementKind
@@ -23,15 +23,16 @@ def record_in_store_sale(
     Without `unit_price` the product's current storefront price (with any active discount) is used.
     """
     product = with_pricing(Product.objects.select_related("brand", "owner")).get(pk=product_id)
+    cost = variant_cost(product, ProductVariant.objects.filter(pk=variant_id, product_id=product_id).first() if variant_id else None)
     movement = change_stock(
-        product_id=product_id, variant_id=variant_id, delta=-quantity, kind=MovementKind.IN_STORE_SALE, actor=actor, unit_cost=product.cost_price,
+        product_id=product_id, variant_id=variant_id, delta=-quantity, kind=MovementKind.IN_STORE_SALE, actor=actor, unit_cost=cost,
     )
     original_price, listed_price = variant_prices(product, movement.variant)
     price = listed_price if unit_price is None else unit_price
     return InStoreSale.objects.create(
         product=product, variant=movement.variant, title=product.title, sku=product.sku, color_name=movement.color_name, brand_name=product.brand.name,
         owner_name=product.owner.name, quantity=quantity, original_price=original_price, discount_percent=_discount_percent(original_price, price),
-        unit_price=price, cost_price=product.cost_price, actor=actor, movement=movement,
+        unit_price=price, cost_price=cost, actor=actor, movement=movement,
     )
 
 

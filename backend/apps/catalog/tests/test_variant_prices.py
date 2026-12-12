@@ -86,3 +86,17 @@ def test_cart_line_exposes_the_colors_original_price(grinder) -> None:
     product, _, black = grinder
     line = build_cart_view([(product.pk, black.pk, 1)])["items"][0]
     assert line["unit_original_price"] == 15_000_000
+
+
+@pytest.mark.django_db
+def test_cost_follows_the_color_in_variant_cost_and_stays_out_of_public_data(client, grinder) -> None:
+    from apps.catalog.selectors.products import variant_cost
+
+    product, white, black = grinder
+    Product.objects.filter(pk=product.pk).update(cost_price=6_000_000)
+    ProductVariant.objects.filter(pk=black.pk).update(cost_delta=2_000_000)
+    black.refresh_from_db()
+    assert variant_cost(Product.objects.get(pk=product.pk), white) == 6_000_000
+    assert variant_cost(Product.objects.get(pk=product.pk), black) == 8_000_000
+    body = client.get(f"/api/catalog/products/{product.slug}/").json()["data"]
+    assert "cost_delta" not in str(body) and "cost_price" not in str(body)

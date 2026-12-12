@@ -36,6 +36,11 @@ def variant_prices(product: Product, variant: "ProductVariant | None") -> tuple[
     return original, final
 
 
+def variant_cost(product: Product, variant: "ProductVariant | None") -> int:
+    """Purchase price in Rials of one unit of the product in the given color."""
+    return max(0, product.cost_price + (variant.cost_delta if variant else 0))
+
+
 def public_products() -> QuerySet[Product]:
     """Active products of active brands, ready for storefront listing."""
     queryset = Product.objects.filter(is_active=True, brand__is_active=True, category__is_active=True)

@@ -189,3 +189,14 @@ def test_counter_uses_the_colors_own_price(admin) -> None:
     assert stored.original_price == 1_500_000 and stored.discount_percent == 0
     listing = admin.get(f"{BASE}stock/").json()["data"]["results"][0]
     assert {v["color_name"]: v["final_price"] for v in listing["variants"]} == {"سفید": 1_000_000, "مشکی": 1_500_000}
+
+
+@pytest.mark.django_db
+def test_counter_sale_freezes_the_colors_own_cost(admin) -> None:
+    product, variants = stocked_variants(سفید=3, مشکی=2)
+    Product.objects.filter(pk=product.pk).update(price=1_000_000, cost_price=600_000)
+    ProductVariant.objects.filter(pk=variants["مشکی"].pk).update(cost_delta=200_000)
+    black = InStoreSale.objects.get(pk=sell(admin, product, variants["مشکی"]).json()["data"]["id"])
+    white = InStoreSale.objects.get(pk=sell(admin, product, variants["سفید"]).json()["data"]["id"])
+    assert (black.cost_price, white.cost_price) == (800_000, 600_000)
+    assert black.movement.unit_cost == 800_000

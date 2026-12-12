@@ -187,29 +187,46 @@ interface PaletteColor {
   hex: string;
 }
 
+/** A signed difference from the product's own amount, edited as direction + absolute Rial amount. */
+interface DeltaDraft {
+  open: boolean;
+  /** -1 when this color is cheaper than the product. */
+  sign: 1 | -1;
+  /** Digits of the absolute difference; empty means no difference. */
+  amount: string;
+}
+
 interface VariantDraft {
   color: number;
   stock: string;
-  /** Digits of the absolute price difference from the product price; empty or "0" means the product price. */
-  delta: string;
-  /** -1 when this color is cheaper than the product price. */
-  sign: 1 | -1;
-  /** Whether the "different price" fields are open. */
-  custom: boolean;
+  price: DeltaDraft;
+  cost: DeltaDraft;
 }
+
+const noDelta: DeltaDraft = { open: false, sign: 1, amount: "" };
+const deltaFrom = (value: number): DeltaDraft => ({ open: value !== 0, sign: value < 0 ? -1 : 1, amount: String(Math.abs(value)) });
+const deltaValue = (delta: DeltaDraft): number => (delta.open ? delta.sign * Number(delta.amount || 0) : 0);
 
 const variantInput = "h-10 rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary";
 
-/** Optional per-color price: "more expensive / cheaper than the product by X", with the resulting price shown. */
-function VariantPriceFields({ draft, basePrice, onChange }: { draft: VariantDraft; basePrice: number; onChange: (patch: Partial<VariantDraft>) => void }) {
-  const result = Math.max(0, basePrice + draft.sign * (Number(draft.delta) || 0));
+interface DeltaFieldsProps {
+  /** Noun of the amount, e.g. "قیمت" or "بهای خرید". */
+  noun: string;
+  base: number;
+  delta: DeltaDraft;
+  onChange: (next: DeltaDraft) => void;
+}
+
+/** Optional per-color amount: "more / less than the product by X", with the resulting amount shown. */
+function DeltaFields({ noun, base, delta, onChange }: DeltaFieldsProps) {
+  const result = Math.max(0, base + delta.sign * (Number(delta.amount) || 0));
   return (
     <div className="flex flex-wrap items-center gap-2 rounded-xl bg-surface-sunken p-2 ps-9 text-sm">
-      <span className="text-fg-muted">قیمت این رنگ از قیمت محصول</span>
-      <Select label="جهت تفاوت" className="min-w-28" value={String(draft.sign)} onChange={(next) => onChange({ sign: next === "-1" ? -1 : 1 })} options={[{ value: "1", label: "بیشتر" }, { value: "-1", label: "کمتر" }]} />
-      <PriceInput aria-label="مبلغ تفاوت قیمت (ریال)" placeholder="مبلغ (ریال)" className={`${variantInput} w-40`} value={draft.delta} onValueChange={(delta) => onChange({ delta })} />
-      <span className="text-fg-muted">قیمت نهایی رنگ: <b className="text-fg">{formatRial(result)}</b></span>
-      <button type="button" onClick={() => onChange({ custom: false, delta: "", sign: 1 })} className="rounded-lg px-2 py-1 text-xs text-danger hover:bg-surface-raised">برگشت به قیمت محصول</button>
+      <span className="text-fg-muted">{noun} این رنگ از {noun} محصول</span>
+      <Select label="جهت تفاوت" className="min-w-28" value={String(delta.sign)} onChange={(next) => onChange({ ...delta, sign: next === "-1" ? -1 : 1 })} options={[{ value: "1", label: "بیشتر" }, { value: "-1", label: "کمتر" }]} />
+      <PriceInput aria-label={`مبلغ تفاوت ${noun} (ریال)`} placeholder="مبلغ (ریال)" className={`${variantInput} w-40`} value={delta.amount} onValueChange={(amount) => onChange({ ...delta, amount })} />
+      <span className="text-fg-muted">{noun} رنگ: <b className="text-fg">{formatRial(result)}</b></span>
+      <button type="button" onClick={() => onChange(noDelta)} className="rounded-lg px-2 py-1 text-xs text-danger hover:bg-surface-raised">{`برگشت به ${noun} محصول`}</button>
     </div>
   );
 }
@@ -218,7 +235,7 @@ function VariantPriceFields({ draft, basePrice, onChange }: { draft: VariantDraf
 function VariantsEditor({ productId, row, onSaved }: { productId: string; row: Row; onSaved: () => void }) {
   const [palette, setPalette] = useState<PaletteColor[]>([]);
   const [errors, setErrors] = useState<ListErrors>({ items: [] });
-  const [drafts, setDrafts] = useState<VariantDraft[]>(() => rowsOf(row, "variants").map((v) => ({ color: num(v, "color"), stock: String(num(v, "stock")), delta: String(Math.abs(num(v, "price_delta"))), sign: num(v, "price_delta") < 0 ? -1 : 1, custom: num(v, "price_delta") !== 0 })));
+  const [drafts, setDrafts] = useState<VariantDraft[]>(() => rowsOf(row, "variants").map((v) => ({ color: num(v, "color"), stock: String(num(v, "stock")), price: deltaFrom(num(v, "price_delta")), cost: deltaFrom(num(v, "cost_delta")) })));
   useEffect(() => {
     let active = true;
     void adminList(withQuery("catalog/colors/", { page_size: "100", is_active: "true" })).then((r) => {
@@ -236,7 +253,7 @@ function VariantsEditor({ productId, row, onSaved }: { productId: string; row: R
   const update = (index: number, patch: Partial<VariantDraft>) => setDrafts(drafts.map((d, i) => (i === index ? { ...d, ...patch } : d)));
 
   const save = async () => {
-    const variants = drafts.map((d) => ({ color: d.color, stock: Number(d.stock), price_delta: d.custom ? d.sign * Number(d.delta || 0) : 0 }));
+    const variants = drafts.map((d) => ({ color: d.color, stock: Number(d.stock), price_delta: deltaValue(d.price), cost_delta: deltaValue(d.cost) }));
     const result = await adminAction("PATCH", `catalog/products/${productId}/`, { variants });
     if (result.ok) {
       setErrors({ items: [] });
@@ -259,17 +276,19 @@ function VariantsEditor({ productId, row, onSaved }: { productId: string; row: R
             <ColorDot hex={color?.hex ?? ""} className="size-6" />
             <Select label="رنگ" className="min-w-44" value={String(draft.color)} onChange={(next) => update(index, { color: Number(next) })} options={palette.filter((c) => c.id === draft.color || !used.has(c.id)).map((c) => ({ value: String(c.id), label: c.name, icon: <ColorDot hex={c.hex} className="size-4" /> }))} />
             <NumericInput aria-label="موجودی این رنگ" className={`${variantInput} w-28`} value={draft.stock} onValueChange={(stock) => update(index, { stock })} />
-            {!draft.custom && <button type="button" onClick={() => update(index, { custom: true })} className="rounded-lg px-2 py-1 text-xs text-primary-ink hover:bg-surface-sunken">قیمت متفاوت برای این رنگ</button>}
+            {!draft.price.open && <button type="button" onClick={() => update(index, { price: { ...noDelta, open: true } })} className="rounded-lg px-2 py-1 text-xs text-primary-ink hover:bg-surface-sunken">قیمت متفاوت برای این رنگ</button>}
+            {!draft.cost.open && <button type="button" onClick={() => update(index, { cost: { ...noDelta, open: true } })} className="rounded-lg px-2 py-1 text-xs text-primary-ink hover:bg-surface-sunken">بهای خرید متفاوت</button>}
             <button type="button" aria-label="حذف رنگ" onClick={() => setDrafts(drafts.filter((_, i) => i !== index))} className="rounded-lg p-2 text-danger"><Trash2 className="size-4" /></button>
           </div>
-          {draft.custom && <VariantPriceFields draft={draft} basePrice={num(row, "price")} onChange={(patch) => update(index, patch)} />}
+          {draft.price.open && <DeltaFields noun="قیمت" base={num(row, "price")} delta={draft.price} onChange={(price) => update(index, { price })} />}
+          {draft.cost.open && <DeltaFields noun="بهای خرید" base={num(row, "cost_price")} delta={draft.cost} onChange={(cost) => update(index, { cost })} />}
           {errors.items[index] && <p role="alert" className="text-xs text-danger">{errors.items[index]}</p>}
           </div>
         );
       })}
       {errors.general && <p role="alert" className="text-xs text-danger">{errors.general}</p>}
       <div className="flex flex-wrap items-center gap-3">
-        <Button variant="soft" disabled={!nextColor} onClick={() => nextColor && setDrafts([...drafts, { color: nextColor.id, stock: "0", delta: "", sign: 1, custom: false }])}><Plus className="size-4" />افزودن رنگ</Button>
+        <Button variant="soft" disabled={!nextColor} onClick={() => nextColor && setDrafts([...drafts, { color: nextColor.id, stock: "0", price: noDelta, cost: noDelta }])}><Plus className="size-4" />افزودن رنگ</Button>
         {drafts.length > 0 && <span className="text-sm text-fg-muted">مجموع موجودی: <b>{formatNumber(total)}</b></span>}
       </div>
       <div><Button disabled={!valid} onClick={save}>ذخیره‌ی رنگ‌ها و موجودی</Button></div>

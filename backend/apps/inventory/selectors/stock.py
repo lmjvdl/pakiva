@@ -3,7 +3,7 @@ from typing import Any
 from django.conf import settings
 from django.db.models import BigIntegerField, Case, Count, ExpressionWrapper, F, IntegerField, QuerySet, Sum, Value, When
 
-from apps.catalog.models import Product
+from apps.catalog.models import Product, ProductVariant
 from apps.catalog.selectors.products import with_pricing
 from apps.inventory.models import ReceiptStatus, StockReceipt, Stocktake, StocktakeStatus
 
@@ -30,11 +30,15 @@ def stock_overview() -> dict[str, Any]:
     cost = ExpressionWrapper(F("stock") * F("cost_price"), output_field=BigIntegerField())
     retail = ExpressionWrapper(F("stock") * F("price"), output_field=BigIntegerField())
     totals = products.aggregate(units=Sum("stock"), cost_value=Sum(cost), retail_value=Sum(retail), products=Count("pk"))
+    shifts = ProductVariant.objects.filter(product__in=products).aggregate(
+        cost=Sum(ExpressionWrapper(F("stock") * F("cost_delta"), output_field=BigIntegerField())),
+        retail=Sum(ExpressionWrapper(F("stock") * F("price_delta"), output_field=BigIntegerField())),
+    )
     return {
         "products": totals["products"],
         "units": totals["units"] or 0,
-        "cost_value": totals["cost_value"] or 0,
-        "retail_value": totals["retail_value"] or 0,
+        "cost_value": (totals["cost_value"] or 0) + (shifts["cost"] or 0),
+        "retail_value": (totals["retail_value"] or 0) + (shifts["retail"] or 0),
         "out_of_stock": products.filter(stock=0).count(),
         "low_stock": products.filter(stock__gt=0, stock__lte=F("low_level")).count(),
         "open_stocktakes": Stocktake.objects.filter(status=StocktakeStatus.OPEN).count(),
