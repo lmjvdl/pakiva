@@ -52,16 +52,26 @@ class Product(SeoModel, TimeStampedModel):
         return self.title
 
 
+class ProductImageKind(models.TextChoices):
+    # Values sort alphabetically in display order (journal first), which the model ordering relies on.
+    JOURNAL = "journal", "ژورنالی"
+    STORE = "store", "فروشگاه"
+
+
 class ProductImage(models.Model):
-    """Gallery image; the first by sort_order is the cover."""
+    """Gallery image: an editorial (journal) shot or a real photo taken at the store.
+
+    Ordering puts journal images first, so the cover (first image) is a journal shot whenever one exists.
+    """
 
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images")
     image = WebPImageField(upload_to="products/")
+    kind = models.CharField(max_length=10, choices=ProductImageKind.choices, default=ProductImageKind.JOURNAL)
     alt = models.CharField(max_length=200, blank=True)
     sort_order = models.PositiveIntegerField(default=0)
 
     class Meta:
-        ordering = ("sort_order", "id")
+        ordering = ("kind", "sort_order", "id")
 
 
 class ProductAttributeValue(models.Model):

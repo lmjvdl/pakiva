@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, Clock, Megaphone, MessageCircle, MessageSquareText, MessagesSquare, PackageX, Truck, Undo2 } from "lucide-react";
+import { AlertTriangle, Clock, Megaphone, MessageCircle, MessageSquareText, MessagesSquare, PackageX, Truck, Undo2, Images } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -29,6 +29,7 @@ const attention = [
 
 const communityAttention = [
   { key: "pending_reviews", label: "دیدگاه در انتظار بررسی", href: "/admin/reviews", icon: MessageSquareText },
+  { key: "pending_buyer_photos", label: "تصویر خریدار در انتظار بررسی", href: "/admin/buyer-photos", icon: Images },
   { key: "pending_questions", label: "پرسش در انتظار بررسی", href: "/admin/questions", icon: MessagesSquare },
   { key: "pending_comments", label: "دیدگاه مقاله در انتظار بررسی", href: "/admin/comments", icon: MessageCircle },
   { key: "new_feedback", label: "پیام جدید انتقادات و پیشنهادات", href: "/admin/feedback", icon: Megaphone },

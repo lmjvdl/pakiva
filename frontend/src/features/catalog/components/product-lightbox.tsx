@@ -8,10 +8,13 @@ import { createPortal } from "react-dom";
 import { MediaImage } from "@/components/ui/media-image";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
-import type { ProductDetail } from "@/features/catalog/schemas";
+import { buildTabs, type GalleryGroup, type GallerySlide } from "@/features/catalog/lib/gallery";
+import { strings } from "@/lib/strings";
+
+const GROUP_LABELS: Record<GalleryGroup, string> = { journal: strings.galleryJournal, store: strings.galleryStore, buyer: strings.galleryBuyers };
 
 interface ProductLightboxProps {
-  images: ProductDetail["images"];
+  slides: readonly GallerySlide[];
   title: string;
   startIndex: number;
   onClose: () => void;
@@ -21,8 +24,8 @@ const controlClass =
   "transition-smooth flex size-11 items-center justify-center rounded-full bg-scrim text-on-scrim hover:opacity-80 focus-visible:outline-2 focus-visible:outline-primary";
 
 /** Full-screen swipeable gallery with thumbnails and keyboard support. */
-export function ProductLightbox({ images, title, startIndex, onClose }: ProductLightboxProps) {
-  const [emblaRef, embla] = useEmblaCarousel({ direction: "rtl", startIndex, loop: images.length > 1 });
+export function ProductLightbox({ slides, title, startIndex, onClose }: ProductLightboxProps) {
+  const [emblaRef, embla] = useEmblaCarousel({ direction: "rtl", startIndex, loop: slides.length > 1 });
   const [selected, setSelected] = useState(startIndex);
   const [thumbsRef, thumbs] = useEmblaCarousel({ direction: "rtl", containScroll: "keepSnaps", dragFree: true });
 
@@ -57,7 +60,11 @@ export function ProductLightbox({ images, title, startIndex, onClose }: ProductL
     };
   }, [onClose, next, prev]);
 
-  const many = images.length > 1;
+  const many = slides.length > 1;
+  const tabs = buildTabs(slides);
+  const activeGroup = slides[selected]?.group;
+  const caption = slides[selected]?.caption;
+  const author = slides[selected]?.author;
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={title} dir="rtl" className="fixed inset-0 z-[100] flex flex-col bg-scrim backdrop-blur-sm">
@@ -65,9 +72,28 @@ export function ProductLightbox({ images, title, startIndex, onClose }: ProductL
         <button type="button" onClick={onClose} aria-label="بستن" className={controlClass}>
           <X className="size-5" />
         </button>
+        {tabs.length > 0 && (
+          <div role="tablist" aria-label={strings.galleryTabs} className="flex min-w-0 gap-1 overflow-x-auto rounded-full bg-scrim p-1">
+            {tabs.map((tab) => (
+              <button
+                key={tab.group}
+                type="button"
+                role="tab"
+                aria-selected={tab.group === activeGroup}
+                onClick={() => embla?.scrollTo(tab.start)}
+                className={cn(
+                  "transition-smooth min-h-9 shrink-0 rounded-full px-3 text-sm focus-visible:outline-2 focus-visible:outline-primary",
+                  tab.group === activeGroup ? "bg-primary text-primary-fg" : "text-on-scrim hover:opacity-80",
+                )}
+              >
+                {GROUP_LABELS[tab.group]} ({formatNumber(tab.count)})
+              </button>
+            ))}
+          </div>
+        )}
         {many && (
           <span className="rounded-full bg-scrim px-3 py-1 text-sm text-on-scrim">
-            {formatNumber(selected + 1)} / {formatNumber(images.length)}
+            {formatNumber(selected + 1)} / {formatNumber(slides.length)}
           </span>
         )}
       </div>
@@ -75,10 +101,10 @@ export function ProductLightbox({ images, title, startIndex, onClose }: ProductL
       <div className="relative min-h-0 flex-1" onClick={(event) => event.target === event.currentTarget && onClose()}>
         <div ref={emblaRef} className="absolute inset-0 overflow-hidden" onClick={(event) => event.target === event.currentTarget && onClose()}>
           <div className="flex h-full">
-            {images.map((image, index) => (
-              <div key={image.id} className="relative h-full min-w-0 shrink-0 grow-0 basis-full p-2 sm:p-6">
+            {slides.map((slide, index) => (
+              <div key={slide.key} className="relative h-full min-w-0 shrink-0 grow-0 basis-full p-2 sm:p-6">
                 <div className="relative size-full">
-                <MediaImage src={image.image} alt={image.alt || `${title} ${index + 1}`} sizes="100vw" fit="contain" priority={index === startIndex} />
+                  <MediaImage src={slide.src} alt={slide.alt || `${title} ${index + 1}`} sizes="100vw" fit="contain" priority={index === startIndex} />
                 </div>
               </div>
             ))}
@@ -96,12 +122,19 @@ export function ProductLightbox({ images, title, startIndex, onClose }: ProductL
         )}
       </div>
 
+      {(caption || author) && (
+        <div className="px-4 pb-2 text-center text-sm text-on-scrim">
+          {caption && <p className="leading-7">{caption}</p>}
+          {author && <p className="text-xs opacity-70">{strings.buyerPhotoBy} {author}</p>}
+        </div>
+      )}
+
       {many && (
         <div ref={thumbsRef} className="overflow-hidden p-3">
           <div className="flex justify-center gap-2">
-            {images.map((image, index) => (
+            {slides.map((slide, index) => (
               <button
-                key={image.id}
+                key={slide.key}
                 type="button"
                 onClick={() => embla?.scrollTo(index)}
                 aria-label={`${title} ${index + 1}`}
@@ -111,7 +144,7 @@ export function ProductLightbox({ images, title, startIndex, onClose }: ProductL
                   index === selected ? "border-primary" : "border-transparent opacity-60 hover:opacity-100",
                 )}
               >
-                <MediaImage src={image.image} alt="" sizes="64px" />
+                <MediaImage src={slide.src} alt="" sizes="64px" />
               </button>
             ))}
           </div>

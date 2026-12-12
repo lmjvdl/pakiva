@@ -9,7 +9,7 @@ from apps.catalog.serializers.color import ProductVariantPublicSerializer
 class ProductImageSerializer(serializers.ModelSerializer):
     class Meta:
         model = ProductImage
-        fields = ("id", "image", "alt", "sort_order")
+        fields = ("id", "image", "kind", "alt", "sort_order")
 
 
 class _BrandMiniSerializer(serializers.Serializer):

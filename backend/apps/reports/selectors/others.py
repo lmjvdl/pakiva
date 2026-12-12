@@ -13,6 +13,7 @@ from apps.orders.models import Order, OrderStatus
 from apps.payments.models import Payment
 from apps.reports.selectors.sales import REVENUE_STATUSES, paid_items
 from apps.reports.services.periods import DateRange
+from apps.buyerphotos.models import PhotoSubmission
 from apps.comments.models import ArticleComment
 from apps.common.models import ModerationStatus
 from apps.feedback.models import Feedback, FeedbackStatus
@@ -142,6 +143,7 @@ def live_counters() -> dict[str, int]:
         "overdue_tickets": with_overdue(Ticket.objects.all()).filter(is_overdue=True).count(),
         "low_stock": with_low_level(Product.objects.filter(is_active=True)).filter(stock__lte=F("low_level")).count(),
         "pending_reviews": Review.objects.filter(status=ModerationStatus.PENDING).count(),
+        "pending_buyer_photos": PhotoSubmission.objects.filter(status=ModerationStatus.PENDING).count(),
         "pending_questions": Question.objects.filter(status=ModerationStatus.PENDING).count(),
         "pending_comments": ArticleComment.objects.filter(status=ModerationStatus.PENDING).count(),
         "new_feedback": Feedback.objects.filter(status=FeedbackStatus.NEW).count(),

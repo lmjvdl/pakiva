@@ -10,6 +10,7 @@ export function tagsForAdminPath(path: string): string[] {
   if (path.startsWith("content/home-sections")) return ["home-sections"];
   if (path.startsWith("content/contact")) return ["contact"];
   if (path.startsWith("community/reviews")) return ["reviews"];
+  if (path.startsWith("community/buyer-photos")) return ["buyer-photos"];
   if (path.startsWith("community/questions") || path.startsWith("community/answers")) return ["qa"];
   if (path.startsWith("community/comments")) return ["comments"];
   if (path.startsWith("community/surveys")) return ["surveys"];

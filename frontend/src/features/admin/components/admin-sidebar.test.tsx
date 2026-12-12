@@ -6,7 +6,7 @@ import { AdminSidebar } from "./admin-sidebar";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/admin/brands" }));
 
-const liveCounts: Record<string, number> = vi.hoisted(() => ({ orders_to_process: 0, open_tickets: 0, pending_reviews: 0, pending_questions: 0, pending_comments: 0, new_feedback: 0 }));
+const liveCounts: Record<string, number> = vi.hoisted(() => ({ orders_to_process: 0, open_tickets: 0, pending_reviews: 0, pending_buyer_photos: 0, pending_questions: 0, pending_comments: 0, new_feedback: 0 }));
 vi.mock("@/features/admin/lib/realtime/context", () => ({
   useRealtime: () => ({ counts: liveCounts, events: [], dismiss: () => undefined }),
 }));
