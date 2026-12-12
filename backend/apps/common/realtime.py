@@ -15,6 +15,7 @@ EVENT_DEFS: dict[str, dict[str, str]] = {
     "orders_to_process": {"title": "سفارش جدید", "url": "/admin/orders?status=paid", "sound": "order"},
     "open_tickets": {"title": "تیکت پشتیبانی", "url": "/admin/tickets", "sound": "ticket"},
     "pending_reviews": {"title": "دیدگاه جدید", "url": "/admin/reviews", "sound": "review"},
+    "pending_buyer_photos": {"title": "تصویر جدید خریدار", "url": "/admin/buyer-photos", "sound": "review"},
     "pending_questions": {"title": "پرسش جدید", "url": "/admin/questions", "sound": "question"},
     "pending_comments": {"title": "دیدگاه مقاله", "url": "/admin/comments", "sound": "comment"},
     "low_stock": {"title": "کمبود موجودی", "url": "/admin/inventory/stock?status=low", "sound": "stock"},

@@ -70,6 +70,10 @@ export const productListItemSchema = z.object({
   price_varies: z.boolean(),
 });
 
+/** Gallery image groups managed by staff (buyer photos are a separate, moderated source). */
+export const productImageKindSchema = z.enum(["journal", "store"]);
+export type ProductImageKind = z.infer<typeof productImageKindSchema>;
+
 export const productDetailSchema = productListItemSchema.extend({
   sku: z.string(),
   short_description: z.string(),
@@ -78,7 +82,7 @@ export const productDetailSchema = productListItemSchema.extend({
   is_returnable: z.boolean(),
   stock: z.number(),
   variants: z.array(productVariantSchema),
-  images: z.array(z.object({ id: z.number(), image: z.string(), alt: z.string(), sort_order: z.number() })),
+  images: z.array(z.object({ id: z.number(), image: z.string(), kind: productImageKindSchema, alt: z.string(), sort_order: z.number() })),
   attributes: z.array(
     z.object({
       name: z.string(),

@@ -6,6 +6,7 @@ from apps.accounts.urls import admin_urlpatterns as accounts_admin_urls
 from apps.articles.urls import admin_urlpatterns as articles_admin_urls
 from apps.banners.urls import admin_urlpatterns as banners_admin_urls
 from apps.brands.urls import admin_urlpatterns as brands_admin_urls
+from apps.buyerphotos.urls import admin_urlpatterns as buyerphotos_admin_urls
 from apps.catalog.urls import admin_urlpatterns as catalog_admin_urls
 from apps.errorlog.urls import admin_urlpatterns as errorlog_admin_urls
 from apps.inventory.urls import admin_urlpatterns as inventory_admin_urls
@@ -16,6 +17,7 @@ from apps.marketplace.urls import admin_urlpatterns as marketplace_admin_urls
 from apps.orders.urls import admin_urlpatterns as orders_admin_urls
 from apps.owners.urls import admin_urlpatterns as owners_admin_urls
 from apps.payments.urls import admin_urlpatterns as payments_admin_urls
+from apps.buyerphotos.urls import admin_urlpatterns as buyerphotos_admin_urls
 from apps.comments.urls import admin_urlpatterns as comments_admin_urls
 from apps.feedback.urls import admin_urlpatterns as feedback_admin_urls
 from apps.marketing.urls import admin_urlpatterns as marketing_admin_urls
@@ -44,6 +46,7 @@ urlpatterns = [
     path("api/content/", include("apps.banners.urls")),
     path("api/content/", include("apps.contact.urls")),
     path("api/reviews/", include("apps.reviews.urls")),
+    path("api/buyer-photos/", include("apps.buyerphotos.urls")),
     path("api/qa/", include("apps.qa.urls")),
     path("api/alerts/", include("apps.alerts.urls")),
     path("api/marketing/", include("apps.marketing.urls")),
@@ -68,6 +71,7 @@ urlpatterns = [
     path("api/admin/content/", include(banners_admin_urls)),
     path("api/admin/content/", include(contact_admin_urls)),
     path("api/admin/community/", include(reviews_admin_urls)),
+    path("api/admin/community/", include(buyerphotos_admin_urls)),
     path("api/admin/community/", include(qa_admin_urls)),
     path("api/admin/community/", include(comments_admin_urls)),
     path("api/admin/community/", include(surveys_admin_urls)),

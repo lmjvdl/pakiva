@@ -298,8 +298,11 @@ function VariantsEditor({ productId, row, onSaved }: { productId: string; row: R
 
 const IMAGE_FIELDS = ["image"];
 
-function ImagesManager({ productId, row, onChanged }: { productId: string; row: Row; onChanged: () => void }) {
-  const images = rowsOf(row, "images");
+type ImageKind = "journal" | "store";
+
+/** Upload/delete grid for one image kind; the first journal image is the product cover. */
+function ImageGroup({ productId, row, kind, onChanged }: { productId: string; row: Row; kind: ImageKind; onChanged: () => void }) {
+  const images = rowsOf(row, "images").filter((image) => str(image, "kind") === kind);
   const serverErrors = useServerErrors(IMAGE_FIELDS);
   const upload = async (files: FileList | null) => {
     if (!files?.length) return;
@@ -307,6 +310,7 @@ function ImagesManager({ productId, row, onChanged }: { productId: string; row: 
     for (const file of Array.from(files)) {
       const form = new FormData();
       form.set("image", file);
+      form.set("kind", kind);
       const result = await adminAction("POST", `catalog/products/${productId}/images/`, form);
       if (!result.ok) {
         serverErrors.capture(result);
@@ -322,7 +326,7 @@ function ImagesManager({ productId, row, onChanged }: { productId: string; row: 
         <div key={num(image, "id")} className="relative size-24 overflow-hidden rounded-xl border border-border">
           {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of arbitrary backend media */}
           <img src={mediaUrl(str(image, "image")) ?? ""} alt="" className="size-full object-cover" />
-          {index === 0 && <span className="absolute inset-x-0 bottom-0 bg-primary py-0.5 text-center text-[0.65rem] text-primary-fg">تصویر اصلی</span>}
+          {kind === "journal" && index === 0 && <span className="absolute inset-x-0 bottom-0 bg-primary py-0.5 text-center text-[0.65rem] text-primary-fg">تصویر اصلی</span>}
           <button type="button" aria-label="حذف تصویر" onClick={async () => { const r = await adminAction("DELETE", `catalog/products/${productId}/images/${num(image, "id")}/`); if (r.ok) onChanged(); }} className="absolute end-1 top-1 rounded-full bg-scrim p-1 text-surface"><Trash2 className="size-3.5" /></button>
         </div>
       ))}
@@ -332,6 +336,25 @@ function ImagesManager({ productId, row, onChanged }: { productId: string; row: 
       </label>
     </div>
     <FieldError message={serverErrors.of("image") ?? serverErrors.general} />
+    </div>
+  );
+}
+
+const IMAGE_GROUPS: readonly { kind: ImageKind; title: string; hint: string }[] = [
+  { kind: "journal", title: "تصاویر ژورنالی", hint: "عکس‌های استودیویی و رسمی محصول؛ اولین عکس، تصویر اصلی محصول است." },
+  { kind: "store", title: "تصاویر فروشگاه", hint: "عکس‌های واقعی محصول از فروشگاه. اگر تصویری اضافه نکنید، زبانه‌ی «فروشگاه» در صفحه‌ی محصول نمایش داده نمی‌شود." },
+];
+
+function ImagesManager({ productId, row, onChanged }: { productId: string; row: Row; onChanged: () => void }) {
+  return (
+    <div className="flex flex-col gap-5">
+      {IMAGE_GROUPS.map((group) => (
+        <div key={group.kind} className="flex flex-col gap-2">
+          <h4 className="text-sm font-bold">{group.title}</h4>
+          <p className="text-xs text-fg-muted">{group.hint}</p>
+          <ImageGroup productId={productId} row={row} kind={group.kind} onChanged={onChanged} />
+        </div>
+      ))}
     </div>
   );
 }

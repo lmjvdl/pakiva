@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "apps.banners",
     "apps.contact",
     "apps.reviews",
+    "apps.buyerphotos",
     "apps.qa",
     "apps.comments",
     "apps.surveys",
@@ -185,6 +186,8 @@ REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["survey"] = env("THROTTLE_SURVEY", defa
 REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"]["returns"] = env("THROTTLE_RETURNS", default="10/hour")
 RETURN_MAX_PHOTOS = env.int("RETURN_MAX_PHOTOS", default=5)
 RETURN_PHOTO_MAX_MB = env.int("RETURN_PHOTO_MAX_MB", default=5)
+BUYER_PHOTOS_MAX_PER_PRODUCT = env.int("BUYER_PHOTOS_MAX_PER_PRODUCT", default=4)
+BUYER_PHOTO_MAX_MB = env.int("BUYER_PHOTO_MAX_MB", default=10)
 COMMUNITY_AUTO_APPROVE = env.bool("COMMUNITY_AUTO_APPROVE", default=False)
 
 AMAZING_OFFERS_LIMIT = env.int("AMAZING_OFFERS_LIMIT", default=20)

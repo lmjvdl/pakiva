@@ -257,6 +257,21 @@ export const strings = {
   articles: "مقالات",
   noArticles: "هنوز مقاله‌ای منتشر نشده است.",
   relatedProducts: "محصولات مرتبط",
+  // Product gallery: three photo groups, buyer uploads
+  galleryJournal: "ژورنالی",
+  galleryStore: "فروشگاه",
+  galleryBuyers: "خریداران",
+  galleryTabs: "گروه تصاویر",
+  buyerPhotoBy: "ارسال‌شده توسط",
+  buyerPhotoUpload: "ارسال تصویر شما",
+  buyerPhotoTitle: "ارسال تصویر خریدار",
+  buyerPhotoHint: "حداکثر ۴ تصویر ارسال کنید و برای هر کدام توضیح بنویسید. پس از تأیید مدیر در گالری نمایش داده می‌شود.",
+  buyerPhotoPick: "انتخاب تصویر",
+  buyerPhotoCaption: "توضیحات تصویر (اختیاری)",
+  buyerPhotoRemove: "حذف تصویر",
+  buyerPhotoSubmit: "ارسال تصاویر",
+  buyerPhotoLogin: "ورود برای ارسال تصویر",
+  buyerPhotoMine: "تصاویر ارسالی شما",
 } as const;
 
 export const priorityOptions = [

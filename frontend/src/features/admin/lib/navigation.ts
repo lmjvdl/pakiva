@@ -68,6 +68,7 @@ export const adminNavigation: NavGroup[] = [
     label: "تعامل با مشتریان", icon: MessagesSquare,
     items: [
       { href: "/admin/reviews", label: "دیدگاه و امتیاز محصولات" },
+      { href: "/admin/buyer-photos", label: "تصاویر ارسالی خریداران" },
       { href: "/admin/questions", label: "پرسش و پاسخ محصولات" },
       { href: "/admin/comments", label: "دیدگاه مقالات" },
       { href: "/admin/surveys", label: "نظرسنجی‌ها" },

@@ -12,7 +12,7 @@ import { serverEnv } from "@/lib/env/server";
 
 /** Backend path prefixes the browser may reach through this authenticated proxy. */
 const ALLOWED_PREFIXES = [
-  "cart/", "accounts/addresses", "accounts/me", "shop/", "support/", "reviews/", "qa/", "comments/", "surveys/", "feedback/", "returns/",
+  "cart/", "accounts/addresses", "accounts/me", "shop/", "support/", "reviews/", "qa/", "comments/", "surveys/", "feedback/", "returns/", "buyer-photos/",
 ];
 const PUBLIC_PATHS = ["cart/guest-preview/"];
 

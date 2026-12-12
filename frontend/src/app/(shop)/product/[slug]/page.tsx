@@ -14,6 +14,7 @@ import { ProductHighlights } from "@/features/catalog/components/product-highlig
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { ProductGrid } from "@/features/catalog/components/product-grid";
 import { ProductSectionNav } from "@/features/catalog/components/product-section-nav";
+import { getBuyerPhotos } from "@/features/buyer-photos/api";
 import { getReturnPolicy } from "@/features/returns/api";
 import { ProductReturnNote } from "@/features/returns/components/product-return-note";
 import { getQuestions } from "@/features/qa/api";
@@ -65,12 +66,13 @@ export default async function ProductPage({ params }: PageProps) {
   const product = await loadProduct(slug);
   if (!product) notFound();
 
-  const [relatedPage, summary, reviews, questions, returnPolicy] = await Promise.all([
+  const [relatedPage, summary, reviews, questions, returnPolicy, buyerPhotos] = await Promise.all([
     getProducts({ category: product.category.slug, page_size: 9 }),
     getRatingSummary(slug).catch(() => null),
     getReviews(slug).catch(() => null),
     getQuestions(slug).catch(() => null),
     getReturnPolicy().catch(() => null),
+    getBuyerPhotos(slug).catch(() => null),
   ]);
   const related = relatedPage.results.filter((p) => p.id !== product.id).slice(0, 8);
   const ratingData = summary && reviews ? { average: summary.average, count: summary.count, reviews: reviews.results } : null;
@@ -86,7 +88,7 @@ export default async function ProductPage({ params }: PageProps) {
       <Breadcrumbs items={[{ name: strings.categories, href: "/categories" }, ...crumbs]} structuredData />
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-12 lg:items-start lg:gap-8">
         <div className="md:sticky md:top-24 md:self-start lg:col-span-5">
-          <ProductGallery images={product.images} title={product.title} />
+          <ProductGallery slug={slug} images={product.images} buyerPhotos={buyerPhotos?.results ?? []} title={product.title} />
         </div>
         <div className="flex flex-col gap-5 lg:col-span-4">
           <div className="flex flex-col gap-2">

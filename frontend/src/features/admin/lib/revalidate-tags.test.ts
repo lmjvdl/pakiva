@@ -11,6 +11,7 @@ describe("tagsForAdminPath", () => {
     expect(tagsForAdminPath("content/articles/1/publish/")).toEqual(["articles"]);
     expect(tagsForAdminPath("sms/providers/")).toEqual([]);
     expect(tagsForAdminPath("community/reviews/3/moderate/")).toEqual(["reviews"]);
+    expect(tagsForAdminPath("community/buyer-photos/3/moderate/")).toEqual(["buyer-photos"]);
     expect(tagsForAdminPath("community/answers/3/")).toEqual(["qa"]);
     expect(tagsForAdminPath("community/comments/")).toEqual(["comments"]);
     expect(tagsForAdminPath("community/surveys/")).toEqual(["surveys"]);
