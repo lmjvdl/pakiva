@@ -69,3 +69,20 @@ def test_admin_saves_and_updates_the_price_delta(admin_client) -> None:
     assert [v["price_delta"] for v in data["variants"]] == [0, 500_000]
     updated = admin_client.patch(f"/api/admin/catalog/products/{data['id']}/", {"variants": [{"color": white.pk, "stock": 1}, {"color": black.pk, "stock": 1}]}, format="json")
     assert [v["price_delta"] for v in updated.json()["data"]["variants"]] == [0, 0]
+
+
+@pytest.mark.django_db
+def test_list_card_shows_the_lowest_color_price_and_flags_a_range(client, grinder) -> None:
+    product, white, black = grinder
+    card = next(p for p in client.get("/api/catalog/products/").json()["data"]["results"] if p["id"] == product.pk)
+    assert card["price_varies"] is True and card["min_final_price"] == 10_000_000 and card["final_price"] == 10_000_000
+    ProductVariant.objects.filter(pk=white.pk).update(stock=0)  # only the pricier black is left
+    card = next(p for p in client.get("/api/catalog/products/").json()["data"]["results"] if p["id"] == product.pk)
+    assert card["price_varies"] is False and card["min_final_price"] == 15_000_000
+
+
+@pytest.mark.django_db
+def test_cart_line_exposes_the_colors_original_price(grinder) -> None:
+    product, _, black = grinder
+    line = build_cart_view([(product.pk, black.pk, 1)])["items"][0]
+    assert line["unit_original_price"] == 15_000_000

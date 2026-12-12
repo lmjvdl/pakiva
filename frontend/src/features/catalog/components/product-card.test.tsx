@@ -9,6 +9,7 @@ const product: ProductListItem = {
   category: { id: 1, name: "یخچال", slug: "cups" }, cover: null, price: 100000, final_price: 90000,
   discount_percent: 10, has_discount: true, discount_ends_at: null, in_stock: false, sold_count: 3,
   colors: [{ name: "سفید", hex_code: "#FFFFFF" }, { name: "مشکی", hex_code: "#000000" }],
+  min_price: 100000, min_final_price: 90000, price_varies: false,
 };
 
 describe("ProductCard", () => {
@@ -22,6 +23,11 @@ describe("ProductCard", () => {
   it("shows a swatch per available color", () => {
     render(<ProductCard product={product} />);
     expect(screen.getByRole("list", { name: "رنگ" }).querySelectorAll("li")).toHaveLength(2);
+  });
+  it("shows the lowest color price with «از» when colors are priced differently", () => {
+    render(<ProductCard product={{ ...product, min_final_price: 80000, price_varies: true }} />);
+    expect(screen.getByText("از")).toBeInTheDocument();
+    expect(screen.getByText("۸۰٬۰۰۰")).toBeInTheDocument();
   });
   it("hides the swatch row for products without colors", () => {
     render(<ProductCard product={{ ...product, colors: [] }} />);

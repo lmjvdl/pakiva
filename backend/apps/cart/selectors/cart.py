@@ -57,7 +57,7 @@ def build_cart_view(pairs: list[CartLine], context: dict[str, Any] | None = None
             continue
         stock = variant.stock if variant else product.stock
         quantity = min(quantity, stock) if stock else quantity
-        unit_price = variant_prices(product, variant)[1]
+        original_price, unit_price = variant_prices(product, variant)
         line_total = unit_price * quantity
         line_insurance = product.insurance_cost * quantity
         available = stock >= quantity > 0
@@ -68,6 +68,7 @@ def build_cart_view(pairs: list[CartLine], context: dict[str, Any] | None = None
             "product": ProductListSerializer(product, context=context or {}).data,
             "quantity": quantity,
             "unit_price": unit_price,
+            "unit_original_price": original_price,
             "insurance_cost": product.insurance_cost,
             "line_total": line_total,
             "line_insurance": line_insurance,

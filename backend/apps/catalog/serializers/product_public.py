@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from apps.catalog.models import Product, ProductImage
 from apps.catalog.selectors.categories import breadcrumbs
+from apps.catalog.selectors.products import variant_prices
 from apps.catalog.serializers.color import ProductVariantPublicSerializer
 
 
@@ -36,13 +37,31 @@ class ProductListSerializer(serializers.ModelSerializer):
     discount_ends_at = serializers.SerializerMethodField()
     in_stock = serializers.SerializerMethodField()
     colors = serializers.SerializerMethodField()
+    min_price = serializers.SerializerMethodField()
+    min_final_price = serializers.SerializerMethodField()
+    price_varies = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
         fields = (
             "id", "title", "slug", "brand", "category", "cover", "price", "final_price",
-            "discount_percent", "has_discount", "discount_ends_at", "in_stock", "sold_count", "colors",
+            "discount_percent", "has_discount", "discount_ends_at", "in_stock", "sold_count", "colors", "min_price", "min_final_price", "price_varies",
         )
+
+    def _price_pairs(self, obj: Product) -> list[tuple[int, int]]:
+        """(original, final) per color currently in stock, or per color when all are sold out; the product price without colors."""
+        variants = list(obj.variants.all())
+        options = [v for v in variants if v.stock > 0] or variants
+        return [variant_prices(obj, v) for v in options] or [(obj.price, obj.final_price)]
+
+    def get_min_price(self, obj: Product) -> int:
+        return min(self._price_pairs(obj), key=lambda pair: pair[1])[0]
+
+    def get_min_final_price(self, obj: Product) -> int:
+        return min(final for _, final in self._price_pairs(obj))
+
+    def get_price_varies(self, obj: Product) -> bool:
+        return len({final for _, final in self._price_pairs(obj)}) > 1
 
     def get_colors(self, obj: Product) -> list[dict[str, str]]:
         """Swatches of the colors currently in stock (empty for products without colors)."""
