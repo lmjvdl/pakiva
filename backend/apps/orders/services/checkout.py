@@ -8,7 +8,7 @@ from apps.cart.selectors.cart import build_cart_view, cart_pairs, priced_product
 from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.catalog.models import Product, ProductVariant
-from apps.catalog.selectors.products import variant_prices
+from apps.catalog.selectors.products import variant_cost, variant_prices
 from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import change_stock
 from apps.orders.models import Order, OrderItem
@@ -100,6 +100,6 @@ def create_order(user: User, address_id: int, provider_id: int | None = None) ->
             color_hex=variant.color.hex_code if variant else "", title=stored.title, sku=stored.sku, brand_name=stored.brand.name, owner_name=stored.owner.name,
             quantity=quantity, original_price=original_price,
             discount_percent=stored.discount_percent if priced.is_discounted else 0,
-            unit_price=unit_price, cost_price=stored.cost_price, insurance_cost=stored.insurance_cost, is_returnable=stored.is_returnable,
+            unit_price=unit_price, cost_price=variant_cost(stored, variant), insurance_cost=stored.insurance_cost, is_returnable=stored.is_returnable,
         )
     return order

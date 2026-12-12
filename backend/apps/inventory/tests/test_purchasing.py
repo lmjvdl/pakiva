@@ -174,3 +174,16 @@ def test_purchasing_needs_its_own_permission() -> None:
     assert keeper.get(f"{BASE}suppliers/").status_code == 403
     buyer = staff_with("inventory.purchase.manage")
     assert buyer.get(f"{BASE}receipts/").status_code == 200 and buyer.get(f"{BASE}suppliers/").status_code == 200
+
+
+@pytest.mark.django_db
+def test_receipt_of_a_pricier_color_does_not_inflate_the_base_cost(admin) -> None:
+    from apps.catalog.models import ProductVariant
+
+    product, variants = stocked_variants(سفید=0, مشکی=0)
+    Product.objects.filter(pk=product.pk).update(cost_price=100)
+    ProductVariant.objects.filter(pk=variants["مشکی"].pk).update(cost_delta=50)
+    receipt_id = make_receipt(admin, [{"product": product.pk, "variant": variants["مشکی"].pk, "quantity": 2, "unit_cost": 150}]).json()["data"]["id"]
+    admin.post(f"{BASE}receipts/{receipt_id}/confirm/")
+    product.refresh_from_db()
+    assert product.cost_price == 100

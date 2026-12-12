@@ -76,7 +76,8 @@ def confirm_receipt(receipt: StockReceipt, user: User | None) -> StockReceipt:
         raise DomainError(messages.RECEIPT_EMPTY)
     for line in lines:
         product = Product.objects.select_for_update().get(pk=line.product_id)
-        new_cost = weighted_average_cost(product.stock, product.cost_price, line.quantity, line.unit_cost)
+        base_unit_cost = max(0, line.unit_cost - (line.variant.cost_delta if line.variant else 0))
+        new_cost = weighted_average_cost(product.stock, product.cost_price, line.quantity, base_unit_cost)
         change_stock(
             product_id=product.pk, variant_id=line.variant_id, delta=line.quantity, kind=MovementKind.RECEIPT, actor=user,
             reference=receipt.number, unit_cost=line.unit_cost, note=receipt.supplier.name if receipt.supplier else "",

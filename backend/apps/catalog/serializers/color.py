@@ -19,7 +19,7 @@ class ProductVariantAdminSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ProductVariant
-        fields = ("id", "color", "color_name", "color_hex", "stock", "price_delta")
+        fields = ("id", "color", "color_name", "color_hex", "stock", "price_delta", "cost_delta")
         read_only_fields = ("id",)
 
 

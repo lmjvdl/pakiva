@@ -7,7 +7,7 @@ from django.db.models import Avg, BigIntegerField, Count, ExpressionWrapper, F, 
 from django.utils import timezone
 
 from apps.accounts.models import User
-from apps.catalog.models import Product
+from apps.catalog.models import Product, ProductVariant
 from apps.inventory.selectors.stock import with_low_level
 from apps.orders.models import Order, OrderStatus
 from apps.payments.models import Payment
@@ -63,13 +63,17 @@ def inventory_report(limit: int = 100) -> dict[str, Any]:
     value = ExpressionWrapper(F("stock") * F("cost_price"), output_field=BigIntegerField())
     retail = ExpressionWrapper(F("stock") * F("price"), output_field=BigIntegerField())
     totals = products.aggregate(units=Sum("stock"), cost_value=Sum(value), retail_value=Sum(retail))
+    shifts = ProductVariant.objects.filter(product__in=products).aggregate(
+        cost=Sum(ExpressionWrapper(F("stock") * F("cost_delta"), output_field=BigIntegerField())),
+        retail=Sum(ExpressionWrapper(F("stock") * F("price_delta"), output_field=BigIntegerField())),
+    )
     low = products.filter(stock__lte=F("low_level")).order_by("stock").values("id", "title", "sku", "stock")[:limit]
     return {
         "summary": {
             "threshold": threshold,
             "units": int(totals["units"] or 0),
-            "cost_value": int(totals["cost_value"] or 0),
-            "retail_value": int(totals["retail_value"] or 0),
+            "cost_value": int((totals["cost_value"] or 0) + (shifts["cost"] or 0)),
+            "retail_value": int((totals["retail_value"] or 0) + (shifts["retail"] or 0)),
             "out_of_stock": products.filter(stock=0).count(),
             "low_stock": products.filter(stock__gt=0, stock__lte=F("low_level")).count(),
         },
