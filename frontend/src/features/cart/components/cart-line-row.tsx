@@ -42,7 +42,7 @@ export function CartLineRow({ line }: { line: CartLine }) {
               {quantity === 1 ? <Trash2 className="size-4 text-danger" /> : <Minus className="size-4" />}
             </button>
           </div>
-          <Price price={product.price} finalPrice={line.unit_price ?? product.final_price} discountPercent={product.discount_percent} />
+          <Price price={line.unit_original_price ?? product.price} finalPrice={line.unit_price ?? product.final_price} discountPercent={product.discount_percent} />
         </div>
       </div>
     </li>

@@ -65,6 +65,9 @@ export const productListItemSchema = z.object({
   in_stock: z.boolean(),
   sold_count: z.number(),
   colors: z.array(colorSwatchSchema),
+  min_price: z.number(),
+  min_final_price: z.number(),
+  price_varies: z.boolean(),
 });
 
 export const productDetailSchema = productListItemSchema.extend({

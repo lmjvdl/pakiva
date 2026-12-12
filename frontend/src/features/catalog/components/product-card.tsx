@@ -68,7 +68,7 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
           </ul>
         )}
         <div className="mt-auto">
-          <Price price={product.price} finalPrice={product.final_price} discountPercent={product.discount_percent} />
+          <Price price={product.min_price} finalPrice={product.min_final_price} discountPercent={product.discount_percent} from={product.price_varies} />
         </div>
       </div>
     </div>
