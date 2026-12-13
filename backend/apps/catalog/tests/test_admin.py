@@ -88,3 +88,16 @@ def test_product_dimensions_are_required_and_positive(admin_client, missing) -> 
     base.pop(missing)
     assert admin_client.post(BASE + "products/", base, format="json").json()["errors"][missing]
     assert admin_client.post(BASE + "products/", {**base, missing: 0}, format="json").json()["errors"][missing]
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("field", ["price", "cost_price"])
+def test_price_can_be_patched_alone_from_the_list(admin_client, field) -> None:
+    product = ProductFactory(price=200_000, cost_price=120_000, discount_percent=10)
+    response = admin_client.patch(f"{BASE}products/{product.pk}/", {field: 150_000}, format="json")
+    assert response.status_code == 200, response.json()
+    product.refresh_from_db()
+    assert getattr(product, field) == 150_000
+    assert (product.price, product.cost_price) == ((150_000, 120_000) if field == "price" else (200_000, 150_000))
+    row = admin_client.get(f"{BASE}products/{product.pk}/").json()["data"]
+    assert row["unit_profit"] == row["final_price"] - row["cost_price"]
