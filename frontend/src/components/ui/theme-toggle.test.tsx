@@ -11,16 +11,13 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-it("offers system / light / dark, marks the active one and persists the choice", async () => {
+it("flips between dark and light in a single tap and persists the choice", async () => {
   render(<ThemeToggle />);
-  await userEvent.click(screen.getByRole("button", { name: "تغییر تم" }));
-  expect(screen.getByRole("menuitemradio", { name: "هماهنگ با سیستم" })).toHaveAttribute("aria-checked", "true");
-  await userEvent.click(screen.getByRole("menuitemradio", { name: "روشن" }));
+  const button = screen.getByRole("button", { name: "تغییر تم" });
+  await userEvent.click(button);
   expect(localStorage.getItem("theme")).toBe("light");
   expect(document.documentElement.classList.contains("dark")).toBe(false);
-  await userEvent.click(screen.getByRole("button", { name: "تغییر تم" }));
-  expect(screen.getByRole("menuitemradio", { name: "روشن" })).toHaveAttribute("aria-checked", "true");
-  await userEvent.click(screen.getByRole("menuitemradio", { name: "هماهنگ با سیستم" }));
-  expect(localStorage.getItem("theme")).toBeNull();
+  await userEvent.click(button);
+  expect(localStorage.getItem("theme")).toBe("dark");
   expect(document.documentElement.classList.contains("dark")).toBe(true);
 });
