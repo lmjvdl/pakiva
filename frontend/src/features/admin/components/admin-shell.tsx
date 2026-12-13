@@ -11,6 +11,7 @@ import { OnlineVisitors } from "@/features/admin/components/online-visitors";
 import { AdminBreadcrumbs } from "@/features/admin/components/admin-breadcrumbs";
 import { AdminSidebar } from "@/features/admin/components/admin-sidebar";
 import { NotificationBell } from "@/features/admin/components/notifications/notification-bell";
+import { TooltipHost } from "@/features/admin/components/ui/tooltip-host";
 import { RealtimeToast } from "@/features/admin/components/realtime-toast";
 import { NotificationsProvider } from "@/features/admin/lib/notifications/context";
 import { RealtimeProvider } from "@/features/admin/lib/realtime/context";
@@ -152,7 +153,7 @@ export function AdminShell({
             </header>
             <main className="animate-fade-up mx-auto max-w-[120rem] p-4 sm:p-6">
               <AdminBreadcrumbs />
-              {children}
+              <TooltipHost>{children}</TooltipHost>
             </main>
           </div>
         </div>

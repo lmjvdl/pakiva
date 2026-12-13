@@ -184,6 +184,30 @@
   }
 }
 
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tooltip-in-below {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @theme inline {
   --animate-fade-up: fade-up 350ms var(--ease-smooth) backwards;
+  --animate-tooltip-in: tooltip-in 160ms var(--ease-smooth) backwards;
+  --animate-tooltip-in-below: tooltip-in-below 160ms var(--ease-smooth) backwards;
 }
