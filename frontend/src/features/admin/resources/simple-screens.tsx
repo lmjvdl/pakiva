@@ -31,7 +31,7 @@ const providerKinds = [
 const gatewayKinds = [
   { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
 ];
-const shippingKinds = [{ value: "fixed", label: "نرخ ثابت / وزنی" }, { value: "http_json", label: "وب‌سرویس (اداره پست و ...)" }, { value: "postex", label: "پستکس (پست، چاپار، دکاپست و ...)" }];
+const shippingKinds = [{ value: "fixed", label: "نرخ ثابت / وزنی" }, { value: "http_json", label: "وب‌سرویس (اداره پست و ...)" }, { value: "postex", label: "پستکس (پست، چاپار، دکاپست و ...)" }, { value: "pickup", label: "تحویل حضوری از فروشگاه" }];
 const postexCollectionTypes = [
   { value: "courier_drop_off", label: "تحویل حضوری به شرکت پستی" }, { value: "postex_drop_off", label: "تحویل حضوری به پستکس" },
 ];

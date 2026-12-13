@@ -16,7 +16,9 @@ from apps.marketing.models import DiscountCode
 from apps.marketing.services import discount as discounts
 from apps.orders.models import Order, OrderItem
 from apps.orders.services.status import record_status
+from apps.shipping.messages import PICKUP_CONFIRM_REQUIRED
 from apps.shipping.services.parcel import Parcel
+from apps.shipping.services.pickup import pickup_info
 from apps.shipping.services.quote import ShippingQuote, fallback_option, quote_options, quote_shipping
 
 
@@ -28,6 +30,11 @@ class CheckoutQuote:
     fallback: ShippingQuote | None = None
     discount_code: str = ""
     discount_amount: int = 0
+
+    @property
+    def pickup(self) -> dict[str, object] | None:
+        info = pickup_info() if self.shipping and self.shipping.is_pickup else None
+        return info.as_dict() if info else None
 
     @property
     def total(self) -> int:
@@ -83,12 +90,14 @@ def _new_number() -> str:
 
 
 @transaction.atomic
-def create_order(user: User, address_id: int, provider_id: int | None = None, raw_code: str = "") -> Order:
+def create_order(user: User, address_id: int, provider_id: int | None = None, raw_code: str = "", pickup_confirmed: bool = False) -> Order:
     """Snapshot the cart into a pending order, reserve stock and count the discount code use."""
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
     code, discount_amount = _applied_discount(raw_code, user, cart)
     shipping = quote_shipping(address, cart["items_total"], _parcel(cart), provider_id, user)
+    if shipping.is_pickup and not pickup_confirmed:
+        raise DomainError(PICKUP_CONFIRM_REQUIRED)
     ids = [line["product_id"] for line in cart["items"]]
     locked = {p.pk: p for p in Product.objects.select_for_update().filter(pk__in=ids)}
     variants = {v.pk: v for v in ProductVariant.objects.select_for_update().select_related("color").filter(pk__in=[ln["variant_id"] for ln in cart["items"] if ln["variant_id"]])}
@@ -97,7 +106,7 @@ def create_order(user: User, address_id: int, provider_id: int | None = None, ra
         number=_new_number(), user=user, address=address, receiver_name=address.receiver_name, receiver_mobile=address.receiver_mobile,
         province=address.province.name, city=address.city.name, postal_code=address.postal_code, address_line=address.address_line,
         items_total=cart["items_total"], insurance_total=cart["insurance_total"], discount_code=code.code if code else "", discount_amount=discount_amount, shipping_cost=shipping.amount,
-        shipping_provider=shipping.provider, shipping_pay_on_delivery=shipping.pay_on_delivery, shipping_provider_ref_id=shipping.provider_id, destination_city=address.city,
+        shipping_provider=shipping.provider, shipping_pay_on_delivery=shipping.pay_on_delivery, shipping_is_pickup=shipping.is_pickup, shipping_provider_ref_id=shipping.provider_id, destination_city=address.city,
         parcel_weight_grams=cart["weight_grams"], parcel_length_cm=cart["length_cm"], parcel_width_cm=cart["width_cm"],
         parcel_height_cm=cart["height_cm"], total=cart["total"] - discount_amount + shipping.amount,
     )
