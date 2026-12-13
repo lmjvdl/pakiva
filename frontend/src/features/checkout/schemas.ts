@@ -49,7 +49,11 @@ export const quoteSchema = z.object({
   shipping_unavailable: z.boolean(),
   shipping_message: z.string().nullable(),
   fallback_option: fallbackOptionSchema.nullable(),
+  discount_code: z.string(),
+  discount_amount: z.number(),
   total: z.number(),
 });
+
+export const discountCheckSchema = z.object({ code: z.string(), discount_amount: z.number() });
 
 export const checkoutResultSchema = z.object({ order_number: z.string(), payment_url: z.string() });

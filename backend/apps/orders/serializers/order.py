@@ -59,7 +59,7 @@ class OrderSerializer(serializers.ModelSerializer):
         model = Order
         fields = (
             "number", "status", "status_label", "status_message", "receiver_name", "receiver_mobile", "province",
-            "city", "postal_code", "address_line", "items_total", "insurance_total", "shipping_cost",
+            "city", "postal_code", "address_line", "items_total", "insurance_total", "discount_code", "discount_amount", "shipping_cost",
             "shipping_provider", "shipping_pay_on_delivery", "total", "tracking_code", "paid_at", "created_at", "timeline", "items", "return_info", "returns",
         )
 
@@ -98,3 +98,4 @@ class AdminOrderUpdateSerializer(serializers.Serializer):
 class AddressChoiceSerializer(serializers.Serializer):
     address_id = serializers.IntegerField(min_value=1)
     shipping_provider_id = serializers.IntegerField(min_value=1, required=False)
+    discount_code = serializers.CharField(max_length=30, required=False, allow_blank=True)

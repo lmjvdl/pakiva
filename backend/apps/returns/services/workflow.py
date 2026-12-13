@@ -9,7 +9,7 @@ from apps.catalog.models import Product
 from apps.common.exceptions import DomainError
 from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import change_stock
-from apps.orders.models import OrderItem
+from apps.orders.models import Order, OrderItem
 from apps.returns import messages
 from apps.returns.models import ReturnFault, ReturnItem, ReturnPolicy, ReturnRequest, ReturnStatus
 from apps.returns.services.events import notify_customer, record_status
@@ -131,7 +131,7 @@ def receive(request: ReturnRequest, inspections: list[Inspection], *, response: 
     if {check.item_id for check in inspections} != set(rows) or len(inspections) != len(rows):
         raise DomainError(messages.INSPECTION_INVALID)
     accepted_by_order_item: dict[int, int] = {}
-    items_refund = 0
+    items_refund = goods_refund = 0
     for check in inspections:
         row = rows[check.item_id]
         if check.accepted_quantity < 0 or check.accepted_quantity > row.quantity:
@@ -141,9 +141,11 @@ def receive(request: ReturnRequest, inspections: list[Inspection], *, response: 
         row.accepted_quantity, row.inspection_note = check.accepted_quantity, check.note
         row.restocked_quantity = _restock(row, check.restock_quantity, request, actor)
         row.save(update_fields=["accepted_quantity", "restocked_quantity", "inspection_note"])
-        items_refund += check.accepted_quantity * (row.unit_price + row.insurance_cost)
+        items_refund += check.accepted_quantity * row.insurance_cost
+        goods_refund += check.accepted_quantity * row.unit_price
         if row.order_item_id:
             accepted_by_order_item[row.order_item_id] = check.accepted_quantity
+    items_refund += _after_order_discount(request.order, goods_refund)
     now = timezone.now()
     if not any(check.accepted_quantity for check in inspections):
         if not response.strip():
@@ -161,6 +163,13 @@ def receive(request: ReturnRequest, inspections: list[Inspection], *, response: 
     )
     notify_customer("return_received", request)
     return request
+
+
+def _after_order_discount(order: Order, goods_amount: int) -> int:
+    """Goods value minus its share of the order's discount code, so a refund never exceeds what the customer paid."""
+    if not order.discount_amount or not order.items_total:
+        return goods_amount
+    return goods_amount - goods_amount * order.discount_amount // order.items_total
 
 
 def _refunded_elsewhere(request: ReturnRequest) -> int:
