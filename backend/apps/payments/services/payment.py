@@ -30,7 +30,7 @@ def _log_gateway_failure(operation: str, gateway_title: str, order: Order, error
 
 def start_payment(order: Order) -> str:
     """Create a payment and return the gateway redirect URL. Cancels the order on failure."""
-    gateway = active_gateway()
+    gateway = active_gateway(order.user)
     if gateway is None:
         cancel_pending_order(order.pk)
         raise DomainError(messages.PAYMENT_GATEWAY_UNAVAILABLE, 503)

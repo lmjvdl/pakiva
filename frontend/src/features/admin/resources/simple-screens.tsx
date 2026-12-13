@@ -280,6 +280,7 @@ export function GatewaysScreen() {
     { name: "sandbox", label: "حالت آزمایشی (sandbox)", kind: "checkbox" },
     { name: "is_active", label: "فعال", kind: "checkbox" },
     { name: "is_default", label: "درگاه پیش‌فرض", kind: "checkbox" },
+    { name: "test_mobiles", label: "شماره‌های مجاز درگاه آزمایشی", kind: "textarea", span: 2, ltr: true, hint: "فقط برای درگاه آزمایشی: هر شماره در یک خط یا با کاما جدا. فقط همین شماره‌ها می‌توانند با آن «پرداخت» کنند؛ بقیه‌ی مشتریان از درگاه واقعی استفاده می‌کنند." },
   ];
   const columns: Column[] = [
     { key: "title", label: "عنوان" }, { key: "kind", label: "نوع" },
@@ -287,7 +288,7 @@ export function GatewaysScreen() {
     { key: "is_default", label: "پیش‌فرض", render: (r) => (bool(r, "is_default") ? <ToneBadge tone="primary">پیش‌فرض</ToneBadge> : "—") },
     { key: "is_active", label: "وضعیت", render: active },
   ];
-  return <ResourceCrud title="درگاه‌های پرداخت" description="مرچنت‌کد پس از ذخیره نمایش داده نمی‌شود. درگاه آزمایشی در محیط production غیرفعال است." endpoint="payments/gateways/" columns={columns} fields={fields} />;
+  return <ResourceCrud title="درگاه‌های پرداخت" description="مرچنت‌کد پس از ذخیره نمایش داده نمی‌شود. درگاه آزمایشی در محیط production فقط برای شماره‌های مجاز کار می‌کند." endpoint="payments/gateways/" columns={columns} fields={fields} />;
 }
 
 export function PaymentsScreen() {
