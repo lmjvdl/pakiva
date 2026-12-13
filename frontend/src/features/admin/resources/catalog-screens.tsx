@@ -65,9 +65,9 @@ function TreeItem({ node, onAdd, onEdit, onToggle, onDelete }: TreeActions & { n
         <span className={cn("flex-1 text-sm font-medium", !node.is_active && "text-fg-muted")}>{node.name}</span>
         {!node.is_active && <ToneBadge>غیرفعال</ToneBadge>}
         <ToneBadge>{formatNumber(node.children.length)} زیرمجموعه</ToneBadge>
-        <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
-          <button type="button" aria-label="افزودن زیرمجموعه" title="افزودن زیرمجموعه" onClick={() => onAdd(node)} className="rounded-lg p-1.5 text-primary-ink hover:bg-primary-soft"><Plus className="size-4" /></button>
-          <button type="button" aria-label={node.is_active ? "غیرفعال کردن" : "فعال کردن"} title={node.is_active ? "غیرفعال کردن" : "فعال کردن"} onClick={() => onToggle(node)} className="rounded-lg p-1.5 hover:bg-surface-raised">
+        <div data-actions className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+          <button type="button" aria-label="افزودن زیرمجموعه" onClick={() => onAdd(node)} className="rounded-lg p-1.5 text-primary-ink hover:bg-primary-soft"><Plus className="size-4" /></button>
+          <button type="button" aria-label={node.is_active ? "غیرفعال کردن" : "فعال کردن"} onClick={() => onToggle(node)} className="rounded-lg p-1.5 hover:bg-surface-raised">
             {node.is_active ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
           </button>
           <button type="button" aria-label="ویرایش" onClick={() => onEdit(node)} className="rounded-lg p-1.5 hover:bg-surface-raised"><Pencil className="size-4" /></button>

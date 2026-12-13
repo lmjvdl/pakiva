@@ -89,7 +89,7 @@ function TableView({ columns, rows, rowKey, onRowClick, actions }: Required<Pick
             ))}
             {trailing && (
               <td className="px-2 py-2 text-end" onClick={(event) => event.stopPropagation()}>
-                <div className="flex items-center justify-end gap-1">
+                <div data-actions className="flex items-center justify-end gap-1">
                   {actions?.(row)}
                   {onRowClick && <ChevronLeft aria-hidden className="size-4 text-fg-muted opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />}
                 </div>
@@ -130,7 +130,7 @@ function CardView({ columns, rows, rowKey, onRowClick, actions }: Required<Pick<
             </dl>
           )}
           {actions && (
-            <div className="mt-3 flex items-center justify-end gap-1 border-t border-border pt-2" onClick={(event) => event.stopPropagation()}>{actions(row)}</div>
+            <div data-actions className="mt-3 flex items-center justify-end gap-1 border-t border-border pt-2" onClick={(event) => event.stopPropagation()}>{actions(row)}</div>
           )}
         </li>
       ))}
