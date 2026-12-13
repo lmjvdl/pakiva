@@ -3,11 +3,12 @@ import { Loader2, RotateCw, TriangleAlert, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { strings } from "@/lib/strings";
 import { ShippingOptions } from "@/features/checkout/components/shipping-options";
-import type { FallbackOption, ShippingOption } from "@/features/checkout/schemas";
+import { PickupPanel } from "@/features/checkout/components/pickup-panel";
+import type { FallbackOption, Pickup, ShippingOption } from "@/features/checkout/schemas";
 
 export type ShippingState =
   | { kind: "loading"; slow: boolean }
-  | { kind: "ready"; options: ShippingOption[]; selectedId: number | null; payOnDelivery: boolean; note: string | null }
+  | { kind: "ready"; options: ShippingOption[]; selectedId: number | null; payOnDelivery: boolean; note: string | null; pickup: Pickup | null }
   | { kind: "unavailable"; message: string; fallback: FallbackOption | null }
   | { kind: "failed"; message: string };
 
@@ -17,6 +18,8 @@ interface ShippingSectionProps {
   onRetry: () => void;
   onChooseFallback: (id: number) => void;
   onBackToCarrier: () => void;
+  pickupConfirmed: boolean;
+  onConfirmPickup: (confirmed: boolean) => void;
 }
 
 const panel = "flex flex-col gap-3 rounded-card border p-4 text-sm";
@@ -67,7 +70,7 @@ function Problem({ title, message, onRetry, fallback, onChooseFallback }: { titl
 }
 
 /** Everything the customer sees about shipping: waiting, the choices, or a clear way forward when the carrier is down. */
-export function ShippingSection({ state, onSelect, onRetry, onChooseFallback, onBackToCarrier }: ShippingSectionProps) {
+export function ShippingSection({ state, onSelect, onRetry, onChooseFallback, onBackToCarrier, pickupConfirmed, onConfirmPickup }: ShippingSectionProps) {
   if (state.kind === "loading") return <Loading slow={state.slow} />;
   if (state.kind === "unavailable") return <Problem title={strings.shippingUnavailableTitle} message={state.message} onRetry={onRetry} fallback={state.fallback} onChooseFallback={onChooseFallback} />;
   if (state.kind === "failed") return <Problem title={strings.shippingFailedTitle} message={state.message} onRetry={onRetry} onChooseFallback={onChooseFallback} />;
@@ -82,5 +85,11 @@ export function ShippingSection({ state, onSelect, onRetry, onChooseFallback, on
       </div>
     );
   }
-  return state.selectedId === null ? null : <ShippingOptions options={state.options} selectedId={state.selectedId} onSelect={onSelect} />;
+  if (state.selectedId === null) return null;
+  return (
+    <div className="flex flex-col gap-3">
+      <ShippingOptions options={state.options} selectedId={state.selectedId} onSelect={onSelect} />
+      {state.pickup && <PickupPanel pickup={state.pickup} confirmed={pickupConfirmed} onConfirm={onConfirmPickup} />}
+    </div>
+  );
 }

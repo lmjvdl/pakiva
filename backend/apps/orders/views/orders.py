@@ -40,6 +40,7 @@ class CheckoutQuoteView(APIView):
             "shipping_provider": quote.shipping.provider if quote.shipping else None,
             "shipping_provider_id": quote.shipping.provider_id if quote.shipping else None,
             "shipping_pay_on_delivery": bool(quote.shipping and quote.shipping.pay_on_delivery),
+            "pickup": quote.pickup,
             "total": quote.total,
             "shipping_options": [{"id": option.provider_id, "title": option.provider, "amount": option.amount} for option in quote.options],
             "shipping_unavailable": quote.shipping is None,
@@ -57,7 +58,7 @@ class CheckoutView(APIView):
         serializer = AddressChoiceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        order = create_order(request.user, data["address_id"], data.get("shipping_provider_id"), data.get("discount_code", ""))
+        order = create_order(request.user, data["address_id"], data.get("shipping_provider_id"), data.get("discount_code", ""), data["pickup_confirmed"])
         payment_url = start_payment(order)
         return success_response({"order_number": order.number, "payment_url": payment_url}, "در حال انتقال به درگاه پرداخت...", status.HTTP_201_CREATED)
 

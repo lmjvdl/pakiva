@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { pickupSchema } from "@/features/checkout/schemas";
+
 export const orderItemSchema = z.object({
   id: z.number(),
   slug: z.string().nullable(),
@@ -41,6 +43,8 @@ export const orderSchema = z.object({
   shipping_cost: z.number(),
   shipping_provider: z.string(),
   shipping_pay_on_delivery: z.boolean(),
+  shipping_is_pickup: z.boolean(),
+  pickup: pickupSchema.nullable(),
   total: z.number(),
   tracking_code: z.string(),
   paid_at: z.string().nullable(),

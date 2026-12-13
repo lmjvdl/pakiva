@@ -7,6 +7,7 @@ class ShippingProviderKind(models.TextChoices):
     FIXED = "fixed", "نرخ ثابت / وزنی"
     HTTP_JSON = "http_json", "وب‌سرویس (اداره پست و ...)"
     POSTEX = "postex", "پستکس (پست، چاپار، دکاپست و ...)"
+    PICKUP = "pickup", "تحویل حضوری از فروشگاه"
 
 
 class PostexCollectionType(models.TextChoices):

@@ -35,6 +35,7 @@ class Order(TimeStampedModel):
     discount_amount = models.BigIntegerField(default=0, help_text="Toman taken off the items total by the discount code.")
     shipping_cost = models.BigIntegerField(default=0)
     shipping_provider = models.CharField(max_length=100, blank=True)
+    shipping_is_pickup = models.BooleanField(default=False, help_text="The customer collects the order at the store; nothing is sent.")
     shipping_pay_on_delivery = models.BooleanField(default=False, help_text="The customer pays the carrier fee to the courier at delivery.")
     shipping_provider_ref = models.ForeignKey("shipping.ShippingProvider", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     destination_city = models.ForeignKey("geo.City", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")

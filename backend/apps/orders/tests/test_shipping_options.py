@@ -96,3 +96,57 @@ def test_options_are_quoted_concurrently(api, address, product, shipping) -> Non
         data = _quote(api, address)
     assert len(data["shipping_options"]) == 4
     assert len(threads) == 3 and time.monotonic() - started < 0.8
+
+
+@pytest.fixture
+def pickup(shipping) -> ShippingProvider:
+    return ShippingProvider.objects.get(kind=ShippingProviderKind.PICKUP)
+
+
+@pytest.fixture
+def store(db) -> None:
+    from apps.shipping.models import ShippingOrigin
+
+    origin = ShippingOrigin.load()
+    origin.address_line = "خیابان ولیعصر، پلاک ۱۰"
+    origin.save()
+
+
+@pytest.mark.django_db
+def test_pickup_is_hidden_until_the_store_address_is_set(api, address, product, pickup) -> None:
+    fill_cart(api, product)
+    assert [o["title"] for o in _quote(api, address)["shipping_options"]] == ["پست"]
+    assert _quote(api, address, shipping_provider_id=pickup.pk)["shipping_provider"] == "پست"
+    refused = api.post("/api/shop/checkout/", {"address_id": address.pk, "shipping_provider_id": pickup.pk, "pickup_confirmed": True}, format="json")
+    assert refused.status_code == 503
+
+
+@pytest.mark.django_db
+def test_pickup_is_free_and_shows_address_and_hours(api, address, product, pickup, store) -> None:
+    fill_cart(api, product)
+    data = _quote(api, address, shipping_provider_id=pickup.pk)
+    assert data["shipping_cost"] == 0 and data["total"] == 160_000 + 4_000
+    assert data["pickup"]["address"].endswith("خیابان ولیعصر، پلاک ۱۰")
+    assert data["pickup"]["hours"] == [{"from": "09:00", "to": "14:00"}, {"from": "16:00", "to": "21:00"}]
+    assert data["pickup"]["confirm_label"] and _quote(api, address)["pickup"] is None
+
+
+@pytest.mark.django_db
+def test_pickup_checkout_needs_confirmation_and_ships_nothing(api, address, product, pickup, store, gateway) -> None:
+    from unittest.mock import patch
+
+    from apps.orders.services.status import mark_order_paid
+
+    fill_cart(api, product)
+    body = {"address_id": address.pk, "shipping_provider_id": pickup.pk}
+    refused = api.post("/api/shop/checkout/", body, format="json")
+    assert refused.status_code == 400 and Order.objects.count() == 0
+    created = api.post("/api/shop/checkout/", {**body, "pickup_confirmed": True}, format="json")
+    assert created.status_code == 201, created.json()
+    order = Order.objects.get()
+    assert order.shipping_is_pickup and order.shipping_cost == 0
+    detail = api.get(f"/api/shop/orders/{order.number}/").json()["data"]
+    assert detail["shipping_is_pickup"] and detail["pickup"]["hours"]
+    with patch("celery_tasks.shipping.register_parcel.delay") as register:
+        mark_order_paid(order.pk)
+    register.assert_not_called()

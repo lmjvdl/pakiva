@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CartSummary } from "@/features/cart/components/cart-summary";
 import { ColorDot } from "@/components/ui/color-dot";
 import { MediaImage } from "@/components/ui/media-image";
+import { PickupDetails } from "@/features/checkout/components/pickup-panel";
 import { OrderReturns } from "@/features/returns/components/order-returns";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import { OrderTimeline } from "@/features/orders/components/order-timeline";
@@ -46,7 +47,11 @@ export function OrderDetail({ order }: { order: Order }) {
         ))}
       </ul>
       <OrderReturns order={order} />
-      <p className="text-sm text-fg-muted">{order.province}، {order.city}، {order.address_line}</p>
+      {order.pickup ? (
+        <div className="rounded-card border border-border bg-surface-raised p-4"><PickupDetails pickup={order.pickup} /></div>
+      ) : (
+        <p className="text-sm text-fg-muted">{order.province}، {order.city}، {order.address_line}</p>
+      )}
       <CartSummary itemsTotal={order.items_total} insuranceTotal={order.insurance_total} discountAmount={order.discount_amount} shippingCost={order.shipping_cost} shippingPayOnDelivery={order.shipping_pay_on_delivery} total={order.total} />
     </div>
   );

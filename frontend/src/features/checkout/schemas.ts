@@ -38,6 +38,14 @@ export type ShippingOption = z.infer<typeof shippingOptionSchema>;
 export const fallbackOptionSchema = z.object({ id: z.number(), title: z.string(), note: z.string() });
 export type FallbackOption = z.infer<typeof fallbackOptionSchema>;
 
+export const pickupSchema = z.object({
+  address: z.string(),
+  hours: z.array(z.object({ from: z.string(), to: z.string() })),
+  note: z.string(),
+  confirm_label: z.string(),
+});
+export type Pickup = z.infer<typeof pickupSchema>;
+
 export const quoteSchema = z.object({
   items_total: z.number(),
   insurance_total: z.number(),
@@ -49,6 +57,7 @@ export const quoteSchema = z.object({
   shipping_unavailable: z.boolean(),
   shipping_message: z.string().nullable(),
   fallback_option: fallbackOptionSchema.nullable(),
+  pickup: pickupSchema.nullable(),
   discount_code: z.string(),
   discount_amount: z.number(),
   total: z.number(),
