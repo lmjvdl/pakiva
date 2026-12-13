@@ -197,6 +197,17 @@ def test_running_out_completely_has_its_own_wording(settings) -> None:
 
 
 @pytest.mark.django_db
+def test_running_out_alerts_even_when_the_product_was_already_low(settings) -> None:
+    settings.LOW_STOCK_THRESHOLD = 5
+    product = stocked_product(2)
+    with patch("apps.inventory.services.stock.publish_event") as publish, patch("django.db.transaction.on_commit", lambda fn: fn()):
+        change_stock(product_id=product.pk, delta=-1, kind=MovementKind.ORDER_RESERVE)  # 1 left, already low: silent
+        publish.assert_not_called()
+        change_stock(product_id=product.pk, delta=-1, kind=MovementKind.ORDER_RESERVE)  # 0 left: sold out
+    assert publish.call_count == 1 and "ناموجود" in publish.call_args.args[1]
+
+
+@pytest.mark.django_db
 def test_increasing_stock_never_alerts() -> None:
     product = stocked_product(0)
     with patch("apps.inventory.services.stock.publish_event") as publish, patch("django.db.transaction.on_commit", lambda fn: fn()):
