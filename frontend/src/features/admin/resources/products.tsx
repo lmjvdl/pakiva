@@ -19,12 +19,13 @@ import type { Column } from "@/features/admin/components/ui/data-table";
 import { Select } from "@/components/ui/select";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
-import { InlinePriceCell, type PriceHint } from "@/features/admin/components/ui/inline-price-cell";
+import { InlinePriceCell } from "@/features/admin/components/ui/inline-price-cell";
 import { StatCard } from "@/features/admin/components/ui/stat-card";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminGet, adminList, withQuery, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
+import { profitHint, type PriceField } from "@/features/admin/lib/product-price-hint";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 import { listErrors, type ListErrors } from "@/features/admin/lib/server-errors";
@@ -57,21 +58,7 @@ const productFields: FieldDef[] = [
   { name: "meta_description", label: "توضیحات سئو", kind: "textarea", span: 2 },
 ];
 
-type PriceField = "price" | "cost_price";
-
 const PRICE_LABELS: Record<PriceField, string> = { price: "قیمت فروش", cost_price: "قیمت خرید" };
-
-/** Unit profit after a price edit: what the customer pays (discount applied while active) minus the purchase price. */
-function profitHint(row: Row, field: PriceField, draft: number): PriceHint {
-  const price = field === "price" ? draft : num(row, "price");
-  const cost = field === "cost_price" ? draft : num(row, "cost_price");
-  const discounted = num(row, "final_price") < num(row, "price");
-  const final = discounted ? price - Math.floor((price * num(row, "discount_percent")) / 100) : price;
-  const profit = final - cost;
-  return profit < 0
-    ? { text: `زیان هر واحد: ${formatToman(-profit)}`, tone: "danger" }
-    : { text: `سود هر واحد: ${formatToman(profit)}`, tone: "success" };
-}
 
 /** Editable price of a product row; saves just that field and refreshes the row's derived amounts. */
 function PriceCell({ row, field, onSaved }: { row: Row; field: PriceField; onSaved: () => void }) {
