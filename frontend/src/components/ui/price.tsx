@@ -26,7 +26,7 @@ export function Price({ price, finalPrice, discountPercent, size = "sm", from = 
       <div className={cn("flex items-baseline gap-1 font-bold", size === "lg" ? "text-2xl" : "text-base")}>
         {from && <span className="text-xs font-normal text-fg-muted">از</span>}
         <span>{formatNumber(finalPrice)}</span>
-        <span className="text-xs font-normal text-fg-muted">ریال</span>
+        <span className="text-xs font-normal text-fg-muted">تومان</span>
       </div>
     </div>
   );

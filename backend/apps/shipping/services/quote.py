@@ -117,7 +117,7 @@ def _settle(provider: ShippingProvider, send: Callable[[], PricedQuote], request
 
 
 def quote_shipping(address: Address, items_total: int, parcel: Parcel, provider_id: int | None = None, user: User | None = None) -> ShippingQuote:
-    """Shipping cost (Rial) from the chosen provider, or from the default regular one when none is chosen."""
+    """Shipping cost (Toman) from the chosen provider, or from the default regular one when none is chosen."""
     providers = _regular_providers() if provider_id is None else [p for p in _active_providers() if p.pk == provider_id]
     if not providers:
         raise DomainError(SHIPPING_UNAVAILABLE, 503)

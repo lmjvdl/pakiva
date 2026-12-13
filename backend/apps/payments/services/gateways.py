@@ -4,6 +4,7 @@ from typing import Protocol
 import httpx
 from django.conf import settings
 
+from apps.common.money import toman_to_rial
 from apps.payments.models import GatewayKind, Payment, PaymentGateway
 
 
@@ -39,7 +40,7 @@ def _post(url: str, payload: dict) -> dict:
 
 
 class ZarinpalGateway:
-    """Zarinpal v4 REST API (amounts in Rial)."""
+    """Zarinpal v4 REST API (amounts in Toman, sent with the IRT currency)."""
 
     def __init__(self, gateway: PaymentGateway) -> None:
         self.gateway = gateway
@@ -49,7 +50,7 @@ class ZarinpalGateway:
 
     def start(self, payment: Payment, callback_url: str) -> StartResult:
         body = _post(f"{self.api}/request.json", {
-            "merchant_id": self.gateway.merchant_id, "amount": payment.amount, "currency": "IRR",
+            "merchant_id": self.gateway.merchant_id, "amount": payment.amount, "currency": "IRT",
             "description": f"سفارش {payment.order.number}", "callback_url": callback_url,
             "metadata": {"mobile": payment.order.receiver_mobile},
         })
@@ -71,7 +72,7 @@ class ZarinpalGateway:
 
 
 class ZibalGateway:
-    """Zibal REST API (amounts in Rial)."""
+    """Zibal REST API (the API only accepts Rial, so stored Toman amounts are converted)."""
 
     API = "https://gateway.zibal.ir/v1"
 
@@ -81,7 +82,7 @@ class ZibalGateway:
 
     def start(self, payment: Payment, callback_url: str) -> StartResult:
         body = _post(f"{self.API}/request", {
-            "merchant": self.merchant, "amount": payment.amount, "callbackUrl": callback_url,
+            "merchant": self.merchant, "amount": toman_to_rial(payment.amount), "callbackUrl": callback_url,
             "orderId": payment.order.number, "mobile": payment.order.receiver_mobile,
         })
         if body.get("result") != 100:

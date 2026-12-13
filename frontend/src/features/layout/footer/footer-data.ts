@@ -1,4 +1,4 @@
-import { formatRial } from "@/lib/format";
+import { formatToman } from "@/lib/format";
 import type { CategoryNode, ProductListItem } from "@/features/catalog/schemas";
 
 export interface FooterLink {
@@ -67,7 +67,7 @@ export function buildFooterColumns(categories: CategoryNode[], bestSellers: Prod
       id: "best-sellers",
       title: "پرفروش‌ترین‌ها",
       links: bestSellers.slice(0, TOP_BEST_SELLERS).map((p) => ({
-        label: p.title, href: `/product/${p.slug}`, image: p.cover, caption: formatRial(p.final_price),
+        label: p.title, href: `/product/${p.slug}`, image: p.cover, caption: formatToman(p.final_price),
       })),
     },
     { id: "service", title: "خدمات مشتریان", links: serviceLinks },

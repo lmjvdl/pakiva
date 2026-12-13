@@ -68,7 +68,7 @@ def test_successful_quote_logs_nothing(setup) -> None:  # noqa: F811
     ok = MagicMock()
     ok.json.return_value = {"shipping_price": 1_000_000}
     with patch(POST, return_value=ok):
-        assert [o.amount for o in quote_options(address, 5_000_000, PARCEL)] == [1_000_000]
+        assert [o.amount for o in quote_options(address, 5_000_000, PARCEL)] == [100_000]
     assert not ErrorEvent.objects.exists()
 
 

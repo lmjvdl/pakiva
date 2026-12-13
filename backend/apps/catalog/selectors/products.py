@@ -15,7 +15,7 @@ def discount_active_q() -> Q:
 
 
 def with_pricing(queryset: QuerySet[Product]) -> QuerySet[Product]:
-    """Annotate `is_discounted` and `final_price` (integer Rials)."""
+    """Annotate `is_discounted` and `final_price` (integer Toman)."""
     active = discount_active_q()
     discounted_price = ExpressionWrapper(
         F("price") - (F("price") * F("discount_percent")) / 100, output_field=BigIntegerField()
@@ -27,7 +27,7 @@ def with_pricing(queryset: QuerySet[Product]) -> QuerySet[Product]:
 
 
 def variant_prices(product: Product, variant: "ProductVariant | None") -> tuple[int, int]:
-    """(original, final) unit price in Rials for a product, shifted by the color's price delta.
+    """(original, final) unit price in Toman for a product, shifted by the color's price delta.
 
     `product` must carry the `with_pricing` annotations; the active discount applies on top of the shifted price.
     """
@@ -37,7 +37,7 @@ def variant_prices(product: Product, variant: "ProductVariant | None") -> tuple[
 
 
 def variant_cost(product: Product, variant: "ProductVariant | None") -> int:
-    """Purchase price in Rials of one unit of the product in the given color."""
+    """Purchase price in Toman of one unit of the product in the given color."""
     return max(0, product.cost_price + (variant.cost_delta if variant else 0))
 
 

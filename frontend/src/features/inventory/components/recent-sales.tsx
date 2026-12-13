@@ -2,7 +2,7 @@
 
 import { Undo2 } from "lucide-react";
 
-import { formatDateTime, formatNumber, formatRial } from "@/lib/format";
+import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import type { Row } from "@/features/admin/lib/api";
 import { bool, num, str } from "@/features/admin/lib/row";
@@ -27,7 +27,7 @@ export function RecentSales({ sales, onUndo }: RecentSalesProps) {
                 <span className={voided ? "text-fg-muted line-through" : "font-medium"}>{str(sale, "title")}{str(sale, "color_name") && ` — ${str(sale, "color_name")}`}</span>
                 <span className="block text-xs text-fg-muted">{formatDateTime(str(sale, "sold_at"))} · {str(sale, "actor_name")}</span>
               </span>
-              <span className="text-xs">{formatNumber(num(sale, "quantity"))} عدد · {formatRial(num(sale, "total"))}</span>
+              <span className="text-xs">{formatNumber(num(sale, "quantity"))} عدد · {formatToman(num(sale, "total"))}</span>
               {voided ? (
                 <ToneBadge tone="neutral">برگردانده شد</ToneBadge>
               ) : (

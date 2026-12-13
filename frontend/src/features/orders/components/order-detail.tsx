@@ -7,7 +7,7 @@ import { OrderReturns } from "@/features/returns/components/order-returns";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import { OrderTimeline } from "@/features/orders/components/order-timeline";
 import type { Order } from "@/features/orders/schemas";
-import { formatNumber, formatRial } from "@/lib/format";
+import { formatNumber, formatToman } from "@/lib/format";
 import { strings } from "@/lib/strings";
 
 /** Read-only order summary used by the result page and order history. */
@@ -39,9 +39,9 @@ export function OrderDetail({ order }: { order: Order }) {
                   {item.color_name}
                 </span>
               )}
-              <span className="text-xs text-fg-muted">{formatNumber(item.quantity)} × {formatRial(item.unit_price)}</span>
+              <span className="text-xs text-fg-muted">{formatNumber(item.quantity)} × {formatToman(item.unit_price)}</span>
             </span>
-            <b className="shrink-0">{formatRial(item.line_total)}</b>
+            <b className="shrink-0">{formatToman(item.line_total)}</b>
           </li>
         ))}
       </ul>

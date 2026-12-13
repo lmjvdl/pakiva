@@ -53,14 +53,14 @@ class Command(BaseCommand):
         for i in range(1, 61):
             leaf = random.choice(leaves)
             discount = random.choice([0, 0, 10, 15, 20, 30])
-            price = random.randrange(50, 900) * 1000
+            price = random.randrange(50, 900) * 10_000
             product, created = Product.objects.get_or_create(
                 sku=f"DEMO{i:03d}",
                 defaults={
                     "title": f"{leaf.name} مدل {i}", "slug": f"demo-{i}", "brand": random.choice(brands), "owner": random.choice(owners), "category": leaf,
                     "price": price, "cost_price": int(price * 0.65), "discount_percent": discount,
                     "discount_ends_at": now + timedelta(days=7) if discount else None,
-                    "insurance_cost": random.choice([0, 5000, 10000]), "weight_grams": random.randrange(5, 60) * 1000,
+                    "insurance_cost": random.choice([0, 500, 1000]), "weight_grams": random.randrange(5, 60) * 1000,
                     "length_cm": random.randrange(30, 80), "width_cm": random.randrange(30, 70), "height_cm": random.randrange(30, 90),
                     "sold_count": random.randrange(0, 300), "short_description": f"{leaf.name} با کیفیت عالی",
                     "description": "توضیحات نمونه برای محصول آزمایشی.",
@@ -97,7 +97,7 @@ class Command(BaseCommand):
                     order=order, product=product, title=product.title, sku=product.sku, brand_name=product.brand.name, owner_name=product.owner.name, quantity=qty,
                     original_price=product.price, discount_percent=product.discount_percent, unit_price=unit, cost_price=product.cost_price,
                 )
-            order.items_total, order.shipping_cost = items_total, 300_000
-            order.total = items_total + 300_000
+            order.items_total, order.shipping_cost = items_total, 30_000
+            order.total = items_total + 30_000
             order.save()
             Order.objects.filter(pk=order.pk).update(created_at=paid_at)

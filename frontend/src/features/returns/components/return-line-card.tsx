@@ -8,7 +8,7 @@ import { cn } from "@/lib/cn";
 import { fieldClass } from "@/features/community/lib/field-class";
 import type { ReturnFormInput, ReturnReason } from "@/features/returns/schemas";
 import type { Order } from "@/features/orders/schemas";
-import { formatNumber, formatRial } from "@/lib/format";
+import { formatNumber, formatToman } from "@/lib/format";
 
 interface ReturnLineCardProps {
   index: number;
@@ -33,7 +33,7 @@ export function ReturnLineCard({ index, item, selected, reasons, control, regist
         </span>
         <span className="min-w-0 flex-1 text-sm">
           <span className="block truncate font-medium">{item.title}</span>
-          <span className="text-xs text-fg-muted">{formatRial(item.unit_price)} · قابل مرجوع: {formatNumber(item.returnable_quantity)} عدد</span>
+          <span className="text-xs text-fg-muted">{formatToman(item.unit_price)} · قابل مرجوع: {formatNumber(item.returnable_quantity)} عدد</span>
         </span>
       </label>
       {selected && (

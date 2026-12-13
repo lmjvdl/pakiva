@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { tomanToRial } from "@/lib/format";
 import { publicEnv } from "@/lib/env/public";
 import { mediaUrl } from "@/lib/media";
 import type { ArticleDetail } from "@/features/articles/schemas";
@@ -138,7 +139,7 @@ export function productJsonLd(
       "@type": "Offer",
       url: absoluteUrl(`/product/${product.slug}`),
       priceCurrency: "IRR",
-      price: product.final_price,
+      price: tomanToRial(product.final_price),
       availability: product.in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       ...(product.discount_ends_at ? { priceValidUntil: product.discount_ends_at } : {}),
       ...returnPolicyJsonLd(product, returnPolicy),

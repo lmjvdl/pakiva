@@ -7,7 +7,7 @@ from apps.common.models import SeoModel, TimeStampedModel
 
 
 class Product(SeoModel, TimeStampedModel):
-    """A sellable product. Prices are integer Rials; cost_price is admin-only."""
+    """A sellable product. Prices are integer Toman; cost_price is admin-only."""
 
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True, allow_unicode=True)

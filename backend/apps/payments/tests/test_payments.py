@@ -3,7 +3,7 @@ from unittest.mock import MagicMock, patch
 
 from apps.payments.models import GatewayKind, Payment, PaymentGateway
 from apps.payments.selectors.gateway import active_gateway
-from apps.payments.services.gateways import ZarinpalGateway
+from apps.payments.services.gateways import ZarinpalGateway, ZibalGateway
 
 
 @pytest.mark.django_db
@@ -22,14 +22,28 @@ def test_zarinpal_start_and_verify() -> None:
     payment.order.number, payment.order.receiver_mobile = "PK1", "09120000000"
     started = MagicMock()
     started.json.return_value = {"data": {"code": 100, "authority": "A1"}, "errors": []}
-    with patch("apps.payments.services.gateways.httpx.post", return_value=started):
+    with patch("apps.payments.services.gateways.httpx.post", return_value=started) as post:
         result = ZarinpalGateway(gateway).start(payment, "http://cb")
+    sent = post.call_args.kwargs["json"]
+    assert sent["amount"] == 1000 and sent["currency"] == "IRT"
     assert result.redirect_url.endswith("/pg/StartPay/A1") and "sandbox" in result.redirect_url
     verified = MagicMock()
     verified.json.return_value = {"data": {"code": 100, "ref_id": 99, "card_pan": "6037"}}
     with patch("apps.payments.services.gateways.httpx.post", return_value=verified):
         assert ZarinpalGateway(gateway).verify(payment, {"Status": "OK"}).ref_id == "99"
     assert not ZarinpalGateway(gateway).verify(payment, {"Status": "NOK"}).ok
+
+
+@pytest.mark.django_db
+def test_zibal_receives_the_toman_amount_converted_to_rial() -> None:
+    gateway = PaymentGateway.objects.create(kind=GatewayKind.ZIBAL, title="zb", merchant_id="m", sandbox=True)
+    payment = MagicMock(amount=1000)
+    payment.order.number, payment.order.receiver_mobile = "PK1", "09120000000"
+    started = MagicMock()
+    started.json.return_value = {"result": 100, "trackId": 77}
+    with patch("apps.payments.services.gateways.httpx.post", return_value=started) as post:
+        ZibalGateway(gateway).start(payment, "http://cb")
+    assert post.call_args.kwargs["json"]["amount"] == 10_000
 
 
 @pytest.mark.django_db

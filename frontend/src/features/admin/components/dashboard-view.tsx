@@ -15,7 +15,7 @@ import { defaultRange, rangeParams } from "@/features/admin/lib/range";
 import { record, rows as rowsOf, str, num } from "@/features/admin/lib/row";
 import { useAdminRow } from "@/features/admin/lib/use-admin-row";
 import { cn } from "@/lib/cn";
-import { formatNumber, formatRial } from "@/lib/format";
+import { formatNumber, formatToman } from "@/lib/format";
 import { NegativePointsCard } from "@/features/admin/components/negative-points-card";
 
 const attention = [
@@ -79,12 +79,12 @@ export function DashboardView() {
       <DateRangeBar value={range} onChange={setRange} showGranularity />
       <div className={cn("transition-opacity", loading && "opacity-60")}>
         <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-          <StatCard label="فروش کالا" value={formatRial(num(summary, "revenue"))} delta={delta("revenue")} />
-          <StatCard label="سود ناخالص" value={formatRial(num(summary, "profit"))} delta={delta("profit")} hint={`حاشیه ${formatNumber(num(summary, "margin"))}٪`} />
+          <StatCard label="فروش کالا" value={formatToman(num(summary, "revenue"))} delta={delta("revenue")} />
+          <StatCard label="سود ناخالص" value={formatToman(num(summary, "profit"))} delta={delta("profit")} hint={`حاشیه ${formatNumber(num(summary, "margin"))}٪`} />
           <StatCard label="سفارش‌ها" value={formatNumber(num(summary, "orders"))} delta={delta("orders")} />
           <StatCard label="کالای فروخته‌شده" value={formatNumber(num(summary, "units"))} delta={delta("units")} />
-          <StatCard label="میانگین سبد" value={formatRial(num(summary, "aov"))} />
-          <StatCard label="تخفیف داده‌شده" value={formatRial(num(summary, "discount"))} />
+          <StatCard label="میانگین سبد" value={formatToman(num(summary, "aov"))} />
+          <StatCard label="تخفیف داده‌شده" value={formatToman(num(summary, "discount"))} />
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
           <Card title="روند فروش و سود" className="lg:col-span-2">
@@ -92,7 +92,7 @@ export function DashboardView() {
               <LineChart
                 points={series.map((row) => ({ label: str(row, "label"), values: [num(row, "revenue"), num(row, "profit")] }))}
                 series={[{ name: "فروش", tone: "primary" }, { name: "سود", tone: "accent" }]}
-                format={formatRial}
+                format={formatToman}
               />
             ) : <p className="py-10 text-center text-sm text-fg-muted">داده‌ای نیست.</p>}
           </Card>
@@ -100,7 +100,7 @@ export function DashboardView() {
             <Donut slices={byStatus.map((row) => ({ label: str(row, "label"), value: num(row, "count") }))} />
           </Card>
           <Card title="پرسودترین محصولات" className="lg:col-span-3">
-            <BarList items={topRows.map((row) => ({ label: str(row, "title"), value: num(row, "profit") }))} format={formatRial} />
+            <BarList items={topRows.map((row) => ({ label: str(row, "title"), value: num(row, "profit") }))} format={formatToman} />
           </Card>
           {Object.keys(community).length > 0 && (
             <Card title="دیدگاه و امتیاز محصولات" className="lg:col-span-3">

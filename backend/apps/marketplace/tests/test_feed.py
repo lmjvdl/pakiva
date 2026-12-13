@@ -37,7 +37,7 @@ def test_json_item_shape_prices_and_no_cost(mp) -> None:
     data = response.json()
     item = data["products"][0]
     assert data["count"] == 1 and data["page"] == 1 and data["max_pages"] == 1
-    assert item["current_price"] == 8_000 and item["old_price"] == 10_000 and item["currency"] == "IRT"
+    assert item["current_price"] == 80_000 and item["old_price"] == 100_000 and item["currency"] == "IRT"
     assert item["availability"] == "instock" and item["page_unique"] == str(product.pk)
     assert item["spec"] == {"ظرفیت": 250.0} and item["image_link"].endswith("/media/products/a.jpg")
     assert "utm_source=torob" in item["page_url"] and f"/product/{product.slug}" in item["page_url"]
@@ -45,12 +45,12 @@ def test_json_item_shape_prices_and_no_cost(mp) -> None:
 
 
 @pytest.mark.django_db
-def test_markup_and_rial_units(mp) -> None:
+def test_markup_and_rial_unit_multiplies_stored_toman_by_ten(mp) -> None:
     ProductFactory(price=100_000, discount_percent=0)
     mp.price_unit, mp.price_markup_percent = "rial", 10
     mp.save()
     item = feed(APIClient(), mp).json()["products"][0]
-    assert item["current_price"] == 110_000 and item["old_price"] is None and item["currency"] == "IRR"
+    assert item["current_price"] == 1_100_000 and item["old_price"] is None and item["currency"] == "IRR"
 
 
 @pytest.mark.django_db
@@ -109,7 +109,7 @@ def test_xml_feed_is_valid_google_merchant(mp) -> None:
     item = root.find("channel/item")
     assert item is not None and item.findtext("title") == "یخچال & فنجان"
     assert item.findtext("g:availability", namespaces=ns) == "in stock"
-    assert item.findtext("g:price", namespaces=ns) == "10000 IRT" and item.findtext("g:sale_price", namespaces=ns) == "9000 IRT"
+    assert item.findtext("g:price", namespaces=ns) == "100000 IRT" and item.findtext("g:sale_price", namespaces=ns) == "90000 IRT"
 
 
 @pytest.mark.django_db

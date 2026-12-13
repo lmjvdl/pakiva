@@ -19,7 +19,7 @@ describe("Footer", () => {
     expect(container.querySelector("footer")).not.toBeNull();
     expect(screen.getByRole("link", { name: "یخچال" })).toHaveAttribute("href", "/category/cups");
     expect(screen.getByRole("link", { name: /یخچال آریا/ })).toHaveAttribute("href", "/product/arya-fridge");
-    expect(screen.getByText("۹۰٬۰۰۰ ریال")).toBeInTheDocument();
+    expect(screen.getByText("۹۰٬۰۰۰ تومان")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "همه محصولات" })).toHaveAttribute("href", "/products");
     expect(screen.getByRole("link", { name: "پیگیری سفارش" })).toHaveAttribute("href", "/orders");
     expect(container.querySelector('a[href^="tel:"]')).toBeNull();

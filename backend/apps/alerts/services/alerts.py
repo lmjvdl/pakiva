@@ -12,7 +12,7 @@ from apps.sms.services.send import send_template
 
 
 def current_price(product_id: int) -> int:
-    """Final (discounted when active) price in Rials."""
+    """Final (discounted when active) price in Toman."""
     return with_pricing(Product.objects.filter(pk=product_id)).values_list("final_price", flat=True).get()
 
 

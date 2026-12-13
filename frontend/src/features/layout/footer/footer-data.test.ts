@@ -22,7 +22,7 @@ describe("footer data", () => {
   });
   it("describes best sellers with link, thumbnail and final price", () => {
     const [first] = buildFooterColumns([], [product(1)]).find((c) => c.id === "best-sellers")?.links ?? [];
-    expect(first).toEqual({ label: "کالا 1", href: "/product/p1", image: "/media/p1.webp", caption: "۱٬۵۰۰ ریال" });
+    expect(first).toEqual({ label: "کالا 1", href: "/product/p1", image: "/media/p1.webp", caption: "۱٬۵۰۰ تومان" });
   });
   it("drops the best-sellers column when there are none", () => {
     expect(buildFooterColumns([], []).map((c) => c.id)).not.toContain("best-sellers");

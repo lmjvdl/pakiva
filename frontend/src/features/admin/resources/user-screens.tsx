@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { notify } from "@/lib/api/client";
-import { formatDateTime, formatNumber, formatRial } from "@/lib/format";
+import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
 import { Card } from "@/features/admin/components/ui/card";
 import { ConfirmButton } from "@/features/admin/components/ui/confirm-button";
 import { DataTable, type Column } from "@/features/admin/components/ui/data-table";
@@ -62,7 +62,7 @@ export function UsersScreen() {
     { key: "mobile", label: "موبایل", className: "font-mono text-left [direction:ltr]" },
     { key: "name", label: "نام", render: (r) => fullName(r) },
     { key: "orders_count", label: "سفارش‌ها", render: (r) => formatNumber(num(r, "orders_count")) },
-    { key: "total_spent", label: "مجموع خرید", render: (r) => formatRial(num(r, "total_spent")) },
+    { key: "total_spent", label: "مجموع خرید", render: (r) => formatToman(num(r, "total_spent")) },
     { key: "last_order_at", label: "آخرین خرید", render: (r) => dateOrDash(str(r, "last_order_at")) },
     { key: "date_joined", label: "عضویت", render: (r) => dateOrDash(str(r, "date_joined")) },
     { key: "is_active", label: "وضعیت", render: activeBadge },
@@ -146,8 +146,8 @@ function ProfileCard({ user, onSaved }: { user: Row; onSaved: () => void }) {
 function UserStats({ user }: { user: Row }) {
   const stats: [string, string][] = [
     ["سفارش‌های موفق", formatNumber(num(user, "orders_count"))],
-    ["مجموع خرید", formatRial(num(user, "total_spent"))],
-    ["میانگین هر سفارش", formatRial(num(user, "average_order"))],
+    ["مجموع خرید", formatToman(num(user, "total_spent"))],
+    ["میانگین هر سفارش", formatToman(num(user, "average_order"))],
     ["آخرین خرید", dateOrDash(str(user, "last_order_at"))],
     ["عضویت", dateOrDash(str(user, "date_joined"))],
     ["آخرین ورود", dateOrDash(str(user, "last_login"))],
@@ -183,7 +183,7 @@ export function UserDetail({ id }: { id: string }) {
   const orderColumns: Column[] = [
     { key: "number", label: "شماره سفارش", className: "font-mono" },
     { key: "created_at", label: "تاریخ", render: (r) => dateOrDash(str(r, "created_at")) },
-    { key: "total", label: "مبلغ", render: (r) => formatRial(num(r, "total")) },
+    { key: "total", label: "مبلغ", render: (r) => formatToman(num(r, "total")) },
     { key: "status_label", label: "وضعیت" },
   ];
   const addressColumns: Column[] = [

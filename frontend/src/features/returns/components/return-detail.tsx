@@ -3,19 +3,19 @@ import { ReturnStatusBadge } from "@/features/returns/components/return-status-b
 import { ReturnTimeline } from "@/features/returns/components/return-timeline";
 import { photoHref } from "@/features/returns/lib/photo";
 import type { ReturnRequest } from "@/features/returns/schemas";
-import { formatDateTime, formatNumber, formatRial } from "@/lib/format";
+import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
 
 function RefundSummary({ request }: { request: ReturnRequest }) {
   const rows: [string, string][] = [
-    ["بهای کالاهای پذیرفته‌شده", formatRial(request.items_refund)],
-    ...(request.shipping_refund ? [["هزینه‌ی ارسال", formatRial(request.shipping_refund)] as [string, string]] : []),
-    ...(request.adjustment ? [[request.adjustment_note || "تعدیل", formatRial(request.adjustment)] as [string, string]] : []),
+    ["بهای کالاهای پذیرفته‌شده", formatToman(request.items_refund)],
+    ...(request.shipping_refund ? [["هزینه‌ی ارسال", formatToman(request.shipping_refund)] as [string, string]] : []),
+    ...(request.adjustment ? [[request.adjustment_note || "تعدیل", formatToman(request.adjustment)] as [string, string]] : []),
   ];
   return (
     <section className="flex flex-col gap-2 rounded-card border border-border bg-surface-raised p-4 text-sm">
       <h2 className="font-bold">مبلغ بازپرداخت</h2>
       {rows.map(([label, value]) => <p key={label} className="flex justify-between gap-3"><span className="text-fg-muted">{label}</span><span>{value}</span></p>)}
-      <p className="flex justify-between gap-3 border-t border-border pt-2 font-bold"><span>{request.status === "refunded" ? "بازگردانده شد" : "قابل بازپرداخت"}</span><span>{formatRial(request.refund_amount)}</span></p>
+      <p className="flex justify-between gap-3 border-t border-border pt-2 font-bold"><span>{request.status === "refunded" ? "بازگردانده شد" : "قابل بازپرداخت"}</span><span>{formatToman(request.refund_amount)}</span></p>
       {request.refund_reference && <p className="text-xs text-fg-muted">کد پیگیری واریز: <b dir="ltr">{request.refund_reference}</b></p>}
     </section>
   );

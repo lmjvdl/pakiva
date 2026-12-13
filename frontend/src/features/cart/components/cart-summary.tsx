@@ -1,4 +1,4 @@
-import { formatRial } from "@/lib/format";
+import { formatToman } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import type { ReactNode } from "react";
 
@@ -17,7 +17,7 @@ function ShippingValue({ cost, payOnDelivery }: { cost: number | null | undefine
   if (payOnDelivery) return <span className="text-xs font-medium text-primary-ink">{strings.payOnDelivery}</span>;
   if (cost === undefined) return <span className="text-xs text-fg-muted">{strings.shippingAtCheckout}</span>;
   if (cost === null) return <span className="text-xs text-fg-muted">{strings.shippingPending}</span>;
-  return <span>{cost === 0 ? strings.free : formatRial(cost)}</span>;
+  return <span>{cost === 0 ? strings.free : formatToman(cost)}</span>;
 }
 
 /** Totals card shared by cart and checkout. */
@@ -25,14 +25,14 @@ export function CartSummary({ itemsTotal, insuranceTotal, shippingCost, shipping
   const row = "flex items-center justify-between text-sm";
   return (
     <div className="flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-4">
-      <div className={row}><span className="text-fg-muted">{strings.itemsTotal}</span><span>{formatRial(itemsTotal)}</span></div>
-      <div className={row}><span className="text-fg-muted">{strings.insuranceTotal}</span><span>{formatRial(insuranceTotal)}</span></div>
+      <div className={row}><span className="text-fg-muted">{strings.itemsTotal}</span><span>{formatToman(itemsTotal)}</span></div>
+      <div className={row}><span className="text-fg-muted">{strings.insuranceTotal}</span><span>{formatToman(insuranceTotal)}</span></div>
       <div className={row}>
         <span className="text-fg-muted">{strings.shipping}</span>
         <ShippingValue cost={shippingCost} payOnDelivery={shippingPayOnDelivery} />
       </div>
       <div className="flex items-center justify-between border-t border-border pt-3 font-bold">
-        <span>{strings.payable}</span><span>{formatRial(total)}</span>
+        <span>{strings.payable}</span><span>{formatToman(total)}</span>
       </div>
       {action}
     </div>
