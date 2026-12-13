@@ -39,7 +39,7 @@ class Marketplace(TimeStampedModel):
     token = models.CharField(max_length=64, unique=True, default=generate_token, editable=False)
 
     default_format = models.CharField(max_length=10, choices=FeedFormat.choices, default=FeedFormat.JSON)
-    price_unit = models.CharField(max_length=10, choices=PriceUnit.choices, default=PriceUnit.RIAL)
+    price_unit = models.CharField(max_length=10, choices=PriceUnit.choices, default=PriceUnit.TOMAN)
     price_markup_percent = models.SmallIntegerField(default=0, help_text="Marketplace-specific price adjustment (-50..200).")
     include_out_of_stock = models.BooleanField(default=False)
     min_stock = models.PositiveIntegerField(default=0)

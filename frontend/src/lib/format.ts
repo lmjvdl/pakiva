@@ -9,8 +9,11 @@ export const formatNumber = (value: number): string => numberFormat.format(value
 /** Replaces ASCII digits with Persian digits (keeps leading zeros, unlike number formatting). */
 export const toPersianDigits = (value: string): string => value.replace(/\d/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)] ?? digit);
 
-/** Format an integer Rial amount for display. */
-export const formatRial = (value: number): string => `${formatNumber(value)} ریال`;
+/** Format an integer Toman amount for display. */
+export const formatToman = (value: number): string => `${formatNumber(value)} تومان`;
+
+/** Rial amount for machine-readable markup: ISO 4217 has no Toman, so structured data uses IRR. */
+export const tomanToRial = (value: number): number => value * 10;
 
 const dateFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TEHRAN });
 

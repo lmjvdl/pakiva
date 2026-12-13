@@ -8,7 +8,7 @@ import { getAccessToken } from "@/features/auth/lib/session";
 import { ReturnStatusBadge } from "@/features/returns/components/return-status-badge";
 import { returnRequestSchema } from "@/features/returns/schemas";
 import { ApiError, apiGet } from "@/lib/api/server";
-import { formatDay, formatRial } from "@/lib/format";
+import { formatDay, formatToman } from "@/lib/format";
 import { strings } from "@/lib/strings";
 
 export const metadata: Metadata = { title: "مرجوعی‌های من", robots: { index: false } };
@@ -37,7 +37,7 @@ export default async function ReturnsPage() {
                 <span className="flex min-w-0 flex-col gap-1 text-sm">
                   <b dir="ltr" className="text-start">{request.number}</b>
                   <span className="truncate text-xs text-fg-muted">{request.items.map((item) => item.title).join("، ")}</span>
-                  <span className="text-xs text-fg-muted">{formatDay(request.created_at)}{request.refund_amount > 0 && ` · ${formatRial(request.refund_amount)}`}</span>
+                  <span className="text-xs text-fg-muted">{formatDay(request.created_at)}{request.refund_amount > 0 && ` · ${formatToman(request.refund_amount)}`}</span>
                 </span>
                 <ReturnStatusBadge status={request.status} label={request.status_label} />
               </Link>

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { NumericInput } from "@/components/ui/numeric-input";
 import { PriceInput } from "@/components/ui/price-input";
 import { Select } from "@/components/ui/select";
-import { formatNumber, formatRial } from "@/lib/format";
+import { formatNumber, formatToman } from "@/lib/format";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { adminAction, type Row } from "@/features/admin/lib/api";
 import { num, rows, str } from "@/features/admin/lib/row";
@@ -107,7 +107,7 @@ export function ReceiptForm({ receipt, onSaved }: ReceiptFormProps) {
                 <FieldError message={lineErrors?.quantity?.message} />
               </div>
               <div className="sm:col-span-4">
-                <PriceInput aria-label="قیمت خرید واحد (ریال)" placeholder="قیمت خرید واحد (ریال)" value={lines[index]?.unit_cost ?? ""} onValueChange={(next) => setValue(`lines.${index}.unit_cost`, next, { shouldValidate: formState.isSubmitted })} className={inputClass} />
+                <PriceInput aria-label="قیمت خرید واحد (تومان)" placeholder="قیمت خرید واحد (تومان)" value={lines[index]?.unit_cost ?? ""} onValueChange={(next) => setValue(`lines.${index}.unit_cost`, next, { shouldValidate: formState.isSubmitted })} className={inputClass} />
                 <FieldError message={lineErrors?.unit_cost?.message} />
               </div>
               <div className="flex items-start justify-end sm:col-span-1">
@@ -125,7 +125,7 @@ export function ReceiptForm({ receipt, onSaved }: ReceiptFormProps) {
       </div>
       <FieldError message={formState.errors.root?.server?.message} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm">جمع رسید: <b>{formatRial(total)}</b></p>
+        <p className="text-sm">جمع رسید: <b>{formatToman(total)}</b></p>
         <Button type="submit" disabled={formState.isSubmitting}>{receipt ? "ذخیره‌ی پیش‌نویس" : "ثبت پیش‌نویس رسید"}</Button>
       </div>
     </form>

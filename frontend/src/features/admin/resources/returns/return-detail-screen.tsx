@@ -15,14 +15,14 @@ import { useAdminRow } from "@/features/admin/lib/use-admin-row";
 import { ReturnActionBar } from "@/features/admin/resources/returns/return-action-bar";
 import { adminPhotoHref, returnStatusTone } from "@/features/admin/resources/returns/return-options";
 import { fieldClass } from "@/features/community/lib/field-class";
-import { formatDateTime, formatNumber, formatRial } from "@/lib/format";
+import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
 
 const faultLabel: Record<string, string> = { store: "کوتاهی فروشگاه", customer: "انتخاب مشتری" };
 
 const columns: Column[] = [
   { key: "title", label: "کالا", render: (r) => <span>{str(r, "title")}{str(r, "color_name") && ` — ${str(r, "color_name")}`}</span> },
   { key: "quantity", label: "تعداد", render: (r) => formatNumber(num(r, "quantity")) },
-  { key: "unit_price", label: "قیمت واحد", render: (r) => formatRial(num(r, "unit_price")) },
+  { key: "unit_price", label: "قیمت واحد", render: (r) => formatToman(num(r, "unit_price")) },
   { key: "reason_title", label: "دلیل", render: (r) => <span className="text-xs">{str(r, "reason_title")} <span className="text-fg-muted">({faultLabel[str(r, "reason_fault")] ?? ""})</span>{str(r, "note") && <span className="block text-fg-muted">{str(r, "note")}</span>}</span> },
   { key: "accepted_quantity", label: "پذیرفته / انبار", render: (r) => (r.accepted_quantity === null ? "—" : `${formatNumber(num(r, "accepted_quantity"))} / ${formatNumber(num(r, "restocked_quantity"))}`) },
 ];
@@ -82,7 +82,7 @@ export function ReturnDetailScreen({ id }: { id: string }) {
               {str(request, "return_tracking_code") && <p className="text-xs">کد رهگیری ارسال مشتری: <b dir="ltr">{str(request, "return_tracking_code")}</b></p>}
               {str(request, "admin_response") && <p className="rounded-xl bg-surface-sunken p-2 text-xs whitespace-pre-line">{str(request, "admin_response")}</p>}
               {str(request, "refund_iban") && <p className="text-xs">شبا: <b dir="ltr" className="font-mono">{str(request, "refund_iban")}</b> {str(request, "refund_holder")}</p>}
-              {status === "refunded" && <p className="text-xs">واریز‌شده: <b>{formatRial(num(request, "refund_amount"))}</b> · پیگیری <b dir="ltr">{str(request, "refund_reference")}</b></p>}
+              {status === "refunded" && <p className="text-xs">واریز‌شده: <b>{formatToman(num(request, "refund_amount"))}</b> · پیگیری <b dir="ltr">{str(request, "refund_reference")}</b></p>}
             </div>
           </Card>
           <ReturnActionBar request={request} onChanged={reload} />

@@ -17,8 +17,8 @@ Column = dict[str, str]
 
 MONEY_COLUMNS: list[Column] = [
     {"key": "orders", "label": "تعداد سفارش"}, {"key": "units", "label": "تعداد کالا"},
-    {"key": "revenue", "label": "فروش (ریال)"}, {"key": "discount", "label": "تخفیف (ریال)"},
-    {"key": "cost", "label": "بهای خرید (ریال)"}, {"key": "profit", "label": "سود ناخالص (ریال)"}, {"key": "margin", "label": "حاشیه سود (٪)"},
+    {"key": "revenue", "label": "فروش (تومان)"}, {"key": "discount", "label": "تخفیف (تومان)"},
+    {"key": "cost", "label": "بهای خرید (تومان)"}, {"key": "profit", "label": "سود ناخالص (تومان)"}, {"key": "margin", "label": "حاشیه سود (٪)"},
 ]
 
 
@@ -137,7 +137,7 @@ class CustomersReportView(ReportView):
 
     def build(self, date_range: DateRange, granularity: str) -> dict[str, Any]:
         data = others.customers_report(date_range)
-        columns = [{"key": "mobile", "label": "موبایل"}, {"key": "name", "label": "نام"}, {"key": "orders", "label": "تعداد سفارش"}, {"key": "spent", "label": "مجموع خرید (ریال)"}]
+        columns = [{"key": "mobile", "label": "موبایل"}, {"key": "name", "label": "نام"}, {"key": "orders", "label": "تعداد سفارش"}, {"key": "spent", "label": "مجموع خرید (تومان)"}]
         return {"summary": data["summary"], "table": {"columns": columns, "rows": data["rows"]}}
 
 
@@ -155,7 +155,7 @@ class PaymentsReportView(ReportView):
 
     def build(self, date_range: DateRange, granularity: str) -> dict[str, Any]:
         rows = others.payments_report(date_range)
-        columns = [{"key": "gateway", "label": "درگاه"}, {"key": "status", "label": "وضعیت"}, {"key": "count", "label": "تعداد"}, {"key": "amount", "label": "مبلغ (ریال)"}]
+        columns = [{"key": "gateway", "label": "درگاه"}, {"key": "status", "label": "وضعیت"}, {"key": "count", "label": "تعداد"}, {"key": "amount", "label": "مبلغ (تومان)"}]
         return {"summary": {"paid_amount": sum(r["amount"] for r in rows if r["status"] == "paid")}, "table": {"columns": columns, "rows": rows}}
 
 
@@ -164,7 +164,7 @@ class OrdersReportView(ReportView):
 
     def build(self, date_range: DateRange, granularity: str) -> dict[str, Any]:
         data = others.orders_report(date_range)
-        columns = [{"key": "province", "label": "استان"}, {"key": "orders", "label": "تعداد سفارش"}, {"key": "total", "label": "مبلغ (ریال)"}]
+        columns = [{"key": "province", "label": "استان"}, {"key": "orders", "label": "تعداد سفارش"}, {"key": "total", "label": "مبلغ (تومان)"}]
         return {"by_status": data["by_status"], "table": {"columns": columns, "rows": data["by_province"]}}
 
 

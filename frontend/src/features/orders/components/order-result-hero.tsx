@@ -3,7 +3,7 @@ import { CheckCircle2, XCircle } from "lucide-react";
 import { OrderThumbs } from "@/features/orders/components/order-thumbs";
 import type { Order } from "@/features/orders/schemas";
 import { cn } from "@/lib/cn";
-import { formatDateTime, formatRial } from "@/lib/format";
+import { formatDateTime, formatToman } from "@/lib/format";
 import { strings } from "@/lib/strings";
 
 const Fact = ({ label, value, ltr }: { label: string; value: string; ltr?: boolean }) => (
@@ -26,7 +26,7 @@ export function OrderResultHero({ order, failed }: { order: Order; failed: boole
       </div>
       <dl className="grid grid-cols-1 gap-2 text-start sm:grid-cols-3">
         <Fact label={strings.orderNumber} value={order.number} ltr />
-        <Fact label="مبلغ سفارش" value={formatRial(order.total)} />
+        <Fact label="مبلغ سفارش" value={formatToman(order.total)} />
         <Fact label="تاریخ ثبت" value={formatDateTime(order.created_at)} />
       </dl>
       <div className="flex justify-center overflow-x-auto pb-1">

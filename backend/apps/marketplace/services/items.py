@@ -4,15 +4,16 @@ from urllib.parse import urlencode
 from django.conf import settings
 
 from apps.catalog.models import AttributeKind, Product
+from apps.common.money import toman_to_rial
 from apps.marketplace.models import Marketplace, PriceUnit
 from apps.marketplace.selectors.feed import categories_for
 
 
-def convert_price(rial: int, marketplace: Marketplace) -> int:
-    """Apply the marketplace markup, then convert to its price unit (Toman = Rial / 10)."""
-    adjusted = rial * (100 + marketplace.price_markup_percent) / 100
+def convert_price(toman: int, marketplace: Marketplace) -> int:
+    """Apply the marketplace markup, then convert to its price unit (Rial = Toman x 10)."""
+    adjusted = toman * (100 + marketplace.price_markup_percent) / 100
     value = round(adjusted)
-    return round(value / 10) if marketplace.price_unit == PriceUnit.TOMAN else value
+    return toman_to_rial(value) if marketplace.price_unit == PriceUnit.RIAL else value
 
 
 def product_url(product: Product, marketplace: Marketplace) -> str:

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import { OrderThumbs } from "@/features/orders/components/order-thumbs";
 import type { Order } from "@/features/orders/schemas";
-import { formatDay, formatNumber, formatRial } from "@/lib/format";
+import { formatDay, formatNumber, formatToman } from "@/lib/format";
 import { strings } from "@/lib/strings";
 
 const summary = (items: Order["items"]): string => {
@@ -35,7 +35,7 @@ export function OrderCard({ order }: { order: Order }) {
       <div className="flex items-center justify-between border-t border-border pt-3">
         <span className="flex flex-col text-xs text-fg-muted">
           {formatNumber(count)} عدد کالا
-          <b className="text-base text-fg">{formatRial(order.total)}</b>
+          <b className="text-base text-fg">{formatToman(order.total)}</b>
         </span>
         <span className="flex items-center gap-1 text-sm font-medium text-primary-ink">
           مشاهده جزئیات

@@ -21,7 +21,7 @@ class Command(BaseCommand):
         if not ShippingProvider.objects.exists():
             ShippingProvider.objects.create(
                 kind=ShippingProviderKind.FIXED, title="پست پیشتاز", is_default=True,
-                base_cost=300_000, per_kg_cost=100_000, free_over=50_000_000,
+                base_cost=30_000, per_kg_cost=10_000, free_over=5_000_000,
             )
         if settings.PAYMENTS_ALLOW_FAKE and not PaymentGateway.objects.exists():
             PaymentGateway.objects.create(kind=GatewayKind.FAKE, title="درگاه آزمایشی", is_default=True)

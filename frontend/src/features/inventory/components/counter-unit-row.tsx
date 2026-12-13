@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { PriceInput } from "@/components/ui/price-input";
-import { formatNumber, formatRial } from "@/lib/format";
+import { formatNumber, formatToman } from "@/lib/format";
 
 interface CounterUnitRowProps {
   /** Color name with its swatch, or the product itself when it has no colors. */
@@ -46,13 +46,13 @@ export function CounterUnitRow({ label, stock, price, onSell }: CounterUnitRowPr
         <Button className="h-12 min-w-28 text-base" disabled={stock === 0 || busy} onClick={() => void sell()}>{stock === 0 ? "ناموجود" : "فروختم"}</Button>
       </div>
       {custom === null ? (
-        <p className="text-xs text-fg-muted">قیمت فروش: <b className="text-fg">{formatRial(price)}</b>{" "}
+        <p className="text-xs text-fg-muted">قیمت فروش: <b className="text-fg">{formatToman(price)}</b>{" "}
           <button type="button" onClick={() => setCustom(String(price))} className="text-primary-ink underline">تغییر قیمت</button>
         </p>
       ) : (
         <div className="flex items-center gap-2 text-xs text-fg-muted">
-          <span>قیمت فروش هر عدد (ریال)</span>
-          <PriceInput aria-label="قیمت فروش هر عدد (ریال)" value={custom} onValueChange={setCustom} className="h-10 w-40 rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary" />
+          <span>قیمت فروش هر عدد (تومان)</span>
+          <PriceInput aria-label="قیمت فروش هر عدد (تومان)" value={custom} onValueChange={setCustom} className="h-10 w-40 rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary" />
           <button type="button" onClick={() => setCustom(null)} className="underline">قیمت سایت</button>
         </div>
       )}

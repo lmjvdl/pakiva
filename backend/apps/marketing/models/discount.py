@@ -11,12 +11,12 @@ class DiscountKind(models.TextChoices):
 
 
 class DiscountCode(TimeStampedModel):
-    """A code that lowers an order's items total. Amounts are integer Rials."""
+    """A code that lowers an order's items total. Amounts are integer Toman."""
 
     code = models.CharField(max_length=30, unique=True)
     title = models.CharField(max_length=100, blank=True)
     kind = models.CharField(max_length=10, choices=DiscountKind.choices)
-    value = models.PositiveBigIntegerField(help_text="Percent (1-100) or Rials, depending on kind.")
+    value = models.PositiveBigIntegerField(help_text="Percent (1-100) or Toman, depending on kind.")
     max_discount = models.PositiveBigIntegerField(default=0, help_text="Cap for percent codes; 0 means no cap.")
     min_order_amount = models.PositiveBigIntegerField(default=0)
     usage_limit = models.PositiveIntegerField(default=0, help_text="Total uses allowed; 0 means unlimited.")

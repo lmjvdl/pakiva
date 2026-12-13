@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { PackageCheck, ShieldCheck, Truck } from "lucide-react";
 
-import { formatRial } from "@/lib/format";
+import { formatToman } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import { ProductPurchase } from "@/features/catalog/components/product-purchase";
 import type { ProductDetail } from "@/features/catalog/schemas";
@@ -19,7 +19,7 @@ export function ProductBuyBox({ product, returnNote }: { product: ProductDetail;
       <ProductPurchase product={product}>
         {product.insurance_cost > 0 && (
           <p className="text-sm text-fg-muted">
-            {strings.insurance}: {formatRial(product.insurance_cost)}
+            {strings.insurance}: {formatToman(product.insurance_cost)}
           </p>
         )}
       </ProductPurchase>

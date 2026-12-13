@@ -10,7 +10,7 @@ interface PriceInputProps extends Omit<ComponentProps<"input">, "value" | "onCha
   /** Raw digits (no separators), e.g. "1250000". */
   value: string;
   onValueChange: (digits: string) => void;
-  /** Amount added or removed by the arrows and ArrowUp/ArrowDown (default 1000 Rial). */
+  /** Amount added or removed by the arrows and ArrowUp/ArrowDown (default 1000 Toman). */
   step?: number;
   min?: number;
   max?: number;

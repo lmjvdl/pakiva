@@ -7,14 +7,14 @@ import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { adminAction } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
 import { bool, num, str } from "@/features/admin/lib/row";
-import { formatDateTime, formatNumber, formatRial } from "@/lib/format";
+import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
 
 const active = (row: Parameters<typeof bool>[0]) => (
   <ToneBadge tone={bool(row, "is_active") ? "success" : "neutral"}>{bool(row, "is_active") ? "فعال" : "غیرفعال"}</ToneBadge>
 );
 const dateOrDash = (key: string) => (row: Parameters<typeof str>[0]) => (str(row, key) ? formatDateTime(str(row, key)) : "—");
 
-const discountKinds = [{ value: "percent", label: "درصدی" }, { value: "fixed", label: "مبلغ ثابت (ریال)" }];
+const discountKinds = [{ value: "percent", label: "درصدی" }, { value: "fixed", label: "مبلغ ثابت (تومان)" }];
 const audiences = [
   { value: "all", label: "همه‌ی مشتریان دارای رضایت" }, { value: "buyers", label: "مشتریانی که قبلاً خرید کرده‌اند" },
   { value: "non_buyers", label: "مشتریانی که هنوز خرید نکرده‌اند" },
@@ -28,9 +28,9 @@ export function DiscountCodesScreen() {
     { name: "code", label: "کد", kind: "text", required: true, ltr: true, hint: "حروف انگلیسی و عدد؛ مشتری با هر حالتی از حروف می‌تواند وارد کند" },
     { name: "title", label: "عنوان داخلی", kind: "text" },
     { name: "kind", label: "نوع تخفیف", kind: "select", required: true, options: discountKinds },
-    { name: "value", label: "مقدار", kind: "number", stepper: false, required: true, hint: "درصد (۱ تا ۱۰۰) یا مبلغ به ریال" },
-    { name: "max_discount", label: "سقف تخفیف درصدی (ریال)", kind: "price", hint: "۰ یعنی بدون سقف" },
-    { name: "min_order_amount", label: "حداقل مبلغ سفارش (ریال)", kind: "price" },
+    { name: "value", label: "مقدار", kind: "number", stepper: false, required: true, hint: "درصد (۱ تا ۱۰۰) یا مبلغ به تومان" },
+    { name: "max_discount", label: "سقف تخفیف درصدی (تومان)", kind: "price", hint: "۰ یعنی بدون سقف" },
+    { name: "min_order_amount", label: "حداقل مبلغ سفارش (تومان)", kind: "price" },
     { name: "usage_limit", label: "تعداد کل استفاده", kind: "number", hint: "۰ یعنی نامحدود" },
     { name: "per_user_limit", label: "تعداد استفاده‌ی هر مشتری", kind: "number", hint: "۰ یعنی نامحدود" },
     { name: "starts_at", label: "شروع اعتبار", kind: "datetime" },
@@ -39,7 +39,7 @@ export function DiscountCodesScreen() {
   ];
   const columns: Column[] = [
     { key: "code", label: "کد", className: "font-mono text-xs" }, { key: "title", label: "عنوان" },
-    { key: "value", label: "مقدار", render: (r) => (str(r, "kind") === "percent" ? `${formatNumber(num(r, "value"))}٪` : formatRial(num(r, "value"))) },
+    { key: "value", label: "مقدار", render: (r) => (str(r, "kind") === "percent" ? `${formatNumber(num(r, "value"))}٪` : formatToman(num(r, "value"))) },
     { key: "used_count", label: "استفاده", render: (r) => `${formatNumber(num(r, "used_count"))}${num(r, "usage_limit") ? ` از ${formatNumber(num(r, "usage_limit"))}` : ""}` },
     { key: "expires_at", label: "پایان", render: dateOrDash("expires_at") }, { key: "is_active", label: "وضعیت", render: active },
   ];

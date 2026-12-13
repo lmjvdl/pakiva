@@ -9,7 +9,7 @@ import { Modal } from "@/features/admin/components/ui/modal";
 import { adminAction, type Row } from "@/features/admin/lib/api";
 import { num, str } from "@/features/admin/lib/row";
 import { fieldClass } from "@/features/community/lib/field-class";
-import { formatRial } from "@/lib/format";
+import { formatToman } from "@/lib/format";
 
 const schema = z.object({
   adjustment: z.string().regex(/^-?\d*$/, "عدد صحیح وارد کنید (برای کسر، منفی بنویسید)."),
@@ -30,9 +30,9 @@ function RefundForm({ request, onSaved }: { request: Row; onSaved: () => void })
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       <dl className="grid grid-cols-2 gap-2 rounded-xl bg-surface-sunken p-3 text-sm">
-        <dt className="text-fg-muted">کالاهای پذیرفته‌شده</dt><dd>{formatRial(num(request, "items_refund"))}</dd>
-        <dt className="text-fg-muted">هزینه‌ی ارسال</dt><dd>{formatRial(num(request, "shipping_refund"))}</dd>
-        <dt className="font-bold">مبلغ نهایی واریز</dt><dd className="font-bold">{formatRial(base + adjustment)}</dd>
+        <dt className="text-fg-muted">کالاهای پذیرفته‌شده</dt><dd>{formatToman(num(request, "items_refund"))}</dd>
+        <dt className="text-fg-muted">هزینه‌ی ارسال</dt><dd>{formatToman(num(request, "shipping_refund"))}</dd>
+        <dt className="font-bold">مبلغ نهایی واریز</dt><dd className="font-bold">{formatToman(base + adjustment)}</dd>
         <dt className="text-fg-muted">شبا</dt><dd dir="ltr" className="text-start font-mono text-xs">{str(request, "refund_iban") || "ثبت نشده"}</dd>
         <dt className="text-fg-muted">صاحب حساب</dt><dd>{str(request, "refund_holder") || "—"}</dd>
       </dl>
@@ -42,7 +42,7 @@ function RefundForm({ request, onSaved }: { request: Row; onSaved: () => void })
         {errors.reference && <span role="alert" className="text-danger">{errors.reference.message}</span>}
       </label>
       <div className="grid grid-cols-2 gap-3">
-        <label className="flex flex-col gap-1 text-xs text-fg-muted">تعدیل (ریال، اختیاری)
+        <label className="flex flex-col gap-1 text-xs text-fg-muted">تعدیل (تومان، اختیاری)
           <input dir="ltr" inputMode="numeric" {...register("adjustment")} className={fieldClass} />
           {errors.adjustment && <span role="alert" className="text-danger">{errors.adjustment.message}</span>}
         </label>

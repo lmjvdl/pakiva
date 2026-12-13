@@ -8,6 +8,7 @@ import { TrackEvent } from "@/features/analytics/components/track-event";
 import { ANALYTICS_CURRENCY } from "@/lib/analytics/events";
 import { productItem } from "@/lib/analytics/items";
 import { ApiError } from "@/lib/api/server";
+import { tomanToRial } from "@/lib/format";
 import { getProduct, getProducts } from "@/features/catalog/api";
 import { ProductBuyBox } from "@/features/catalog/components/product-buy-box";
 import { ProductHighlights } from "@/features/catalog/components/product-highlights";
@@ -53,7 +54,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     alternates: pageAlternates(`/product/${slug}`),
     other: {
-      "product:price:amount": String(product.final_price),
+      "product:price:amount": String(tomanToRial(product.final_price)),
       "product:price:currency": "IRR",
       "product:availability": product.in_stock ? "instock" : "oos",
     },

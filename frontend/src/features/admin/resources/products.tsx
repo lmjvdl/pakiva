@@ -10,7 +10,7 @@ import { ColorDot } from "@/components/ui/color-dot";
 import { NumericInput } from "@/components/ui/numeric-input";
 import { notify } from "@/lib/api/client";
 import { PriceInput } from "@/components/ui/price-input";
-import { formatNumber, formatRial } from "@/lib/format";
+import { formatNumber, formatToman } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
 import { ResourceForm } from "@/features/admin/components/forms/resource-form";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
@@ -36,12 +36,12 @@ const productFields: FieldDef[] = [
   { name: "owner", label: "مالک", kind: "select", required: true, optionsFrom: { path: "catalog/owners/", labelKey: "name" } },
   { name: "brand", label: "برند", kind: "select", required: true, optionsFrom: { path: "catalog/brands/", labelKey: "name" } },
   { name: "category", label: "دسته‌بندی", kind: "select", required: true, optionsFrom: { path: "catalog/categories/tree/", labelKey: "name", tree: true } },
-  { name: "price", label: "قیمت فروش (ریال)", kind: "price", required: true },
+  { name: "price", label: "قیمت فروش (تومان)", kind: "price", required: true },
   { name: "discount_percent", label: "درصد تخفیف", kind: "number", hint: "۰ تا ۱۰۰" },
   { name: "discount_starts_at", label: "شروع تخفیف", kind: "datetime" },
   { name: "discount_ends_at", label: "پایان تخفیف", kind: "datetime" },
-  { name: "cost_price", label: "قیمت فاکتور خرید (ریال) — محرمانه", kind: "price", required: true, hint: "برای گزارش سود؛ هرگز به کاربران نمایش داده نمی‌شود." },
-  { name: "insurance_cost", label: "هزینه‌ی بیمه (ریال)", kind: "price" },
+  { name: "cost_price", label: "قیمت فاکتور خرید (تومان) — محرمانه", kind: "price", required: true, hint: "برای گزارش سود؛ هرگز به کاربران نمایش داده نمی‌شود." },
+  { name: "insurance_cost", label: "هزینه‌ی بیمه (تومان)", kind: "price" },
   { name: "is_returnable", label: "قابل مرجوع باشد", kind: "checkbox", hint: "اگر خاموش باشد، مشتری نمی‌تواند این کالا را مرجوع کند و در صفحه‌ی محصول اعلام می‌شود." },
   { name: "weight_grams", label: "وزن (گرم)", kind: "number", hint: "برای محاسبه‌ی هزینه‌ی ارسال" },
   { name: "length_cm", label: "طول بسته‌بندی (سانتی‌متر)", kind: "number", required: true, hint: "ابعاد کالا داخل کارتن؛ برای محاسبه‌ی هزینه‌ی ارسال" },
@@ -69,9 +69,9 @@ export function ProductsScreen({ initialLow }: { initialLow: boolean }) {
   const columns: Column[] = [
     { key: "title", label: "محصول", render: (r) => <span className="font-medium">{str(r, "title")}</span> },
     { key: "sku", label: "SKU", className: "font-mono text-xs" },
-    { key: "price", label: "قیمت", render: (r) => formatRial(num(r, "price")) },
-    { key: "final_price", label: "قیمت نهایی", render: (r) => formatRial(num(r, "final_price")) },
-    { key: "unit_profit", label: "سود واحد", render: (r) => <span className={num(r, "unit_profit") < 0 ? "text-danger" : "text-success"}>{formatRial(num(r, "unit_profit"))}</span> },
+    { key: "price", label: "قیمت", render: (r) => formatToman(num(r, "price")) },
+    { key: "final_price", label: "قیمت نهایی", render: (r) => formatToman(num(r, "final_price")) },
+    { key: "unit_profit", label: "سود واحد", render: (r) => <span className={num(r, "unit_profit") < 0 ? "text-danger" : "text-success"}>{formatToman(num(r, "unit_profit"))}</span> },
     { key: "stock", label: "موجودی", render: (r) => <ToneBadge tone={num(r, "stock") === 0 ? "danger" : num(r, "stock") <= 5 ? "warning" : "neutral"}>{formatNumber(num(r, "stock"))}</ToneBadge> },
     { key: "is_active", label: "وضعیت", render: (r) => <ToneBadge tone={bool(r, "is_active") ? "success" : "neutral"}>{bool(r, "is_active") ? "فعال" : "غیرفعال"}</ToneBadge> },
   ];
@@ -187,7 +187,7 @@ interface PaletteColor {
   hex: string;
 }
 
-/** A signed difference from the product's own amount, edited as direction + absolute Rial amount. */
+/** A signed difference from the product's own amount, edited as direction + absolute Toman amount. */
 interface DeltaDraft {
   open: boolean;
   /** -1 when this color is cheaper than the product. */
@@ -224,8 +224,8 @@ function DeltaFields({ noun, base, delta, onChange }: DeltaFieldsProps) {
     <div className="flex flex-wrap items-center gap-2 rounded-xl bg-surface-sunken p-2 ps-9 text-sm">
       <span className="text-fg-muted">{noun} این رنگ از {noun} محصول</span>
       <Select label="جهت تفاوت" className="min-w-28" value={String(delta.sign)} onChange={(next) => onChange({ ...delta, sign: next === "-1" ? -1 : 1 })} options={[{ value: "1", label: "بیشتر" }, { value: "-1", label: "کمتر" }]} />
-      <PriceInput aria-label={`مبلغ تفاوت ${noun} (ریال)`} placeholder="مبلغ (ریال)" className={`${variantInput} w-40`} value={delta.amount} onValueChange={(amount) => onChange({ ...delta, amount })} />
-      <span className="text-fg-muted">{noun} رنگ: <b className="text-fg">{formatRial(result)}</b></span>
+      <PriceInput aria-label={`مبلغ تفاوت ${noun} (تومان)`} placeholder="مبلغ (تومان)" className={`${variantInput} w-40`} value={delta.amount} onValueChange={(amount) => onChange({ ...delta, amount })} />
+      <span className="text-fg-muted">{noun} رنگ: <b className="text-fg">{formatToman(result)}</b></span>
       <button type="button" onClick={() => onChange(noDelta)} className="rounded-lg px-2 py-1 text-xs text-danger hover:bg-surface-raised">{`برگشت به ${noun} محصول`}</button>
     </div>
   );
@@ -388,9 +388,9 @@ export function ProductEditor({ id }: { id: string | null }) {
       <PageHeader title={id ? "ویرایش محصول" : "محصول جدید"} description={id ? str(summary, "title") : undefined} actions={<Link href="/admin/products" className="text-sm text-primary-ink">بازگشت به لیست</Link>} />
       {id && row && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatCard label="قیمت نهایی" value={formatRial(num(summary, "final_price"))} />
-          <StatCard label="قیمت خرید" value={formatRial(num(summary, "cost_price"))} />
-          <StatCard label="سود هر واحد" value={formatRial(num(summary, "unit_profit"))} />
+          <StatCard label="قیمت نهایی" value={formatToman(num(summary, "final_price"))} />
+          <StatCard label="قیمت خرید" value={formatToman(num(summary, "cost_price"))} />
+          <StatCard label="سود هر واحد" value={formatToman(num(summary, "unit_profit"))} />
           <StatCard label="تعداد فروش" value={formatNumber(num(summary, "sold_count"))} />
         </div>
       )}

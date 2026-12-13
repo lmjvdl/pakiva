@@ -4,7 +4,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { formatDateTime, formatNumber, formatRial } from "@/lib/format";
+import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import { ConfirmButton } from "@/features/admin/components/ui/confirm-button";
 import type { Column } from "@/features/admin/components/ui/data-table";
@@ -25,7 +25,7 @@ const columns: Column[] = [
   { key: "supplier_name", label: "تأمین‌کننده", render: (row) => str(row, "supplier_name") || "—" },
   { key: "invoice_number", label: "شماره فاکتور", className: "font-mono text-xs", render: (row) => str(row, "invoice_number") || "—" },
   { key: "units", label: "تعداد کل", render: (row) => formatNumber(num(row, "units")) },
-  { key: "total", label: "جمع", render: (row) => formatRial(num(row, "total")) },
+  { key: "total", label: "جمع", render: (row) => formatToman(num(row, "total")) },
   { key: "status", label: "وضعیت", render: (row) => <ToneBadge tone={receiptStatusTone[str(row, "status")] ?? "neutral"}>{str(row, "status_label")}</ToneBadge> },
   { key: "created_at", label: "ثبت", hideOnMobile: true, render: (row) => formatDateTime(str(row, "created_at")) },
 ];
@@ -51,11 +51,11 @@ function ReceiptView({ receipt, onEdit, onChanged }: { receipt: Row; onEdit: () 
         {rows(receipt, "lines").map((line) => (
           <li key={str(line, "id")} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3 text-sm">
             <span>{str(line, "product_title")}{str(line, "color_name") && <span className="text-fg-muted"> — {str(line, "color_name")}</span>}</span>
-            <span className="text-xs text-fg-muted">{formatNumber(num(line, "quantity"))} عدد × {formatRial(num(line, "unit_cost"))} = <b className="text-fg">{formatRial(num(line, "line_total"))}</b></span>
+            <span className="text-xs text-fg-muted">{formatNumber(num(line, "quantity"))} عدد × {formatToman(num(line, "unit_cost"))} = <b className="text-fg">{formatToman(num(line, "line_total"))}</b></span>
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-sm">جمع رسید: <b>{formatRial(num(receipt, "total"))}</b></p>
+      <p className="mt-3 text-sm">جمع رسید: <b>{formatToman(num(receipt, "total"))}</b></p>
       {str(receipt, "note") && <p className="mt-2 text-sm text-fg-muted">{str(receipt, "note")}</p>}
       {draft && (
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2">

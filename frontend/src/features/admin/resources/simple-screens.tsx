@@ -5,7 +5,7 @@ import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { bool, num, str } from "@/features/admin/lib/row";
 import type { FieldDef } from "@/features/admin/lib/fields";
-import { formatDateTime, formatNumber, formatRial } from "@/lib/format";
+import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
 import { Button } from "@/components/ui/button";
 import { MediaImage } from "@/components/ui/media-image";
@@ -294,7 +294,7 @@ export function GatewaysScreen() {
 export function PaymentsScreen() {
   const columns: Column[] = [
     { key: "created_at", label: "زمان", render: dateCell("created_at") }, { key: "order_number", label: "سفارش", className: "font-mono" },
-    { key: "gateway_title", label: "درگاه" }, { key: "amount", label: "مبلغ", render: (r) => formatRial(num(r, "amount")) },
+    { key: "gateway_title", label: "درگاه" }, { key: "amount", label: "مبلغ", render: (r) => formatToman(num(r, "amount")) },
     { key: "status", label: "وضعیت", render: (r) => <ToneBadge tone={str(r, "status") === "paid" ? "success" : str(r, "status") === "failed" ? "danger" : "warning"}>{{ paid: "موفق", failed: "ناموفق", pending: "در انتظار" }[str(r, "status")] ?? str(r, "status")}</ToneBadge> },
     { key: "ref_id", label: "کد پیگیری", className: "font-mono text-xs" },
   ];
@@ -360,9 +360,9 @@ export function ShippingProvidersScreen() {
   const fields: FieldDef[] = [
     { name: "title", label: "عنوان", kind: "text", required: true },
     { name: "kind", label: "نوع", kind: "select", required: true, options: shippingKinds },
-    { name: "base_cost", label: "هزینه‌ی پایه (ریال)", kind: "price" },
-    { name: "per_kg_cost", label: "هزینه به‌ازای هر کیلو (ریال)", kind: "price" },
-    { name: "free_over", label: "ارسال رایگان بالای (ریال)", kind: "price", hint: "۰ = غیرفعال" },
+    { name: "base_cost", label: "هزینه‌ی پایه (تومان)", kind: "price" },
+    { name: "per_kg_cost", label: "هزینه به‌ازای هر کیلو (تومان)", kind: "price" },
+    { name: "free_over", label: "ارسال رایگان بالای (تومان)", kind: "price", hint: "۰ = غیرفعال" },
     { name: "fallback_cost", label: "هزینه‌ی جایگزین هنگام خطای وب‌سرویس", kind: "price", hint: "۰ = توقف پرداخت" },
     { name: "endpoint", label: "آدرس وب‌سرویس", kind: "text", ltr: true, span: 2 },
     { name: "token", label: "توکن", kind: "password", secret: true, ltr: true },
@@ -379,8 +379,8 @@ export function ShippingProvidersScreen() {
   ];
   const columns: Column[] = [
     { key: "title", label: "عنوان" }, { key: "kind", label: "نوع" },
-    { key: "base_cost", label: "پایه", render: (r) => formatRial(num(r, "base_cost")) },
-    { key: "per_kg_cost", label: "هر کیلو", render: (r) => formatRial(num(r, "per_kg_cost")) },
+    { key: "base_cost", label: "پایه", render: (r) => formatToman(num(r, "base_cost")) },
+    { key: "per_kg_cost", label: "هر کیلو", render: (r) => formatToman(num(r, "per_kg_cost")) },
     { key: "is_default", label: "پیش‌فرض", render: (r) => (bool(r, "is_default") ? <ToneBadge tone="primary">پیش‌فرض</ToneBadge> : "—") },
     { key: "is_active", label: "وضعیت", render: active },
   ];

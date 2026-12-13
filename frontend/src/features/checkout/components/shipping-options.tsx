@@ -1,5 +1,5 @@
 import { cn } from "@/lib/cn";
-import { formatRial } from "@/lib/format";
+import { formatToman } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import type { ShippingOption } from "@/features/checkout/schemas";
 
@@ -23,7 +23,7 @@ export function ShippingOptions({ options, selectedId, onSelect }: ShippingOptio
             <input type="radio" name="shipping" checked={selectedId === option.id} onChange={() => onSelect(option.id)} className="accent-primary" />
             {option.title}
           </span>
-          <span>{option.amount === 0 ? strings.free : formatRial(option.amount)}</span>
+          <span>{option.amount === 0 ? strings.free : formatToman(option.amount)}</span>
         </label>
       ))}
     </fieldset>

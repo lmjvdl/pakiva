@@ -53,12 +53,13 @@ def test_quote_sends_mapped_codes_and_returns_shipping_price(setup, settings) ->
     _, address, _ = setup
     with patch(POST, return_value=_ok(2_549_360)) as post:
         quote = quote_shipping(address, 5_000_000, _parcel(5_000))
-    assert quote.amount == 2_549_360
+    assert quote.amount == 254_936
     body = post.call_args.kwargs["json"]
     assert (body["from_city_code"], body["parcels"][0]["to_city_code"]) == (1, 259)
     assert body["courier"] == {"courier_code": "IR_POST", "service_type": "EXPRESS"}
     properties = body["parcels"][0]["parcel_properties"]
     assert (properties["total_weight"], properties["length"], properties["width"], properties["height"]) == (5_000, 35, 30, 40)
+    assert properties["total_value"] == 50_000_000
     assert post.call_args.kwargs["headers"] == {"x-api-key": "test-key"}
 
 

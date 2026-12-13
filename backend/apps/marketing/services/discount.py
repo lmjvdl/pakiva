@@ -13,7 +13,7 @@ def normalize(code: str) -> str:
 
 
 def discount_amount(code: DiscountCode, items_total: int) -> int:
-    """Rials taken off `items_total`; never more than the total itself."""
+    """Toman taken off `items_total`; never more than the total itself."""
     if code.kind == DiscountKind.PERCENT:
         amount = items_total * code.value // 100
         if code.max_discount:
