@@ -19,6 +19,7 @@ import type { Column } from "@/features/admin/components/ui/data-table";
 import { Select } from "@/components/ui/select";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
+import { InlinePriceCell, type PriceHint } from "@/features/admin/components/ui/inline-price-cell";
 import { StatCard } from "@/features/admin/components/ui/stat-card";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminGet, adminList, withQuery, type Row } from "@/features/admin/lib/api";
@@ -56,6 +57,41 @@ const productFields: FieldDef[] = [
   { name: "meta_description", label: "توضیحات سئو", kind: "textarea", span: 2 },
 ];
 
+type PriceField = "price" | "cost_price";
+
+const PRICE_LABELS: Record<PriceField, string> = { price: "قیمت فروش", cost_price: "قیمت خرید" };
+
+/** Unit profit after a price edit: what the customer pays (discount applied while active) minus the purchase price. */
+function profitHint(row: Row, field: PriceField, draft: number): PriceHint {
+  const price = field === "price" ? draft : num(row, "price");
+  const cost = field === "cost_price" ? draft : num(row, "cost_price");
+  const discounted = num(row, "final_price") < num(row, "price");
+  const final = discounted ? price - Math.floor((price * num(row, "discount_percent")) / 100) : price;
+  const profit = final - cost;
+  return profit < 0
+    ? { text: `زیان هر واحد: ${formatToman(-profit)}`, tone: "danger" }
+    : { text: `سود هر واحد: ${formatToman(profit)}`, tone: "success" };
+}
+
+/** Editable price of a product row; saves just that field and refreshes the row's derived amounts. */
+function PriceCell({ row, field, onSaved }: { row: Row; field: PriceField; onSaved: () => void }) {
+  const save = async (amount: number): Promise<boolean> => {
+    const result = await adminAction("PATCH", `catalog/products/${str(row, "id")}/`, { [field]: amount });
+    if (result.ok) onSaved();
+    return result.ok;
+  };
+  const discounted = field === "price" && num(row, "final_price") < num(row, "price");
+  return (
+    <InlinePriceCell
+      value={num(row, field)}
+      label={`${PRICE_LABELS[field]} ${str(row, "title")}`}
+      onSave={save}
+      hint={(draft) => profitHint(row, field, draft)}
+      secondary={discounted && <>نهایی: {formatToman(num(row, "final_price"))} ({formatNumber(num(row, "discount_percent"))}٪ تخفیف)</>}
+    />
+  );
+}
+
 export function ProductsScreen({ initialLow }: { initialLow: boolean }) {
   const router = useRouter();
   const [brand, setBrand] = useState("");
@@ -66,11 +102,10 @@ export function ProductsScreen({ initialLow }: { initialLow: boolean }) {
   const categories = useOptions({ path: "catalog/categories/tree/", labelKey: "name", tree: true });
   const params = { brand: brand || undefined, category: category || undefined, is_active: active || undefined, stock__lte: low ? "5" : undefined };
 
-  const columns: Column[] = [
-    { key: "title", label: "محصول", render: (r) => <span className="font-medium">{str(r, "title")}</span> },
-    { key: "sku", label: "SKU", className: "font-mono text-xs" },
-    { key: "price", label: "قیمت", render: (r) => formatToman(num(r, "price")) },
-    { key: "final_price", label: "قیمت نهایی", render: (r) => formatToman(num(r, "final_price")) },
+  const columns = (reload: () => void): Column[] => [
+    { key: "title", label: "محصول", render: (r) => <><span className="font-medium">{str(r, "title")}</span><span className="block font-mono text-xs text-fg-muted">{str(r, "sku")}</span></> },
+    { key: "price", label: "قیمت فروش", render: (r) => <PriceCell row={r} field="price" onSaved={reload} /> },
+    { key: "cost_price", label: "قیمت خرید", render: (r) => <PriceCell row={r} field="cost_price" onSaved={reload} /> },
     { key: "unit_profit", label: "سود واحد", render: (r) => <span className={num(r, "unit_profit") < 0 ? "text-danger" : "text-success"}>{formatToman(num(r, "unit_profit"))}</span> },
     { key: "stock", label: "موجودی", render: (r) => <ToneBadge tone={num(r, "stock") === 0 ? "danger" : num(r, "stock") <= 5 ? "warning" : "neutral"}>{formatNumber(num(r, "stock"))}</ToneBadge> },
     { key: "is_active", label: "وضعیت", render: (r) => <ToneBadge tone={bool(r, "is_active") ? "success" : "neutral"}>{bool(r, "is_active") ? "فعال" : "غیرفعال"}</ToneBadge> },
