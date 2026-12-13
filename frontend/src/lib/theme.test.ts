@@ -22,13 +22,12 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("theme preference", () => {
-  it("follows a dark operating system by default, a light one otherwise", () => {
+  it("first-time visitors get the operating system theme", () => {
     mockSystemTheme(true);
-    expect(readPreference()).toBe("system");
-    expect(applyPreference("system")).toBe(true);
-    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(readPreference()).toBe("dark");
     mockSystemTheme(false);
-    expect(applyPreference("system")).toBe(false);
+    expect(readPreference()).toBe("light");
+    expect(applyPreference("light")).toBe(false);
     expect(document.documentElement.style.colorScheme).toBe("light");
   });
 
@@ -42,18 +41,9 @@ describe("theme preference", () => {
     expect(document.documentElement.classList.contains("dark")).toBe(true);
   });
 
-  it("'system' clears the saved choice and goes back to automatic", () => {
-    mockSystemTheme(false);
-    setPreference("dark");
-    setPreference("system");
-    expect(localStorage.getItem("theme")).toBeNull();
-    expect(document.documentElement.classList.contains("dark")).toBe(false);
-  });
-
-  it("re-applies live when the OS theme changes, but only while following the system", () => {
+  it("re-applies live when the OS theme changes, but only until the visitor chooses", () => {
     const system = mockSystemTheme(false);
-    const onChange = vi.fn();
-    const stop = subscribeToTheme(onChange);
+    const stop = subscribeToTheme(vi.fn());
     system.flip(true);
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     setPreference("light");
