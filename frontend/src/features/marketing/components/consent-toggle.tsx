@@ -26,11 +26,17 @@ export function ConsentToggle() {
 
   if (subscribed === null) return null;
   return (
-    <label className="flex cursor-pointer items-start gap-3 rounded-card border border-border bg-surface-raised p-4 text-sm">
-      <input type="checkbox" checked={subscribed} onChange={(event) => change(event.target.checked)} className="mt-1 size-5 accent-primary" />
-      <span>
-        <span className="block font-medium">{strings.marketingConsentTitle}</span>
+    <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-3xl border border-border bg-surface-raised p-4 shadow-card">
+      <span className="flex-1">
+        <span className="block text-sm font-medium">{strings.marketingConsentTitle}</span>
         <span className="mt-1 block text-xs text-fg-muted">{strings.marketingConsentHint}</span>
+      </span>
+      <input type="checkbox" role="switch" checked={subscribed} onChange={(event) => change(event.target.checked)} className="peer sr-only" />
+      <span
+        aria-hidden
+        className="relative h-7 w-12 shrink-0 rounded-full bg-border transition-colors peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-2 peer-checked:[&>span]:-translate-x-5 motion-reduce:transition-none"
+      >
+        <span className="absolute start-0.5 top-0.5 size-6 rounded-full bg-surface-raised shadow-card transition-transform motion-reduce:transition-none" />
       </span>
     </label>
   );
