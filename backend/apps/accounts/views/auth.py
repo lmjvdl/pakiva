@@ -14,6 +14,7 @@ from apps.accounts.services import otp
 from apps.accounts.services.tokens import issue_tokens
 from apps.common import messages
 from apps.common.responses import success_response
+from apps.common.realtime import publish_event
 from apps.sms.services.send import send_admin_template
 
 
@@ -81,6 +82,7 @@ class AdminLoginView(APIView):
             failures = cache.get(lock_key, 0) + 1
             cache.set(lock_key, failures, settings.ADMIN_LOGIN_LOCK_SECONDS)
             if failures == settings.ADMIN_LOGIN_MAX_FAILURES:
+                publish_event("admin_login_locked", f"ورود ادمین برای «{serializer.validated_data['username'][:30]}» از {request.META.get('REMOTE_ADDR', '')} قفل شد.")
                 send_admin_template(
                     "admin_login_locked", quiet_key=lock_key, username=serializer.validated_data["username"][:30], ip=request.META.get("REMOTE_ADDR", ""),
                 )

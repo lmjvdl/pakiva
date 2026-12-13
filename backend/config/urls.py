@@ -14,6 +14,7 @@ from apps.contact.urls import admin_urlpatterns as contact_admin_urls
 from apps.common.views import OnlineVisitorsView
 from apps.common.views_realtime import RealtimeTicketView
 from apps.marketplace.urls import admin_urlpatterns as marketplace_admin_urls
+from apps.notifications.urls import admin_urlpatterns as notifications_admin_urls
 from apps.orders.urls import admin_urlpatterns as orders_admin_urls
 from apps.owners.urls import admin_urlpatterns as owners_admin_urls
 from apps.payments.urls import admin_urlpatterns as payments_admin_urls
@@ -77,6 +78,7 @@ urlpatterns = [
     path("api/admin/community/", include(surveys_admin_urls)),
     path("api/admin/community/", include(feedback_admin_urls)),
     path("api/admin/presence/", OnlineVisitorsView.as_view(), name="admin-presence"),
+    path("api/admin/notifications/", include(notifications_admin_urls)),
     path("api/admin/realtime/ticket/", RealtimeTicketView.as_view(), name="admin-realtime-ticket"),
     path("api/admin/reports/", include("apps.reports.urls")),
     path("api/admin/marketplace/", include(marketplace_admin_urls)),

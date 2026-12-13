@@ -5,6 +5,7 @@ from django.db import transaction
 
 from apps.accounts.models import User
 from apps.errorlog.models import ErrorEvent, ErrorOperation, ErrorSource
+from apps.common.realtime import publish_event
 from apps.sms.services.send import send_admin_template
 
 logger = logging.getLogger(__name__)
@@ -32,6 +33,7 @@ def record_error(
 def _alert_admins(event: ErrorEvent) -> None:
     """SMS the staff once per source/operation per quiet window; never raises."""
     try:
+        publish_event("service_error", f"{ErrorSource(event.source).label}: {ErrorOperation(event.operation).label}")
         send_admin_template(
             "error_admin", quiet_key=f"{event.source}:{event.operation}",
             source=ErrorSource(event.source).label, operation=ErrorOperation(event.operation).label,

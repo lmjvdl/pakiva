@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { CartSummary } from "@/features/cart/components/cart-summary";
 import { ColorDot } from "@/components/ui/color-dot";
 import { MediaImage } from "@/components/ui/media-image";
@@ -26,16 +28,20 @@ export function OrderDetail({ order }: { order: Order }) {
               <MediaImage src={item.image} alt={item.title} sizes="64px" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate">{item.title}</span>
+              {item.slug ? (
+                <Link href={`/product/${item.slug}`} className="block truncate font-medium hover:text-primary-ink">{item.title}</Link>
+              ) : (
+                <span className="block truncate font-medium">{item.title}</span>
+              )}
               {item.color_name && (
                 <span className="flex items-center gap-1.5 text-xs text-fg-muted">
                   <ColorDot hex={item.color_hex} />
                   {item.color_name}
                 </span>
               )}
-              <span className="text-xs text-fg-muted">{strings.quantity}: {formatNumber(item.quantity)}</span>
+              <span className="text-xs text-fg-muted">{formatNumber(item.quantity)} × {formatRial(item.unit_price)}</span>
             </span>
-            <span className="shrink-0">{formatRial(item.line_total)}</span>
+            <b className="shrink-0">{formatRial(item.line_total)}</b>
           </li>
         ))}
       </ul>

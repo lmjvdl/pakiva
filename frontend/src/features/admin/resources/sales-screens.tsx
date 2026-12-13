@@ -58,10 +58,10 @@ const ORDER_STATUS_FIELDS = ["status", "tracking_code"];
 const TICKET_REPLY_FIELDS = ["body", "internal", "attachments"];
 
 export function OrderDetail({ id }: { id: string }) {
+  const router = useRouter();
   const [order, setOrder] = useState<Row | null>(null);
   const [status, setStatus] = useState("");
   const [tracking, setTracking] = useState("");
-  const [version, setVersion] = useState(0);
   const serverErrors = useServerErrors(ORDER_STATUS_FIELDS);
   const { capture } = serverErrors;
 
@@ -77,13 +77,13 @@ export function OrderDetail({ id }: { id: string }) {
     return () => {
       active = false;
     };
-  }, [id, version]);
+  }, [id]);
 
   const save = useCallback(async () => {
     const result = await adminAction("PATCH", `orders/orders/${id}/status/`, { status, tracking_code: tracking });
     capture(result);
-    if (result.ok) setVersion((v) => v + 1);
-  }, [id, status, tracking, capture]);
+    if (result.ok) router.push("/admin/orders");
+  }, [id, status, tracking, capture, router]);
 
   if (!order) return <p className="text-sm text-fg-muted">در حال بارگذاری...</p>;
   const items = rowsOf(order, "items");
