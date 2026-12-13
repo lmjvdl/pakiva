@@ -80,7 +80,7 @@ def create_order(user: User, address_id: int, provider_id: int | None = None) ->
     variants = {v.pk: v for v in ProductVariant.objects.select_for_update().select_related("color").filter(pk__in=[ln["variant_id"] for ln in cart["items"] if ln["variant_id"]])}
     products = priced_products(ids)
     order = Order.objects.create(
-        number=_new_number(), user=user, receiver_name=address.receiver_name, receiver_mobile=address.receiver_mobile,
+        number=_new_number(), user=user, address=address, receiver_name=address.receiver_name, receiver_mobile=address.receiver_mobile,
         province=address.province.name, city=address.city.name, postal_code=address.postal_code, address_line=address.address_line,
         items_total=cart["items_total"], insurance_total=cart["insurance_total"], shipping_cost=shipping.amount,
         shipping_provider=shipping.provider, shipping_pay_on_delivery=shipping.pay_on_delivery, shipping_provider_ref_id=shipping.provider_id, destination_city=address.city,

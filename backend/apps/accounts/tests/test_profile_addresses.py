@@ -52,3 +52,38 @@ def test_city_must_belong_to_selected_province(auth_client) -> None:
     other_province = Province.objects.exclude(pk=tehran_city().province_id).first()
     response = auth_client.post("/api/accounts/addresses/", {**address_payload(), "province": other_province.pk}, format="json")
     assert response.status_code == 400 and "city" in response.json()["errors"]
+
+
+def _order_on(address_id: int, user, status: str):
+    from apps.accounts.models import Address
+    from apps.orders.models import Order
+
+    return Order.objects.create(
+        number=f"A{status}", user=user, address=Address.objects.get(pk=address_id), status=status, receiver_name="r", receiver_mobile="09120000000",
+        province="p", city="c", postal_code="1234567890", address_line="a", items_total=1, total=1,
+    )
+
+
+@pytest.mark.django_db
+def test_full_edit_is_allowed_without_an_active_order(auth_client) -> None:
+    created = auth_client.post("/api/accounts/addresses/", address_payload(), format="json").json()["data"]
+    assert created["is_locked"] is False
+    response = auth_client.put(f"/api/accounts/addresses/{created['id']}/", {**address_payload(), "title": "محل کار", "address_line": "بلوار کشاورز، پلاک ۱۰"}, format="json")
+    assert response.status_code == 200 and response.json()["data"]["title"] == "محل کار"
+
+
+@pytest.mark.django_db
+def test_active_order_locks_edit_and_delete_but_finished_one_does_not(auth_client, django_user_model) -> None:
+    created = auth_client.post("/api/accounts/addresses/", address_payload(), format="json").json()["data"]
+    user = django_user_model.objects.get(addresses__pk=created["id"])
+    order = _order_on(created["id"], user, "paid")
+
+    listed = auth_client.get("/api/accounts/addresses/").json()["data"][0]
+    assert listed["is_locked"] is True
+    assert auth_client.patch(f"/api/accounts/addresses/{created['id']}/", {"title": "x"}, format="json").status_code == 400
+    assert auth_client.delete(f"/api/accounts/addresses/{created['id']}/").status_code == 400
+    assert auth_client.patch(f"/api/accounts/addresses/{created['id']}/", {"is_default": True}, format="json").status_code == 200
+
+    order.status = "delivered"
+    order.save(update_fields=["status"])
+    assert auth_client.patch(f"/api/accounts/addresses/{created['id']}/", {"title": "x"}, format="json").status_code == 200

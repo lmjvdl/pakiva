@@ -1,5 +1,6 @@
 import { ShoppingCart, User } from "lucide-react";
 import Image from "next/image";
+import { LayoutGrid } from "lucide-react";
 import Link from "next/link";
 
 import { CartBadge } from "@/features/cart/components/cart-badge";
@@ -22,7 +23,13 @@ export function Header() {
         </Link>
         <SearchBox />
         <BackButton />
-        <Link href="/products" className="transition-smooth hidden rounded-full px-3 py-2 text-sm hover:bg-surface-sunken lg:block">{strings.products}</Link>
+        <Link
+          href="/products"
+          className="transition-smooth hidden items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-black text-primary-fg shadow-card ring-4 ring-primary-soft hover:-translate-y-0.5 hover:bg-primary-strong active:scale-[0.97] lg:inline-flex"
+        >
+          <LayoutGrid className="size-4" aria-hidden />
+          {strings.products}
+        </Link>
         <Link href="/articles" className="transition-smooth hidden rounded-full px-3 py-2 text-sm hover:bg-surface-sunken lg:block">{strings.articles}</Link>
         <div className="hidden lg:block">
           <ThemeToggle />

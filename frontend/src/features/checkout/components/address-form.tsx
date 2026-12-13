@@ -22,18 +22,36 @@ const fields: { name: keyof AddressFormInput; label: string; dir?: "ltr"; area?:
 const inputClass =
   "w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none transition-smooth focus:border-primary";
 
-/** New-address form (RHF + zod); success/error text comes from the backend. */
-export function AddressForm({ onCreated }: { onCreated: (address: Address) => void }) {
+interface AddressFormProps {
+  onSaved: (address: Address) => void;
+  /** Present when editing: the form is prefilled and saves with PATCH. */
+  address?: Address;
+}
+
+const emptyValues = (): AddressFormInput => Object.fromEntries(fields.map((f) => [f.name, ""])) as AddressFormInput;
+
+const valuesOf = (address: Address): AddressFormInput => ({
+  title: address.title, receiver_name: address.receiver_name, receiver_mobile: address.receiver_mobile,
+  province: String(address.province), city: String(address.city), postal_code: address.postal_code, address_line: address.address_line,
+});
+
+/** Address form for create and edit (RHF + zod); success/error text comes from the backend. */
+export function AddressForm({ onSaved, address }: AddressFormProps) {
   const { register, handleSubmit, reset, control, setValue, formState } = useForm<AddressFormInput, unknown, AddressFormValues>({
     resolver: zodResolver(addressFormSchema),
-    defaultValues: Object.fromEntries(fields.map((f) => [f.name, ""])) as AddressFormInput,
+    defaultValues: address ? valuesOf(address) : emptyValues(),
   });
   const onSubmit = handleSubmit(async (values) => {
-    const result = await requestJson({ method: "POST", path: "/accounts/addresses/", body: values, schema: addressSchema });
+    const result = await requestJson({
+      method: address ? "PATCH" : "POST",
+      path: address ? `/accounts/addresses/${address.id}/` : "/accounts/addresses/",
+      body: values,
+      schema: addressSchema,
+    });
     notify(result);
     if (result.ok) {
-      reset();
-      onCreated(result.data);
+      if (!address) reset();
+      onSaved(result.data);
     }
   });
   const [province, city] = useWatch({ control, name: ["province", "city"] });

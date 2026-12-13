@@ -8,6 +8,7 @@ from apps.accounts.serializers.profile import AddressSerializer, ProfileSerializ
 from apps.accounts.selectors.addresses import user_addresses
 from apps.accounts.services.addresses import save_address
 from apps.common import messages
+from apps.common.exceptions import DomainError
 from apps.common.responses import success_response
 
 
@@ -44,11 +45,17 @@ class AddressViewSet(viewsets.ModelViewSet):
 
     def update(self, request: Request, *args, **kwargs) -> Response:
         instance = self.get_object()
+        only_default_flag = set(request.data.keys()) <= {"is_default"}
+        if instance.has_active_order and not only_default_flag:
+            raise DomainError(messages.ADDRESS_LOCKED)
         serializer = self.get_serializer(instance, data=request.data, partial=kwargs.pop("partial", False))
         serializer.is_valid(raise_exception=True)
         address = save_address(request.user, instance, serializer.validated_data)
         return success_response(self.get_serializer(address).data, messages.ADDRESS_UPDATED)
 
     def destroy(self, request: Request, *args, **kwargs) -> Response:
-        self.get_object().delete()
+        instance = self.get_object()
+        if instance.has_active_order:
+            raise DomainError(messages.ADDRESS_LOCKED)
+        instance.delete()
         return success_response(message=messages.ADDRESS_DELETED)
