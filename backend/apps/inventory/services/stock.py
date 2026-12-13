@@ -41,7 +41,9 @@ def _check_direction(kind: str, delta: int) -> None:
 
 def _notify_if_running_low(product: Product, before: int, after: int) -> None:
     level = low_stock_level(product)
-    if before <= level or after > level:
+    crossed_low_level = before > level >= after
+    ran_out = before > 0 and after == 0
+    if not (crossed_low_level or ran_out):
         return
     text = f"«{product.title}» ناموجود شد." if after == 0 else f"موجودی «{product.title}» به {after} عدد رسید."
     transaction.on_commit(lambda: publish_event("low_stock", text))
