@@ -38,7 +38,7 @@ def update_feedback(feedback: Feedback, data: dict[str, Any]) -> Feedback:
         if "status" not in data and feedback.status in (FeedbackStatus.NEW, FeedbackStatus.REVIEWING):
             feedback.status = FeedbackStatus.RESOLVED
         if feedback.user and feedback.user.mobile:
-            send_template("feedback_reply", feedback.user.mobile, code=feedback.code)
+            send_template("feedback_reply", feedback.user.mobile, tracking_code=feedback.code, code=feedback.code)
     elif feedback.status == FeedbackStatus.NEW and "status" not in data and "admin_note" in data:
         feedback.status = FeedbackStatus.REVIEWING
     feedback.save()
