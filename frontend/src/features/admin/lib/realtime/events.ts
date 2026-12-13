@@ -43,7 +43,7 @@ export const EVENT_HREF: Record<LiveEventKey, string> = {
 
 export interface LiveEvent {
   id: string;
-  key: LiveEventKey;
+  key: string;
   title: string;
   message: string;
   url: string;

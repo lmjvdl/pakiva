@@ -7,6 +7,6 @@ describe("ProfileMenu", () => {
   it("links to every account section", () => {
     render(<ProfileMenu />);
     const hrefs = screen.getAllByRole("link").map((link) => link.getAttribute("href"));
-    expect(hrefs).toEqual(["/orders", "/returns", "/tickets", "/feedback"]);
+    expect(hrefs).toEqual(["/orders", "/profile/addresses", "/returns", "/tickets", "/feedback"]);
   });
 });

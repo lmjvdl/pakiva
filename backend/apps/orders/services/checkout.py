@@ -7,6 +7,7 @@ from apps.accounts.models import Address, User
 from apps.cart.selectors.cart import build_cart_view, cart_pairs, priced_products
 from apps.common import messages
 from apps.common.exceptions import DomainError
+from apps.common.realtime import publish_event
 from apps.catalog.models import Product, ProductVariant
 from apps.catalog.selectors.products import variant_cost, variant_prices
 from apps.inventory.models import MovementKind
@@ -79,7 +80,7 @@ def create_order(user: User, address_id: int, provider_id: int | None = None) ->
     variants = {v.pk: v for v in ProductVariant.objects.select_for_update().select_related("color").filter(pk__in=[ln["variant_id"] for ln in cart["items"] if ln["variant_id"]])}
     products = priced_products(ids)
     order = Order.objects.create(
-        number=_new_number(), user=user, receiver_name=address.receiver_name, receiver_mobile=address.receiver_mobile,
+        number=_new_number(), user=user, address=address, receiver_name=address.receiver_name, receiver_mobile=address.receiver_mobile,
         province=address.province.name, city=address.city.name, postal_code=address.postal_code, address_line=address.address_line,
         items_total=cart["items_total"], insurance_total=cart["insurance_total"], shipping_cost=shipping.amount,
         shipping_provider=shipping.provider, shipping_pay_on_delivery=shipping.pay_on_delivery, shipping_provider_ref_id=shipping.provider_id, destination_city=address.city,
@@ -102,4 +103,5 @@ def create_order(user: User, address_id: int, provider_id: int | None = None) ->
             discount_percent=stored.discount_percent if priced.is_discounted else 0,
             unit_price=unit_price, cost_price=variant_cost(stored, variant), insurance_cost=stored.insurance_cost, is_returnable=stored.is_returnable,
         )
+    transaction.on_commit(lambda: publish_event("order_placed", f"سفارش {order.number} ثبت شد و در انتظار پرداخت است."))
     return order

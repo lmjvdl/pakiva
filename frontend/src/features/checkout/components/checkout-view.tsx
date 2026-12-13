@@ -109,7 +109,7 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
         {adding ? (
           <div className="rounded-card border border-border bg-surface-raised p-4">
             <AddressForm
-              onCreated={(address) => {
+              onSaved={(address) => {
                 setAddresses((list) => [...list, address]);
                 setSelected(address.id);
                 setProviderId(null);

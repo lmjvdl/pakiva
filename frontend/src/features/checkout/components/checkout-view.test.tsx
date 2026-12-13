@@ -12,7 +12,7 @@ vi.mock("@/features/cart/components/cart-provider", () => ({
 }));
 vi.mock("@/features/checkout/components/address-form", () => ({ AddressForm: () => null }));
 
-const address = { id: 1, title: "خانه", receiver_name: "علی", receiver_mobile: "09120000000", province: 1, province_name: "تهران", city: 1, city_name: "تهران", postal_code: "1234567890", address_line: "خیابان ولیعصر پلاک یک", is_default: true };
+const address = { id: 1, title: "خانه", receiver_name: "علی", receiver_mobile: "09120000000", province: 1, province_name: "تهران", city: 1, city_name: "تهران", postal_code: "1234567890", address_line: "خیابان ولیعصر پلاک یک", is_default: true, is_locked: false };
 const fallback = { id: 9, title: "تیپاکس - کرایه در مقصد", note: "کرایه موقع تحویل به پیک پرداخت می‌شود." };
 
 const base = { items_total: 1000, insurance_total: 0, shipping_options: [], shipping_message: null, fallback_option: null, shipping_unavailable: false, shipping_pay_on_delivery: false, shipping_cost: null, shipping_provider: null, shipping_provider_id: null, total: 1000 };

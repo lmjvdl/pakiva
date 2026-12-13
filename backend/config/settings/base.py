@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.sms",
     "apps.shipping",
     "apps.errorlog",
+    "apps.notifications",
     "apps.payments",
     "apps.cart",
     "apps.orders",
@@ -205,6 +206,7 @@ POSTEX_WEBHOOK_TOKEN = env("POSTEX_WEBHOOK_TOKEN", default="")
 CELERY_BEAT_SCHEDULE = {
     "expire-pending-orders": {"task": "celery_tasks.orders.expire_pending_orders", "schedule": 600.0},
     "sync-postex-parcels": {"task": "celery_tasks.shipping.sync_parcels", "schedule": 1800.0},
+    "prune-notifications": {"task": "celery_tasks.notifications.prune_notifications", "schedule": 86400.0},
 }
 
 TICKET_MAX_OPEN_PER_USER = env.int("TICKET_MAX_OPEN_PER_USER", default=5)

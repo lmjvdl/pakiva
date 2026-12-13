@@ -14,6 +14,7 @@ export const addressSchema = z.object({
   postal_code: z.string(),
   address_line: z.string(),
   is_default: z.boolean(),
+  is_locked: z.boolean(),
 });
 export type Address = z.infer<typeof addressSchema>;
 

@@ -17,13 +17,17 @@ class AddressSerializer(serializers.ModelSerializer):
     postal_code = serializers.CharField(validators=[validate_postal_code])
     province_name = serializers.CharField(source="province.name", read_only=True)
     city_name = serializers.CharField(source="city.name", read_only=True)
+    is_locked = serializers.SerializerMethodField()
 
     class Meta:
         model = Address
         fields = (
             "id", "title", "receiver_name", "receiver_mobile", "province", "province_name", "city", "city_name",
-            "postal_code", "address_line", "latitude", "longitude", "is_default",
+            "postal_code", "address_line", "latitude", "longitude", "is_default", "is_locked",
         )
+
+    def get_is_locked(self, obj: Address) -> bool:
+        return bool(getattr(obj, "has_active_order", False))
 
     def validate(self, attrs: dict) -> dict:
         province = attrs.get("province", getattr(self.instance, "province", None))

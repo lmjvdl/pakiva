@@ -1,4 +1,4 @@
-import { ChevronLeft, LifeBuoy, MessageSquareHeart, PackageOpen, Undo2, type LucideIcon } from "lucide-react";
+import { ChevronLeft, MapPin, LifeBuoy, MessageSquareHeart, PackageOpen, Undo2, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
 import { strings } from "@/lib/strings";
@@ -11,6 +11,7 @@ interface MenuItem {
 
 const ITEMS: readonly MenuItem[] = [
   { href: "/orders", label: strings.myOrders, icon: PackageOpen },
+  { href: "/profile/addresses", label: strings.myAddresses, icon: MapPin },
   { href: "/returns", label: "مرجوعی‌های من", icon: Undo2 },
   { href: "/tickets", label: strings.myTickets, icon: LifeBuoy },
   { href: "/feedback", label: strings.profileFeedback, icon: MessageSquareHeart },
