@@ -18,6 +18,8 @@ class PaymentGateway(TimeStampedModel):
     sandbox = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
     is_default = models.BooleanField(default=False)
+    # Only meaningful for the fake gateway: mobiles (comma or line separated) allowed to "pay" with it in production.
+    test_mobiles = models.TextField(blank=True)
 
     class Meta:
         constraints = [

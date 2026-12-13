@@ -40,3 +40,27 @@ def test_admin_gateway_hides_merchant_id() -> None:
     api.force_authenticate(User.objects.create_superuser(username="root", password="pw-123456"))
     response = api.post("/api/admin/payments/gateways/", {"kind": "zarinpal", "title": "Z", "merchant_id": "SECRET-ID"}, format="json")
     assert response.status_code == 201 and "SECRET-ID" not in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_fake_gateway_in_production_only_for_listed_mobiles(settings) -> None:
+    from apps.accounts.models import User
+
+    settings.PAYMENTS_ALLOW_FAKE = False
+    PaymentGateway.objects.create(kind=GatewayKind.FAKE, title="f", test_mobiles="09130000001, 09130000002")
+    tester = User.objects.create(mobile="09130000001", username="t1")
+    customer = User.objects.create(mobile="09139999999", username="c1")
+    assert active_gateway(tester) is not None
+    assert active_gateway(customer) is None
+    assert active_gateway() is None
+
+
+@pytest.mark.django_db
+def test_real_customers_keep_the_real_gateway_while_a_tester_uses_the_fake_one(settings) -> None:
+    from apps.accounts.models import User
+
+    settings.PAYMENTS_ALLOW_FAKE = False
+    real = PaymentGateway.objects.create(kind=GatewayKind.ZARINPAL, title="z", merchant_id="m", is_default=True)
+    fake = PaymentGateway.objects.create(kind=GatewayKind.FAKE, title="f", test_mobiles="09130000001")
+    assert active_gateway(User.objects.create(mobile="09130000001", username="t1")) == fake
+    assert active_gateway(User.objects.create(mobile="09139999999", username="c1")) == real
