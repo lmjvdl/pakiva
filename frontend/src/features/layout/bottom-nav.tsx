@@ -8,6 +8,8 @@ import { CartBadge } from "@/features/cart/components/cart-badge";
 import { cn } from "@/lib/cn";
 import { strings } from "@/lib/strings";
 
+import { useTextInputFocus } from "./use-text-input-focus";
+
 const items = [
   { href: "/", label: strings.home, icon: Home, match: (p: string) => p === "/" },
   { href: "/categories", label: strings.categories, icon: LayoutGrid, match: (p: string) => p.startsWith("/categories") },
@@ -39,13 +41,18 @@ function FeaturedItem({ href, label, icon: Icon, active }: { href: string; label
   );
 }
 
-/** Floating glass tab bar for mobile (Home is selected on the dashboard by default). */
+/** Floating glass tab bar for mobile (Home is selected on the dashboard by default); slides away while typing. */
 export function BottomNav() {
   const pathname = usePathname();
+  const typing = useTextInputFocus();
   return (
     <nav
       aria-label="ناوبری اصلی"
-      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md lg:hidden"
+      inert={typing}
+      className={cn(
+        "fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-md transition-[transform,opacity] duration-200 ease-out motion-reduce:transition-none lg:hidden",
+        typing && "pointer-events-none translate-y-[150%] opacity-0",
+      )}
     >
       <ul className="flex items-center justify-between rounded-full border border-border bg-glass p-1.5 shadow-card backdrop-blur-2xl backdrop-saturate-150">
         {items.map(({ href, label, icon: Icon, match, ...rest }) => {
