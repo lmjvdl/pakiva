@@ -134,19 +134,19 @@ def tickets_report(date_range: DateRange) -> dict[str, Any]:
 
 
 def live_counters() -> dict[str, int]:
-    """Not period-bound: what needs attention right now."""
+    """Not period-bound: what needs attention right now (tickets and feedback count only until staff answer)."""
     from apps.tickets.selectors.tickets import with_overdue
 
     return {
         "orders_to_process": Order.objects.filter(status=OrderStatus.PAID).count(),
-        "open_tickets": Ticket.objects.exclude(status=TicketStatus.CLOSED).count(),
+        "open_tickets": Ticket.objects.filter(status__in=(TicketStatus.OPEN, TicketStatus.CUSTOMER_REPLY)).count(),
         "overdue_tickets": with_overdue(Ticket.objects.all()).filter(is_overdue=True).count(),
         "low_stock": with_low_level(Product.objects.filter(is_active=True)).filter(stock__lte=F("low_level")).count(),
         "pending_reviews": Review.objects.filter(status=ModerationStatus.PENDING).count(),
         "pending_buyer_photos": PhotoSubmission.objects.filter(status=ModerationStatus.PENDING).count(),
         "pending_questions": Question.objects.filter(status=ModerationStatus.PENDING).count(),
         "pending_comments": ArticleComment.objects.filter(status=ModerationStatus.PENDING).count(),
-        "new_feedback": Feedback.objects.filter(status=FeedbackStatus.NEW).count(),
+        "new_feedback": Feedback.objects.filter(status=FeedbackStatus.NEW, responded_at__isnull=True).count(),
         "pending_returns": ReturnRequest.objects.filter(status=ReturnStatus.REQUESTED).count(),
         "returns_to_refund": ReturnRequest.objects.filter(status=ReturnStatus.RECEIVED).count(),
     }

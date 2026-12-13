@@ -11,6 +11,7 @@ const { fetchInitialCounts, fetchRealtimeTicket, realtimeSocketUrl } = vi.hoiste
 vi.mock("./socket", () => ({ fetchInitialCounts, fetchRealtimeTicket, realtimeSocketUrl }));
 
 const playEventSound = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ usePathname: () => "/admin" }));
 vi.mock("./sound", () => ({ playEventSound }));
 
 class FakeSocket {
