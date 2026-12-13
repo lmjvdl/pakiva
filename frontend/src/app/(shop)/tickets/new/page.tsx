@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: strings.newTicket, robots: { index: f
 
 export default async function NewTicketPage() {
   if (!(await getAccessToken())) redirect("/login?next=/tickets/new");
-  const departments = await apiGet("/support/departments/", z.array(departmentSchema));
+  const departments = await apiGet("/support/departments/", z.array(departmentSchema), { revalidate: 30 });
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
       <Breadcrumbs items={[{ name: strings.profile, href: "/profile" }, { name: strings.myTickets, href: "/tickets" }, { name: strings.newTicket, href: "/tickets/new" }]} />

@@ -16,12 +16,12 @@ export const absoluteUrl = (path: string): string => new URL(path, publicEnv.NEX
 
 /** Optional contact/sameAs fields, included only when configured. */
 function organizationContact(): Record<string, unknown> {
-  const { NEXT_PUBLIC_CONTACT_EMAIL: email, NEXT_PUBLIC_CONTACT_ADDRESS: address } = publicEnv;
+  const { NEXT_PUBLIC_CONTACT_EMAIL: email, NEXT_PUBLIC_CONTACT_ADDRESS: address, NEXT_PUBLIC_CONTACT_POSTAL_CODE: postalCode } = publicEnv;
   const phones = [publicEnv.NEXT_PUBLIC_CONTACT_LANDLINE, publicEnv.NEXT_PUBLIC_CONTACT_PHONE, publicEnv.NEXT_PUBLIC_CONTACT_PHONE_SECONDARY].filter(Boolean);
   const sameAs = [publicEnv.NEXT_PUBLIC_SOCIAL_INSTAGRAM, publicEnv.NEXT_PUBLIC_SOCIAL_TELEGRAM, publicEnv.NEXT_PUBLIC_SOCIAL_LINKEDIN].filter(Boolean);
   return {
     ...(phones.length > 0 || email ? { contactPoint: { "@type": "ContactPoint", contactType: "customer service", availableLanguage: "fa", ...(phones.length > 0 ? { telephone: phones.length === 1 ? phones[0] : phones } : {}), ...(email ? { email } : {}) } } : {}),
-    ...(address ? { address: { "@type": "PostalAddress", streetAddress: address, addressCountry: "IR" } } : {}),
+    ...(address ? { address: { "@type": "PostalAddress", streetAddress: address, addressCountry: "IR", ...(postalCode ? { postalCode } : {}) } } : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 }

@@ -130,3 +130,19 @@ def test_log_list_filters_by_delivery() -> None:
         rows = root.get(f"/api/admin/sms/logs/?delivery={delivery}").json()["data"]
         rows = rows["results"] if isinstance(rows, dict) else rows
         assert [row["text"] for row in rows] == [text]
+
+
+def test_login_code_sms_ends_with_the_web_otp_line() -> None:
+    """Android Chrome fills the code only when the last line reads `@<host> #<code>`."""
+    from apps.sms.default_templates import DEFAULT_TEMPLATES
+
+    body = DEFAULT_TEMPLATES["otp_login"][2]
+    assert body.rstrip().splitlines()[-1] == "@homeplusb.ir #{code}"
+
+
+def test_feedback_reply_uses_a_non_numeric_variable_name() -> None:
+    """Feedback references are alphanumeric, while ippanel types a variable called `code` as a number."""
+    from apps.sms.default_templates import DEFAULT_TEMPLATES
+    from apps.sms.services.send import placeholders
+
+    assert placeholders(DEFAULT_TEMPLATES["feedback_reply"][2]) == ["tracking_code"]

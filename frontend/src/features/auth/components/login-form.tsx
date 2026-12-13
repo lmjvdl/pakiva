@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Smartphone } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -17,6 +17,7 @@ import { toPersianDigits } from "@/lib/format";
 import { cartSchema } from "@/features/cart/schemas";
 import { clearGuestItems, loadGuestItems } from "@/features/cart/lib/guest-cart";
 import { requestOtp } from "@/features/auth/lib/request-otp";
+import { useWebOtp } from "@/features/auth/hooks/use-web-otp";
 import { strings } from "@/lib/strings";
 import { codeSchema, requestOtpSchema, sessionResponseSchema, type RequestOtpInput } from "@/features/auth/schemas";
 
@@ -113,10 +114,12 @@ function ResendButton({ mobile }: { mobile: string }) {
 
 function CodeStep({ mobile, fakeCode, next, onEdit }: { mobile: string; fakeCode: string | null; next: string; onEdit: () => void }) {
   const router = useRouter();
-  const { control, handleSubmit, formState } = useForm<{ code: string }, unknown, { code: string }>({
+  const { control, handleSubmit, formState, setValue } = useForm<{ code: string }, unknown, { code: string }>({
     resolver: zodResolver(codeFormSchema),
     defaultValues: { code: fakeCode ?? "" },
   });
+  const fillFromSms = useCallback((code: string) => setValue("code", code, { shouldValidate: true }), [setValue]);
+  useWebOtp(fillFromSms);
   const onSubmit = handleSubmit(async ({ code }) => {
     const result = await postJson("/session/verify", { mobile, code }, sessionResponseSchema, "");
     notify(result);
