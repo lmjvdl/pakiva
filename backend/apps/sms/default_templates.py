@@ -18,6 +18,6 @@ DEFAULT_TEMPLATES: dict[str, tuple[str, str, str]] = {
     "order_paid_admin": ("سفارش پرداخت‌شده (مدیران)", ADMIN, "سفارش جدید {order_number} به مبلغ {total} ریال پرداخت شد."),
     "low_stock_admin": ("کمبود موجودی (مدیران)", ADMIN, "موجودی «{product}» به {stock} عدد رسید."),
     "out_of_stock_admin": ("اتمام موجودی (مدیران)", ADMIN, "«{product}» ناموجود شد."),
-    "error_admin": ("خطای سرویس بیرونی (مدیران)", ADMIN, "خطا در {source}: {operation}. جزئیات در بخش خطاها."),
+    "error_admin": ("خطای سرویس بیرونی (مدیران)", ADMIN, "هشدار مدیریتی هوم‌پلاس: خطا در سرویس {source} هنگام عملیات {operation} رخ داد. جزئیات را در بخش خطاها ببینید."),
     "admin_login_locked": ("قفل ورود مدیر (مدیران)", ADMIN, "چند ورود ناموفق پیاپی به پنل مدیریت با نام کاربری {username} از آی‌پی {ip} ثبت و ورود موقتاً قفل شد."),
 }
