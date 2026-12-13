@@ -153,3 +153,21 @@ def test_permissions_cost_reports_are_restricted(customer) -> None:
     plain = APIClient()
     plain.force_authenticate(customer)
     assert plain.get("/api/admin/reports/customers/", RANGE).status_code == 403
+
+
+@pytest.mark.django_db
+def test_live_counters_ignore_answered_tickets_and_feedback(customer) -> None:
+    from django.utils import timezone
+
+    from apps.feedback.models import Feedback, FeedbackStatus
+    from apps.reports.selectors.others import live_counters
+    from apps.tickets.models import Department, Ticket, TicketStatus
+
+    department = Department.objects.create(name="پشتیبانی")
+    for number, status in enumerate((TicketStatus.OPEN, TicketStatus.CUSTOMER_REPLY, TicketStatus.ANSWERED, TicketStatus.CLOSED)):
+        Ticket.objects.create(number=f"T{number}", user=customer, department=department, subject="s", status=status, last_activity_at=timezone.now())
+    Feedback.objects.create(user=customer, kind="suggestion", code="FB1", message="m", status=FeedbackStatus.NEW)
+    Feedback.objects.create(user=customer, kind="suggestion", code="FB2", message="m", status=FeedbackStatus.NEW, response="ok", responded_at=timezone.now())
+    counters = live_counters()
+    assert counters["open_tickets"] == 2
+    assert counters["new_feedback"] == 1

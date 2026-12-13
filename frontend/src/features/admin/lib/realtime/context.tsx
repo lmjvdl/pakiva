@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { usePathname } from "next/navigation";
 import { z } from "zod";
 
 import {
@@ -46,9 +47,10 @@ const RealtimeContext = createContext<RealtimeState>({
   dismiss: () => undefined,
 });
 
-/** Live admin notifications: seeds counts from the overview report, then keeps them (and a toast queue)
+/** Live admin notifications: seeds counts from the overview report (re-seeded on every navigation so answered items drop off), then keeps them (and a toast queue)
  * in sync over a single shared WebSocket for the whole panel session. */
 export function RealtimeProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [counts, setCounts] = useState<LiveCounts>(ZERO_COUNTS);
   const [events, setEvents] = useState<LiveEvent[]>([]);
   const socketRef = useRef<WebSocket | null>(null);
@@ -76,7 +78,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     stoppedRef.current = false;
