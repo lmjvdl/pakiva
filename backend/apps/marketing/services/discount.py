@@ -43,6 +43,14 @@ def validate_code(raw_code: str, user: User, items_total: int) -> tuple[Discount
 
 
 @transaction.atomic
+def release(order_number: str) -> None:
+    """Give a cancelled order's code use back, so the customer and the usage limit are not charged for it."""
+    for redemption in DiscountRedemption.objects.select_for_update().filter(order_number=order_number):
+        DiscountCode.objects.filter(pk=redemption.code_id, used_count__gt=0).update(used_count=F("used_count") - 1)
+        redemption.delete()
+
+
+@transaction.atomic
 def redeem(code: DiscountCode, user: User, order_number: str, amount: int) -> DiscountRedemption:
     """Count a use; the counter is bumped atomically so the usage limit cannot be exceeded by parallel orders."""
     locked = DiscountCode.objects.select_for_update().get(pk=code.pk)

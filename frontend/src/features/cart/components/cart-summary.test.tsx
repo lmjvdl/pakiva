@@ -16,3 +16,12 @@ describe("CartSummary", () => {
     expect(screen.getByText(strings.free)).toBeInTheDocument();
   });
 });
+
+describe("CartSummary discount row", () => {
+  it("shows the discount only when there is one", () => {
+    const { rerender } = render(<CartSummary itemsTotal={100000} insuranceTotal={0} total={100000} />);
+    expect(screen.queryByText(strings.discountAmount)).toBeNull();
+    rerender(<CartSummary itemsTotal={100000} insuranceTotal={0} discountAmount={10000} total={90000} />);
+    expect(screen.getByText(strings.discountAmount)).toBeInTheDocument();
+  });
+});

@@ -12,6 +12,8 @@ from apps.catalog.models import Product, ProductVariant
 from apps.catalog.selectors.products import variant_cost, variant_prices
 from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import change_stock
+from apps.marketing.models import DiscountCode
+from apps.marketing.services import discount as discounts
 from apps.orders.models import Order, OrderItem
 from apps.orders.services.status import record_status
 from apps.shipping.services.parcel import Parcel
@@ -24,10 +26,12 @@ class CheckoutQuote:
     shipping: ShippingQuote | None
     options: list[ShippingQuote]
     fallback: ShippingQuote | None = None
+    discount_code: str = ""
+    discount_amount: int = 0
 
     @property
     def total(self) -> int:
-        return self.cart["total"] + (self.shipping.amount if self.shipping else 0)
+        return self.cart["total"] - self.discount_amount + (self.shipping.amount if self.shipping else 0)
 
 
 def _user_address(user: User, address_id: int) -> Address:
@@ -48,18 +52,27 @@ def _parcel(cart: dict) -> Parcel:
     return Parcel(cart["weight_grams"], cart["length_cm"], cart["width_cm"], cart["height_cm"])
 
 
-def quote_checkout(user: User, address_id: int, provider_id: int | None = None) -> CheckoutQuote:
+def _applied_discount(raw_code: str, user: User, cart: dict) -> tuple[DiscountCode | None, int]:
+    """The valid code and its Toman amount for this cart; an empty input means no code."""
+    if not raw_code.strip():
+        return None, 0
+    return discounts.validate_code(raw_code, user, cart["items_total"])
+
+
+def quote_checkout(user: User, address_id: int, provider_id: int | None = None, raw_code: str = "") -> CheckoutQuote:
     """Cart totals plus every shipping option for the chosen address; the chosen (else default) one is priced in."""
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
+    code, amount = _applied_discount(raw_code, user, cart)
+    applied = {"discount_code": code.code if code else "", "discount_amount": amount}
     parcel = _parcel(cart)
     if provider_id is not None and (fallback := fallback_option()) and fallback.provider_id == provider_id:
-        return CheckoutQuote(cart, fallback, [], fallback)
+        return CheckoutQuote(cart, fallback, [], fallback, **applied)
     options = quote_options(address, cart["items_total"], parcel, user)
     if not options:
-        return CheckoutQuote(cart, None, [], fallback_option())
+        return CheckoutQuote(cart, None, [], fallback_option(), **applied)
     chosen = next((option for option in options if option.provider_id == provider_id), options[0])
-    return CheckoutQuote(cart, chosen, options)
+    return CheckoutQuote(cart, chosen, options, **applied)
 
 
 def _new_number() -> str:
@@ -70,10 +83,11 @@ def _new_number() -> str:
 
 
 @transaction.atomic
-def create_order(user: User, address_id: int, provider_id: int | None = None) -> Order:
-    """Snapshot the cart into a pending order and reserve stock."""
+def create_order(user: User, address_id: int, provider_id: int | None = None, raw_code: str = "") -> Order:
+    """Snapshot the cart into a pending order, reserve stock and count the discount code use."""
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
+    code, discount_amount = _applied_discount(raw_code, user, cart)
     shipping = quote_shipping(address, cart["items_total"], _parcel(cart), provider_id, user)
     ids = [line["product_id"] for line in cart["items"]]
     locked = {p.pk: p for p in Product.objects.select_for_update().filter(pk__in=ids)}
@@ -82,11 +96,13 @@ def create_order(user: User, address_id: int, provider_id: int | None = None) ->
     order = Order.objects.create(
         number=_new_number(), user=user, address=address, receiver_name=address.receiver_name, receiver_mobile=address.receiver_mobile,
         province=address.province.name, city=address.city.name, postal_code=address.postal_code, address_line=address.address_line,
-        items_total=cart["items_total"], insurance_total=cart["insurance_total"], shipping_cost=shipping.amount,
+        items_total=cart["items_total"], insurance_total=cart["insurance_total"], discount_code=code.code if code else "", discount_amount=discount_amount, shipping_cost=shipping.amount,
         shipping_provider=shipping.provider, shipping_pay_on_delivery=shipping.pay_on_delivery, shipping_provider_ref_id=shipping.provider_id, destination_city=address.city,
         parcel_weight_grams=cart["weight_grams"], parcel_length_cm=cart["length_cm"], parcel_width_cm=cart["width_cm"],
-        parcel_height_cm=cart["height_cm"], total=cart["total"] + shipping.amount,
+        parcel_height_cm=cart["height_cm"], total=cart["total"] - discount_amount + shipping.amount,
     )
+    if code:
+        discounts.redeem(code, user, order.number, discount_amount)
     record_status(order)
     for line in cart["items"]:
         stored, priced = locked[line["product_id"]], products[line["product_id"]]

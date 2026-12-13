@@ -12,6 +12,7 @@ from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import change_stock
+from apps.marketing.services.discount import release as release_discount
 from apps.orders.models import Order, OrderStatus, OrderStatusEvent
 from apps.shipping.services.dispatch import schedule_parcel_registration
 from apps.sms.services.send import send_admin_template, send_template
@@ -27,6 +28,12 @@ ALLOWED_TRANSITIONS: dict[str, set[str]] = {
 def record_status(order: Order) -> None:
     """Append the order's current status to its history."""
     OrderStatusEvent.objects.create(order=order, status=order.status)
+
+
+def _release_reservations(order: Order) -> None:
+    """A cancelled order gives back its stock and its discount code use."""
+    _restock(order)
+    release_discount(order.number)
 
 
 def _restock(order: Order) -> None:
@@ -61,7 +68,7 @@ def cancel_pending_order(order_id: int) -> Order:
     """Cancel an unpaid order and release reserved stock (idempotent)."""
     order = Order.objects.select_for_update().get(pk=order_id)
     if order.status == OrderStatus.PENDING_PAYMENT:
-        _restock(order)
+        _release_reservations(order)
         order.status = OrderStatus.CANCELLED
         order.save(update_fields=["status", "updated_at"])
         record_status(order)
@@ -77,7 +84,7 @@ def change_status(order: Order, new_status: str, tracking_code: str | None = Non
         if new_status not in ALLOWED_TRANSITIONS.get(order.status, set()):
             raise DomainError(messages.INVALID_TRANSITION)
         if new_status == OrderStatus.CANCELLED:
-            _restock(order)
+            _release_reservations(order)
         order.status = new_status
         status_changed = True
     if tracking_code is not None:

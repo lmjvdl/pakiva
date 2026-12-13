@@ -12,6 +12,7 @@ import { useDelayedFlag } from "@/lib/hooks/use-delayed-flag";
 import { strings } from "@/lib/strings";
 import { useCart } from "@/features/cart/components/cart-provider";
 import { CartSummary } from "@/features/cart/components/cart-summary";
+import { DiscountCodeField } from "@/features/checkout/components/discount-code-field";
 import { AddressForm } from "@/features/checkout/components/address-form";
 import { ShippingSection, type ShippingState } from "@/features/checkout/components/shipping-section";
 import type { Cart } from "@/features/cart/schemas";
@@ -48,20 +49,21 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
   const [outcome, setOutcome] = useState<QuoteOutcome | null>(null);
   const [providerId, setProviderId] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [discountCode, setDiscountCode] = useState("");
   const [paying, setPaying] = useState(false);
 
-  const requestKey = selected === null || cart.items_count === 0 ? null : `${selected}:${providerId ?? "default"}:${attempt}`;
+  const requestKey = selected === null || cart.items_count === 0 ? null : `${selected}:${providerId ?? "default"}:${discountCode}:${attempt}`;
   useEffect(() => {
     if (requestKey === null || selected === null) return;
     let active = true;
-    void requestJson({ method: "POST", path: "/shop/checkout/quote/", body: { address_id: selected, ...(providerId === null ? {} : { shipping_provider_id: providerId }) }, schema: quoteSchema }).then((result) => {
+    void requestJson({ method: "POST", path: "/shop/checkout/quote/", body: { address_id: selected, ...(providerId === null ? {} : { shipping_provider_id: providerId }), ...(discountCode ? { discount_code: discountCode } : {}) }, schema: quoteSchema }).then((result) => {
       if (!active) return;
       setOutcome({ key: requestKey, data: result.ok ? result.data : null, message: result.ok ? "" : result.message });
     });
     return () => {
       active = false;
     };
-  }, [requestKey, selected, providerId]);
+  }, [requestKey, selected, providerId, discountCode]);
 
   const current = outcome?.key === requestKey ? outcome : null;
   const quote = current?.data ?? null;
@@ -77,7 +79,7 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
     if (selected === null || !quote || quote.shipping_provider_id === null) return;
     setPaying(true);
     track({ name: "begin_checkout", params: { currency: ANALYTICS_CURRENCY, value: quote?.total ?? cart.total, items: checkoutItems(cart.items) } });
-    const result = await requestJson({ method: "POST", path: "/shop/checkout/", body: { address_id: selected, shipping_provider_id: quote.shipping_provider_id }, schema: checkoutResultSchema });
+    const result = await requestJson({ method: "POST", path: "/shop/checkout/", body: { address_id: selected, shipping_provider_id: quote.shipping_provider_id, ...(discountCode ? { discount_code: discountCode } : {}) }, schema: checkoutResultSchema });
     notify(result);
     if (result.ok) {
       window.location.assign(result.data.payment_url);
@@ -128,11 +130,13 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
         <CartSummary
           itemsTotal={quote?.items_total ?? cart.items_total}
           insuranceTotal={quote?.insurance_total ?? cart.insurance_total}
+          discountAmount={quote?.discount_amount ?? 0}
           shippingCost={quote?.shipping_cost}
           shippingPayOnDelivery={quote?.shipping_pay_on_delivery ?? false}
           total={quote?.total ?? cart.total}
           action={
             <>
+              <DiscountCodeField itemsTotal={cart.items_total} code={discountCode} onChange={setDiscountCode} />
               <Button onClick={pay} disabled={!canPay} className="h-12">
                 {strings.payNow}
               </Button>

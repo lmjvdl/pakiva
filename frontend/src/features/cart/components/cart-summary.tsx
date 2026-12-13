@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 interface CartSummaryProps {
   itemsTotal: number;
   insuranceTotal: number;
+  /** Toman taken off by a discount code; the row is hidden at zero. */
+  discountAmount?: number;
   /** undefined: no address yet; null: the price could not be fetched. */
   shippingCost?: number | null;
   /** The carrier fee is paid to the courier at delivery and is not part of the total. */
@@ -21,12 +23,15 @@ function ShippingValue({ cost, payOnDelivery }: { cost: number | null | undefine
 }
 
 /** Totals card shared by cart and checkout. */
-export function CartSummary({ itemsTotal, insuranceTotal, shippingCost, shippingPayOnDelivery = false, total, action }: CartSummaryProps) {
+export function CartSummary({ itemsTotal, insuranceTotal, discountAmount = 0, shippingCost, shippingPayOnDelivery = false, total, action }: CartSummaryProps) {
   const row = "flex items-center justify-between text-sm";
   return (
     <div className="flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-4">
       <div className={row}><span className="text-fg-muted">{strings.itemsTotal}</span><span>{formatToman(itemsTotal)}</span></div>
       <div className={row}><span className="text-fg-muted">{strings.insuranceTotal}</span><span>{formatToman(insuranceTotal)}</span></div>
+      {discountAmount > 0 && (
+        <div className={row}><span className="text-fg-muted">{strings.discountAmount}</span><span className="text-success">−{formatToman(discountAmount)}</span></div>
+      )}
       <div className={row}>
         <span className="text-fg-muted">{strings.shipping}</span>
         <ShippingValue cost={shippingCost} payOnDelivery={shippingPayOnDelivery} />
