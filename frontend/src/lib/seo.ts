@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { tomanToRial } from "@/lib/format";
+import { formatNumber, tomanToRial } from "@/lib/format";
 import { publicEnv } from "@/lib/env/public";
 import { mediaUrl } from "@/lib/media";
 import type { ArticleDetail } from "@/features/articles/schemas";
@@ -148,20 +148,26 @@ export function productJsonLd(
   };
 }
 
-/** Metadata for filtered/paginated listings: canonical to the base URL, noindex when filtered. */
-export function listingMetadata(
-  title: string,
-  description: string,
-  path: string,
-  filtered: boolean,
-  robots?: Metadata["robots"],
-): Metadata {
+/** Current listing page from the raw `page` query value (1 for missing or invalid values). */
+export function listingPage(raw: string | undefined): number {
+  const page = Number(raw);
+  return Number.isInteger(page) && page > 1 ? page : 1;
+}
+
+/**
+ * Metadata for listings. Every page of an unfiltered listing is indexable and canonical to itself
+ * (`?page=N`, with "صفحه N" in the title so titles stay unique); sorting is ignored. Filtered views are
+ * noindex and canonical to the base listing URL.
+ */
+export function listingMetadata(title: string, description: string, path: string, filtered: boolean, page = 1): Metadata {
+  const canonical = !filtered && page > 1 ? `${path}?page=${page}` : path;
+  const pageTitle = !filtered && page > 1 ? `${title} - صفحه ${formatNumber(page)}` : title;
   return {
-    title,
+    title: pageTitle,
     description,
-    alternates: pageAlternates(path),
-    robots: robots ?? (filtered ? { index: false, follow: true } : undefined),
-    openGraph: { title, description, url: absoluteUrl(path) },
+    alternates: pageAlternates(canonical),
+    robots: filtered ? { index: false, follow: true } : undefined,
+    openGraph: { title: pageTitle, description, url: absoluteUrl(canonical) },
   };
 }
 

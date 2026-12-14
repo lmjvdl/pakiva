@@ -25,6 +25,7 @@ INSTALLED_APPS = [
     "django_filters",
     "corsheaders",
     "drf_spectacular",
+    "rest_framework_simplejwt.token_blacklist",
     "apps.common",
     "apps.geo",
     "apps.accounts",
@@ -39,6 +40,7 @@ INSTALLED_APPS = [
     "apps.sms",
     "apps.shipping",
     "apps.errorlog",
+    "apps.auditlog",
     "apps.notifications",
     "apps.payments",
     "apps.cart",
@@ -56,6 +58,7 @@ INSTALLED_APPS = [
     "apps.returns",
     "apps.reports",
     "apps.marketplace",
+    "apps.seo",
 ]
 
 MIDDLEWARE = [
@@ -71,6 +74,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "apps.auditlog.middleware.AdminAuditMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -133,6 +137,9 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "apps.common.exceptions.api_exception_handler",
     "DEFAULT_RENDERER_CLASSES": ["apps.common.renderers.EnvelopeRenderer"],
+    # Throttles key on REMOTE_ADDR (set from the proxy's X-Real-IP by RealIpMiddleware), never on the
+    # client-controlled X-Forwarded-For chain, which would let an attacker reset limits per request.
+    "NUM_PROXIES": 0,
     "DEFAULT_THROTTLE_CLASSES": [
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
@@ -147,7 +154,10 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=env.int("JWT_ACCESS_MINUTES", default=15)),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=env.int("JWT_REFRESH_DAYS", default=14)),
     "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
 }
+# Parallel refreshes of the same token inside this window share one rotation instead of logging the user out.
+JWT_REFRESH_GRACE_SECONDS = env.int("JWT_REFRESH_GRACE_SECONDS", default=30)
 
 SPECTACULAR_SETTINGS = {"TITLE": "HomePlus API", "VERSION": "1.0.0", "SERVE_INCLUDE_SCHEMA": False}
 
@@ -207,6 +217,8 @@ CELERY_BEAT_SCHEDULE = {
     "expire-pending-orders": {"task": "celery_tasks.orders.expire_pending_orders", "schedule": 600.0},
     "sync-postex-parcels": {"task": "celery_tasks.shipping.sync_parcels", "schedule": 1800.0},
     "prune-notifications": {"task": "celery_tasks.notifications.prune_notifications", "schedule": 86400.0},
+    "flush-expired-tokens": {"task": "celery_tasks.accounts.flush_expired_tokens", "schedule": 86400.0},
+    "prune-admin-actions": {"task": "celery_tasks.auditlog.prune_admin_actions", "schedule": 86400.0},
 }
 
 TICKET_MAX_OPEN_PER_USER = env.int("TICKET_MAX_OPEN_PER_USER", default=5)
@@ -227,8 +239,19 @@ MARKETPLACE_PUSH_DEBOUNCE_SECONDS = env.int("MARKETPLACE_PUSH_DEBOUNCE_SECONDS",
 TRUST_PROXY_HEADERS = env.bool("TRUST_PROXY_HEADERS", default=False)
 ADMIN_LOGIN_MAX_FAILURES = env.int("ADMIN_LOGIN_MAX_FAILURES", default=5)
 ADMIN_LOGIN_LOCK_SECONDS = env.int("ADMIN_LOGIN_LOCK_SECONDS", default=900)
+AUDIT_LOG_RETENTION_DAYS = env.int("AUDIT_LOG_RETENTION_DAYS", default=365)
 PRIVATE_MEDIA_ROOT = Path(env("PRIVATE_MEDIA_ROOT", default=str(BASE_DIR / "private_media")))
 
 # Test-only login mode: no SMS is sent and OTP_FAKE_CODE is accepted. NEVER enable on a real, public deployment.
 OTP_FAKE_MODE = env.bool("OTP_FAKE_MODE", default=False)
 OTP_FAKE_CODE = env("OTP_FAKE_CODE", default="12345")
+
+LOG_LEVEL = env("LOG_LEVEL", default="INFO")
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "filters": {"redact": {"()": "apps.common.log_redaction.RedactSecretsFilter"}},
+    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain", "filters": ["redact"]}},
+    "root": {"handlers": ["console"], "level": LOG_LEVEL},
+}

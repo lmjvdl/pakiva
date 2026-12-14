@@ -1,5 +1,9 @@
 /** Static UI labels (Persian). Feedback messages always come from the backend. */
 export const strings = {
+  goneTitle: "این صفحه دیگر در دسترس نیست",
+  goneBody: "محصول یا مطلبی که دنبالش بودید از فروشگاه حذف شده است. می‌توانید محصولات مشابه را در دسته‌بندی‌ها پیدا کنید.",
+  goneCategories: "مشاهده دسته‌بندی‌ها",
+  goneHome: "بازگشت به خانه",
   // Community: reviews, Q&A, comments, surveys, feedback (feedback messages still come from the backend)
   communityLoginPrompt: "برای ثبت نظر ابتدا وارد حساب کاربری خود شوید.",
   communityLoginAction: "ورود | ثبت‌نام",

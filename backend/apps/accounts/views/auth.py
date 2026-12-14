@@ -1,5 +1,7 @@
 from django.conf import settings
 from django.contrib.auth import authenticate
+from django.utils.decorators import method_decorator
+from django.views.decorators.debug import sensitive_post_parameters
 from django.core.cache import cache
 from rest_framework import status
 from rest_framework.permissions import AllowAny
@@ -8,10 +10,12 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from apps.accounts.serializers.auth import AdminLoginSerializer, OtpRequestSerializer, OtpVerifySerializer
+from apps.accounts.serializers.auth import (
+    AdminLoginSerializer, OtpRequestSerializer, OtpVerifySerializer, RefreshTokenSerializer,
+)
 from apps.accounts.serializers.profile import ProfileSerializer
 from apps.accounts.services import otp
-from apps.accounts.services.tokens import issue_tokens
+from apps.accounts.services.tokens import issue_tokens, revoke_refresh, rotate_refresh
 from apps.common import messages
 from apps.common.responses import success_response
 from apps.common.realtime import publish_event
@@ -43,6 +47,7 @@ class OtpRequestView(APIView):
         return success_response(message=messages.OTP_SENT)
 
 
+@method_decorator(sensitive_post_parameters("code", "password"), name="dispatch")
 class OtpVerifyView(APIView):
     """Verify a code and return JWT tokens."""
 
@@ -61,6 +66,7 @@ class OtpVerifyView(APIView):
         return success_response(data, messages.LOGIN_OK)
 
 
+@method_decorator(sensitive_post_parameters("code", "password"), name="dispatch")
 class AdminLoginView(APIView):
     """Username/password login restricted to superusers (admin panel)."""
 
@@ -93,3 +99,26 @@ class AdminLoginView(APIView):
         cache.delete(lock_key)
         data = {**issue_tokens(user), "user": ProfileSerializer(user).data}
         return success_response(data, messages.LOGIN_OK)
+
+
+class TokenRefreshView(APIView):
+    """Rotate the refresh token; the old one is blacklisted after a short grace window."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request: Request) -> Response:
+        serializer = RefreshTokenSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return success_response(rotate_refresh(serializer.validated_data["refresh"]))
+
+
+class LogoutView(APIView):
+    """Revoke the refresh token so a copied cookie stops working after logout."""
+
+    permission_classes = [AllowAny]
+
+    def post(self, request: Request) -> Response:
+        serializer = RefreshTokenSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        revoke_refresh(serializer.validated_data["refresh"])
+        return success_response(None, messages.LOGOUT_OK)

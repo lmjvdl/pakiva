@@ -9,6 +9,7 @@ from apps.brands.urls import admin_urlpatterns as brands_admin_urls
 from apps.buyerphotos.urls import admin_urlpatterns as buyerphotos_admin_urls
 from apps.catalog.urls import admin_urlpatterns as catalog_admin_urls
 from apps.errorlog.urls import admin_urlpatterns as errorlog_admin_urls
+from apps.auditlog.urls import admin_urlpatterns as auditlog_admin_urls
 from apps.inventory.urls import admin_urlpatterns as inventory_admin_urls
 from apps.contact.urls import admin_urlpatterns as contact_admin_urls
 from apps.common.views import OnlineVisitorsView
@@ -46,6 +47,7 @@ urlpatterns = [
     path("api/content/", include("apps.articles.urls")),
     path("api/content/", include("apps.banners.urls")),
     path("api/content/", include("apps.contact.urls")),
+    path("api/seo/", include("apps.seo.urls")),
     path("api/reviews/", include("apps.reviews.urls")),
     path("api/buyer-photos/", include("apps.buyerphotos.urls")),
     path("api/qa/", include("apps.qa.urls")),
@@ -64,6 +66,7 @@ urlpatterns = [
     path("api/admin/returns/", include(returns_admin_urls)),
     path("api/admin/shipping/", include(shipping_admin_urls)),
     path("api/admin/errors/", include(errorlog_admin_urls)),
+    path("api/admin/audit/", include(auditlog_admin_urls)),
     path("api/admin/inventory/", include(inventory_admin_urls)),
     path("api/admin/sms/", include(sms_admin_urls)),
     path("api/admin/marketing/", include(marketing_admin_urls)),

@@ -58,3 +58,19 @@ export async function refreshTokens(refreshToken: string): Promise<TokenPair | n
   if (!envelope.success || !data.success) return null;
   return { access: data.data.access, refresh: data.data.refresh ?? refreshToken };
 }
+
+/** Revoke a refresh token on the backend (logout); failures are ignored because the cookies are cleared anyway. */
+export async function revokeRefreshToken(refreshToken: string | undefined): Promise<void> {
+  if (!refreshToken) return;
+  try {
+    await fetch(`${serverEnv.API_INTERNAL_URL}/accounts/token/logout/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh: refreshToken }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(3_000),
+    });
+  } catch {
+    // Network failure: the token still expires on its own; the user is logged out locally either way.
+  }
+}

@@ -78,3 +78,28 @@ def test_real_customers_keep_the_real_gateway_while_a_tester_uses_the_fake_one(s
     fake = PaymentGateway.objects.create(kind=GatewayKind.FAKE, title="f", test_mobiles="09130000001")
     assert active_gateway(User.objects.create(mobile="09130000001", username="t1")) == fake
     assert active_gateway(User.objects.create(mobile="09139999999", username="c1")) == real
+
+
+def _zibal_verify(body: dict) -> bool:
+    gateway = PaymentGateway.objects.create(kind=GatewayKind.ZIBAL, title="zb", merchant_id="m", sandbox=True)
+    payment = MagicMock(amount=1000, authority="77")
+    payment.order.number = "PK1"
+    verified = MagicMock()
+    verified.json.return_value = body
+    with patch("apps.payments.services.gateways.httpx.post", return_value=verified):
+        return ZibalGateway(gateway).verify(payment, {"success": "1"}).ok
+
+
+@pytest.mark.django_db
+def test_zibal_verify_accepts_matching_amount_and_order() -> None:
+    assert _zibal_verify({"result": 100, "amount": 10_000, "orderId": "PK1", "refNumber": 5})
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("body", [
+    {"result": 100, "amount": 9_000, "orderId": "PK1"},
+    {"result": 100, "amount": 10_000, "orderId": "OTHER"},
+    {"result": 100, "orderId": "PK1"},
+])
+def test_zibal_verify_rejects_mismatched_transactions(body: dict) -> None:
+    assert not _zibal_verify(body)
