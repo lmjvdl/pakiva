@@ -77,6 +77,17 @@ export function FieldRenderer({ field, register, control, errors, currentImage }
     case "file":
       control_ = <input id={id} type="file" accept=".jsx,.tsx,.js,.txt" {...register(field.name)} className={inputClass} />;
       break;
+    case "date":
+      control_ = (
+        <Controller
+          control={control}
+          name={field.name}
+          render={({ field: { value, onChange } }) => (
+            <JalaliDateTimePicker id={id} dateOnly value={value ? `${String(value)}T00:00` : ""} onChange={(next) => onChange(next.slice(0, 10))} />
+          )}
+        />
+      );
+      break;
     case "datetime":
       control_ = (
         <Controller
