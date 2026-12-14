@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from apps.accounting.models import Account
 from apps.catalog.models import Product, ProductVariant
 from apps.inventory.models import InStoreSale
 
@@ -9,6 +10,7 @@ class InStoreSaleInputSerializer(serializers.Serializer):
     variant = serializers.PrimaryKeyRelatedField(queryset=ProductVariant.objects.all(), required=False, allow_null=True)
     quantity = serializers.IntegerField(min_value=1, max_value=1_000_000)
     unit_price = serializers.IntegerField(min_value=0, required=False, allow_null=True)
+    payment_account = serializers.PrimaryKeyRelatedField(queryset=Account.objects.filter(is_active=True), required=False, allow_null=True)
 
 
 class InStoreSaleSerializer(serializers.ModelSerializer):

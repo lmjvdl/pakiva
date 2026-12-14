@@ -14,9 +14,9 @@ import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import type { Row } from "@/features/admin/lib/api";
 import { bool, num, str } from "@/features/admin/lib/row";
 import { voucherKindOptions } from "@/features/treasury/lib/labels";
-import { posSettleFields, reverseFields, voucherFields, voucherTitle, type NewVoucherKind } from "@/features/treasury/lib/voucher-fields";
+import { gatewaySettleFields, posSettleFields, reverseFields, voucherFields, voucherTitle, type NewVoucherKind } from "@/features/treasury/lib/voucher-fields";
 
-type Dialog = { type: "new"; kind: NewVoucherKind } | { type: "pos" } | { type: "reverse"; voucher: Row } | null;
+type Dialog = { type: "new"; kind: NewVoucherKind } | { type: "pos" } | { type: "gateway" } | { type: "reverse"; voucher: Row } | null;
 
 const columns = (onReverse: (row: Row) => void): Column[] => [
   { key: "entry_number", label: "سند", render: (row) => formatNumber(num(row, "entry_number")) },
@@ -54,6 +54,7 @@ export function VouchersScreen() {
           <>
             {newKinds.map((item) => <Button key={item} variant={item === "receipt" ? "primary" : "soft"} onClick={() => setDialog({ type: "new", kind: item })}>{voucherTitle[item]}</Button>)}
             <Button variant="soft" onClick={() => setDialog({ type: "pos" })}>تسویه کارتخوان</Button>
+            <Button variant="soft" onClick={() => setDialog({ type: "gateway" })}>تسویه درگاه اینترنتی</Button>
           </>
         }
       />
@@ -67,6 +68,9 @@ export function VouchersScreen() {
       </Modal>
       <Modal open={dialog?.type === "pos"} onClose={close} title="تسویه کارتخوان">
         <ResourceForm fields={posSettleFields} endpoint="treasury/vouchers/" row={null} submit={{ method: "POST", path: "treasury/vouchers/settle-pos/" }} onSaved={done} submitLabel="ثبت تسویه" />
+      </Modal>
+      <Modal open={dialog?.type === "gateway"} onClose={close} title="تسویه درگاه اینترنتی">
+        <ResourceForm fields={gatewaySettleFields} endpoint="treasury/vouchers/" row={null} submit={{ method: "POST", path: "treasury/vouchers/settle-gateway/" }} onSaved={done} submitLabel="ثبت تسویه" />
       </Modal>
       <Modal open={dialog?.type === "reverse"} onClose={close} title="برگشت سند">
         {dialog?.type === "reverse" && (

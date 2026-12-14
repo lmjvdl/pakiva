@@ -4,6 +4,7 @@ from django.db import transaction
 from django.db.models import F, Sum
 from django.utils import timezone
 
+from apps.accounting.posting.returns import post_return_refunded
 from apps.accounts.models import User
 from apps.catalog.models import Product
 from apps.common.exceptions import DomainError
@@ -202,6 +203,7 @@ def refund(request: ReturnRequest, *, adjustment: int, adjustment_note: str, ref
         request, ReturnStatus.REFUNDED, adjustment=adjustment, adjustment_note=adjustment_note, refund_amount=amount, refund_reference=reference,
         refunded_at=timezone.now(),
     )
+    post_return_refunded(request.pk)
     notify_customer("return_refunded", request, amount=amount)
     return request
 

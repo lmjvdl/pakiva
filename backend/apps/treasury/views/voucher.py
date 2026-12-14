@@ -7,8 +7,8 @@ from rest_framework.response import Response
 from apps.common.responses import success_response
 from apps.treasury import messages
 from apps.treasury.models import Voucher
-from apps.treasury.serializers.voucher import PosSettleSerializer, ReverseSerializer, VoucherCreateSerializer, VoucherSerializer
-from apps.treasury.services.voucher import create_voucher, reverse_voucher, settle_pos
+from apps.treasury.serializers.voucher import GatewaySettleSerializer, PosSettleSerializer, ReverseSerializer, VoucherCreateSerializer, VoucherSerializer
+from apps.treasury.services.voucher import create_voucher, reverse_voucher, settle_gateway, settle_pos
 from apps.treasury.views.money_accounts import TreasuryPermission
 
 
@@ -46,6 +46,16 @@ class VoucherViewSet(TreasuryPermission, mixins.ListModelMixin, mixins.RetrieveM
             terminal=values["terminal"], gross=values["amount"], entry_date=values["date"], fee=values["fee"], reference=values["reference"], user=request.user,
         )
         return self._respond(voucher, messages.POS_SETTLED)
+
+    @action(detail=False, methods=["post"], url_path="settle-gateway")
+    def settle_gateway(self, request: Request) -> Response:
+        data = GatewaySettleSerializer(data=request.data)
+        data.is_valid(raise_exception=True)
+        values = data.validated_data
+        voucher = settle_gateway(
+            bank=values["bank_account"], gross=values["amount"], fee=values["fee"], entry_date=values["date"], reference=values["reference"], user=request.user,
+        )
+        return self._respond(voucher, messages.GATEWAY_SETTLED)
 
     @action(detail=True, methods=["post"])
     def reverse(self, request: Request, pk: str | None = None) -> Response:

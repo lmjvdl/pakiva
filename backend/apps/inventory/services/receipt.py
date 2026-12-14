@@ -4,6 +4,7 @@ from typing import Any
 from django.db import transaction
 from django.utils import timezone
 
+from apps.accounting.posting.purchasing import post_receipt_confirmed
 from apps.accounts.models import User
 from apps.catalog.models import Product
 from apps.common.exceptions import DomainError
@@ -85,4 +86,5 @@ def confirm_receipt(receipt: StockReceipt, user: User | None) -> StockReceipt:
         Product.objects.filter(pk=product.pk).update(cost_price=new_cost)
     receipt.status, receipt.confirmed_at = ReceiptStatus.CONFIRMED, timezone.now()
     receipt.save(update_fields=["status", "confirmed_at", "updated_at"])
+    post_receipt_confirmed(receipt.pk)
     return receipt

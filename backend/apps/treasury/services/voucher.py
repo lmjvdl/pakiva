@@ -13,6 +13,7 @@ from apps.treasury.selectors.balances import account_balance
 from apps.treasury.services.money_accounts import is_money_account
 
 RECEIVABLES, PAYABLES, POS_FEE_EXPENSE = "1105", "2101", "6102"
+GATEWAY_CLEARING, GATEWAY_FEE_EXPENSE = "1104", "6101"
 _LABELS = {VoucherKind.RECEIPT: "دریافت", VoucherKind.PAYMENT: "پرداخت", VoucherKind.TRANSFER: "انتقال وجه"}
 
 
@@ -87,6 +88,25 @@ def settle_pos(*, terminal: PosTerminal, gross: int, entry_date: date, fee: int 
     entry = post_entry(entry_date=entry_date, description=f"تسویه کارتخوان {terminal.name}", lines=lines, user=user)
     return Voucher.objects.create(
         kind=VoucherKind.POS_SETTLEMENT, date=entry_date, amount=gross, fee=fee, account=terminal.account, counter_account=bank.account,
+        reference=reference, entry=entry, created_by=user,
+    )
+
+
+@transaction.atomic
+def settle_gateway(*, bank: BankAccount, gross: int, fee: int, entry_date: date, reference: str = "", user: User | None = None) -> Voucher:
+    """The payment gateway pays out collected online sales: clearing account down, bank up, fee as expense."""
+    clearing = Account.objects.get(code=GATEWAY_CLEARING)
+    if gross <= 0:
+        raise DomainError(messages.VOUCHER_AMOUNT_INVALID)
+    if not 0 <= fee < gross:
+        raise DomainError(messages.VOUCHER_AMOUNT_INVALID)
+    lines = [LineInput(bank.account, debit=gross - fee)]
+    if fee:
+        lines.append(LineInput(Account.objects.get(code=GATEWAY_FEE_EXPENSE), debit=fee))
+    lines.append(LineInput(clearing, credit=gross))
+    entry = post_entry(entry_date=entry_date, description="تسویه درگاه پرداخت اینترنتی", lines=lines, user=user)
+    return Voucher.objects.create(
+        kind=VoucherKind.GATEWAY_SETTLEMENT, date=entry_date, amount=gross, fee=fee, account=clearing, counter_account=bank.account,
         reference=reference, entry=entry, created_by=user,
     )
 

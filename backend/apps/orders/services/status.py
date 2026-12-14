@@ -5,6 +5,7 @@ from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 
+from apps.accounting.posting.sales import post_order_cancelled, post_order_paid
 from apps.cart.services.cart import clear as clear_cart
 from apps.common.realtime import publish_event
 from apps.catalog.models import Product
@@ -52,6 +53,7 @@ def mark_order_paid(order_id: int) -> Order:
     order.status, order.paid_at = OrderStatus.PAID, timezone.now()
     order.save(update_fields=["status", "paid_at", "updated_at"])
     record_status(order)
+    post_order_paid(order.pk)
     for item in order.items.all():
         if item.product_id:
             Product.objects.filter(pk=item.product_id).update(sold_count=F("sold_count") + item.quantity)
@@ -85,6 +87,7 @@ def change_status(order: Order, new_status: str, tracking_code: str | None = Non
             raise DomainError(messages.INVALID_TRANSITION)
         if new_status == OrderStatus.CANCELLED:
             _release_reservations(order)
+            post_order_cancelled(order.pk)
         order.status = new_status
         status_changed = True
     if tracking_code is not None:
