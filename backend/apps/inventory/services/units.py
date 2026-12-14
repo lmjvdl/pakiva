@@ -178,7 +178,7 @@ def assign_order_item(order_item_id: int, serials: list[str], actor: User | None
     from apps.accounting.posting.sales import post_serial_cost_adjustment
     from apps.orders.models import OrderItem
 
-    item = OrderItem.objects.select_for_update().select_related("order", "product").get(pk=order_item_id)
+    item = OrderItem.objects.select_for_update(of=("self",)).select_related("order", "product").get(pk=order_item_id)
     assigned = StockUnit.objects.filter(order_item=item).count()
     serials = clean_serials(serials)
     if item.product is None or not item.product.tracks_serials or not serials or assigned + len(serials) > item.quantity:
