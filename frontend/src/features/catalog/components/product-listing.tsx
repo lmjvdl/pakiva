@@ -1,4 +1,3 @@
-import { notFound } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 
 import { Pagination } from "@/components/ui/pagination";
@@ -7,7 +6,7 @@ import { FiltersPanel } from "@/features/catalog/components/filters-panel";
 import { MobileFilters } from "@/features/catalog/components/mobile-filters";
 import { ProductGrid } from "@/features/catalog/components/product-grid";
 import { SortTabs } from "@/features/catalog/components/sort-tabs";
-import { ApiError } from "@/lib/api/server";
+import { orNotFound } from "@/lib/api/not-found";
 import { serverEnv } from "@/lib/env/server";
 import { formatNumber } from "@/lib/format";
 
@@ -23,21 +22,11 @@ interface ProductListingProps {
   gridClassName?: string;
 }
 
-/** An out-of-range page makes the API answer 404; surface it as a real 404 page instead of a 500. */
-async function getProductsOrNotFound(query: Parameters<typeof getProducts>[0]) {
-  try {
-    return await getProducts(query);
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 404) notFound();
-    throw error;
-  }
-}
-
 /** SSR listing: filters, sorting, grid and pagination driven entirely by the URL. */
 export async function ProductListing({ basePath, fixedParams, params, header, hideDiscountToggle, gridClassName }: ProductListingProps) {
   const query = { ...params, ...fixedParams };
   const facetQuery = { category: query.category };
-  const [products, facets] = await Promise.all([getProductsOrNotFound(query), getFacets(facetQuery)]);
+  const [products, facets] = await Promise.all([orNotFound(getProducts(query)), getFacets(facetQuery)]);
   const page = Math.max(1, Number(params.page ?? 1) || 1);
   const totalPages = Math.ceil(products.count / serverEnv.PRODUCTS_PAGE_SIZE);
   const panel = (
