@@ -5,7 +5,7 @@ from django.db import transaction
 
 from apps.accounting import messages
 from apps.accounts.models import User
-from apps.accounting.models import Account, FiscalYear, JournalEntry, JournalLine
+from apps.accounting.models import Account, FiscalYear, Party, JournalEntry, JournalLine
 from apps.common.exceptions import DomainError
 
 
@@ -17,6 +17,7 @@ class LineInput:
     debit: int = 0
     credit: int = 0
     description: str = ""
+    party: Party | None = None
 
 
 @dataclass(frozen=True)
@@ -77,7 +78,7 @@ def post_entry(
         reversal_of=reversal_of, created_by=user,
     )
     JournalLine.objects.bulk_create(
-        JournalLine(entry=entry, account=line.account, debit=line.debit, credit=line.credit, description=line.description) for line in lines
+        JournalLine(entry=entry, account=line.account, debit=line.debit, credit=line.credit, description=line.description, party=line.party) for line in lines
     )
     return entry
 
@@ -91,8 +92,8 @@ def reverse_entry(entry: JournalEntry, *, entry_date: date, reason: str, user: U
     if JournalEntry.objects.filter(reversal_of=entry).exists():
         raise DomainError(messages.ENTRY_ALREADY_REVERSED)
     mirrored = [
-        LineInput(account=line.account, debit=line.credit, credit=line.debit, description=line.description)
-        for line in entry.lines.select_related("account")
+        LineInput(account=line.account, debit=line.credit, credit=line.debit, description=line.description, party=line.party)
+        for line in entry.lines.select_related("account", "party")
     ]
     return post_entry(
         entry_date=entry_date, description=f"{reason} (برگشت سند {entry.number})", lines=mirrored, user=user, reversal_of=entry,

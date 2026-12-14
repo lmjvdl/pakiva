@@ -67,6 +67,7 @@ class JournalLine(models.Model):
     debit = models.BigIntegerField(default=0)
     credit = models.BigIntegerField(default=0)
     description = models.CharField(max_length=300, blank=True)
+    party = models.ForeignKey("accounting.Party", null=True, blank=True, on_delete=models.PROTECT, related_name="lines")
 
     class Meta:
         ordering = ("id",)

@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.accounting.models import Account, FiscalYear, JournalEntry, JournalLine
+from apps.accounting.models import Account, FiscalYear, Party, JournalEntry, JournalLine
 
 
 class FiscalYearSerializer(serializers.ModelSerializer):
@@ -13,11 +13,12 @@ class FiscalYearSerializer(serializers.ModelSerializer):
 class JournalLineSerializer(serializers.ModelSerializer):
     account_code = serializers.CharField(source="account.code", read_only=True)
     account_name = serializers.CharField(source="account.name", read_only=True)
+    party_name = serializers.CharField(source="party.name", read_only=True, default=None)
 
     class Meta:
         model = JournalLine
-        fields = ("id", "account", "account_code", "account_name", "debit", "credit", "description")
-        read_only_fields = ("id",)
+        fields = ("id", "account", "account_code", "account_name", "debit", "credit", "description", "party", "party_name")
+        read_only_fields = ("id", "party_name")
 
 
 class JournalEntrySerializer(serializers.ModelSerializer):
@@ -39,6 +40,7 @@ class LineInputSerializer(serializers.Serializer):
     debit = serializers.IntegerField(min_value=0, default=0)
     credit = serializers.IntegerField(min_value=0, default=0)
     description = serializers.CharField(max_length=300, allow_blank=True, default="")
+    party = serializers.PrimaryKeyRelatedField(queryset=Party.objects.all(), allow_null=True, required=False, default=None)
 
 
 class ManualEntrySerializer(serializers.Serializer):
