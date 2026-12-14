@@ -51,6 +51,7 @@ class StockReceiptLine(models.Model):
     variant = models.ForeignKey("catalog.ProductVariant", null=True, blank=True, on_delete=models.PROTECT, related_name="+")
     quantity = models.PositiveIntegerField()
     unit_cost = models.BigIntegerField()
+    serials = models.JSONField(default=list, blank=True, help_text="Serial/IMEI of each unit, for serial-tracked products.")
 
     class Meta:
         ordering = ("id",)

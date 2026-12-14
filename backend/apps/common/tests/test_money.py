@@ -41,3 +41,7 @@ def test_data_migrations_rescale_existing_amounts_and_fixed_discount_codes() -> 
     code_model = new_apps.get_model("marketing", "DiscountCode")
     assert (code_model.objects.get(pk=fixed.pk).value, code_model.objects.get(pk=fixed.pk).min_order_amount) == (50_000, 200_000)
     assert (code_model.objects.get(pk=percent.pk).value, code_model.objects.get(pk=percent.pk).max_discount) == (15, 100_000)
+
+    # leave the shared test database on the latest schema for the tests that run after this one
+    executor = MigrationExecutor(connection)
+    executor.migrate(executor.loader.graph.leaf_nodes())

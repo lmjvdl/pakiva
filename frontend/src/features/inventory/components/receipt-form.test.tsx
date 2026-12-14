@@ -52,7 +52,7 @@ describe("ReceiptForm", () => {
     fireEvent.change(screen.getByLabelText("تعداد"), { target: { value: "6" } });
     fireEvent.click(screen.getByRole("button", { name: "ذخیره‌ی پیش‌نویس" }));
     await waitFor(() => expect(adminAction).toHaveBeenCalledWith("PATCH", "inventory/receipts/9/", {
-      supplier: 3, invoice_number: "INV-1", note: "", lines: [{ product: 5, variant: null, quantity: 6, unit_cost: 1000 }],
+      supplier: 3, invoice_number: "INV-1", note: "", lines: [{ product: 5, variant: null, quantity: 6, unit_cost: 1000, serials: [] }],
     }));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
   });

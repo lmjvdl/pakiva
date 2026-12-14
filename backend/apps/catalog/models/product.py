@@ -35,6 +35,8 @@ class Product(SeoModel, TimeStampedModel):
     is_active = models.BooleanField(default=True, db_index=True)
     is_featured = models.BooleanField(default=False)
     is_returnable = models.BooleanField(default=True, help_text="Whether customers may return this product (see the return policy).")
+    tracks_serials = models.BooleanField(default=False, help_text="Every unit has its own serial/IMEI, cost and warranty (phones and similar).")
+    warranty_months = models.PositiveSmallIntegerField(default=0, help_text="Store warranty length counted from the sale; 0 means none.")
 
     class Meta:
         ordering = ("-created_at",)

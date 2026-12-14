@@ -96,3 +96,22 @@ def post_in_store_sale(sale_id: int) -> JournalEntry | None:
 def post_in_store_sale_undo(sale_id: int) -> JournalEntry | None:
     source = SourceRef("in_store_sale", str(sale_id), "voided")
     return try_post(source, lambda: _reverse_source("in_store_sale", str(sale_id), "sold", "برگشت فروش حضوری"))
+
+
+def post_serial_cost_adjustment(order_item_id: int) -> JournalEntry | None:
+    """Once every unit of a serial-tracked order line is known, replace the average cost booked at payment with the units' real cost."""
+    source = SourceRef("order_item", str(order_item_id), "serials")
+
+    def build() -> JournalEntry | None:
+        from apps.inventory.models import StockUnit
+        from apps.orders.models import OrderItem
+
+        item = OrderItem.objects.select_related("order").get(pk=order_item_id)
+        delta = sum(unit.cost for unit in StockUnit.objects.filter(order_item=item)) - item.quantity * item.cost_price
+        if delta == 0:
+            return None
+        cogs, inventory = _acc(COGS), _acc(INVENTORY)
+        lines = [LineInput(cogs, debit=delta), LineInput(inventory, credit=delta)] if delta > 0 else [LineInput(inventory, debit=-delta), LineInput(cogs, credit=-delta)]
+        return post_entry(entry_date=timezone.localdate(), description=f"اصلاح بهای تمام‌شده سفارش {item.order.number}", lines=lines, source=source)
+
+    return try_post(source, build)

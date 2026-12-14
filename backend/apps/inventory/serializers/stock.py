@@ -40,7 +40,7 @@ class StockUnitSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product
-        fields = ("id", "title", "sku", "category_name", "stock", "reorder_level", "low_level", "final_price", "status", "image", "cost_price", "is_active", "variants")
+        fields = ("id", "title", "sku", "category_name", "stock", "reorder_level", "low_level", "final_price", "status", "image", "cost_price", "is_active", "tracks_serials", "variants")
 
     def get_variants(self, obj: Product) -> list[dict]:
         return StockVariantSerializer(obj.variants.all(), many=True, context={**self.context, "product": obj}).data

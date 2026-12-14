@@ -8,18 +8,30 @@ from apps.catalog.models import Product, ProductVariant
 from apps.catalog.selectors.products import variant_cost, variant_prices, with_pricing
 from apps.common.exceptions import DomainError
 from apps.inventory import messages
-from apps.inventory.models import InStoreSale, MovementKind
+from apps.inventory.models import InStoreSale, MovementKind, StockUnit
 from apps.inventory.services.stock import change_stock
+from apps.inventory.services.units import lock_in_stock_unit, mark_sold, release_sale_unit
 
 
 def _discount_percent(original: int, actual: int) -> int:
     return round((1 - actual / original) * 100) if original and actual < original else 0
 
 
+def _serial_unit(product: Product, quantity: int, serial: str) -> StockUnit | None:
+    """The unit being sold for a serial-tracked product (one per sale); None for ordinary products."""
+    if not product.tracks_serials:
+        return None
+    if quantity != 1:
+        raise DomainError(messages.SERIAL_ONE_PER_SALE)
+    if not serial.strip():
+        raise DomainError(messages.SERIAL_REQUIRED)
+    return lock_in_stock_unit(product, serial)
+
+
 @transaction.atomic
 def record_in_store_sale(
     *, product_id: int, variant_id: int | None, quantity: int, unit_price: int | None = None, actor: User | None = None,
-    payment_account: Account | None = None,
+    payment_account: Account | None = None, serial: str = "",
 ) -> InStoreSale:
     """Sell `quantity` units over the counter: remove them from stock and freeze price and cost for the reports.
 
@@ -27,6 +39,9 @@ def record_in_store_sale(
     """
     product = with_pricing(Product.objects.select_related("brand", "owner")).get(pk=product_id)
     cost = variant_cost(product, ProductVariant.objects.filter(pk=variant_id, product_id=product_id).first() if variant_id else None)
+    unit = _serial_unit(product, quantity, serial)
+    if unit is not None:
+        cost = unit.cost
     movement = change_stock(
         product_id=product_id, variant_id=variant_id, delta=-quantity, kind=MovementKind.IN_STORE_SALE, actor=actor, unit_cost=cost,
     )
@@ -37,6 +52,8 @@ def record_in_store_sale(
         owner_name=product.owner.name, quantity=quantity, original_price=original_price, discount_percent=_discount_percent(original_price, price),
         unit_price=price, cost_price=cost, actor=actor, movement=movement, payment_account=payment_account,
     )
+    if unit is not None:
+        mark_sold(unit, price=price, sale=sale, actor=actor)
     post_in_store_sale(sale.pk)
     return sale
 
@@ -55,5 +72,6 @@ def undo_in_store_sale(sale: InStoreSale, actor: User | None) -> InStoreSale:
     )
     sale.voided_at = timezone.now()
     sale.save(update_fields=["undo_movement", "voided_at"])
+    release_sale_unit(sale.pk)
     post_in_store_sale_undo(sale.pk)
     return sale

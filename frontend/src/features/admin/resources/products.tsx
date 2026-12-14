@@ -44,6 +44,8 @@ const productFields: FieldDef[] = [
   { name: "discount_ends_at", label: "پایان تخفیف", kind: "datetime" },
   { name: "cost_price", label: "قیمت فاکتور خرید (تومان) — محرمانه", kind: "price", required: true, hint: "برای گزارش سود؛ هرگز به کاربران نمایش داده نمی‌شود." },
   { name: "insurance_cost", label: "هزینه‌ی بیمه (تومان)", kind: "price" },
+  { name: "tracks_serials", label: "ردیابی سریال/IMEI هر دستگاه", kind: "checkbox", hint: "برای گوشی و کالاهایی که هر دستگاه سریال، قیمت خرید و گارانتی جدا دارد. با روشن بودن، ورود و فروش حضوری با سریال انجام می‌شود." },
+  { name: "warranty_months", label: "گارانتی فروشگاه (ماه)", kind: "number", hint: "۰ یعنی بدون گارانتی؛ از تاریخ فروش حساب می‌شود." },
   { name: "is_returnable", label: "قابل مرجوع باشد", kind: "checkbox", hint: "اگر خاموش باشد، مشتری نمی‌تواند این کالا را مرجوع کند و در صفحه‌ی محصول اعلام می‌شود." },
   { name: "weight_grams", label: "وزن (گرم)", kind: "number", hint: "برای محاسبه‌ی هزینه‌ی ارسال" },
   { name: "length_cm", label: "طول بسته‌بندی (سانتی‌متر)", kind: "number", required: true, hint: "ابعاد کالا داخل کارتن؛ برای محاسبه‌ی هزینه‌ی ارسال" },

@@ -13,6 +13,7 @@ from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import change_stock
+from apps.inventory.services.units import release_order_units
 from apps.marketing.services.discount import release as release_discount
 from apps.orders.models import Order, OrderStatus, OrderStatusEvent
 from apps.shipping.services.dispatch import schedule_parcel_registration
@@ -34,6 +35,7 @@ def record_status(order: Order) -> None:
 def _release_reservations(order: Order) -> None:
     """A cancelled order gives back its stock and its discount code use."""
     _restock(order)
+    release_order_units(order.pk)
     release_discount(order.number)
 
 

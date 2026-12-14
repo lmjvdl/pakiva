@@ -10,6 +10,7 @@ RULES: dict[tuple[str, str], Rule] = {
     ("order", "cancelled"): sales.post_order_cancelled,
     ("in_store_sale", "sold"): sales.post_in_store_sale,
     ("in_store_sale", "voided"): sales.post_in_store_sale_undo,
+    ("order_item", "serials"): sales.post_serial_cost_adjustment,
     ("receipt", "confirmed"): purchasing.post_receipt_confirmed,
     ("return", "refunded"): returns.post_return_refunded,
     ("stock_movement", "posted"): stock.post_stock_movement,
