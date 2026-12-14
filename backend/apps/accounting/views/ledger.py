@@ -17,6 +17,7 @@ from apps.accounting.serializers.journal import (
     FiscalYearCreateSerializer, FiscalYearSerializer, JournalEntrySerializer, LockSerializer, ManualEntrySerializer, ReverseSerializer,
 )
 from apps.accounting.services.account import create_account, delete_account, update_account
+from apps.accounting.services.closing import close_fiscal_year
 from apps.accounting.services.fiscal_year import create_fiscal_year, set_lock_date
 from apps.accounting.services.journal import LineInput, post_entry, reverse_entry
 from apps.common.responses import success_response
@@ -69,6 +70,11 @@ class FiscalYearViewSet(ReadWritePermission, mixins.ListModelMixin, mixins.Retri
         data.is_valid(raise_exception=True)
         year = set_lock_date(self.get_object(), data.validated_data["locked_until"])
         return success_response(self.get_serializer(year).data, message=messages.LOCK_SAVED)
+
+    @action(detail=True, methods=["post"])
+    def close(self, request: Request, pk: str | None = None) -> Response:
+        year = close_fiscal_year(self.get_object(), user=request.user)
+        return success_response(self.get_serializer(year).data, message=messages.YEAR_CLOSED)
 
     @action(detail=True, methods=["get"], url_path="trial-balance")
     def trial_balance(self, request: Request, pk: str | None = None) -> Response:

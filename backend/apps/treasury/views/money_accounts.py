@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 from rest_framework.serializers import BaseSerializer
 from rest_framework.response import Response
 
-from apps.accounting.models import JournalLine
+from apps.accounting.models import Account, JournalLine
 from apps.common.responses import success_response
 from apps.rbac.permissions import has_permission
 from apps.treasury import messages
@@ -15,6 +15,7 @@ from apps.treasury.models import BankAccount, CashBox, PosTerminal
 from apps.treasury.selectors.reconciliation import bank_lines, reconciliation_summary
 from apps.treasury.serializers.money_accounts import BankAccountSerializer, CashBoxSerializer, PosTerminalSerializer
 from apps.treasury.serializers.voucher import ReconcileSerializer
+from apps.treasury.services.voucher import BNPL_RECEIVABLE
 from apps.treasury.services.money_accounts import create_money_account, delete_money_account, update_money_account
 from apps.treasury.services.reconciliation import set_reconciled
 
@@ -89,4 +90,7 @@ class MoneyAccountListView(TreasuryPermission, APIView):
             for kind, model in (("cash", CashBox), ("bank", BankAccount), ("pos", PosTerminal))
             for item in model.objects.filter(is_active=True)
         ]
+        bnpl = Account.objects.filter(code=BNPL_RECEIVABLE).first()
+        if bnpl is not None:
+            data.append({"account": bnpl.pk, "name": "اقساط اعتباری (اسنپ‌پی، دیجی‌پی و ...)", "kind": "bnpl"})
         return success_response(data)

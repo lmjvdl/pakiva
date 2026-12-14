@@ -1,9 +1,11 @@
 "use client";
 
+import { Download } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
 import { formatNumber } from "@/lib/format";
+import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { DataTable } from "@/features/admin/components/ui/data-table";
@@ -11,7 +13,7 @@ import { Tour, TourHelpButton } from "@/features/onboarding/components/tour";
 import { useTour } from "@/features/onboarding/hooks/use-tour";
 import { trialBalanceTour } from "@/features/accounting/lib/tours";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
-import { adminGetAny } from "@/features/admin/lib/api";
+import { adminGetAny, downloadUrl } from "@/features/admin/lib/api";
 import { num, str } from "@/features/admin/lib/row";
 import { useOptions } from "@/features/admin/lib/use-options";
 
@@ -48,7 +50,7 @@ export function TrialBalanceScreen() {
   }, [yearId]);
   return (
     <div>
-      <PageHeader title="تراز آزمایشی" description="مجموع بدهکار و بستانکار باید همیشه برابر باشد." actions={<TourHelpButton tour={tour} />} />
+      <PageHeader title="تراز آزمایشی" description="مجموع بدهکار و بستانکار باید همیشه برابر باشد." actions={<><TourHelpButton tour={tour} />{yearId && <a href={downloadUrl("accounting/reports/export/trial-balance/", { fiscal_year: yearId })}><Button variant="soft"><Download className="size-4" aria-hidden />خروجی اکسل (CSV)</Button></a>}</>} />
       <div data-tour="trial-year" className="mb-3 max-w-xs"><Select label="سال مالی" value={yearId} onChange={setSelected} options={years} placeholder="انتخاب سال" /></div>
       <div data-tour="trial-table"><DataTable columns={columns} rows={report?.rows ?? []} loading={yearId !== "" && report === null} /></div>
       <Tour tour={tour} />
