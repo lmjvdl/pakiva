@@ -40,7 +40,7 @@ def _book(cheque: Cheque, to_status: str, entry_date: date, lines: list[LineInpu
 
 
 def _lock(cheque: Cheque) -> Cheque:
-    return Cheque.objects.select_for_update().select_related("party", "counter_account", "bank_account").get(pk=cheque.pk)
+    return Cheque.objects.select_for_update(of=("self",)).select_related("party", "counter_account", "bank_account").get(pk=cheque.pk)
 
 
 def _require(cheque: Cheque, to_status: str) -> None:
