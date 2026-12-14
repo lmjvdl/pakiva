@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ProductDetail } from "@/features/catalog/schemas";
 
-import { navigationJsonLd, productJsonLd, ratingJsonLd } from "./seo";
+import { listingMetadata, listingPage, navigationJsonLd, productJsonLd, ratingJsonLd } from "./seo";
 
 it("lists the main sections as navigation elements with absolute URLs", () => {
   const data = navigationJsonLd([{ name: "یخچال", slug: "fridge" }]) as { itemListElement: { name: string; url: string; position: number }[] };
@@ -32,5 +32,34 @@ describe("productJsonLd", () => {
     } as unknown as ProductDetail;
     const offers = productJsonLd(product).offers as { priceCurrency: string; price: number };
     expect(offers).toMatchObject({ priceCurrency: "IRR", price: 1_250_000 });
+  });
+});
+
+describe("listing pagination metadata", () => {
+  it("makes page 2+ self-canonical with a unique title", () => {
+    const meta = listingMetadata("لوازم", "توضیح", "/products", false, 3);
+    expect(meta.alternates?.canonical).toBe("/products?page=3");
+    expect(meta.title).toBe("لوازم - صفحه ۳");
+    expect(meta.robots).toBeUndefined();
+  });
+
+  it("keeps page 1 on the bare path", () => {
+    const meta = listingMetadata("لوازم", "توضیح", "/products", false, 1);
+    expect(meta.alternates?.canonical).toBe("/products");
+    expect(meta.title).toBe("لوازم");
+  });
+
+  it("noindexes filtered views and points them at the base listing", () => {
+    const meta = listingMetadata("لوازم", "توضیح", "/products", true, 2);
+    expect(meta.alternates?.canonical).toBe("/products");
+    expect(meta.robots).toEqual({ index: false, follow: true });
+  });
+
+  it("parses the page query safely", () => {
+    expect(listingPage(undefined)).toBe(1);
+    expect(listingPage("abc")).toBe(1);
+    expect(listingPage("-2")).toBe(1);
+    expect(listingPage("1.5")).toBe(1);
+    expect(listingPage("4")).toBe(4);
   });
 });

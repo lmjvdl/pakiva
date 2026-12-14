@@ -3,12 +3,25 @@ import { NextResponse, type NextRequest } from "next/server";
 import {
   ADMIN_COOKIES, CUSTOMER_COOKIES, refreshTokens, sessionCookieOptions, type SessionCookies,
 } from "@/features/auth/lib/session";
+import { findUrlChange, isTrackedPath, loadUrlChanges } from "@/features/seo/lib/url-changes";
 import { buildCsp, originOf } from "@/lib/csp";
+import { serverEnv } from "@/lib/env/server";
+
+/** 301 for renamed products/categories/brands/articles, 410 for deleted ones; null to render normally. */
+async function urlChangeResponse(request: NextRequest, nonceHeaders: Headers): Promise<NextResponse | null> {
+  const { pathname, search } = request.nextUrl;
+  if (!isTrackedPath(pathname)) return null;
+  const change = findUrlChange(await loadUrlChanges(serverEnv.API_INTERNAL_URL), pathname);
+  if (!change) return null;
+  if (change.kind === "redirect") return NextResponse.redirect(new URL(encodeURI(change.to) + search, request.url), 301);
+  return NextResponse.rewrite(new URL("/gone", request.url), { status: 410, request: { headers: nonceHeaders } });
+}
 
 /**
  * Runs before every page render:
  * 1. silently renews an expired access token (cookie gone) from the refresh cookie;
- * 2. issues a per-request CSP nonce (Next.js applies it to its own scripts).
+ * 2. issues a per-request CSP nonce (Next.js applies it to its own scripts);
+ * 3. answers 301/410 for old product, category, brand and article URLs.
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const names: SessionCookies = request.nextUrl.pathname.startsWith("/admin") ? ADMIN_COOKIES : CUSTOMER_COOKIES;
@@ -33,7 +46,7 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("Content-Security-Policy", csp);
 
-  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  const response = (await urlChangeResponse(request, requestHeaders)) ?? NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
   if (tokens) {
     const options = sessionCookieOptions();

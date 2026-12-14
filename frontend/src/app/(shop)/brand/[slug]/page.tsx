@@ -5,7 +5,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { getBrands } from "@/features/catalog/api";
 import { ProductListing } from "@/features/catalog/components/product-listing";
 import { hasActiveFilters, pickListingParams, type RawSearchParams } from "@/features/catalog/lib/listing-params";
-import { listingMetadata } from "@/lib/seo";
+import { listingMetadata, listingPage } from "@/lib/seo";
 import { strings } from "@/lib/strings";
 
 interface PageProps {
@@ -21,11 +21,13 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   const { slug } = await params;
   const brand = await findBrand(slug);
   if (!brand) return {};
+  const listing = pickListingParams(await searchParams);
   return listingMetadata(
     brand.meta_title || `خرید محصولات ${brand.name}`,
     brand.meta_description || `خرید آنلاین محصولات ${brand.name} با بهترین قیمت.`,
     `/brand/${slug}`,
-    hasActiveFilters(pickListingParams(await searchParams)),
+    hasActiveFilters(listing),
+    listingPage(listing.page),
   );
 }
 

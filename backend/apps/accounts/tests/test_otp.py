@@ -77,7 +77,7 @@ def test_system_check_flags_fake_otp_outside_debug(settings) -> None:
     from apps.accounts.checks import fake_otp_in_production
 
     settings.OTP_FAKE_MODE, settings.DEBUG = True, False
-    assert [w.id for w in fake_otp_in_production(None)] == ["accounts.W001"]
+    assert [w.id for w in fake_otp_in_production(None)] == ["accounts.E001"]
     settings.DEBUG = True
     assert fake_otp_in_production(None) == []
 
