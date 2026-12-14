@@ -2,6 +2,7 @@ from django.conf import settings
 from django.db import transaction
 from django.db.models import F
 
+from apps.accounting.posting.stock import is_postable_kind, post_stock_movement
 from apps.accounts.models import User
 from apps.alerts.services.alerts import notify_back_in_stock
 from apps.catalog.models import Product, ProductVariant
@@ -69,6 +70,8 @@ def _apply(
         product=product, variant=variant, product_title=product.title, sku=product.sku, color_name=variant.color.name if variant else "",
         kind=kind, delta=delta, balance_after=current + delta, unit_cost=unit_cost, reference=reference, note=note, actor=actor,
     )
+    if is_postable_kind(kind):
+        post_stock_movement(movement.pk)
     if delta < 0:
         _notify_if_running_low(product, before_total, before_total + delta)
     if delta > 0 and before_total == 0:

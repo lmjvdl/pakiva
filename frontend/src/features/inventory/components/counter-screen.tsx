@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { ColorDot } from "@/components/ui/color-dot";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
+import { Select } from "@/components/ui/select";
+import { useOptions } from "@/features/admin/lib/use-options";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { adminAction, adminList, type Row } from "@/features/admin/lib/api";
 import { num, rows, str } from "@/features/admin/lib/row";
@@ -17,6 +19,8 @@ import { useStockSearch } from "@/features/inventory/hooks/use-stock-search";
 import { counterTour } from "@/features/inventory/lib/tours";
 import { Tour, TourHelpButton } from "@/features/onboarding/components/tour";
 import { useTour } from "@/features/onboarding/hooks/use-tour";
+
+const moneySource = { path: "treasury/money-accounts/", valueKey: "account", labelKey: "name" };
 
 interface Sale {
   id: number;
@@ -31,6 +35,8 @@ export function CounterScreen() {
   const [openId, setOpenId] = useState("");
   const [lastSale, setLastSale] = useState<Sale | null>(null);
   const [recent, setRecent] = useState<Row[]>([]);
+  const [payTo, setPayTo] = useState("");
+  const moneyAccounts = useOptions(moneySource);
   const { rows: products, loading } = useStockSearch(query, { ordering: "-sold_count", pageSize: "30", version });
   const tour = useTour({ ...counterTour, ready: !loading });
 
@@ -46,7 +52,7 @@ export function CounterScreen() {
 
   const sellProduct = (product: Row) => async (variant: Row | null, quantity: number, unitPrice: number | null): Promise<boolean> => {
     const result = await adminAction("POST", "inventory/in-store-sales/", {
-      product: Number(str(product, "id")), variant: variant ? Number(str(variant, "id")) : null, quantity, ...(unitPrice === null ? {} : { unit_price: unitPrice }),
+      product: Number(str(product, "id")), variant: variant ? Number(str(variant, "id")) : null, quantity, ...(unitPrice === null ? {} : { unit_price: unitPrice }), ...(payTo ? { payment_account: Number(payTo) } : {}),
     });
     if (!result.ok) return false;
     setLastSale({ id: num(result.data, "id"), quantity, label: variant ? `${str(product, "title")} — ${str(variant, "color_name")}` : str(product, "title") });
@@ -66,6 +72,11 @@ export function CounterScreen() {
   return (
     <div className="pb-28">
       <PageHeader title="فروش حضوری" description="کالایی که در فروشگاه فروختید را پیدا کنید و دکمه‌ی «فروختم» را بزنید؛ موجودی خودکار کم می‌شود." actions={<TourHelpButton tour={tour} />} />
+      {moneyAccounts.length > 0 && (
+        <div className="mb-3 max-w-xs">
+          <Select label="دریافت وجه در" value={payTo} onChange={setPayTo} options={moneyAccounts} clearable placeholder="صندوق پیش‌فرض" />
+        </div>
+      )}
       <div data-tour="counter-search" className="relative mb-4">
         <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-fg-muted" />
         <input

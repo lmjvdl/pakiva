@@ -30,3 +30,12 @@ def admin(db) -> APIClient:
     client = APIClient()
     client.force_authenticate(User.objects.create_superuser(username="root", password="pw-123456"))
     return client
+
+
+@pytest.fixture
+def money(year):
+    """A cash box so over-the-counter sales have somewhere to book the money."""
+    from apps.treasury.services.money_accounts import create_money_account
+    from apps.treasury.models import CashBox
+
+    return create_money_account(CashBox, {"name": "صندوق"})

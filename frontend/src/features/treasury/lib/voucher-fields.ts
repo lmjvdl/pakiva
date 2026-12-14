@@ -35,6 +35,14 @@ export const posSettleFields: FieldDef[] = [
   { name: "reference", label: "شماره پیگیری", kind: "text", ltr: true },
 ];
 
+export const gatewaySettleFields: FieldDef[] = [
+  { name: "bank_account", label: "حساب بانکی واریز", kind: "select", required: true, optionsFrom: { path: "treasury/bank-accounts/", labelKey: "name" } },
+  { name: "date", label: "تاریخ واریز", kind: "date", required: true },
+  { name: "amount", label: "مبلغ کل فروش تسویه‌شده (تومان)", kind: "price", required: true },
+  { name: "fee", label: "کارمزد درگاه (تومان)", kind: "price", hint: "اگر کارمزد ندارد خالی بماند." },
+  { name: "reference", label: "شماره پیگیری", kind: "text", ltr: true },
+];
+
 export const reverseFields: FieldDef[] = [
   { name: "date", label: "تاریخ برگشت", kind: "date", required: true },
   { name: "reason", label: "دلیل برگشت", kind: "text", required: true, span: 2 },

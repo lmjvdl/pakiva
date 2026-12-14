@@ -16,3 +16,4 @@ POS_BANK_REQUIRED = "کارتخوان به حساب بانکی متصل نیست
 RECONCILE_NOT_BANK = "تطبیق فقط برای حساب‌های بانکی انجام می‌شود."
 RECONCILE_LINE_INVALID = "این ردیف متعلق به این حساب بانکی نیست."
 RECONCILE_SAVED = "وضعیت تطبیق ذخیره شد."
+GATEWAY_SETTLED = "تسویه درگاه ثبت شد."

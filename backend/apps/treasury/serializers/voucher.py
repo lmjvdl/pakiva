@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from apps.accounting.models import Account, Party
-from apps.treasury.models import PosTerminal, Voucher, VoucherKind
+from apps.treasury.models import BankAccount, PosTerminal, Voucher, VoucherKind
 
 
 class VoucherSerializer(serializers.ModelSerializer):
@@ -40,6 +40,14 @@ class PosSettleSerializer(serializers.Serializer):
     date = serializers.DateField()
     amount = serializers.IntegerField(min_value=1)
     fee = serializers.IntegerField(min_value=0, allow_null=True, required=False, default=None)
+    reference = serializers.CharField(max_length=60, allow_blank=True, default="")
+
+
+class GatewaySettleSerializer(serializers.Serializer):
+    bank_account = serializers.PrimaryKeyRelatedField(queryset=BankAccount.objects.all())
+    date = serializers.DateField()
+    amount = serializers.IntegerField(min_value=1)
+    fee = serializers.IntegerField(min_value=0, default=0)
     reference = serializers.CharField(max_length=60, allow_blank=True, default="")
 
 

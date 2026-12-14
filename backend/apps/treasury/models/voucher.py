@@ -9,12 +9,13 @@ class VoucherKind(models.TextChoices):
     PAYMENT = "payment", "پرداخت"
     TRANSFER = "transfer", "انتقال"
     POS_SETTLEMENT = "pos_settlement", "تسویه کارتخوان"
+    GATEWAY_SETTLEMENT = "gateway_settlement", "تسویه درگاه اینترنتی"
 
 
 class Voucher(TimeStampedModel):
     """A money movement document. It owns exactly one journal entry; it is never edited, only reversed."""
 
-    kind = models.CharField(max_length=15, choices=VoucherKind.choices, db_index=True)
+    kind = models.CharField(max_length=20, choices=VoucherKind.choices, db_index=True)
     date = models.DateField(db_index=True)
     amount = models.BigIntegerField()
     account = models.ForeignKey("accounting.Account", on_delete=models.PROTECT, related_name="+", help_text="The cash/bank/POS account money moves through.")

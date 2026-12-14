@@ -26,6 +26,7 @@ class InStoreSale(models.Model):
     movement = models.OneToOneField("inventory.StockMovement", null=True, on_delete=models.SET_NULL, related_name="+")
     undo_movement = models.OneToOneField("inventory.StockMovement", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     voided_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    payment_account = models.ForeignKey("accounting.Account", null=True, blank=True, on_delete=models.PROTECT, related_name="+", help_text="Cash/bank/POS account the customer paid into.")
 
     class Meta:
         ordering = ("-sold_at", "-id")
