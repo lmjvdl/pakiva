@@ -23,7 +23,7 @@ from apps.common.responses import success_response
 from apps.rbac.permissions import has_permission
 
 
-class _ReadWritePermission:
+class ReadWritePermission:
     """View permission for safe methods, manage permission for the rest."""
 
     def get_permissions(self) -> list[BasePermission]:
@@ -31,7 +31,7 @@ class _ReadWritePermission:
         return [has_permission(codename)()]
 
 
-class AccountViewSet(_ReadWritePermission, viewsets.ModelViewSet):
+class AccountViewSet(ReadWritePermission, viewsets.ModelViewSet):
     """Admin: chart of accounts."""
 
     queryset = Account.objects.select_related("parent")
@@ -50,7 +50,7 @@ class AccountViewSet(_ReadWritePermission, viewsets.ModelViewSet):
         delete_account(instance)
 
 
-class FiscalYearViewSet(_ReadWritePermission, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+class FiscalYearViewSet(ReadWritePermission, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     """Admin: fiscal years, creation and the lock date."""
 
     queryset = FiscalYear.objects.all()
@@ -91,7 +91,7 @@ def _parse_date(raw: str | None) -> date | None:
         raise ValidationError({"up_to": [messages.ENTRY_NO_FISCAL_YEAR]}) from error
 
 
-class JournalEntryViewSet(_ReadWritePermission, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+class JournalEntryViewSet(ReadWritePermission, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     """Admin: journal entries are created manually or by posting rules, never edited or deleted."""
 
     serializer_class = JournalEntrySerializer

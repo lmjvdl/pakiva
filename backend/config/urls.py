@@ -11,6 +11,7 @@ from apps.catalog.urls import admin_urlpatterns as catalog_admin_urls
 from apps.errorlog.urls import admin_urlpatterns as errorlog_admin_urls
 from apps.auditlog.urls import admin_urlpatterns as auditlog_admin_urls
 from apps.accounting.urls import admin_urlpatterns as accounting_admin_urls
+from apps.treasury.urls import admin_urlpatterns as treasury_admin_urls
 from apps.inventory.urls import admin_urlpatterns as inventory_admin_urls
 from apps.contact.urls import admin_urlpatterns as contact_admin_urls
 from apps.common.views import OnlineVisitorsView
@@ -69,6 +70,7 @@ urlpatterns = [
     path("api/admin/errors/", include(errorlog_admin_urls)),
     path("api/admin/audit/", include(auditlog_admin_urls)),
     path("api/admin/accounting/", include(accounting_admin_urls)),
+    path("api/admin/treasury/", include(treasury_admin_urls)),
     path("api/admin/inventory/", include(inventory_admin_urls)),
     path("api/admin/sms/", include(sms_admin_urls)),
     path("api/admin/marketing/", include(marketing_admin_urls)),

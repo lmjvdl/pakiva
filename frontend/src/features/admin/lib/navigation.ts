@@ -40,6 +40,12 @@ export const adminNavigation: NavGroup[] = [
   {
     label: "حسابداری", icon: Calculator,
     items: [
+      { href: "/admin/treasury/vouchers", label: "دریافت و پرداخت" },
+      { href: "/admin/treasury/parties", label: "طرف‌حساب‌ها" },
+      { href: "/admin/treasury/cash-boxes", label: "صندوق‌ها" },
+      { href: "/admin/treasury/bank-accounts", label: "حساب‌های بانکی" },
+      { href: "/admin/treasury/pos-terminals", label: "کارتخوان‌ها" },
+      { href: "/admin/treasury/reconciliation", label: "تطبیق بانکی" },
       { href: "/admin/accounting/entries", label: "اسناد حسابداری" },
       { href: "/admin/accounting/accounts", label: "سرفصل‌ها" },
       { href: "/admin/accounting/fiscal-years", label: "سال مالی" },
