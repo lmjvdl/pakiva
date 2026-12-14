@@ -43,6 +43,8 @@ export const adminNavigation: NavGroup[] = [
     items: [
       { href: "/admin/treasury/vouchers", label: "دریافت و پرداخت" },
       { href: "/admin/treasury/cheques", label: "چک و سفته" },
+      { href: "/admin/installments/contracts", label: "قراردادهای اقساطی" },
+      { href: "/admin/installments/plans", label: "طرح‌های اقساطی" },
       { href: "/admin/treasury/parties", label: "طرف‌حساب‌ها" },
       { href: "/admin/treasury/cash-boxes", label: "صندوق‌ها" },
       { href: "/admin/treasury/bank-accounts", label: "حساب‌های بانکی" },
