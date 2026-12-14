@@ -5,6 +5,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { getArticles } from "@/features/articles/api";
 import { ArticleCard } from "@/features/articles/components/article-card";
 import { pickListingParams, type RawSearchParams } from "@/features/catalog/lib/listing-params";
+import { orNotFound } from "@/lib/api/not-found";
 import { serverEnv } from "@/lib/env/server";
 import { listingMetadata, listingPage } from "@/lib/seo";
 import { strings } from "@/lib/strings";
@@ -26,7 +27,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 
 export default async function ArticlesPage({ searchParams }: PageProps) {
   const params = pickListingParams(await searchParams);
-  const articles = await getArticles({ page: params.page });
+  const articles = await orNotFound(getArticles({ page: params.page }));
   const page = Math.max(1, Number(params.page ?? 1) || 1);
   return (
     <div className="flex flex-col gap-4">
