@@ -41,6 +41,7 @@ export const adminNavigation: NavGroup[] = [
   {
     label: "حسابداری", icon: Calculator,
     items: [
+      { href: "/admin/accounting/guide", label: "راهنمای حسابداری" },
       { href: "/admin/treasury/vouchers", label: "دریافت و پرداخت" },
       { href: "/admin/treasury/cheques", label: "چک و سفته" },
       { href: "/admin/installments/contracts", label: "قراردادهای اقساطی" },

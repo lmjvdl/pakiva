@@ -13,6 +13,9 @@ import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge, type Tone } from "@/features/admin/components/ui/tone-badge";
 import type { Row } from "@/features/admin/lib/api";
 import { num, rows, str } from "@/features/admin/lib/row";
+import { Tour, TourHelpButton } from "@/features/onboarding/components/tour";
+import { useTour } from "@/features/onboarding/hooks/use-tour";
+import { chequesTour } from "@/features/accounting/lib/tours";
 import { chequeActions, chequeCreateFields, chequeDirectionOptions, chequeStatusOptions, type ChequeAction } from "@/features/treasury/lib/cheque-config";
 
 type Dialog = { type: "new"; direction: "received" | "issued" } | { type: "action"; cheque: Row; action: ChequeAction } | { type: "history"; cheque: Row } | null;
@@ -25,6 +28,7 @@ export function ChequesScreen() {
   const [status, setStatus] = useState("");
   const [dialog, setDialog] = useState<Dialog>(null);
   const [version, setVersion] = useState(0);
+  const tour = useTour(chequesTour);
   const close = () => setDialog(null);
   const done = () => {
     close();
@@ -51,12 +55,15 @@ export function ChequesScreen() {
       <PageHeader
         title="چک و سفته"
         description="هر تغییر وضعیت (واگذاری به بانک، وصول، برگشت، خرج...) خودکار سند حسابداری می‌سازد."
-        actions={<><Button onClick={() => setDialog({ type: "new", direction: "received" })}>ثبت چک دریافتی</Button><Button variant="soft" onClick={() => setDialog({ type: "new", direction: "issued" })}>ثبت چک پرداختی</Button></>}
+        actions={<><TourHelpButton tour={tour} /><Button data-tour="cheque-new" onClick={() => setDialog({ type: "new", direction: "received" })}>ثبت چک دریافتی</Button><Button variant="soft" onClick={() => setDialog({ type: "new", direction: "issued" })}>ثبت چک پرداختی</Button></>}
       />
+      <div data-tour="cheques-table">
       <ResourceList
         key={version} endpoint="treasury/cheques/" columns={columns} searchable params={{ direction: direction || undefined, status: status || undefined }} resetKey={`${direction}|${status}`}
         filters={<><FilterSelect label="نوع" value={direction} options={chequeDirectionOptions} onChange={setDirection} /><FilterSelect label="وضعیت" value={status} options={chequeStatusOptions} onChange={setStatus} /></>}
       />
+      </div>
+      <Tour tour={tour} />
       <Modal open={dialog?.type === "new"} onClose={close} title={dialog?.type === "new" && dialog.direction === "issued" ? "ثبت چک پرداختی" : "ثبت چک دریافتی"} wide>
         {dialog?.type === "new" && <ResourceForm fields={chequeCreateFields(dialog.direction)} endpoint="treasury/cheques/" row={null} defaults={{ direction: dialog.direction, kind: "cheque" }} onSaved={done} submitLabel="ثبت" />}
       </Modal>

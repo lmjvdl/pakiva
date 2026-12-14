@@ -4,6 +4,9 @@ import { ResourceCrud } from "@/features/admin/components/forms/resource-crud";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { bool, str } from "@/features/admin/lib/row";
+import { Tour, TourHelpButton } from "@/features/onboarding/components/tour";
+import { useTour } from "@/features/onboarding/hooks/use-tour";
+import { plansTour } from "@/features/accounting/lib/tours";
 import { planFields } from "@/features/installments/lib/installment-config";
 
 const columns: Column[] = [
@@ -16,5 +19,14 @@ const columns: Column[] = [
 
 /** Installment plans: profit method, limits and late-fee terms. */
 export function PlansScreen() {
-  return <ResourceCrud title="طرح‌های اقساطی" description="شرایط سود، پیش‌پرداخت و جریمه دیرکرد؛ هر قرارداد نسخه‌ای از شرایط طرح را نگه می‌دارد." endpoint="installments/plans/" columns={columns} fields={planFields} searchable />;
+  const tour = useTour(plansTour);
+  return (
+    <>
+      <ResourceCrud
+        title="طرح‌های اقساطی" description="شرایط سود، پیش‌پرداخت و جریمه دیرکرد؛ هر قرارداد نسخه‌ای از شرایط طرح را نگه می‌دارد."
+        endpoint="installments/plans/" columns={columns} fields={planFields} searchable actionsBefore={<TourHelpButton tour={tour} />} addTourId="plan-new"
+      />
+      <Tour tour={tour} />
+    </>
+  );
 }

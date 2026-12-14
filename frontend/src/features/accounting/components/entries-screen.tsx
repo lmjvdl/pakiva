@@ -9,6 +9,9 @@ import { ResourceForm } from "@/features/admin/components/forms/resource-form";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { Modal } from "@/features/admin/components/ui/modal";
+import { Tour, TourHelpButton } from "@/features/onboarding/components/tour";
+import { useTour } from "@/features/onboarding/hooks/use-tour";
+import { entriesTour } from "@/features/accounting/lib/tours";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import type { Row } from "@/features/admin/lib/api";
@@ -58,6 +61,7 @@ function EntryDetail({ entry, onReverse }: { entry: Row; onReverse: () => void }
 
 /** Journal: browse posted entries, add a manual one, reverse a wrong one. Entries are never edited. */
 export function EntriesScreen() {
+  const tour = useTour(entriesTour);
   const [creating, setCreating] = useState(false);
   const [viewing, setViewing] = useState<Row | null>(null);
   const [reversing, setReversing] = useState<Row | null>(null);
@@ -70,8 +74,9 @@ export function EntriesScreen() {
   };
   return (
     <div>
-      <PageHeader title="اسناد حسابداری" description="اسناد ثبت‌شده قابل ویرایش یا حذف نیستند؛ اشتباه را با «برگشت سند» اصلاح کنید." actions={<Button onClick={() => setCreating(true)}><Plus className="size-4" />سند دستی</Button>} />
-      <ResourceList key={version} endpoint="accounting/entries/" columns={columns} searchable onRowClick={setViewing} />
+      <PageHeader title="اسناد حسابداری" description="اسناد ثبت‌شده قابل ویرایش یا حذف نیستند؛ اشتباه را با «برگشت سند» اصلاح کنید." actions={<><TourHelpButton tour={tour} /><Button data-tour="entry-new" onClick={() => setCreating(true)}><Plus className="size-4" />سند دستی</Button></>} />
+      <div data-tour="entries-table"><ResourceList key={version} endpoint="accounting/entries/" columns={columns} searchable onRowClick={setViewing} /></div>
+      <Tour tour={tour} />
       <Modal open={creating} onClose={() => setCreating(false)} title="سند حسابداری دستی" wide>
         <EntryForm onSaved={done} />
       </Modal>

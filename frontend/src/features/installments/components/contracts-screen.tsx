@@ -13,6 +13,9 @@ import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge, type Tone } from "@/features/admin/components/ui/tone-badge";
 import type { Row } from "@/features/admin/lib/api";
 import { num, str } from "@/features/admin/lib/row";
+import { Tour, TourHelpButton } from "@/features/onboarding/components/tour";
+import { useTour } from "@/features/onboarding/hooks/use-tour";
+import { contractsTour } from "@/features/accounting/lib/tours";
 import { ContractDetail } from "@/features/installments/components/contract-detail";
 import { collectFields, contractFields, contractPayload, contractStatusOptions, settleFields } from "@/features/installments/lib/installment-config";
 
@@ -25,6 +28,7 @@ export function ContractsScreen() {
   const [status, setStatus] = useState("");
   const [dialog, setDialog] = useState<Dialog>(null);
   const [version, setVersion] = useState(0);
+  const tour = useTour(contractsTour);
   const close = () => setDialog(null);
   const done = () => {
     close();
@@ -42,11 +46,14 @@ export function ContractsScreen() {
   const path = (row: Row, action: string) => `installments/contracts/${str(row, "id")}/${action}/`;
   return (
     <div>
-      <PageHeader title="قراردادهای اقساطی" description="فروش اقساطی با سود ثابت یا کاهشی؛ سود هر قسط هنگام وصول به درآمد منتقل می‌شود." actions={<Button onClick={() => setDialog({ type: "new" })}>قرارداد جدید</Button>} />
+      <PageHeader title="قراردادهای اقساطی" description="فروش اقساطی با سود ثابت یا کاهشی؛ سود هر قسط هنگام وصول به درآمد منتقل می‌شود." actions={<><TourHelpButton tour={tour} /><Button data-tour="contract-new" onClick={() => setDialog({ type: "new" })}>قرارداد جدید</Button></>} />
+      <div data-tour="contracts-table">
       <ResourceList
         key={version} endpoint="installments/contracts/" columns={columns} searchable params={{ status: status || undefined }} resetKey={status}
         filters={<FilterSelect label="وضعیت" value={status} options={contractStatusOptions} onChange={setStatus} />}
       />
+      </div>
+      <Tour tour={tour} />
       <Modal open={dialog?.type === "new"} onClose={close} title="قرارداد اقساطی جدید" wide>
         <ResourceForm fields={contractFields} endpoint="installments/contracts/" row={null} transform={contractPayload} onSaved={done} submitLabel="ثبت قرارداد" />
       </Modal>
