@@ -19,7 +19,7 @@ def _acc(code: str) -> Account:
 
 
 def _locked(contract: InstallmentContract) -> InstallmentContract:
-    contract = InstallmentContract.objects.select_for_update().select_related("party").get(pk=contract.pk)
+    contract = InstallmentContract.objects.select_for_update(of=("self",)).select_related("party").get(pk=contract.pk)
     if contract.status != ContractStatus.ACTIVE:
         raise DomainError(messages.CONTRACT_NOT_ACTIVE)
     return contract
