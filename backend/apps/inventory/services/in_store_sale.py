@@ -31,7 +31,7 @@ def _serial_unit(product: Product, quantity: int, serial: str) -> StockUnit | No
 @transaction.atomic
 def record_in_store_sale(
     *, product_id: int, variant_id: int | None, quantity: int, unit_price: int | None = None, actor: User | None = None,
-    payment_account: Account | None = None, serial: str = "",
+    payment_account: Account | None = None, serial: str = "", post: bool = True,
 ) -> InStoreSale:
     """Sell `quantity` units over the counter: remove them from stock and freeze price and cost for the reports.
 
@@ -54,7 +54,8 @@ def record_in_store_sale(
     )
     if unit is not None:
         mark_sold(unit, price=price, sale=sale, actor=actor)
-    post_in_store_sale(sale.pk)
+    if post:
+        post_in_store_sale(sale.pk)
     return sale
 
 
@@ -62,6 +63,8 @@ def record_in_store_sale(
 def undo_in_store_sale(sale: InStoreSale, actor: User | None) -> InStoreSale:
     """Void a mistaken sale: the units return to stock and the sale leaves the reports."""
     sale = InStoreSale.objects.select_for_update().get(pk=sale.pk)
+    if hasattr(sale, "contract_item"):
+        raise DomainError(messages.SALE_IN_CONTRACT)
     if sale.voided_at is not None:
         raise DomainError(messages.IN_STORE_SALE_ALREADY_UNDONE)
     if sale.product_id is None or (sale.color_name and sale.variant_id is None):

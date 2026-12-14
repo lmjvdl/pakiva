@@ -7,6 +7,9 @@ import { formatNumber } from "@/lib/format";
 import { Select } from "@/components/ui/select";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { DataTable } from "@/features/admin/components/ui/data-table";
+import { Tour, TourHelpButton } from "@/features/onboarding/components/tour";
+import { useTour } from "@/features/onboarding/hooks/use-tour";
+import { trialBalanceTour } from "@/features/accounting/lib/tours";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { adminGetAny } from "@/features/admin/lib/api";
 import { num, str } from "@/features/admin/lib/row";
@@ -30,6 +33,7 @@ const yearSource = { path: "accounting/fiscal-years/", valueKey: "id", labelKey:
 
 /** Trial balance of a fiscal year; the two totals must always match. */
 export function TrialBalanceScreen() {
+  const tour = useTour(trialBalanceTour);
   const years = useOptions(yearSource);
   const [selected, setSelected] = useState("");
   const [report, setReport] = useState<Report | null>(null);
@@ -44,9 +48,10 @@ export function TrialBalanceScreen() {
   }, [yearId]);
   return (
     <div>
-      <PageHeader title="تراز آزمایشی" description="مجموع بدهکار و بستانکار باید همیشه برابر باشد." />
-      <div className="mb-3 max-w-xs"><Select label="سال مالی" value={yearId} onChange={setSelected} options={years} placeholder="انتخاب سال" /></div>
-      <DataTable columns={columns} rows={report?.rows ?? []} loading={yearId !== "" && report === null} />
+      <PageHeader title="تراز آزمایشی" description="مجموع بدهکار و بستانکار باید همیشه برابر باشد." actions={<TourHelpButton tour={tour} />} />
+      <div data-tour="trial-year" className="mb-3 max-w-xs"><Select label="سال مالی" value={yearId} onChange={setSelected} options={years} placeholder="انتخاب سال" /></div>
+      <div data-tour="trial-table"><DataTable columns={columns} rows={report?.rows ?? []} loading={yearId !== "" && report === null} /></div>
+      <Tour tour={tour} />
       {report && <p className="mt-3 text-sm">جمع بدهکار: <b>{formatNumber(report.total_debit)}</b> — جمع بستانکار: <b>{formatNumber(report.total_credit)}</b></p>}
     </div>
   );

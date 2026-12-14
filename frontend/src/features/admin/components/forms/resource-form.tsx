@@ -21,12 +21,14 @@ interface ResourceFormProps {
   defaults?: Row;
   /** Override the request (e.g. an action endpoint) instead of the collection create/update URL. */
   submit?: { method: "POST" | "PATCH" | "PUT"; path: string };
+  /** Reshape the flat form payload before sending (e.g. nest fields into a list). */
+  transform?: (payload: Record<string, unknown>) => Record<string, unknown>;
   onSaved: (row: Row) => void;
   submitLabel?: string;
 }
 
 /** Generic create/edit form driven by field definitions. Messages come from the backend. */
-export function ResourceForm({ fields, endpoint, row, defaults, submit, onSaved, submitLabel = "ذخیره" }: ResourceFormProps) {
+export function ResourceForm({ fields, endpoint, row, defaults, submit, transform, onSaved, submitLabel = "ذخیره" }: ResourceFormProps) {
   const isEdit = row !== null;
   const schema = useMemo(() => buildSchema(fields, isEdit), [fields, isEdit]);
   const { register, control, handleSubmit, setError, formState } = useForm<FormValues>({
@@ -35,7 +37,8 @@ export function ResourceForm({ fields, endpoint, row, defaults, submit, onSaved,
   });
 
   const onSubmit = handleSubmit(async (values) => {
-    const payload = toPayload(fields, values, isEdit);
+    const built = toPayload(fields, values, isEdit);
+    const payload = transform && !(built instanceof FormData) ? transform(built) : built;
     const path = submit?.path ?? (isEdit ? `${endpoint}${String(row.id ?? row.slug)}/` : endpoint);
     const result = await adminAction(submit?.method ?? (isEdit ? "PATCH" : "POST"), path, payload);
     if (result.ok) {

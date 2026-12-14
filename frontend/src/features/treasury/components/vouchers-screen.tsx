@@ -13,6 +13,9 @@ import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import type { Row } from "@/features/admin/lib/api";
 import { bool, num, str } from "@/features/admin/lib/row";
+import { Tour, TourHelpButton } from "@/features/onboarding/components/tour";
+import { useTour } from "@/features/onboarding/hooks/use-tour";
+import { vouchersTour } from "@/features/accounting/lib/tours";
 import { voucherKindOptions } from "@/features/treasury/lib/labels";
 import { gatewaySettleFields, posSettleFields, reverseFields, voucherFields, voucherTitle, type NewVoucherKind } from "@/features/treasury/lib/voucher-fields";
 
@@ -36,6 +39,7 @@ const columns = (onReverse: (row: Row) => void): Column[] => [
 
 /** Receipts, payments, transfers and POS settlements; a wrong voucher is reversed, not edited. */
 export function VouchersScreen() {
+  const tour = useTour(vouchersTour);
   const [kind, setKind] = useState("");
   const [dialog, setDialog] = useState<Dialog>(null);
   const [version, setVersion] = useState(0);
@@ -52,17 +56,21 @@ export function VouchersScreen() {
         description="همه‌ی حرکت‌های پول: دریافت، پرداخت، انتقال بین حساب‌ها و تسویه کارتخوان. هر سند خودکار سند حسابداری می‌سازد."
         actions={
           <>
-            {newKinds.map((item) => <Button key={item} variant={item === "receipt" ? "primary" : "soft"} onClick={() => setDialog({ type: "new", kind: item })}>{voucherTitle[item]}</Button>)}
+            <TourHelpButton tour={tour} />
+            {newKinds.map((item) => <Button data-tour={item === "receipt" ? "voucher-new" : undefined} key={item} variant={item === "receipt" ? "primary" : "soft"} onClick={() => setDialog({ type: "new", kind: item })}>{voucherTitle[item]}</Button>)}
             <Button variant="soft" onClick={() => setDialog({ type: "pos" })}>تسویه کارتخوان</Button>
             <Button variant="soft" onClick={() => setDialog({ type: "gateway" })}>تسویه درگاه اینترنتی</Button>
           </>
         }
       />
+      <div data-tour="vouchers-table">
       <ResourceList
         key={version} endpoint="treasury/vouchers/" searchable params={{ kind: kind || undefined }} resetKey={kind}
         columns={columns((voucher) => setDialog({ type: "reverse", voucher }))}
         filters={<FilterSelect label="نوع" value={kind} options={voucherKindOptions} onChange={setKind} />}
       />
+      </div>
+      <Tour tour={tour} />
       <Modal open={dialog?.type === "new"} onClose={close} title={dialog?.type === "new" ? voucherTitle[dialog.kind] : ""} wide>
         {dialog?.type === "new" && <ResourceForm fields={voucherFields(dialog.kind)} endpoint="treasury/vouchers/" row={null} defaults={{ kind: dialog.kind }} onSaved={done} submitLabel="ثبت" />}
       </Modal>

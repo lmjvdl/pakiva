@@ -7,6 +7,7 @@ from apps.accounting.services.journal import LineInput, SourceRef, post_entry
 from apps.accounts.models import User
 from apps.common.exceptions import DomainError
 from apps.treasury import messages
+from apps.treasury.signals import cheque_cleared
 from apps.treasury.models import BankAccount, Cheque, ChequeDirection, ChequeEvent, ChequeStatus
 
 RECEIVABLES, NOTES_RECEIVABLE, IN_COLLECTION = "1105", "1106", "1107"
@@ -111,7 +112,9 @@ def clear(cheque: Cheque, *, entry_date: date, user: User | None = None) -> Cheq
     cheque = _lock(cheque)
     _require(cheque, S.CLEARED)
     lines = [LineInput(cheque.bank_account.account, debit=cheque.amount), LineInput(_acc(IN_COLLECTION), credit=cheque.amount, party=cheque.party)]
-    return _book(cheque, S.CLEARED, entry_date, lines, "", user)
+    booked = _book(cheque, S.CLEARED, entry_date, lines, "", user)
+    cheque_cleared.send(sender=Cheque, cheque_id=booked.pk, entry_date=entry_date)
+    return booked
 
 
 @transaction.atomic
