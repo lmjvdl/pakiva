@@ -20,6 +20,14 @@ const securityHeaders = [
   // Content-Security-Policy is set per request in src/proxy.ts because it carries a nonce.
 ];
 
+/**
+ * Crawlers that get page metadata (title, canonical, robots, Open Graph) inside the initial <head> instead of
+ * streamed after the body. Next.js's default list plus Googlebot (left out by default because it runs JS) and
+ * crawlers common in Iran, so canonical/title of dynamic listing pages are visible without rendering.
+ */
+const htmlLimitedBots =
+  /Googlebot|[\w-]+-Google|Google-[\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|TelegramBot|SkypeUriPreview|Yeti|googleweblight|torob|SemrushBot|AhrefsBot/i;
+
 const mediaUrl = new URL(process.env.NEXT_PUBLIC_MEDIA_URL ?? "http://localhost:8000");
 
 const nextConfig: NextConfig = {
@@ -28,6 +36,7 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   reactStrictMode: true,
   compress: true,
+  htmlLimitedBots,
   images: {
     formats: ["image/avif", "image/webp"],
     // Next 16 only serves whitelisted qualities; 75 is the framework default, 85 our storefront default, 95 for hero/logos.
