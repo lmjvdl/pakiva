@@ -30,7 +30,7 @@ class InStoreSaleViewSet(PermissionByActionMixin, mixins.ListModelMixin, viewset
         variant = data.get("variant")
         sale = record_in_store_sale(
             product_id=data["product"].pk, variant_id=variant.pk if variant else None, quantity=data["quantity"],
-            unit_price=data.get("unit_price"), actor=request.user, payment_account=data.get("payment_account"),
+            unit_price=data.get("unit_price"), actor=request.user, payment_account=data.get("payment_account"), serial=data["serial"],
         )
         return success_response(InStoreSaleSerializer(sale).data, message=messages.IN_STORE_SALE_RECORDED, http_status=status.HTTP_201_CREATED)
 

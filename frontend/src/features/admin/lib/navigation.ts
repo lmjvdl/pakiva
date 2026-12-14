@@ -34,6 +34,7 @@ export const adminNavigation: NavGroup[] = [
       { href: "/admin/inventory/movements", label: "تاریخچه حرکات" },
       { href: "/admin/inventory/receipts", label: "رسید ورود کالا" },
       { href: "/admin/inventory/stocktakes", label: "انبارگردانی" },
+      { href: "/admin/inventory/units", label: "دستگاه‌های سریال‌دار" },
       { href: "/admin/inventory/suppliers", label: "تأمین‌کنندگان" },
     ],
   },

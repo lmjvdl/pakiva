@@ -35,7 +35,7 @@ describe("reorderSchema", () => {
 });
 
 describe("receipt form", () => {
-  const line = { product: "5", variant: "", quantity: "10", unit_cost: "250000" };
+  const line = { product: "5", variant: "", quantity: "10", unit_cost: "250000", serials: "" };
   const base = { supplier: "", invoice_number: "", note: "", lines: [line] };
 
   it("needs at least one line with a product, a quantity and a price", () => {
@@ -47,7 +47,7 @@ describe("receipt form", () => {
   });
 
   it("builds numeric ids and null for empty optional ones", () => {
-    expect(receiptPayload(base)).toEqual({ supplier: null, invoice_number: "", note: "", lines: [{ product: 5, variant: null, quantity: 10, unit_cost: 250000 }] });
+    expect(receiptPayload(base)).toEqual({ supplier: null, invoice_number: "", note: "", lines: [{ product: 5, variant: null, quantity: 10, unit_cost: 250000, serials: [] }] });
     expect(receiptPayload({ ...base, supplier: "3", lines: [{ ...line, variant: "9" }] })).toMatchObject({ supplier: 3, lines: [{ variant: 9 }] });
   });
 

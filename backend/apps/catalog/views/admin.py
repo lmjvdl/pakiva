@@ -83,7 +83,7 @@ class ProductAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
 
     serializer_class = ProductAdminSerializer
     parser_classes = [JSONParser, MultiPartParser, FormParser]
-    filterset_fields = {"brand": ["exact"], "category": ["exact"], "is_active": ["exact"], "is_featured": ["exact"], "stock": ["lte", "gte"]}
+    filterset_fields = {"brand": ["exact"], "category": ["exact"], "is_active": ["exact"], "is_featured": ["exact"], "tracks_serials": ["exact"], "stock": ["lte", "gte"]}
     search_fields = ("title", "sku", "slug")
     ordering_fields = ("created_at", "price", "stock", "sold_count")
     permission_classes = [has_permission(PRODUCT_MANAGE)]

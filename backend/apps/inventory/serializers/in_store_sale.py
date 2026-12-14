@@ -11,6 +11,7 @@ class InStoreSaleInputSerializer(serializers.Serializer):
     quantity = serializers.IntegerField(min_value=1, max_value=1_000_000)
     unit_price = serializers.IntegerField(min_value=0, required=False, allow_null=True)
     payment_account = serializers.PrimaryKeyRelatedField(queryset=Account.objects.filter(is_active=True), required=False, allow_null=True)
+    serial = serializers.CharField(max_length=32, required=False, allow_blank=True, default="")
 
 
 class InStoreSaleSerializer(serializers.ModelSerializer):
