@@ -1,4 +1,4 @@
-import { Warehouse, BarChart3, FileText, MessagesSquare, Headset, LayoutDashboard, Package, Receipt, Settings, Megaphone, Store, TriangleAlert, ScrollText, type LucideIcon } from "lucide-react";
+import { Warehouse, Calculator, BarChart3, FileText, MessagesSquare, Headset, LayoutDashboard, Package, Receipt, Settings, Megaphone, Store, TriangleAlert, ScrollText, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -35,6 +35,15 @@ export const adminNavigation: NavGroup[] = [
       { href: "/admin/inventory/receipts", label: "رسید ورود کالا" },
       { href: "/admin/inventory/stocktakes", label: "انبارگردانی" },
       { href: "/admin/inventory/suppliers", label: "تأمین‌کنندگان" },
+    ],
+  },
+  {
+    label: "حسابداری", icon: Calculator,
+    items: [
+      { href: "/admin/accounting/entries", label: "اسناد حسابداری" },
+      { href: "/admin/accounting/accounts", label: "سرفصل‌ها" },
+      { href: "/admin/accounting/fiscal-years", label: "سال مالی" },
+      { href: "/admin/accounting/trial-balance", label: "تراز آزمایشی" },
     ],
   },
   {

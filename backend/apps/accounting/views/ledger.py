@@ -65,7 +65,7 @@ class FiscalYearViewSet(_ReadWritePermission, mixins.ListModelMixin, mixins.Retr
 
     @action(detail=True, methods=["post"])
     def lock(self, request: Request, pk: str | None = None) -> Response:
-        data = LockSerializer(data=request.data)
+        data = LockSerializer(data={"locked_until": request.data.get("locked_until") or None})
         data.is_valid(raise_exception=True)
         year = set_lock_date(self.get_object(), data.validated_data["locked_until"])
         return success_response(self.get_serializer(year).data, message=messages.LOCK_SAVED)

@@ -62,3 +62,9 @@ def test_account_with_entries_is_locked(admin, year, cash, sales):
     response = admin.patch(f"{BASE}/accounts/{cash.pk}/", {"nature": "credit"}, format="json")
     assert response.status_code == 400
     assert admin.patch(f"{BASE}/accounts/{cash.pk}/", {"name": "صندوق مرکزی"}, format="json").status_code == 200
+
+
+def test_blank_lock_date_unlocks_year(admin, year):
+    admin.post(f"{BASE}/fiscal-years/{year.pk}/lock/", {"locked_until": ENTRY_DATE.isoformat()}, format="json")
+    response = admin.post(f"{BASE}/fiscal-years/{year.pk}/lock/", {"locked_until": ""}, format="json")
+    assert response.status_code == 200 and response.json()["data"]["locked_until"] is None
