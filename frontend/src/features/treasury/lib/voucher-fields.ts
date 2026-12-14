@@ -36,6 +36,7 @@ export const posSettleFields: FieldDef[] = [
 ];
 
 export const gatewaySettleFields: FieldDef[] = [
+  { name: "source", label: "پرداخت‌کننده", kind: "select", required: true, options: [{ value: "gateway", label: "درگاه پرداخت اینترنتی" }, { value: "bnpl", label: "شرکت اقساط اعتباری (اسنپ‌پی، دیجی‌پی و ...)" }] },
   { name: "bank_account", label: "حساب بانکی واریز", kind: "select", required: true, optionsFrom: { path: "treasury/bank-accounts/", labelKey: "name" } },
   { name: "date", label: "تاریخ واریز", kind: "date", required: true },
   { name: "amount", label: "مبلغ کل فروش تسویه‌شده (تومان)", kind: "price", required: true },

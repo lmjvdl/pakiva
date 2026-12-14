@@ -44,6 +44,7 @@ class PosSettleSerializer(serializers.Serializer):
 
 
 class GatewaySettleSerializer(serializers.Serializer):
+    source = serializers.ChoiceField(choices=["gateway", "bnpl"], default="gateway")
     bank_account = serializers.PrimaryKeyRelatedField(queryset=BankAccount.objects.all())
     date = serializers.DateField()
     amount = serializers.IntegerField(min_value=1)

@@ -13,7 +13,7 @@ from apps.treasury.selectors.balances import account_balance
 from apps.treasury.services.money_accounts import is_money_account
 
 RECEIVABLES, PAYABLES, POS_FEE_EXPENSE = "1105", "2101", "6102"
-GATEWAY_CLEARING, GATEWAY_FEE_EXPENSE = "1104", "6101"
+GATEWAY_CLEARING, GATEWAY_FEE_EXPENSE, BNPL_RECEIVABLE = "1104", "6101", "1108"
 _LABELS = {VoucherKind.RECEIPT: "دریافت", VoucherKind.PAYMENT: "پرداخت", VoucherKind.TRANSFER: "انتقال وجه"}
 
 
@@ -93,9 +93,11 @@ def settle_pos(*, terminal: PosTerminal, gross: int, entry_date: date, fee: int 
 
 
 @transaction.atomic
-def settle_gateway(*, bank: BankAccount, gross: int, fee: int, entry_date: date, reference: str = "", user: User | None = None) -> Voucher:
-    """The payment gateway pays out collected online sales: clearing account down, bank up, fee as expense."""
-    clearing = Account.objects.get(code=GATEWAY_CLEARING)
+def settle_gateway(
+    *, bank: BankAccount, gross: int, fee: int, entry_date: date, reference: str = "", user: User | None = None, clearing_code: str = GATEWAY_CLEARING,
+) -> Voucher:
+    """The gateway (or BNPL company) pays out what it collected: its clearing/receivable account down, bank up, fee as expense."""
+    clearing = Account.objects.get(code=clearing_code)
     if gross <= 0:
         raise DomainError(messages.VOUCHER_AMOUNT_INVALID)
     if not 0 <= fee < gross:
@@ -104,7 +106,7 @@ def settle_gateway(*, bank: BankAccount, gross: int, fee: int, entry_date: date,
     if fee:
         lines.append(LineInput(Account.objects.get(code=GATEWAY_FEE_EXPENSE), debit=fee))
     lines.append(LineInput(clearing, credit=gross))
-    entry = post_entry(entry_date=entry_date, description="تسویه درگاه پرداخت اینترنتی", lines=lines, user=user)
+    entry = post_entry(entry_date=entry_date, description="تسویه اقساط اعتباری (BNPL)" if clearing_code == BNPL_RECEIVABLE else "تسویه درگاه پرداخت اینترنتی", lines=lines, user=user)
     return Voucher.objects.create(
         kind=VoucherKind.GATEWAY_SETTLEMENT, date=entry_date, amount=gross, fee=fee, account=clearing, counter_account=bank.account,
         reference=reference, entry=entry, created_by=user,

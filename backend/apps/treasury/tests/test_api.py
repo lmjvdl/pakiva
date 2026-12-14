@@ -54,4 +54,4 @@ def test_pos_settle_and_bank_reconcile_endpoints(admin, pos, bank):
 
 def test_money_account_pick_list(admin, cash_box, bank, pos):
     names = {row["name"]: row["kind"] for row in admin.get(f"{BASE}/money-accounts/").json()["data"]}
-    assert names == {"صندوق فروشگاه": "cash", "ملت": "bank", "پوز ۱": "pos"}
+    assert names == {"صندوق فروشگاه": "cash", "ملت": "bank", "پوز ۱": "pos", "اقساط اعتباری (اسنپ‌پی، دیجی‌پی و ...)": "bnpl"}

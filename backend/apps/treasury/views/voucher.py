@@ -8,7 +8,7 @@ from apps.common.responses import success_response
 from apps.treasury import messages
 from apps.treasury.models import Voucher
 from apps.treasury.serializers.voucher import GatewaySettleSerializer, PosSettleSerializer, ReverseSerializer, VoucherCreateSerializer, VoucherSerializer
-from apps.treasury.services.voucher import create_voucher, reverse_voucher, settle_gateway, settle_pos
+from apps.treasury.services.voucher import BNPL_RECEIVABLE, GATEWAY_CLEARING, create_voucher, reverse_voucher, settle_gateway, settle_pos
 from apps.treasury.views.money_accounts import TreasuryPermission
 
 
@@ -54,6 +54,7 @@ class VoucherViewSet(TreasuryPermission, mixins.ListModelMixin, mixins.RetrieveM
         values = data.validated_data
         voucher = settle_gateway(
             bank=values["bank_account"], gross=values["amount"], fee=values["fee"], entry_date=values["date"], reference=values["reference"], user=request.user,
+            clearing_code=BNPL_RECEIVABLE if values["source"] == "bnpl" else GATEWAY_CLEARING,
         )
         return self._respond(voucher, messages.GATEWAY_SETTLED)
 

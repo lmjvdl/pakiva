@@ -6,6 +6,7 @@ from rest_framework.decorators import action
 from rest_framework.permissions import BasePermission
 from rest_framework.request import Request
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from apps.common.exceptions import DomainError
 from apps.common.responses import success_response
@@ -17,6 +18,7 @@ from apps.installments.serializers.contract import (
 )
 from apps.installments.services import collect as collecting
 from apps.installments.services.contract import ItemInput, create_contract
+from apps.installments.selectors.portfolio import portfolio
 from apps.rbac.permissions import has_permission
 
 
@@ -118,3 +120,10 @@ class InstallmentViewSet(InstallmentsPermission, mixins.ListModelMixin, viewsets
         data.is_valid(raise_exception=True)
         installment = collecting.link_cheque(self.get_object(), data.validated_data["cheque"])
         return success_response(self.get_serializer(installment).data, message=messages.CHEQUE_LINKED)
+
+
+class PortfolioView(InstallmentsPermission, APIView):
+    """Admin: outstanding installments by days overdue (receivable aging)."""
+
+    def get(self, request: Request) -> Response:
+        return success_response(portfolio(_as_of(request)))

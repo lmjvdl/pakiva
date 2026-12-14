@@ -191,3 +191,14 @@ def test_contract_sale_cannot_be_undone_alone(contract):
     sale = contract.items.get().sale
     with pytest.raises(DomainError):
         undo_in_store_sale(sale, None)
+
+
+def test_portfolio_buckets_by_days_overdue(contract):
+    from apps.installments.selectors.portfolio import portfolio
+
+    early = portfolio(date(2026, 5, 20))
+    assert early["overdue"] == 0 and early["outstanding"] == 10_080_000 and early["active_contracts"] == 1
+    late = portfolio(date(2026, 7, 15))  # installment 1 due 06-01 is 44 days late, installment 2 due 07-01 is 14 days late
+    by_key = {b["bucket"]: b["amount"] for b in late["buckets"]}
+    assert by_key["31_60"] == 1_680_000 and by_key["1_30"] == 1_680_000
+    assert late["overdue"] == 3_360_000 and late["outstanding"] == 10_080_000

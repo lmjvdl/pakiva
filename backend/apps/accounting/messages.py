@@ -30,3 +30,7 @@ POSTING_ORDER_MISMATCH = "جمع سفارش با اقلام آن همخوانی 
 POSTING_RETRIED = "ثبت دوباره انجام شد."
 POSTING_UNKNOWN_RULE = "برای این رویداد قاعده ثبت وجود ندارد."
 TAX_SAVED = "تنظیمات مالیات ذخیره شد."
+YEAR_CLOSE_NEEDS_NEXT = "برای بستن سال، سال مالی بعد را اول تعریف کنید."
+YEAR_ALREADY_CLOSED = "این سال مالی قبلاً بسته شده است."
+YEAR_CLOSED = "سال مالی بسته شد و مانده‌ها به سال بعد منتقل شدند."
+YEAR_NEXT_CLOSED = "سال مالی بعد بسته است."

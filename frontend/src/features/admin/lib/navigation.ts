@@ -55,6 +55,7 @@ export const adminNavigation: NavGroup[] = [
       { href: "/admin/accounting/accounts", label: "سرفصل‌ها" },
       { href: "/admin/accounting/fiscal-years", label: "سال مالی" },
       { href: "/admin/accounting/trial-balance", label: "تراز آزمایشی" },
+      { href: "/admin/accounting/reports", label: "گزارش‌های مالی" },
       { href: "/admin/accounting/posting-failures", label: "رویدادهای ثبت‌نشده" },
       { href: "/admin/accounting/tax", label: "مالیات" },
     ],
