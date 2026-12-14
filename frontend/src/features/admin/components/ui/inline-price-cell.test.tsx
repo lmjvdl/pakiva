@@ -72,4 +72,11 @@ describe("InlinePriceCell", () => {
     await waitFor(() => expect(onSave).toHaveBeenCalled());
     expect(await screen.findByRole("textbox", { name: "قیمت فروش یخچال" })).toHaveValue("15,000,000");
   });
+
+  it("fills its column instead of overflowing it", async () => {
+    setup();
+    const input = await openEditor();
+    expect(input).toHaveClass("w-full");
+    expect(input.parentElement).toHaveClass("max-w-full");
+  });
 });

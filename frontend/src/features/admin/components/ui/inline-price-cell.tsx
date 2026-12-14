@@ -11,6 +11,8 @@ import { formatToman } from "@/lib/format";
 export interface PriceHint {
   text: string;
   tone: "neutral" | "success" | "danger";
+  /** Extra lines under the hint, e.g. what each color ends up at. */
+  notes?: string[];
 }
 
 interface InlinePriceCellProps {
@@ -100,22 +102,27 @@ export function InlinePriceCell({ value, label, onSave, hint, secondary }: Inlin
   const feedback = amount === null ? { text: "مبلغ را به عدد وارد کنید.", tone: "danger" as const } : hint?.(amount);
   return (
     <div ref={editor} onClick={(event) => event.stopPropagation()} onKeyDown={onKeyDown} className="flex min-w-0 flex-col gap-1.5">
-      <div className="flex items-center gap-1">
-        <PriceInput
-          aria-label={label}
-          value={draft}
-          onValueChange={setDraft}
-          disabled={saving}
-          className="h-9 min-w-0 flex-1 rounded-lg border border-primary bg-surface px-2 text-sm outline-none disabled:opacity-60"
-        />
-        <button type="button" aria-label="ذخیره" disabled={amount === null || saving} onClick={() => void commit()} className="transition-smooth grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-fg hover:bg-primary-strong disabled:opacity-40">
+      <PriceInput
+        aria-label={label}
+        value={draft}
+        onValueChange={setDraft}
+        disabled={saving}
+        className="h-9 w-full rounded-lg border border-primary bg-surface px-2 text-sm outline-none disabled:opacity-60"
+      />
+      <div className="grid grid-cols-2 gap-1">
+        <button type="button" aria-label="ذخیره" disabled={amount === null || saving} onClick={() => void commit()} className="transition-smooth grid h-8 place-items-center rounded-lg bg-primary text-primary-fg hover:bg-primary-strong disabled:opacity-40">
           {saving ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <Check aria-hidden className="size-4" />}
         </button>
-        <button type="button" aria-label="انصراف" disabled={saving} onClick={cancel} className="transition-smooth grid size-9 shrink-0 place-items-center rounded-lg text-fg-muted hover:bg-surface-sunken">
+        <button type="button" aria-label="انصراف" disabled={saving} onClick={cancel} className="transition-smooth grid h-8 place-items-center rounded-lg bg-surface-sunken text-fg-muted hover:text-fg">
           <X aria-hidden className="size-4" />
         </button>
       </div>
-      {feedback && <p role="status" className={cn("text-xs", hintTone[feedback.tone])}>{feedback.text}</p>}
+      {feedback && (
+        <div role="status" className={cn("flex flex-col gap-0.5 text-xs", hintTone[feedback.tone])}>
+          <p>{feedback.text}</p>
+          {feedback.notes?.map((note) => <p key={note} className="text-fg-muted">{note}</p>)}
+        </div>
+      )}
     </div>
   );
 }

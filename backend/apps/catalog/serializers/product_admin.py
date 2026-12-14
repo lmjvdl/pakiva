@@ -72,7 +72,21 @@ class ProductAdminSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"discount_ends_at": "پایان تخفیف باید بعد از شروع آن باشد."})
         if attrs.get("discount_percent", 0) > 100:
             raise serializers.ValidationError({"discount_percent": "درصد تخفیف نمی‌تواند بیشتر از ۱۰۰ باشد."})
+        self._check_color_amounts(attrs)
         return attrs
+
+    def _check_color_amounts(self, attrs: dict[str, Any]) -> None:
+        """A color's price and purchase price are the product's plus its difference; neither may end up negative."""
+        if not {"price", "cost_price", "variants"} & attrs.keys():
+            return
+        variants = attrs["variants"] if "variants" in attrs else list(self.instance.variants.all()) if self.instance else []
+        price = attrs.get("price", self.instance.price if self.instance else 0)
+        cost = attrs.get("cost_price", self.instance.cost_price if self.instance else 0)
+        rows = [(row.get("price_delta", 0), row.get("cost_delta", 0)) if isinstance(row, dict) else (row.price_delta, row.cost_delta) for row in variants]
+        if attrs.keys() & {"price", "variants"} and any(price + price_delta < 0 for price_delta, _ in rows):
+            raise serializers.ValidationError({"price": "با این قیمت، قیمت یکی از رنگ‌ها منفی می‌شود. تفاوت قیمت رنگ‌ها را اصلاح کنید یا قیمت بالاتری وارد کنید."})
+        if attrs.keys() & {"cost_price", "variants"} and any(cost + cost_delta < 0 for _, cost_delta in rows):
+            raise serializers.ValidationError({"cost_price": "با این قیمت خرید، بهای خرید یکی از رنگ‌ها منفی می‌شود. تفاوت بهای رنگ‌ها را اصلاح کنید یا مبلغ بالاتری وارد کنید."})
 
     def _actor(self) -> User | None:
         user = getattr(self.context.get("request"), "user", None)

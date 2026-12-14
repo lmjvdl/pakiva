@@ -100,3 +100,24 @@ def test_cost_follows_the_color_in_variant_cost_and_stays_out_of_public_data(cli
     assert variant_cost(Product.objects.get(pk=product.pk), black) == 8_000_000
     body = client.get(f"/api/catalog/products/{product.slug}/").json()["data"]
     assert "cost_delta" not in str(body) and "cost_price" not in str(body)
+
+
+@pytest.mark.django_db
+def test_editing_the_base_price_moves_every_color_with_it(admin_client, grinder) -> None:
+    product, white, black = grinder
+    response = admin_client.patch(f"/api/admin/catalog/products/{product.pk}/", {"price": 12_000_000}, format="json")
+    assert response.status_code == 200, response.json()
+    assert variant_prices(priced(product), white)[1] == 12_000_000 and variant_prices(priced(product), black)[1] == 17_000_000
+
+
+@pytest.mark.django_db
+def test_a_base_price_that_would_make_a_color_negative_is_refused(admin_client, grinder) -> None:
+    product, white, black = grinder
+    ProductVariant.objects.filter(pk=white.pk).update(price_delta=-4_000_000, cost_delta=-2_000_000)
+    response = admin_client.patch(f"/api/admin/catalog/products/{product.pk}/", {"price": 3_000_000}, format="json")
+    assert response.status_code == 400 and "price" in response.json()["errors"]
+    refused_cost = admin_client.patch(f"/api/admin/catalog/products/{product.pk}/", {"cost_price": 1_000_000}, format="json")
+    assert refused_cost.status_code == 400 and "cost_price" in refused_cost.json()["errors"]
+    product.refresh_from_db()
+    assert product.price == 10_000_000
+    assert admin_client.patch(f"/api/admin/catalog/products/{product.pk}/", {"price": 4_000_000}, format="json").status_code == 200
