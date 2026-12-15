@@ -1,5 +1,6 @@
 "use client";
 
+import { Printer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
@@ -43,6 +44,7 @@ export function ContractDetail({ contract, onCollect, onSettle }: ContractDetail
       </dl>
       {quote && <p className="rounded-xl bg-surface-muted p-3 text-sm">تسویه امروز: {formatToman(quote.payable)} (مانده {formatToman(quote.remaining)}، بخشودگی سود {formatToman(quote.discount)})</p>}
       {active && <div className="flex gap-2"><Button onClick={onCollect}>دریافت قسط</Button><Button variant="soft" onClick={onSettle}>تسویه زودتر از موعد</Button></div>}
+      <a href={`/admin/print/contract/${str(contract, "id")}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-primary-ink"><Printer className="size-4" aria-hidden />چاپ برگه قرارداد و جدول اقساط</a>
       <ol className="grid gap-2 text-sm">
         {rows(contract, "installments").map((item) => (
           <li key={str(item, "id")} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3">

@@ -211,3 +211,33 @@
   --animate-tooltip-in: tooltip-in 160ms var(--ease-smooth) backwards;
   --animate-tooltip-in-below: tooltip-in-below 160ms var(--ease-smooth) backwards;
 }
+
+/*
+ * Print paper: pure black on white for black-and-white printers. Scope any printed document with `.paper`;
+ * it ignores the active light/dark theme so a printout never depends on what is on screen.
+ */
+.paper {
+  --surface: oklch(1 0 0);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.94 0 0);
+  --border: oklch(0.45 0 0);
+  --fg: oklch(0 0 0);
+  --fg-muted: oklch(0.32 0 0);
+  --primary: oklch(0 0 0);
+  --primary-fg: oklch(1 0 0);
+  color: var(--fg);
+  background: var(--surface);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

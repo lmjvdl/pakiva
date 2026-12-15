@@ -26,6 +26,9 @@ class BankAccount(TimeStampedModel):
     bank_name = models.CharField(max_length=80, blank=True)
     account_number = models.CharField(max_length=40, blank=True)
     iban = models.CharField(max_length=26, blank=True)
+    holder_name = models.CharField(max_length=120, blank=True)
+    card_number = models.CharField(max_length=19, blank=True)
+    print_on_documents = models.BooleanField(default=False, help_text="Shown on printed invoices and contract sheets as a payment account.")
     account = models.OneToOneField("accounting.Account", on_delete=models.PROTECT, related_name="+")
     is_active = models.BooleanField(default=True)
 
