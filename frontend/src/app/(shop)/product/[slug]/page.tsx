@@ -9,7 +9,7 @@ import { ANALYTICS_CURRENCY } from "@/lib/analytics/events";
 import { productItem } from "@/lib/analytics/items";
 import { ApiError } from "@/lib/api/server";
 import { tomanToRial } from "@/lib/format";
-import { getProduct, getProducts } from "@/features/catalog/api";
+import { getProduct, getRelatedProducts } from "@/features/catalog/api";
 import { ProductBuyBox } from "@/features/catalog/components/product-buy-box";
 import { ProductHighlights } from "@/features/catalog/components/product-highlights";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
@@ -67,15 +67,14 @@ export default async function ProductPage({ params }: PageProps) {
   const product = await loadProduct(slug);
   if (!product) notFound();
 
-  const [relatedPage, summary, reviews, questions, returnPolicy, buyerPhotos] = await Promise.all([
-    getProducts({ category: product.category.slug, page_size: 9 }),
+  const [related, summary, reviews, questions, returnPolicy, buyerPhotos] = await Promise.all([
+    getRelatedProducts(product).catch(() => []),
     getRatingSummary(slug).catch(() => null),
     getReviews(slug).catch(() => null),
     getQuestions(slug).catch(() => null),
     getReturnPolicy().catch(() => null),
     getBuyerPhotos(slug).catch(() => null),
   ]);
-  const related = relatedPage.results.filter((p) => p.id !== product.id).slice(0, 8);
   const ratingData = summary && reviews ? { average: summary.average, count: summary.count, reviews: reviews.results } : null;
   const crumbs = [
     ...product.breadcrumbs.map((c) => ({ name: c.name, href: `/category/${c.slug}` })),
