@@ -22,7 +22,7 @@ class CashBoxSerializer(_MoneyAccountSerializer):
 class BankAccountSerializer(_MoneyAccountSerializer):
     class Meta:
         model = BankAccount
-        fields = ("id", "name", "bank_name", "account_number", "iban", "is_active", "account", "account_code", "balance")
+        fields = ("id", "name", "bank_name", "account_number", "iban", "holder_name", "card_number", "print_on_documents", "is_active", "account", "account_code", "balance")
         read_only_fields = ("id", "account")
 
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Undo2 } from "lucide-react";
+import { Printer, Undo2 } from "lucide-react";
 
 import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
@@ -28,6 +28,7 @@ export function RecentSales({ sales, onUndo }: RecentSalesProps) {
                 <span className="block text-xs text-fg-muted">{formatDateTime(str(sale, "sold_at"))} · {str(sale, "actor_name")}</span>
               </span>
               <span className="text-xs">{formatNumber(num(sale, "quantity"))} عدد · {formatToman(num(sale, "total"))}</span>
+              {!voided && <a href={`/admin/print/sale/${str(sale, "id")}`} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-1 rounded-lg px-3 text-xs hover:bg-surface-sunken"><Printer className="size-4" aria-hidden />فاکتور</a>}
               {voided ? (
                 <ToneBadge tone="neutral">برگردانده شد</ToneBadge>
               ) : (

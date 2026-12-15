@@ -1,0 +1,96 @@
+import type { ReactNode } from "react";
+
+import { formatDay, toPersianDigits } from "@/lib/format";
+import type { BankInfo, StoreInfo } from "@/features/documents/lib/schemas";
+
+const hasText = (value: string): boolean => value.trim() !== "";
+
+/** Letterhead: logo, brand and the identifiers an official document carries. */
+export function Letterhead({ store }: { store: StoreInfo }) {
+  const identifiers: [string, string][] = [
+    ["شناسه ملی", store.national_id], ["کد اقتصادی", store.economic_code], ["شماره ثبت", store.registration_number], ["کد پستی", store.postal_code],
+  ];
+  return (
+    <header className="flex items-center gap-4 border-b-4 border-double border-fg pb-3">
+      {/* eslint-disable-next-line @next/next/no-img-element -- the logo is a user upload on the API host; print needs a plain <img> */}
+      {hasText(store.logo) && <img src={store.logo} alt={store.name} className="size-20 shrink-0 object-contain grayscale contrast-125" />}
+      <div className="min-w-0 flex-1">
+        <h1 className="text-2xl font-black leading-tight">{store.legal_name || store.name || "فروشگاه"}</h1>
+        {hasText(store.legal_name) && hasText(store.name) && <p className="text-sm font-semibold">{store.name}</p>}
+        <p className="mt-1 flex flex-wrap gap-x-4 text-xs">
+          {identifiers.filter(([, value]) => hasText(value)).map(([label, value]) => <span key={label}>{label}: <b>{toPersianDigits(value)}</b></span>)}
+        </p>
+      </div>
+      <div className="shrink-0 text-end text-xs leading-6">
+        {hasText(store.phone) && <p>تلفن: <b dir="ltr">{toPersianDigits(store.phone)}</b></p>}
+        {hasText(store.website) && <p dir="ltr">{store.website}</p>}
+      </div>
+    </header>
+  );
+}
+
+/** Document title bar: bold inverted label next to the number and date box. */
+export function TitleBar({ title, number, date }: { title: string; number: string; date: string }) {
+  return (
+    <div className="mt-4 flex items-stretch gap-3">
+      <h2 className="flex-1 bg-fg px-4 py-2 text-center text-xl font-black text-surface">{title}</h2>
+      <dl className="grid min-w-44 grid-cols-[auto_1fr] gap-x-3 border-2 border-fg px-3 py-1 text-sm">
+        <dt>شماره:</dt><dd className="font-bold" dir="ltr">{toPersianDigits(number)}</dd>
+        <dt>تاریخ:</dt><dd className="font-bold">{formatDay(date)}</dd>
+      </dl>
+    </div>
+  );
+}
+
+export function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="mt-4 break-inside-avoid">
+      <h3 className="mb-1 border-s-8 border-fg ps-2 text-sm font-black">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
+/** Label/value cells in a bordered grid. */
+export function Facts({ rows, columns = 3 }: { rows: [string, string][]; columns?: 2 | 3 | 4 }) {
+  const grid = { 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" }[columns];
+  return (
+    <dl className={`grid ${grid} border border-fg text-sm`}>
+      {rows.filter(([, value]) => hasText(value)).map(([label, value]) => (
+        <div key={label} className="border border-border px-2 py-1"><dt className="text-xs text-fg-muted">{label}</dt><dd className="font-bold">{value}</dd></div>
+      ))}
+    </dl>
+  );
+}
+
+export function Banks({ banks }: { banks: BankInfo[] }) {
+  if (banks.length === 0) return null;
+  return (
+    <Section title="حساب‌های پرداخت">
+      <div className="grid grid-cols-2 gap-2">
+        {banks.map((bank) => (
+          <div key={`${bank.iban}${bank.account_number}${bank.card_number}`} className="border-2 border-fg px-3 py-2 text-sm leading-6">
+            <p className="font-black">{bank.bank_name}{hasText(bank.holder_name) && ` — ${bank.holder_name}`}</p>
+            {hasText(bank.account_number) && <p>شماره حساب: <b dir="ltr">{toPersianDigits(bank.account_number)}</b></p>}
+            {hasText(bank.card_number) && <p>شماره کارت: <b dir="ltr">{toPersianDigits(bank.card_number)}</b></p>}
+            {hasText(bank.iban) && <p>شبا: <b dir="ltr">{bank.iban}</b></p>}
+          </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/** Signature boxes with room to sign and stamp. */
+export function Signatures({ labels }: { labels: string[] }) {
+  return (
+    <div className="mt-6 grid break-inside-avoid gap-3" style={{ gridTemplateColumns: `repeat(${labels.length}, minmax(0, 1fr))` }}>
+      {labels.map((label) => <div key={label} className="h-24 border-2 border-fg px-2 pt-1 text-center text-sm font-bold">{label}<span className="block text-xs font-normal text-fg-muted">امضا و مهر</span></div>)}
+    </div>
+  );
+}
+
+export function PaperFooter({ note, website }: { note: string; website: string }) {
+  if (!hasText(note) && !hasText(website)) return null;
+  return <footer className="mt-4 border-t-2 border-fg pt-1 text-center text-xs">{note}</footer>;
+}

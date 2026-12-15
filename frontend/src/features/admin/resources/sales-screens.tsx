@@ -112,6 +112,7 @@ export function OrderDetail({ id }: { id: string }) {
               <FieldError message={serverErrors.of("tracking_code")} />
             </div>
             <Button onClick={save}>ذخیره</Button>
+            <a href={`/admin/print/order/${id}`} target="_blank" rel="noopener noreferrer" className="text-center text-sm text-primary-ink">چاپ فاکتور سفارش</a>
             {order.has_shipment === true && (
               <a href={downloadUrl(`shipping/shipments/${id}/label/`, {})} target="_blank" rel="noopener noreferrer" className="text-center text-sm text-primary-ink">
                 چاپ برچسب پستی پستکس
