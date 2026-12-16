@@ -36,7 +36,7 @@ export function ProductPurchase({ product, children }: { product: ProductDetail;
     );
   }
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {price}
       {children}
       <div role="radiogroup" aria-label={strings.selectColor} className="flex flex-col gap-2">
@@ -56,7 +56,7 @@ export function ProductPurchase({ product, children }: { product: ProductDetail;
                   disabled={!variant.in_stock}
                   onClick={() => setSelectedId(variant.id)}
                   className={cn(
-                    "transition-smooth flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm",
+                    "transition-smooth flex min-h-10 items-center gap-1.5 rounded-xl border px-2.5 text-xs",
                     active ? "border-primary bg-primary-soft font-bold ring-2 ring-primary" : "border-border bg-surface hover:border-primary",
                     !variant.in_stock && "cursor-not-allowed opacity-50",
                   )}

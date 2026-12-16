@@ -27,12 +27,12 @@ export function ProductGallery({ slug, images, buyerPhotos, title }: ProductGall
   const [open, setOpen] = useState(false);
   const current = slides[active];
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-2">
       <button
         type="button"
         onClick={() => current && setOpen(true)}
         aria-label={`مشاهده‌ی تصویر ${title}`}
-        className="relative aspect-square cursor-zoom-in overflow-hidden rounded-card border border-border bg-surface-raised"
+        className="relative mx-auto aspect-[4/3] w-full cursor-zoom-in sm:aspect-square overflow-hidden rounded-card border border-border bg-surface-raised"
       >
         <MediaImage src={current?.src} alt={current?.alt || title} sizes="(min-width: 1024px) 480px, 100vw" priority />
       </button>
@@ -45,11 +45,11 @@ export function ProductGallery({ slug, images, buyerPhotos, title }: ProductGall
               onClick={() => setActive(index)}
               aria-label={`${title} ${index + 1}`}
               className={cn(
-                "transition-smooth relative size-16 shrink-0 overflow-hidden rounded-xl border-2",
+                "transition-smooth relative size-12 shrink-0 overflow-hidden rounded-xl border-2",
                 index === active ? "border-primary" : "border-transparent opacity-70 hover:opacity-100",
               )}
             >
-              <MediaImage src={slide.src} alt="" sizes="64px" />
+              <MediaImage src={slide.src} alt="" sizes="48px" />
             </button>
           ))}
         </div>

@@ -82,23 +82,23 @@ export default async function ProductPage({ params }: PageProps) {
   ];
 
   return (
-    <article className="flex flex-col gap-8">
+    <article className="flex flex-col gap-5 lg:gap-6">
       <JsonLd data={productJsonLd(product, ratingData, returnPolicy)} />
       <TrackEvent event={{ name: "view_item", params: { currency: ANALYTICS_CURRENCY, value: product.final_price, items: [productItem(product)] } }} />
       <Breadcrumbs items={[{ name: strings.categories, href: "/categories" }, ...crumbs]} structuredData />
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-12 lg:items-start lg:gap-8">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12 lg:items-start lg:gap-6">
         <div className="md:sticky md:top-24 md:self-start lg:col-span-5">
           <ProductGallery slug={slug} images={product.images} buyerPhotos={buyerPhotos?.results ?? []} title={product.title} />
         </div>
-        <div className="flex flex-col gap-5 lg:col-span-4">
-          <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3 lg:col-span-4">
+          <div className="flex flex-col gap-1.5">
             <Link href={`/brand/${product.brand.slug}`} className="w-fit rounded-full bg-primary-soft px-3 py-1 text-xs font-medium text-primary-ink">
               {product.brand.name}
             </Link>
-            <h1 className="text-xl leading-9 font-black lg:text-2xl lg:leading-10">{product.title}</h1>
+            <h1 className="text-lg leading-8 font-black lg:text-xl lg:leading-9">{product.title}</h1>
             {summary && <ProductRatingLink summary={summary} />}
           </div>
-          {product.short_description && <p className="text-sm leading-7 text-fg-muted">{product.short_description}</p>}
+          {product.short_description && <p className="line-clamp-3 text-sm leading-6 text-fg-muted">{product.short_description}</p>}
           <ProductHighlights attributes={product.attributes} />
         </div>
         <div className="md:col-span-2 lg:col-span-3">
@@ -106,22 +106,22 @@ export default async function ProductPage({ params }: PageProps) {
         </div>
       </div>
       <ProductSectionNav hasDescription={Boolean(product.description)} reviewCount={summary?.count ?? null} questionCount={questions ? questions.count : null} />
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)] lg:gap-10">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)] lg:gap-8">
         <ProductSpecs attributes={product.attributes} />
         {product.description && (
           <section id="description" className="scroll-mt-32">
-            <h2 className="mb-4 text-lg font-bold">{strings.description}</h2>
-            <p className="max-w-4xl leading-8 whitespace-pre-line text-fg-muted">{product.description}</p>
+            <h2 className="mb-2 text-base font-bold">{strings.description}</h2>
+            <p className="max-w-4xl text-sm leading-7 whitespace-pre-line text-fg-muted">{product.description}</p>
           </section>
         )}
       </div>
-      <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         {summary && reviews && <ReviewsSection slug={slug} summary={summary} initial={reviews} />}
         {questions && <QuestionsSection slug={slug} initial={questions} />}
       </div>
       {related.length > 0 && (
         <section>
-          <h2 className="mb-3 text-lg font-bold">{strings.related}</h2>
+          <h2 className="mb-2 text-base font-bold">{strings.related}</h2>
           <ProductGrid products={related} />
         </section>
       )}
