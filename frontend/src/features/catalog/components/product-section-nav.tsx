@@ -7,7 +7,7 @@ interface ProductSectionNavProps {
   questionCount: number | null;
 }
 
-const link = "transition-smooth shrink-0 rounded-full bg-surface-sunken px-4 py-2 text-sm text-fg-muted hover:bg-primary-soft hover:text-primary-ink";
+const link = "transition-smooth shrink-0 rounded-full bg-surface-sunken px-3 py-1.5 text-xs text-fg-muted hover:bg-primary-soft hover:text-primary-ink";
 
 /** In-page jump links to the product's detail sections (counts only when the data loaded). */
 export function ProductSectionNav({ hasDescription, reviewCount, questionCount }: ProductSectionNavProps) {

@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Star, Trash2 } from "lucide-react";
+import { ImageOff, Plus, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -97,7 +97,7 @@ export function ProductsScreen({ initialLow }: { initialLow: boolean }) {
   const params = { brand: brand || undefined, category: category || undefined, is_active: active || undefined, stock__lte: low ? "5" : undefined };
 
   const columns = (reload: () => void): Column[] => [
-    { key: "title", label: "محصول", render: (r) => <><span className="font-medium">{str(r, "title")}</span><span className="block font-mono text-xs text-fg-muted">{str(r, "sku")}</span></> },
+    { key: "title", label: "محصول", render: (r) => <ProductCell row={r} /> },
     { key: "price", label: "قیمت فروش", render: (r) => <PriceCell row={r} field="price" onSaved={reload} /> },
     { key: "cost_price", label: "قیمت خرید", render: (r) => <PriceCell row={r} field="cost_price" onSaved={reload} /> },
     { key: "unit_profit", label: "سود واحد", render: (r) => <span className={num(r, "unit_profit") < 0 ? "text-danger" : "text-success"}>{formatToman(num(r, "unit_profit"))}</span> },
@@ -322,6 +322,27 @@ function VariantsEditor({ productId, row, onSaved }: { productId: string; row: R
       </div>
       <div><Button disabled={!valid} onClick={save}>ذخیره‌ی رنگ‌ها و موجودی</Button></div>
     </div>
+  );
+}
+
+/** Cover thumbnail (the first gallery image) beside the title and SKU. */
+function ProductCell({ row }: { row: Row }) {
+  const cover = mediaUrl(str(rowsOf(row, "images")[0] ?? {}, "image"));
+  return (
+    <span className="flex items-center gap-3">
+      <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-surface-sunken text-fg-muted">
+        {cover ? (
+          // eslint-disable-next-line @next/next/no-img-element -- admin thumbnail of arbitrary backend media
+          <img src={cover} alt="" loading="lazy" className="size-full object-cover" />
+        ) : (
+          <ImageOff aria-hidden className="size-5" />
+        )}
+      </span>
+      <span className="min-w-0">
+        <span className="block font-medium">{str(row, "title")}</span>
+        <span className="block font-mono text-xs text-fg-muted">{str(row, "sku")}</span>
+      </span>
+    </span>
   );
 }
 
