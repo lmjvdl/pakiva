@@ -123,3 +123,17 @@ def test_facets(client) -> None:
     ProductFactory(category=cat, brand=brand, price=1000)
     data = client.get("/api/catalog/facets/", {"category": cat.slug}).json()["data"]
     assert data["brands"][0]["count"] == 1 and data["price"]["min"] == 1000
+
+
+@pytest.mark.django_db
+def test_special_shipping_needs_a_freight_method_and_is_public(admin_client, client) -> None:
+    from apps.shipping.models import ShippingProvider, ShippingProviderKind
+
+    product = ProductFactory()
+    url = f"/api/admin/catalog/products/{product.pk}/"
+    assert admin_client.patch(url, {"shipping_mode": "special"}, format="json").status_code == 400
+    freight = ShippingProvider.objects.create(kind=ShippingProviderKind.FREIGHT, title="باربری", description="تماس بگیرید")
+    assert admin_client.patch(url, {"shipping_mode": "special", "special_shipping_provider": freight.pk}, format="json").status_code == 200
+    detail = client.get(f"{URL}{product.slug}/").json()["data"]
+    assert detail["special_shipping"] == {"title": "باربری", "note": "تماس بگیرید"}
+    assert admin_client.patch(url, {"shipping_mode": "default"}, format="json").json()["data"]["special_shipping_provider"] is None

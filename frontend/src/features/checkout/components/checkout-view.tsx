@@ -29,8 +29,8 @@ function shippingState(outcome: QuoteOutcome | null, slow: boolean): ShippingSta
   if (outcome === null) return { kind: "loading", slow };
   const quote = outcome.data;
   if (quote === null) return { kind: "failed", message: outcome.message };
-  if (quote.shipping_unavailable) return { kind: "unavailable", message: quote.shipping_message ?? "", fallback: quote.fallback_option };
-  return { kind: "ready", options: quote.shipping_options, selectedId: quote.shipping_provider_id, payOnDelivery: quote.shipping_pay_on_delivery, note: quote.shipping_message, pickup: quote.pickup };
+  if (quote.shipping_unavailable) return { kind: "unavailable", message: quote.shipping_message ?? "" };
+  return { kind: "ready", options: quote.shipping_options, selectedId: quote.shipping_provider_id, pickup: quote.pickup };
 }
 
 const checkoutItems = (lines: Cart["items"]): AnalyticsItem[] =>
@@ -73,10 +73,6 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
   const pickupConfirmed = quote !== null && pickupConfirmedFor === quote.shipping_provider_id;
   const canPay = quote !== null && !quote.shipping_unavailable && !paying && (quote.pickup === null || pickupConfirmed);
   const retry = () => setAttempt((count) => count + 1);
-  const backToCarrier = () => {
-    setProviderId(null);
-    retry();
-  };
 
   const pay = async () => {
     if (selected === null || !quote || quote.shipping_provider_id === null) return;
@@ -126,7 +122,7 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
           <Button variant="soft" onClick={() => setAdding(true)} className="self-start">{strings.addAddress}</Button>
         )}
         {requestKey !== null && (
-          <ShippingSection state={shippingState(current, slow)} onSelect={setProviderId} onRetry={retry} onChooseFallback={setProviderId} onBackToCarrier={backToCarrier} pickupConfirmed={pickupConfirmed} onConfirmPickup={(confirmed) => setPickupConfirmedFor(confirmed ? (quote?.shipping_provider_id ?? null) : null)} />
+          <ShippingSection state={shippingState(current, slow)} onSelect={setProviderId} onRetry={retry} pickupConfirmed={pickupConfirmed} onConfirmPickup={(confirmed) => setPickupConfirmedFor(confirmed ? (quote?.shipping_provider_id ?? null) : null)} />
         )}
       </section>
       <div className="lg:sticky lg:top-24 lg:self-start">
@@ -136,6 +132,7 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
           discountAmount={quote?.discount_amount ?? 0}
           shippingCost={quote?.shipping_cost}
           shippingPayOnDelivery={quote?.shipping_pay_on_delivery ?? false}
+          shippingNeedsCoordination={quote?.shipping_needs_coordination ?? false}
           total={quote?.total ?? cart.total}
           action={
             <>

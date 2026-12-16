@@ -6,6 +6,11 @@ from apps.common.fields import WebPImageField
 from apps.common.models import SeoModel, TimeStampedModel
 
 
+class ShippingMode(models.TextChoices):
+    DEFAULT = "default", "روش‌های پیش‌فرض فروشگاه"
+    SPECIAL = "special", "روش خاص (باربری و هماهنگی)"
+
+
 class Product(SeoModel, TimeStampedModel):
     """A sellable product. Prices are integer Toman; cost_price is admin-only."""
 
@@ -37,6 +42,12 @@ class Product(SeoModel, TimeStampedModel):
     is_returnable = models.BooleanField(default=True, help_text="Whether customers may return this product (see the return policy).")
     tracks_serials = models.BooleanField(default=False, help_text="Every unit has its own serial/IMEI, cost and warranty (phones and similar).")
     warranty_months = models.PositiveSmallIntegerField(default=0, help_text="Store warranty length counted from the sale; 0 means none.")
+    warranty_info = models.CharField(max_length=300, blank=True, help_text="Warranty details shown to customers, e.g. the issuing company and length.")
+    shipping_mode = models.CharField(max_length=10, choices=ShippingMode.choices, default=ShippingMode.DEFAULT)
+    special_shipping_provider = models.ForeignKey(
+        "shipping.ShippingProvider", null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+        limit_choices_to={"kind": "freight"}, help_text="Required when the shipping mode is special.",
+    )
 
     class Meta:
         ordering = ("-created_at",)

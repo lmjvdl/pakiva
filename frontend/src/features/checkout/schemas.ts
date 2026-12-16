@@ -32,11 +32,8 @@ export const addressFormSchema = z.object({
 export type AddressFormInput = z.input<typeof addressFormSchema>;
 export type AddressFormValues = z.output<typeof addressFormSchema>;
 
-export const shippingOptionSchema = z.object({ id: z.number(), title: z.string(), amount: z.number() });
+export const shippingOptionSchema = z.object({ id: z.number(), title: z.string(), amount: z.number(), pay_on_delivery: z.boolean(), needs_coordination: z.boolean(), note: z.string() });
 export type ShippingOption = z.infer<typeof shippingOptionSchema>;
-
-export const fallbackOptionSchema = z.object({ id: z.number(), title: z.string(), note: z.string() });
-export type FallbackOption = z.infer<typeof fallbackOptionSchema>;
 
 export const pickupSchema = z.object({
   address: z.string(),
@@ -53,10 +50,10 @@ export const quoteSchema = z.object({
   shipping_provider: z.string().nullable(),
   shipping_provider_id: z.number().nullable(),
   shipping_pay_on_delivery: z.boolean(),
+  shipping_needs_coordination: z.boolean(),
   shipping_options: z.array(shippingOptionSchema),
   shipping_unavailable: z.boolean(),
   shipping_message: z.string().nullable(),
-  fallback_option: fallbackOptionSchema.nullable(),
   pickup: pickupSchema.nullable(),
   discount_code: z.string(),
   discount_amount: z.number(),

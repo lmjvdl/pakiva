@@ -44,7 +44,7 @@ def variant_cost(product: Product, variant: "ProductVariant | None") -> int:
 def public_products() -> QuerySet[Product]:
     """Active products of active brands, ready for storefront listing."""
     queryset = Product.objects.filter(is_active=True, brand__is_active=True, category__is_active=True)
-    return with_pricing(queryset.select_related("brand", "category").prefetch_related("images", "variants__color"))
+    return with_pricing(queryset.select_related("brand", "category", "special_shipping_provider").prefetch_related("images", "variants__color"))
 
 
 def amazing_offers(limit: int) -> QuerySet[Product]:

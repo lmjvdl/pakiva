@@ -43,6 +43,8 @@ export const orderSchema = z.object({
   shipping_cost: z.number(),
   shipping_provider: z.string(),
   shipping_pay_on_delivery: z.boolean(),
+  shipping_needs_coordination: z.boolean(),
+  shipping_note: z.string(),
   shipping_is_pickup: z.boolean(),
   pickup: pickupSchema.nullable(),
   total: z.number(),

@@ -12,7 +12,7 @@ export function ReturnTerms({ policy }: { policy: Pick<ReturnPolicy, "window_day
         <ShieldCheck className="size-5 text-primary" aria-hidden />
         شرایط مرجوعی کالا
       </h2>
-      <p>تا <b>{formatNumber(policy.window_days)} روز</b> پس از تحویل سفارش می‌توانید کالا را مرجوع کنید.</p>
+      <p>در صورت شکستگی یا خرابی کالا، تا <b>{formatNumber(policy.window_days)} روز</b> پس از تحویل سفارش می‌توانید درخواست مرجوعی ثبت کنید.</p>
       <ul className="flex list-disc flex-col gap-1.5 ps-5 text-fg-muted">
         {lines.map((line) => <li key={line}>{line}</li>)}
       </ul>

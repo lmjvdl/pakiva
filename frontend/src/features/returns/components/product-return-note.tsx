@@ -16,7 +16,7 @@ export function ProductReturnNote({ returnable, windowDays, enabled }: ProductRe
   return (
     <Link href="/return-policy" className="transition-smooth flex items-center gap-2 rounded-card border border-border bg-surface-raised p-3 text-xs hover:shadow-card">
       <Icon className={returnable ? "size-5 shrink-0 text-primary" : "size-5 shrink-0 text-warning"} aria-hidden />
-      <span>{returnable ? `${formatNumber(windowDays)} روز مهلت بازگشت کالا` : "این کالا مشمول مرجوعی نمی‌شود"}</span>
+      <span>{returnable ? `در صورت شکستگی یا خرابی هنگام باز کردن بسته، تا ${formatNumber(windowDays)} روز پس از تحویل مرجوع می‌شود` : "این کالا مشمول مرجوعی نمی‌شود"}</span>
     </Link>
   );
 }

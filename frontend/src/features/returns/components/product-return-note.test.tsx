@@ -5,7 +5,7 @@ import { ProductReturnNote } from "@/features/returns/components/product-return-
 
 it("shows the return window for a returnable product", () => {
   render(<ProductReturnNote enabled returnable windowDays={7} />);
-  expect(screen.getByRole("link")).toHaveTextContent("۷ روز مهلت بازگشت کالا");
+  expect(screen.getByRole("link")).toHaveTextContent("شکستگی یا خرابی");
 });
 
 it("says so when the product cannot be returned", () => {

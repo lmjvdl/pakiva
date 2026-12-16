@@ -37,6 +37,7 @@ class Order(TimeStampedModel):
     shipping_provider = models.CharField(max_length=100, blank=True)
     shipping_is_pickup = models.BooleanField(default=False, help_text="The customer collects the order at the store; nothing is sent.")
     shipping_pay_on_delivery = models.BooleanField(default=False, help_text="The customer pays the carrier fee to the courier at delivery.")
+    shipping_needs_coordination = models.BooleanField(default=False, help_text="Shipping cost is agreed by phone after the order (freight).")
     shipping_provider_ref = models.ForeignKey("shipping.ShippingProvider", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     destination_city = models.ForeignKey("geo.City", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     parcel_weight_grams = models.PositiveIntegerField(default=0)
