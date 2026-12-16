@@ -31,7 +31,7 @@ const providerKinds = [
 const gatewayKinds = [
   { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
 ];
-const shippingKinds = [{ value: "fixed", label: "نرخ ثابت / وزنی" }, { value: "http_json", label: "وب‌سرویس (اداره پست و ...)" }, { value: "postex", label: "پستکس (پست، چاپار، دکاپست و ...)" }, { value: "pickup", label: "تحویل حضوری از فروشگاه" }];
+const shippingKinds = [{ value: "fixed", label: "نرخ ثابت / وزنی" }, { value: "http_json", label: "وب‌سرویس (اداره پست و ...)" }, { value: "postex", label: "پستکس (پست، چاپار، دکاپست و ...)" }, { value: "pickup", label: "تحویل حضوری از فروشگاه" }, { value: "freight", label: "باربری (هماهنگی تلفنی، فقط کالاهای خاص)" }];
 const postexCollectionTypes = [
   { value: "courier_drop_off", label: "تحویل حضوری به شرکت پستی" }, { value: "postex_drop_off", label: "تحویل حضوری به پستکس" },
 ];
@@ -373,7 +373,8 @@ export function ShippingProvidersScreen() {
     { name: "collection_type", label: "نحوه‌ی جمع‌آوری مرسوله", kind: "select", options: postexCollectionTypes, hint: "فقط پستکس؛ بسته را خودتان به شرکت پستی تحویل می‌دهید." },
     { name: "box_type_id", label: "شناسه‌ی جعبه‌ی پستکس", kind: "number", stepper: false, hint: "فقط پستکس؛ مثلاً ۹ برای جعبه‌ی سایز ۶، ۱۳ برای بزرگ‌تر از ۹" },
     { name: "origin_city_code", label: "کد شهر مبدأ پستکس", kind: "number", stepper: false, hint: "فقط پستکس؛ اگر شهر شما پشتیبانی نمی‌شود، کد نزدیک‌ترین شهر پشتیبانی‌شده (مثلاً شهرکرد ۲۳۶). خالی = شهر مبدأ ارسال" },
-    { name: "pay_on_delivery", label: "کرایه را مشتری هنگام تحویل بپردازد", kind: "checkbox", span: 2, hint: "مثلاً «تیپاکس با کرایه در مقصد». این روش در فهرست عادی نمی‌آید و فقط وقتی پیشنهاد می‌شود که قیمت پستکس دریافت نشود؛ مبلغی از مشتری گرفته نمی‌شود." },
+    { name: "pay_on_delivery", label: "کرایه را مشتری هنگام تحویل بپردازد", kind: "checkbox", span: 2, hint: "مثلاً «تیپاکس پس‌کرایه»؛ در فهرست روش‌ها می‌آید و مبلغی آنلاین از مشتری گرفته نمی‌شود." },
+    { name: "description", label: "توضیح برای مشتری", kind: "textarea", span: 2, hint: "کنار این روش در پرداخت و در سفارش نمایش داده می‌شود؛ برای باربری دلیل نبودن قیمت و راه هماهنگی را بنویسید." },
     { name: "is_active", label: "فعال", kind: "checkbox" },
     { name: "is_default", label: "پیش‌فرض", kind: "checkbox" },
   ];

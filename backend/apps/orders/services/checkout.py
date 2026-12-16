@@ -8,7 +8,7 @@ from apps.cart.selectors.cart import build_cart_view, cart_pairs, priced_product
 from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.common.realtime import publish_event
-from apps.catalog.models import Product, ProductVariant
+from apps.catalog.models import Product, ProductVariant, ShippingMode
 from apps.catalog.selectors.products import variant_cost, variant_prices
 from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import change_stock
@@ -19,7 +19,8 @@ from apps.orders.services.status import record_status
 from apps.shipping.messages import PICKUP_CONFIRM_REQUIRED
 from apps.shipping.services.parcel import Parcel
 from apps.shipping.services.pickup import pickup_info
-from apps.shipping.services.quote import ShippingQuote, fallback_option, quote_options, quote_shipping
+from apps.shipping.models import ShippingProvider
+from apps.shipping.services.quote import ShippingQuote, coordinated_quotes, quote_options, quote_shipping
 
 
 @dataclass(frozen=True)
@@ -27,7 +28,6 @@ class CheckoutQuote:
     cart: dict
     shipping: ShippingQuote | None
     options: list[ShippingQuote]
-    fallback: ShippingQuote | None = None
     discount_code: str = ""
     discount_amount: int = 0
 
@@ -66,18 +66,24 @@ def _applied_discount(raw_code: str, user: User, cart: dict) -> tuple[DiscountCo
     return discounts.validate_code(raw_code, user, cart["items_total"])
 
 
+def _special_providers(cart: dict) -> list[ShippingProvider]:
+    """Freight methods required by the cart's products that cannot travel by the default methods (one per method)."""
+    ids = [line["product_id"] for line in cart["items"]]
+    products = Product.objects.filter(pk__in=ids, shipping_mode=ShippingMode.SPECIAL).select_related("special_shipping_provider")
+    unique = {p.special_shipping_provider_id: p.special_shipping_provider for p in products if p.special_shipping_provider_id}
+    return list(unique.values())
+
+
 def quote_checkout(user: User, address_id: int, provider_id: int | None = None, raw_code: str = "") -> CheckoutQuote:
     """Cart totals plus every shipping option for the chosen address; the chosen (else default) one is priced in."""
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
     code, amount = _applied_discount(raw_code, user, cart)
     applied = {"discount_code": code.code if code else "", "discount_amount": amount}
-    parcel = _parcel(cart)
-    if provider_id is not None and (fallback := fallback_option()) and fallback.provider_id == provider_id:
-        return CheckoutQuote(cart, fallback, [], fallback, **applied)
-    options = quote_options(address, cart["items_total"], parcel, user)
+    special = _special_providers(cart)
+    options = coordinated_quotes(special) if special else quote_options(address, cart["items_total"], _parcel(cart), user)
     if not options:
-        return CheckoutQuote(cart, None, [], fallback_option(), **applied)
+        return CheckoutQuote(cart, None, [], **applied)
     chosen = next((option for option in options if option.provider_id == provider_id), options[0])
     return CheckoutQuote(cart, chosen, options, **applied)
 
@@ -95,7 +101,12 @@ def create_order(user: User, address_id: int, provider_id: int | None = None, ra
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
     code, discount_amount = _applied_discount(raw_code, user, cart)
-    shipping = quote_shipping(address, cart["items_total"], _parcel(cart), provider_id, user)
+    special = _special_providers(cart)
+    if special:
+        coordinated = coordinated_quotes(special)
+        shipping = next((option for option in coordinated if option.provider_id == provider_id), coordinated[0])
+    else:
+        shipping = quote_shipping(address, cart["items_total"], _parcel(cart), provider_id, user)
     if shipping.is_pickup and not pickup_confirmed:
         raise DomainError(PICKUP_CONFIRM_REQUIRED)
     ids = [line["product_id"] for line in cart["items"]]
@@ -106,7 +117,7 @@ def create_order(user: User, address_id: int, provider_id: int | None = None, ra
         number=_new_number(), user=user, address=address, receiver_name=address.receiver_name, receiver_mobile=address.receiver_mobile,
         province=address.province.name, city=address.city.name, postal_code=address.postal_code, address_line=address.address_line,
         items_total=cart["items_total"], insurance_total=cart["insurance_total"], discount_code=code.code if code else "", discount_amount=discount_amount, shipping_cost=shipping.amount,
-        shipping_provider=shipping.provider, shipping_pay_on_delivery=shipping.pay_on_delivery, shipping_is_pickup=shipping.is_pickup, shipping_provider_ref_id=shipping.provider_id, destination_city=address.city,
+        shipping_provider=shipping.provider, shipping_pay_on_delivery=shipping.pay_on_delivery, shipping_is_pickup=shipping.is_pickup, shipping_needs_coordination=shipping.needs_coordination, shipping_provider_ref_id=shipping.provider_id, destination_city=address.city,
         parcel_weight_grams=cart["weight_grams"], parcel_length_cm=cart["length_cm"], parcel_width_cm=cart["width_cm"],
         parcel_height_cm=cart["height_cm"], total=cart["total"] - discount_amount + shipping.amount,
     )

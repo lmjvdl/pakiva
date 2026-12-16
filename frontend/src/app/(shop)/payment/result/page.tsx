@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 
 import { TrackEvent } from "@/features/analytics/components/track-event";
 import { getAccessToken } from "@/features/auth/lib/session";
+import { getReturnPolicy } from "@/features/returns/api";
+import { ReturnTerms } from "@/features/returns/components/return-terms";
 import { OrderResultHero } from "@/features/orders/components/order-result-hero";
 import { OrderDetail } from "@/features/orders/components/order-detail";
 import { orderSchema } from "@/features/orders/schemas";
@@ -27,6 +29,7 @@ export default async function PaymentResultPage({ searchParams }: PageProps) {
     throw error;
   });
   const failed = order.status === "cancelled";
+  const returnPolicy = failed ? null : await getReturnPolicy().catch(() => null);
   const purchasedItems: AnalyticsItem[] = order.items.map((line) => ({
     item_id: String(line.id),
     item_name: line.title,
@@ -49,6 +52,7 @@ export default async function PaymentResultPage({ searchParams }: PageProps) {
       <Breadcrumbs items={[{ name: strings.myOrders, href: "/orders" }, { name: strings.paymentResult, href: "/payment/result" }]} />
       <OrderResultHero order={order} failed={failed} />
       <OrderDetail order={order} />
+      {!failed && returnPolicy?.is_enabled && <ReturnTerms policy={returnPolicy} />}
       <div className="grid gap-2 sm:grid-cols-2">
         <Link href="/orders" className="transition-smooth inline-flex h-12 items-center justify-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-fg hover:bg-primary-strong active:scale-[0.97]">
           {strings.myOrders}

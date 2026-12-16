@@ -31,6 +31,8 @@ import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 import { listErrors, type ListErrors } from "@/features/admin/lib/server-errors";
 import { useOptions } from "@/features/admin/lib/use-options";
 
+const shippingModes = [{ value: "default", label: "پیش‌فرض (پست و تیپاکس)" }, { value: "special", label: "خاص (باربری، با هماهنگی)" }];
+
 const productFields: FieldDef[] = [
   { name: "title", label: "عنوان محصول", kind: "text", required: true, span: 2 },
   { name: "slug", label: "نامک (slug)", kind: "text", required: true, ltr: true },
@@ -46,7 +48,10 @@ const productFields: FieldDef[] = [
   { name: "insurance_cost", label: "هزینه‌ی بیمه (تومان)", kind: "price" },
   { name: "tracks_serials", label: "ردیابی سریال/IMEI هر دستگاه", kind: "checkbox", hint: "برای گوشی و کالاهایی که هر دستگاه سریال، قیمت خرید و گارانتی جدا دارد. با روشن بودن، ورود و فروش حضوری با سریال انجام می‌شود." },
   { name: "warranty_months", label: "گارانتی فروشگاه (ماه)", kind: "number", hint: "۰ یعنی بدون گارانتی؛ از تاریخ فروش حساب می‌شود." },
-  { name: "is_returnable", label: "قابل مرجوع باشد", kind: "checkbox", hint: "اگر خاموش باشد، مشتری نمی‌تواند این کالا را مرجوع کند و در صفحه‌ی محصول اعلام می‌شود." },
+  { name: "warranty_info", label: "اطلاعات گارانتی", kind: "text", span: 2, hint: "مثلاً «گارانتی ۲۴ ماهه شرکتی» یا «بدون گارانتی»؛ در صفحه‌ی محصول نمایش داده می‌شود." },
+  { name: "is_returnable", label: "قابل مرجوع باشد", kind: "checkbox", hint: "فقط در صورت شکستگی یا خرابی هنگام باز کردن بسته؛ شرایط در صفحه‌ی محصول و بعد از پرداخت به مشتری اعلام می‌شود." },
+  { name: "shipping_mode", label: "روش ارسال محصول", kind: "select", required: true, options: shippingModes, hint: "«پیش‌فرض»: پست پیشتاز، تیپاکس و تیپاکس پس‌کرایه. «خاص»: برای کالاهای حجیم مثل یخچال و لباسشویی که هزینه‌ی حمل باید با باربری هماهنگ شود." },
+  { name: "special_shipping_provider", label: "روش باربری (فقط برای روش خاص)", kind: "select", optionsFrom: { path: "shipping/providers/", labelKey: "title", query: { kind: "freight" } } },
   { name: "weight_grams", label: "وزن (گرم)", kind: "number", hint: "برای محاسبه‌ی هزینه‌ی ارسال" },
   { name: "length_cm", label: "طول بسته‌بندی (سانتی‌متر)", kind: "number", required: true, hint: "ابعاد کالا داخل کارتن؛ برای محاسبه‌ی هزینه‌ی ارسال" },
   { name: "width_cm", label: "عرض بسته‌بندی (سانتی‌متر)", kind: "number", required: true },

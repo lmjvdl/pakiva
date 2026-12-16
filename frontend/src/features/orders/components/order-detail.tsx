@@ -52,7 +52,8 @@ export function OrderDetail({ order }: { order: Order }) {
       ) : (
         <p className="text-sm text-fg-muted">{order.province}، {order.city}، {order.address_line}</p>
       )}
-      <CartSummary itemsTotal={order.items_total} insuranceTotal={order.insurance_total} discountAmount={order.discount_amount} shippingCost={order.shipping_cost} shippingPayOnDelivery={order.shipping_pay_on_delivery} total={order.total} />
+      <CartSummary itemsTotal={order.items_total} insuranceTotal={order.insurance_total} discountAmount={order.discount_amount} shippingCost={order.shipping_cost} shippingPayOnDelivery={order.shipping_pay_on_delivery} shippingNeedsCoordination={order.shipping_needs_coordination} total={order.total} />
+      {order.shipping_note && (order.shipping_needs_coordination || order.shipping_pay_on_delivery) && <p className="rounded-card bg-primary-soft p-3 text-sm text-primary-ink">{order.shipping_note}</p>}
     </div>
   );
 }

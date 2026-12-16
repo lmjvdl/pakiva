@@ -3,6 +3,7 @@ import { PackageCheck, ShieldCheck, Truck } from "lucide-react";
 
 import { formatToman } from "@/lib/format";
 import { strings } from "@/lib/strings";
+import { ProductShippingNote } from "@/features/catalog/components/product-shipping-note";
 import { ProductPurchase } from "@/features/catalog/components/product-purchase";
 import type { ProductDetail } from "@/features/catalog/schemas";
 
@@ -23,6 +24,7 @@ export function ProductBuyBox({ product, returnNote }: { product: ProductDetail;
           </p>
         )}
       </ProductPurchase>
+      <ProductShippingNote product={product} />
       {returnNote}
       <ul className="hidden flex-col gap-2.5 border-t border-border pt-4 text-xs text-fg-muted lg:flex">
         {assurances.map(({ icon: Icon, text }) => (

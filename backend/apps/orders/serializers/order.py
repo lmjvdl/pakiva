@@ -56,6 +56,7 @@ class OrderSerializer(serializers.ModelSerializer):
     return_info = serializers.SerializerMethodField()
     returns = OrderReturnSerializer(source="return_requests", many=True, read_only=True)
     pickup = serializers.SerializerMethodField()
+    shipping_note = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
@@ -63,8 +64,12 @@ class OrderSerializer(serializers.ModelSerializer):
             "shipping_is_pickup", "pickup",
             "number", "status", "status_label", "status_message", "receiver_name", "receiver_mobile", "province",
             "city", "postal_code", "address_line", "items_total", "insurance_total", "discount_code", "discount_amount", "shipping_cost",
-            "shipping_provider", "shipping_pay_on_delivery", "total", "tracking_code", "paid_at", "created_at", "timeline", "items", "return_info", "returns",
+            "shipping_provider", "shipping_pay_on_delivery", "shipping_needs_coordination", "shipping_note", "total", "tracking_code", "paid_at", "created_at", "timeline", "items", "return_info", "returns",
         )
+
+    def get_shipping_note(self, obj: Order) -> str:
+        """The method's explanation (freight coordination, pay on delivery), read from the provider the order used."""
+        return obj.shipping_provider_ref.description if obj.shipping_provider_ref else ""
 
     def get_pickup(self, obj: Order) -> dict[str, object] | None:
         info = pickup_info() if obj.shipping_is_pickup else None

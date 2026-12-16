@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from apps.catalog.models import Product, ProductImage
+from apps.catalog.models import Product, ProductImage, ShippingMode
 from apps.catalog.selectors.categories import breadcrumbs
 from apps.catalog.selectors.products import variant_prices
 from apps.catalog.serializers.color import ProductVariantPublicSerializer
@@ -91,12 +91,18 @@ class ProductDetailSerializer(ProductListSerializer):
     variants = serializers.SerializerMethodField()
     attributes = serializers.SerializerMethodField()
     breadcrumbs = serializers.SerializerMethodField()
+    special_shipping = serializers.SerializerMethodField()
 
     class Meta(ProductListSerializer.Meta):
         fields = (
             *ProductListSerializer.Meta.fields, "sku", "short_description", "description", "insurance_cost",
-            "is_returnable", "stock", "images", "variants", "attributes", "breadcrumbs", "meta_title", "meta_description",
+            "is_returnable", "warranty_months", "warranty_info", "special_shipping", "stock", "images", "variants", "attributes", "breadcrumbs", "meta_title", "meta_description",
         )
+
+    def get_special_shipping(self, obj: Product) -> dict[str, str] | None:
+        """The phone-arranged freight method of this product with its explanation, or None for the default methods."""
+        provider = obj.special_shipping_provider if obj.shipping_mode == ShippingMode.SPECIAL else None
+        return {"title": provider.title, "note": provider.description} if provider else None
 
     def get_variants(self, obj: Product) -> list[dict]:
         return ProductVariantPublicSerializer(obj.variants.all(), many=True, context={**self.context, "product": obj}).data
