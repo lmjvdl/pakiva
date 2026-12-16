@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -348,6 +348,10 @@ function ImageGroup({ productId, row, kind, onChanged }: { productId: string; ro
     }
     onChanged();
   };
+  const makeCover = async (imageId: number) => {
+    const result = await adminAction("POST", `catalog/products/${productId}/images/${imageId}/cover/`);
+    if (result.ok) onChanged();
+  };
   return (
     <div>
     <div className="flex flex-wrap gap-3">
@@ -356,6 +360,11 @@ function ImageGroup({ productId, row, kind, onChanged }: { productId: string; ro
           {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of arbitrary backend media */}
           <img src={mediaUrl(str(image, "image")) ?? ""} alt="" className="size-full object-cover" />
           {kind === "journal" && index === 0 && <span className="absolute inset-x-0 bottom-0 bg-primary py-0.5 text-center text-[0.65rem] text-primary-fg">تصویر اصلی</span>}
+          {kind === "journal" && index > 0 && (
+            <button type="button" onClick={() => void makeCover(num(image, "id"))} className="transition-smooth absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-scrim py-1 text-[0.65rem] text-surface hover:bg-primary hover:text-primary-fg">
+              <Star className="size-3" />تصویر اصلی شود
+            </button>
+          )}
           <button type="button" aria-label="حذف تصویر" onClick={async () => { const r = await adminAction("DELETE", `catalog/products/${productId}/images/${num(image, "id")}/`); if (r.ok) onChanged(); }} className="absolute end-1 top-1 rounded-full bg-scrim p-1 text-surface"><Trash2 className="size-3.5" /></button>
         </div>
       ))}
@@ -370,7 +379,7 @@ function ImageGroup({ productId, row, kind, onChanged }: { productId: string; ro
 }
 
 const IMAGE_GROUPS: readonly { kind: ImageKind; title: string; hint: string }[] = [
-  { kind: "journal", title: "تصاویر ژورنالی", hint: "عکس‌های استودیویی و رسمی محصول؛ اولین عکس، تصویر اصلی محصول است." },
+  { kind: "journal", title: "تصاویر ژورنالی", hint: "عکس‌های استودیویی و رسمی محصول؛ اولین عکس، تصویر اصلی محصول است؛ برای تغییر آن روی «تصویر اصلی شود» زیر هر عکس بزنید." },
   { kind: "store", title: "تصاویر فروشگاه", hint: "عکس‌های واقعی محصول از فروشگاه. اگر تصویری اضافه نکنید، زبانه‌ی «فروشگاه» در صفحه‌ی محصول نمایش داده نمی‌شود." },
 ];
 

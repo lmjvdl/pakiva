@@ -4,7 +4,7 @@ from django.db import transaction
 
 from apps.accounts.models import User
 from apps.alerts.services.alerts import notify_price_drop
-from apps.catalog.models import AttributeKind, Product, ProductAttributeValue
+from apps.catalog.models import AttributeKind, Product, ProductAttributeValue, ProductImage, ProductImageKind
 from apps.catalog.services.variant import recompute_stock, sync_variants
 from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import set_stock
@@ -63,3 +63,13 @@ def _clean_value(item: dict[str, Any]) -> dict[str, Any]:
     }
     column = kinds[attribute.kind]
     return {"attribute": attribute, column: item[column]}
+
+
+@transaction.atomic
+def set_cover_image(image: ProductImage) -> None:
+    """Make a journal image the product cover by renumbering the journal gallery with it first."""
+    siblings = ProductImage.objects.filter(product=image.product_id, kind=ProductImageKind.JOURNAL).exclude(pk=image.pk)
+    ordered = [image, *siblings]
+    for position, item in enumerate(ordered):
+        item.sort_order = position
+    ProductImage.objects.bulk_update(ordered, ["sort_order"])

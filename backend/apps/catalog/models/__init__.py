@@ -1,10 +1,10 @@
 from .attribute import AttributeDefinition, AttributeKind, AttributeOption
 from .category import Category
 from .color import Color, ProductVariant
-from .product import Product, ProductAttributeValue, ProductImage, ShippingMode
+from .product import Product, ProductAttributeValue, ProductImage, ProductImageKind, ShippingMode
 
 __all__ = (
     "ShippingMode",
     "AttributeDefinition", "AttributeKind", "AttributeOption", "Category", "Color",
-    "Product", "ProductAttributeValue", "ProductImage", "ProductVariant",
+    "Product", "ProductAttributeValue", "ProductImage", "ProductImageKind", "ProductVariant",
 )
