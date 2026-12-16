@@ -66,3 +66,17 @@ def test_unknown_image_kind_is_rejected(admin_client, settings, tmp_path) -> Non
     product = ProductFactory()
     response = admin_client.post(BASE + f"products/{product.pk}/images/", {"image": make_image("a.jpg", "JPEG"), "kind": "other"}, format="multipart")
     assert response.status_code == 400
+
+
+@pytest.mark.django_db
+def test_set_cover_moves_a_journal_image_first_and_rejects_store_images(admin_client, client, settings, tmp_path) -> None:
+    settings.MEDIA_ROOT = tmp_path
+    product = ProductFactory()
+    post = lambda name, **extra: admin_client.post(BASE + f"products/{product.pk}/images/", {"image": make_image(name, "JPEG"), **extra}, format="multipart").json()["data"]  # noqa: E731
+    first, second = post("a.jpg"), post("b.jpg")
+    store = post("s.jpg", kind="store")
+    response = admin_client.post(BASE + f"products/{product.pk}/images/{second['id']}/cover/")
+    assert response.status_code == 200
+    ids = [item["id"] for item in client.get(f"/api/catalog/products/{product.slug}/").json()["data"]["images"]]
+    assert ids == [second["id"], first["id"], store["id"]]
+    assert admin_client.post(BASE + f"products/{product.pk}/images/{store['id']}/cover/").status_code == 404
