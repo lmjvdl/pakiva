@@ -1,19 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { applyPreference, readPreference, setPreference, subscribeToTheme } from "./theme";
-
-type Listener = () => void;
-
-function mockSystemTheme(initialDark: boolean) {
-  let dark = initialDark;
-  const listeners = new Set<Listener>();
-  vi.stubGlobal("matchMedia", () => ({
-    get matches() { return dark; },
-    addEventListener: (_: string, l: Listener) => listeners.add(l),
-    removeEventListener: (_: string, l: Listener) => listeners.delete(l),
-  }));
-  return { flip: (next: boolean) => { dark = next; listeners.forEach((l) => l()); } };
-}
+import { applyPreference, readPreference, setPreference } from "./theme";
 
 beforeEach(() => {
   localStorage.clear();
@@ -22,34 +9,20 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("theme preference", () => {
-  it("first-time visitors get the operating system theme", () => {
-    mockSystemTheme(true);
-    expect(readPreference()).toBe("dark");
-    mockSystemTheme(false);
+  it("is light by default, even when the operating system prefers dark", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("dark"), addEventListener: vi.fn(), removeEventListener: vi.fn() }));
     expect(readPreference()).toBe("light");
-    expect(applyPreference("light")).toBe(false);
+    expect(applyPreference(readPreference())).toBe(false);
     expect(document.documentElement.style.colorScheme).toBe("light");
   });
 
-  it("an explicit choice overrides the system and is persisted", () => {
-    mockSystemTheme(true);
-    setPreference("light");
-    expect(localStorage.getItem("theme")).toBe("light");
-    expect(document.documentElement.classList.contains("dark")).toBe(false);
+  it("turns dark only when the visitor chooses it, and persists the choice", () => {
     setPreference("dark");
+    expect(localStorage.getItem("theme")).toBe("dark");
     expect(readPreference()).toBe("dark");
     expect(document.documentElement.classList.contains("dark")).toBe(true);
-  });
-
-  it("re-applies live when the OS theme changes, but only until the visitor chooses", () => {
-    const system = mockSystemTheme(false);
-    const stop = subscribeToTheme(vi.fn());
-    system.flip(true);
-    expect(document.documentElement.classList.contains("dark")).toBe(true);
     setPreference("light");
-    system.flip(false);
-    system.flip(true);
+    expect(readPreference()).toBe("light");
     expect(document.documentElement.classList.contains("dark")).toBe(false);
-    stop();
   });
 });
