@@ -1,7 +1,7 @@
 import { CreditCard, Headset, PackageCheck, Tag } from "lucide-react";
 
 const items = [
-  { icon: CreditCard, title: "پرداخت امن آنلاین", text: "از طریق درگاه بانکی معتبر" },
+  { icon: CreditCard, title: "پرداخت امن آنلاین", text: "نقدی، اعتباری و اقساطی با دیجی‌پی" },
   { icon: PackageCheck, title: "ارسال با کد رهگیری", text: "پیگیری مرسوله از حساب کاربری" },
   { icon: Tag, title: "قیمت و تخفیف شفاف", text: "قیمت اصلی و نهایی کنار هم" },
   { icon: Headset, title: "پشتیبانی تیکتی", text: "پاسخ‌گویی پیگیری‌شونده" },
