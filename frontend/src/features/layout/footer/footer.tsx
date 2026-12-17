@@ -8,6 +8,7 @@ import { BackToTop } from "@/features/layout/footer/back-to-top";
 import { FooterBrand } from "@/features/layout/footer/footer-brand";
 import { FooterColumn } from "@/features/layout/footer/footer-column";
 import { buildFooterColumns, legalLinks, parseEnamadUrl } from "@/features/layout/footer/footer-data";
+import { EnamadSeal } from "@/features/layout/footer/enamad-seal";
 import { FooterTrust } from "@/features/layout/footer/footer-trust";
 
 const yearFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", timeZone: "Asia/Tehran" });
@@ -45,11 +46,7 @@ export function Footer({ categories, bestSellers }: FooterProps) {
           <p>© {yearFormat.format(new Date())} {publicEnv.NEXT_PUBLIC_SITE_NAME} — تمامی حقوق محفوظ است.</p>
           <div className="flex items-center gap-3">
             {badge ? (
-              <a href={badge.href} target="_blank" rel="noopener" referrerPolicy="origin" aria-label="نماد اعتماد الکترونیکی" className="transition-smooth rounded-xl border border-border bg-surface p-1 hover:border-primary">
-                {/* The seal is served and verified by enamad.ir, so it must load from there unchanged. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={badge.image} alt="نماد اعتماد الکترونیکی" referrerPolicy="origin" width={52} height={56} loading="lazy" className="h-14 w-auto" />
-              </a>
+              <EnamadSeal badge={badge} />
             ) : (
               enamad && (
                 <a href={enamad} target="_blank" rel="noopener noreferrer" className="transition-smooth flex items-center gap-1.5 rounded-full border border-border px-3 py-2 hover:border-primary hover:text-primary-ink">
