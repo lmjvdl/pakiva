@@ -25,6 +25,17 @@ def test_profit_math_excludes_unpaid_and_passthrough(admin, customer) -> None:
 
 
 @pytest.mark.django_db
+def test_pickup_orders_count_as_in_store_sales(admin, customer) -> None:
+    make_order(customer, paid_at=at(1))
+    pickup = make_order(customer, paid_at=at(1), number="PK900000003")
+    pickup.shipping_is_pickup = True
+    pickup.save(update_fields=["shipping_is_pickup"])
+    summary = admin.get("/api/admin/reports/sales/", RANGE).json()["data"]["summary"]
+    assert summary["revenue"] == 480_000 and summary["profit"] == 180_000
+    assert summary["store_revenue"] == 240_000 and summary["store_profit"] == 90_000
+
+
+@pytest.mark.django_db
 def test_series_is_zero_filled(admin, customer) -> None:
     make_order(customer, paid_at=at(2))
     series = admin.get("/api/admin/reports/sales/", RANGE).json()["data"]["series"]

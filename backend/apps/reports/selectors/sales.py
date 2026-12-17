@@ -42,6 +42,11 @@ def store_sales(date_range: DateRange) -> QuerySet[InStoreSale]:
     return InStoreSale.objects.filter(voided_at__isnull=True, sold_at__date__gte=date_range.start, sold_at__date__lte=date_range.end)
 
 
+def pickup_items(date_range: DateRange) -> QuerySet[OrderItem]:
+    """Paid lines of orders the customer collects at the store: they count as in-person sales."""
+    return paid_items(date_range).filter(order__shipping_is_pickup=True)
+
+
 def sources(date_range: DateRange) -> list[QuerySet[Any]]:
     """Every place revenue comes from: web order lines and in-store sales share the same snapshot fields."""
     return [paid_items(date_range), store_sales(date_range)]
@@ -78,7 +83,7 @@ def aggregate(querysets: list[QuerySet[Any]]) -> dict[str, Any]:
 
 def totals(date_range: DateRange) -> dict[str, Any]:
     result = aggregate(sources(date_range))
-    store = aggregate([store_sales(date_range)])
+    store = aggregate([store_sales(date_range), pickup_items(date_range)])
     return {**result, "store_revenue": store["revenue"], "store_profit": store["profit"]}
 
 

@@ -43,8 +43,9 @@ def post_order_paid(order_id: int) -> JournalEntry | None:
 
     def build() -> JournalEntry:
         order = Order.objects.prefetch_related("items").get(pk=order_id)
+        kind = "فروش حضوری (تحویل از فروشگاه)" if order.shipping_is_pickup else "فروش اینترنتی"
         return post_entry(
-            entry_date=timezone.localdate(order.paid_at or timezone.now()), description=f"فروش اینترنتی سفارش {order.number}",
+            entry_date=timezone.localdate(order.paid_at or timezone.now()), description=f"{kind} سفارش {order.number}",
             lines=_order_lines(order), source=source,
         )
 
