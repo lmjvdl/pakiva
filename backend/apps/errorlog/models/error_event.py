@@ -16,6 +16,7 @@ class ErrorOperation(models.TextChoices):
     LABEL = "label", "دریافت برچسب پستی"
     PAYMENT_START = "payment_start", "شروع پرداخت"
     PAYMENT_VERIFY = "payment_verify", "تأیید پرداخت"
+    PAYMENT_DELIVER = "payment_deliver", "اعلام تحویل کالا به درگاه"
 
 
 class ErrorReason(models.TextChoices):

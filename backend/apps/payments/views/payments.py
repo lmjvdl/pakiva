@@ -18,8 +18,21 @@ class PaymentCallbackView(APIView):
     throttle_classes: list = []
 
     def get(self, request, payment_id: int) -> HttpResponseRedirect:
-        order = handle_callback(payment_id, {k: str(v) for k, v in request.query_params.items()})
-        return HttpResponseRedirect(result_url(order))
+        return self._settle(request, payment_id)
+
+    def post(self, request, payment_id: int) -> HttpResponseRedirect:
+        """Some gateways (DigiPay) return the customer with a POST body (JSON or form)."""
+        return self._settle(request, payment_id)
+
+    @staticmethod
+    def _settle(request, payment_id: int) -> HttpResponseRedirect:
+        body = request.data.dict() if hasattr(request.data, "dict") else dict(request.data) if isinstance(request.data, dict) else {}
+        params = {**body, **request.query_params.dict()}
+        order = handle_callback(payment_id, {key: str(value) for key, value in params.items()})
+        response = HttpResponseRedirect(result_url(order))
+        if request.method == "POST":
+            response.status_code = 303  # See Other: the browser must follow with GET
+        return response
 
 
 class PaymentGatewayViewSet(viewsets.ModelViewSet):

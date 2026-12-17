@@ -6,6 +6,7 @@ from apps.common.models import TimeStampedModel
 class GatewayKind(models.TextChoices):
     ZARINPAL = "zarinpal", "زرین‌پال"
     ZIBAL = "zibal", "زیبال"
+    DIGIPAY = "digipay", "دیجی‌پی (اعتباری و اقساطی)"
     FAKE = "fake", "درگاه آزمایشی"
 
 
@@ -46,6 +47,7 @@ class Payment(TimeStampedModel):
     authority = models.CharField(max_length=100, blank=True, db_index=True)
     ref_id = models.CharField(max_length=100, blank=True)
     card_pan = models.CharField(max_length=30, blank=True)
+    purchase_type = models.PositiveSmallIntegerField(null=True, blank=True, help_text="Gateway-specific purchase type reported in the callback (DigiPay).")
     paid_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
