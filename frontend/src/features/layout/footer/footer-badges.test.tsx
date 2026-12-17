@@ -1,0 +1,21 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { FooterBadges } from "./footer-badges";
+
+const badge = { href: "https://trustseal.enamad.ir/?id=1&Code=abc", image: "https://trustseal.enamad.ir/logo.aspx?id=1&Code=abc" };
+
+describe("FooterBadges", () => {
+  it("shows the DigiPay payment note linking to the payment methods page", () => {
+    render(<FooterBadges enamad={undefined} badge={null} />);
+    expect(screen.getByRole("link", { name: /پرداخت اعتباری و اقساطی/ })).toHaveAttribute("href", "/payment-methods");
+  });
+  it("shows the E-Namad seal in the large size when the official link is valid", () => {
+    render(<FooterBadges enamad={badge.href} badge={badge} />);
+    expect(screen.getByRole("img")).toHaveClass("h-24");
+  });
+  it("falls back to a text link for an unrecognised E-Namad URL", () => {
+    render(<FooterBadges enamad="https://example.com/seal" badge={null} />);
+    expect(screen.getByRole("link", { name: "نماد اعتماد الکترونیکی" })).toHaveAttribute("href", "https://example.com/seal");
+  });
+});
