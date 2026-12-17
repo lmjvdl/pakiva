@@ -45,10 +45,10 @@ export function Footer({ categories, bestSellers }: FooterProps) {
           <p>© {yearFormat.format(new Date())} {publicEnv.NEXT_PUBLIC_SITE_NAME} — تمامی حقوق محفوظ است.</p>
           <div className="flex items-center gap-3">
             {badge ? (
-              <a href={badge.href} target="_blank" rel="noopener" referrerPolicy="origin" aria-label="نماد اعتماد الکترونیکی" className="transition-smooth rounded-2xl border border-border bg-surface p-1.5 hover:border-primary">
+              <a href={badge.href} target="_blank" rel="noopener" referrerPolicy="origin" aria-label="نماد اعتماد الکترونیکی" className="transition-smooth rounded-xl border border-border bg-surface p-1 hover:border-primary">
                 {/* The seal is served and verified by enamad.ir, so it must load from there unchanged. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={badge.image} alt="نماد اعتماد الکترونیکی" referrerPolicy="origin" width={64} height={72} loading="lazy" className="h-[72px] w-auto" />
+                <img src={badge.image} alt="نماد اعتماد الکترونیکی" referrerPolicy="origin" width={52} height={56} loading="lazy" className="h-14 w-auto" />
               </a>
             ) : (
               enamad && (
