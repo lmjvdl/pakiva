@@ -61,11 +61,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: PWA_THEME_COLORS.light },
-    { media: "(prefers-color-scheme: dark)", color: PWA_THEME_COLORS.dark },
-  ],
+  colorScheme: "light",
+  themeColor: PWA_THEME_COLORS.light,
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {

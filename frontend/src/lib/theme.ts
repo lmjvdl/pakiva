@@ -1,13 +1,10 @@
 export type ThemePreference = "light" | "dark";
 
 const KEY = "theme";
-const QUERY = "(prefers-color-scheme: dark)";
 
-/** The saved choice, or the operating system's theme for a first-time visitor. */
+/** The visitor's saved choice; the site is light for everyone until they pick dark themselves (the OS theme is ignored). */
 export function readPreference(): ThemePreference {
-  const stored = localStorage.getItem(KEY);
-  if (stored === "light" || stored === "dark") return stored;
-  return window.matchMedia(QUERY).matches ? "dark" : "light";
+  return localStorage.getItem(KEY) === "dark" ? "dark" : "light";
 }
 
 /** Toggle the `dark` class (and the native color-scheme) for a theme. */
@@ -24,19 +21,12 @@ export function setPreference(preference: ThemePreference): void {
   window.dispatchEvent(new Event("themechange"));
 }
 
-/** Notify on theme changes (this tab, other tabs); a visitor who never chose keeps following the OS live. */
+/** Notify on theme changes in this tab and in other tabs. */
 export function subscribeToTheme(onChange: () => void): () => void {
-  const media = window.matchMedia(QUERY);
-  const onSystemChange = () => {
-    if (!localStorage.getItem(KEY)) applyPreference(readPreference());
-    onChange();
-  };
   window.addEventListener("themechange", onChange);
   window.addEventListener("storage", onChange);
-  media.addEventListener("change", onSystemChange);
   return () => {
     window.removeEventListener("themechange", onChange);
     window.removeEventListener("storage", onChange);
-    media.removeEventListener("change", onSystemChange);
   };
 }
