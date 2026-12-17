@@ -10,7 +10,8 @@ from apps.orders.models import Order
 from apps.orders.services.status import cancel_pending_order, mark_order_paid
 from apps.payments.models import Payment, PaymentStatus
 from apps.payments.selectors.gateway import active_gateway
-from apps.payments.services.gateways import GatewayError, build_gateway
+from apps.payments.services.gateways import build_gateway
+from apps.payments.services.types import GatewayError
 
 
 def callback_url(payment: Payment) -> str:
@@ -21,7 +22,7 @@ def result_url(order: Order) -> str:
     return f"{settings.FRONTEND_URL.rstrip('/')}/payment/result?order={order.number}"
 
 
-def _log_gateway_failure(operation: str, gateway_title: str, order: Order, error: GatewayError) -> None:
+def log_gateway_failure(operation: str, gateway_title: str, order: Order, error: GatewayError) -> None:
     record_error(
         source=ErrorSource.PAYMENT, operation=operation, reason=ErrorReason.HTTP_ERROR, detail=str(error),
         method_title=gateway_title, user=order.user, order_number=order.number,
@@ -40,7 +41,7 @@ def start_payment(order: Order) -> str:
     except GatewayError as error:
         payment.status = PaymentStatus.FAILED
         payment.save(update_fields=["status", "updated_at"])
-        _log_gateway_failure(ErrorOperation.PAYMENT_START, gateway.title, order, error)
+        log_gateway_failure(ErrorOperation.PAYMENT_START, gateway.title, order, error)
         cancel_pending_order(order.pk)
         raise DomainError(messages.PAYMENT_START_FAILED, 502) from None
     payment.authority = started.authority
@@ -57,10 +58,11 @@ def handle_callback(payment_id: int, params: dict[str, str]) -> Order:
     try:
         result = build_gateway(payment.gateway).verify(payment, params)
     except GatewayError as error:
-        _log_gateway_failure(ErrorOperation.PAYMENT_VERIFY, payment.gateway.title, payment.order, error)
+        log_gateway_failure(ErrorOperation.PAYMENT_VERIFY, payment.gateway.title, payment.order, error)
         return payment.order
     if result.ok:
         payment.status, payment.ref_id, payment.card_pan = PaymentStatus.PAID, result.ref_id, result.card_pan
+        payment.purchase_type = result.purchase_type
         payment.paid_at = timezone.now()
         payment.save()
         return mark_order_paid(payment.order_id)

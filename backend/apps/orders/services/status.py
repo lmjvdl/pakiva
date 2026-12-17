@@ -79,6 +79,13 @@ def cancel_pending_order(order_id: int) -> Order:
     return order
 
 
+def _schedule_delivery_report(order: Order) -> None:
+    """Queue the delivery notice for credit gateways once the status change commits."""
+    from celery_tasks.payments import report_delivery
+
+    transaction.on_commit(lambda: report_delivery.delay(order.pk))
+
+
 @transaction.atomic
 def change_status(order: Order, new_status: str, tracking_code: str | None = None) -> Order:
     """Admin status change following the allowed transitions."""
@@ -99,6 +106,8 @@ def change_status(order: Order, new_status: str, tracking_code: str | None = Non
         record_status(order)
     if new_status == OrderStatus.SHIPPED and status_changed:
         send_template("order_shipped", order.receiver_mobile, order_number=order.number, tracking_code=order.tracking_code)
+    if new_status == OrderStatus.DELIVERED and status_changed:
+        _schedule_delivery_report(order)
     return order
 
 
