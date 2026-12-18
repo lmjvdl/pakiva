@@ -14,7 +14,7 @@ import { formatToman } from "@/lib/format";
 const schema = z.object({
   adjustment: z.string().regex(/^-?\d*$/, "عدد صحیح وارد کنید (برای کسر، منفی بنویسید)."),
   adjustment_note: z.string().trim().max(300),
-  reference: z.string().trim().min(1, "کد پیگیری واریز را وارد کنید.").max(100),
+  reference: z.string().trim().max(100),
 }).refine((values) => !Number(values.adjustment) || values.adjustment_note.length > 0, { path: ["adjustment_note"], message: "برای کسر یا افزودن مبلغ، توضیح بنویسید." });
 type Values = z.infer<typeof schema>;
 
@@ -36,8 +36,8 @@ function RefundForm({ request, onSaved }: { request: Row; onSaved: () => void })
         <dt className="text-fg-muted">شبا</dt><dd dir="ltr" className="text-start font-mono text-xs">{str(request, "refund_iban") || "ثبت نشده"}</dd>
         <dt className="text-fg-muted">صاحب حساب</dt><dd>{str(request, "refund_holder") || "—"}</dd>
       </dl>
-      <p className="text-xs text-fg-muted">ابتدا مبلغ را از پنل بانکی به شبای بالا واریز کنید، سپس کد پیگیری را اینجا ثبت کنید. با ثبت، فروش در گزارش‌ها کم و مشتری مطلع می‌شود.</p>
-      <label className="flex flex-col gap-1 text-xs text-fg-muted">کد پیگیری واریز
+      <p className="text-xs text-fg-muted">اگر سفارش با دیجی‌پی پرداخت شده، مبلغ خودکار از طریق دیجی‌پی برگردانده می‌شود و کد پیگیری لازم نیست. در غیر این صورت ابتدا مبلغ را از پنل بانکی به شبای بالا واریز کنید، سپس کد پیگیری را اینجا ثبت کنید. با ثبت، فروش در گزارش‌ها کم و مشتری مطلع می‌شود.</p>
+      <label className="flex flex-col gap-1 text-xs text-fg-muted">کد پیگیری واریز (فقط برای واریز دستی)
         <input dir="ltr" {...register("reference")} className={fieldClass} />
         {errors.reference && <span role="alert" className="text-danger">{errors.reference.message}</span>}
       </label>

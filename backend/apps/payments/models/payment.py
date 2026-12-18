@@ -52,3 +52,23 @@ class Payment(TimeStampedModel):
 
     class Meta:
         ordering = ("-created_at",)
+
+
+class RefundStatus(models.TextChoices):
+    PENDING = "pending", "در انتظار"
+    SUCCESS = "success", "انجام‌شده"
+    FAILED = "failed", "ناموفق"
+
+
+class PaymentRefund(TimeStampedModel):
+    """A refund sent back to the gateway for a paid payment (DigiPay settles it asynchronously)."""
+
+    payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name="refunds")
+    provider_id = models.CharField(max_length=100, unique=True, help_text="Our unique id of this refund request; reused when asking for its status.")
+    amount = models.BigIntegerField()
+    status = models.CharField(max_length=10, choices=RefundStatus.choices, default=RefundStatus.PENDING, db_index=True)
+    tracking_code = models.CharField(max_length=100, blank=True)
+    failure_reason = models.CharField(max_length=200, blank=True)
+
+    class Meta:
+        ordering = ("-created_at",)

@@ -1,11 +1,23 @@
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Protocol
 
 from apps.payments.models import Payment
 
 
 class GatewayError(Exception):
-    """Gateway request failed."""
+    """Gateway request failed; the outcome may be unknown."""
+
+
+class GatewayRejected(GatewayError):
+    """The gateway understood the request and definitely refused it."""
+
+
+class RefundOutcome(StrEnum):
+    SUCCESS = "success"
+    FAILED = "failed"
+    PENDING = "pending"
+    NOT_FOUND = "not_found"
 
 
 @dataclass(frozen=True)
