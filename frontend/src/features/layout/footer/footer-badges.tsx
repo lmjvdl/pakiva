@@ -1,4 +1,3 @@
-import { CreditCard } from "lucide-react";
 import Link from "next/link";
 
 import { EnamadSeal } from "@/features/layout/footer/enamad-seal";
@@ -18,9 +17,8 @@ function EnamadCard({ badge }: { badge: EnamadBadge }) {
 function DigipayCard() {
   return (
     <Link href="/payment-methods" className="transition-smooth flex items-center gap-3 rounded-3xl border border-border bg-surface p-4 shadow-card hover:border-primary">
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink">
-        <CreditCard className="size-6" />
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/digipay.svg" alt="دیجی‌پی" width={78} height={20} className="h-6 w-auto shrink-0" />
       <span className="min-w-0">
         <b className="block text-sm">پرداخت اعتباری و اقساطی</b>
         <span className="mt-0.5 block text-xs leading-5 text-fg-muted">خرید با اعتبار و اقساط از طریق درگاه دیجی‌پی</span>
