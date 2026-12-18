@@ -7,7 +7,7 @@ from django.core.cache import cache
 from apps.common.money import toman_to_rial
 from apps.orders.models import Order
 from apps.payments.models import Payment, PaymentGateway
-from apps.payments.services.types import GatewayError, StartResult, VerifyResult
+from apps.payments.services.types import GatewayError, GatewayRejected, RefundOutcome, StartResult, VerifyResult
 
 API_VERSION = "2022-02-02"
 TICKET_TYPE = 11  # every feature of the unified payment gateway (UPG)
@@ -16,6 +16,9 @@ CREDIT_PURCHASE_TYPES = frozenset({5, 13})  # CREDIT and BNPL purchases must be 
 TOKEN_CACHE_KEY = "digipay:access-token"
 TOKEN_SAFETY_SECONDS = 60
 UNKNOWN_RESULT_CODES = frozenset({9004, 9011})  # purchase still in progress / verification outcome unknown
+REFUNDABLE_PURCHASE_TYPES = frozenset({5, 11, 13})  # CREDIT, WALLET, BNPL: refunded back to their source
+REFUND_NOT_FOUND = 1121
+REFUND_SUCCESS, REFUND_FAILED = 0, 1  # status of a finished refund; 2 means still pending
 
 
 class DigipayGateway:
@@ -61,6 +64,31 @@ class DigipayGateway:
         if self._status(body) != 0:
             raise GatewayError(self._failure(body))
 
+    def refund(self, payment: Payment, provider_id: str, amount_toman: int) -> str:
+        """Ask DigiPay to return `amount_toman` of a purchase to its source; returns the refund tracking code.
+
+        HTTP 200 only means the request was registered. A documented refusal raises GatewayRejected; any other
+        failure raises GatewayError and leaves the outcome unknown (ask again with `refund_status`, never resend).
+        """
+        body = self._call("POST", f"refunds?type={payment.purchase_type}", {
+            "providerId": provider_id, "amount": toman_to_rial(amount_toman), "saleTrackingCode": payment.ref_id,
+        }, expected_failure=True)
+        if self._status(body) == 0 and body.get("trackingCode"):
+            return str(body["trackingCode"])
+        if self._status(body) is not None and body.get("trackingCode") is None:
+            raise GatewayRejected(self._failure(body))
+        raise GatewayError(self._failure(body))
+
+    def refund_status(self, payment: Payment, provider_id: str) -> RefundOutcome:
+        """Final state of a refund we registered earlier."""
+        body = self._call("GET", f"refunds/{provider_id}?type={payment.purchase_type}", None, expected_failure=True)
+        status = self._status(body)
+        if status == REFUND_NOT_FOUND:
+            return RefundOutcome.NOT_FOUND
+        if status != 0:
+            raise GatewayError(self._failure(body))
+        return {REFUND_SUCCESS: RefundOutcome.SUCCESS, REFUND_FAILED: RefundOutcome.FAILED}.get(body.get("status"), RefundOutcome.PENDING)
+
     @staticmethod
     def _provider_id(payment: Payment) -> str:
         return str(payment.pk)
@@ -88,7 +116,7 @@ class DigipayGateway:
         result = body.get("result") or {}
         return f"{result.get('status')}: {result.get('message')}"
 
-    def _call(self, method: str, path: str, payload: dict, *, expected_failure: bool = False) -> dict:
+    def _call(self, method: str, path: str, payload: dict | None, *, expected_failure: bool = False) -> dict:
         """Authenticated JSON call. A 401 refreshes the token once; business errors (422) are returned when expected."""
         for attempt in range(2):
             response = self._send(method, path, payload)
@@ -100,7 +128,7 @@ class DigipayGateway:
             return self._json(response)
         raise GatewayError(f"HTTP {response.status_code}: {response.text[:200]}")
 
-    def _send(self, method: str, path: str, payload: dict) -> httpx.Response:
+    def _send(self, method: str, path: str, payload: dict | None) -> httpx.Response:
         headers = {
             "Authorization": f"Bearer {self._token()}", "Agent": "WEB", "Digipay-Version": API_VERSION,
             "Content-Type": "application/json; charset=UTF-8",

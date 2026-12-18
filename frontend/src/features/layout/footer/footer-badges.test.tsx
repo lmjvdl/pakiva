@@ -8,11 +8,13 @@ const badge = { href: "https://trustseal.enamad.ir/?id=1&Code=abc", image: "http
 describe("FooterBadges", () => {
   it("shows the DigiPay payment note linking to the payment methods page", () => {
     render(<FooterBadges enamad={undefined} badge={null} />);
-    expect(screen.getByRole("link", { name: /پرداخت اعتباری و اقساطی/ })).toHaveAttribute("href", "/payment-methods");
+    const link = screen.getByRole("link", { name: /پرداخت اعتباری و اقساطی/ });
+    expect(link).toHaveAttribute("href", "/payment-methods");
+    expect(screen.getByRole("img", { name: "دیجی‌پی" })).toHaveAttribute("src", "/brand/digipay.svg");
   });
   it("shows the E-Namad seal in the large size when the official link is valid", () => {
     render(<FooterBadges enamad={badge.href} badge={badge} />);
-    expect(screen.getByRole("img")).toHaveClass("h-24");
+    expect(screen.getByRole("img", { name: "نماد اعتماد الکترونیکی" })).toHaveClass("h-24");
   });
   it("falls back to a text link for an unrecognised E-Namad URL", () => {
     render(<FooterBadges enamad="https://example.com/seal" badge={null} />);

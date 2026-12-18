@@ -145,3 +145,94 @@ def test_delivery_is_reported_only_for_paid_credit_purchases() -> None:
         payment.save()
         report_delivery(order.pk)
     assert deliver.call_args.args[3] == ["یخچال"]
+
+
+def test_refund_sends_rial_amount_and_sale_tracking_code(gateway, payment) -> None:
+    ok = _response(200, {"result": {"status": 0}, "trackingCode": "R1"})
+    with patch(f"{HTTP}.post", return_value=_login()), patch(f"{HTTP}.request", return_value=ok) as call:
+        assert gateway.refund(payment, "refund-42-x", 500) == "R1"
+    assert call.call_args.args[1].endswith("refunds?type=5")
+    assert call.call_args.kwargs["json"] == {"providerId": "refund-42-x", "amount": 5000, "saleTrackingCode": "TRK"}
+
+
+def test_refund_refusal_is_definite_and_other_failures_are_unknown(gateway, payment) -> None:
+    from apps.payments.services.types import GatewayRejected
+
+    with patch(f"{HTTP}.post", return_value=_login()):
+        with patch(f"{HTTP}.request", return_value=_response(422, {"result": {"status": 9022, "message": "too much"}})):
+            with pytest.raises(GatewayRejected):
+                gateway.refund(payment, "r", 1)
+        with patch(f"{HTTP}.request", return_value=_response(500, {})):
+            with pytest.raises(GatewayError) as unknown:
+                gateway.refund(payment, "r", 1)
+    assert not isinstance(unknown.value, GatewayRejected)
+
+
+@pytest.mark.parametrize(("body", "expected"), [
+    ({"result": {"status": 0}, "status": 0}, "success"), ({"result": {"status": 0}, "status": 1}, "failed"),
+    ({"result": {"status": 0}, "status": 2}, "pending"), ({"result": {"status": 1121}}, "not_found"),
+])
+def test_refund_status_maps_the_inquiry(gateway, payment, body, expected) -> None:
+    with patch(f"{HTTP}.post", return_value=_login()), patch(f"{HTTP}.request", return_value=_response(200, body)) as call:
+        assert gateway.refund_status(payment, "refund-42-x") == expected
+    assert call.call_args.args[0] == "GET" and call.call_args.args[1].endswith("refunds/refund-42-x?type=5")
+
+
+@pytest.fixture
+def paid_digipay_order(db):
+    from apps.accounts.models import User
+    from apps.orders.models import Order
+    from apps.payments.models import Payment, PaymentStatus
+
+    user = User.objects.create(mobile="09120000000", username="u")
+    order = Order.objects.create(number="PK7", user=user, receiver_mobile="09120000000", items_total=1000, total=1000)
+    gateway = PaymentGateway.objects.create(kind=GatewayKind.DIGIPAY, title="d")
+    Payment.objects.create(order=order, gateway=gateway, amount=1000, status=PaymentStatus.PAID, ref_id="TRK", purchase_type=13)
+    return order
+
+
+def test_refund_order_payment_registers_a_pending_refund(paid_digipay_order) -> None:
+    from apps.payments.models import RefundStatus
+    from apps.payments.services.refund import refund_order_payment
+
+    with patch("apps.payments.services.refund.DigipayGateway.refund", return_value="R9") as refund:
+        result = refund_order_payment(paid_digipay_order, 400)
+    assert (result.tracking_code, result.amount, result.status) == ("R9", 400, RefundStatus.PENDING)
+    assert refund.call_args.args[2] == 400
+
+
+def test_refund_is_skipped_for_orders_not_paid_through_digipay(db) -> None:
+    from apps.accounts.models import User
+    from apps.orders.models import Order
+    from apps.payments.services.refund import refund_order_payment
+
+    order = Order.objects.create(number="PK6", user=User.objects.create(mobile="09120000001", username="v"), receiver_mobile="09120000001", items_total=1, total=1)
+    assert refund_order_payment(order, 1) is None
+
+
+def test_refused_refund_raises_and_unknown_outcome_stays_pending(paid_digipay_order) -> None:
+    from apps.common.exceptions import DomainError
+    from apps.payments.models import PaymentRefund
+    from apps.payments.services.refund import refund_order_payment
+    from apps.payments.services.types import GatewayRejected
+
+    with patch("apps.payments.services.refund.DigipayGateway.refund", side_effect=GatewayRejected("9022")):
+        with pytest.raises(DomainError):
+            refund_order_payment(paid_digipay_order, 400)
+    with patch("apps.payments.services.refund.DigipayGateway.refund", side_effect=GatewayError("timeout")):
+        pending = refund_order_payment(paid_digipay_order, 400)
+    assert pending.status == "pending" and pending.tracking_code == "" and PaymentRefund.objects.filter(status="pending").count() >= 1
+
+
+def test_sync_settles_pending_refunds(paid_digipay_order) -> None:
+    from apps.payments.models import PaymentRefund, RefundStatus
+    from apps.payments.services.refund import refund_order_payment, sync_pending_refunds
+    from apps.payments.services.types import RefundOutcome
+
+    with patch("apps.payments.services.refund.DigipayGateway.refund", return_value="R9"):
+        refund = refund_order_payment(paid_digipay_order, 400)
+    with patch("apps.payments.services.refund.DigipayGateway.refund_status", return_value=RefundOutcome.PENDING):
+        assert sync_pending_refunds() == 1
+    with patch("apps.payments.services.refund.DigipayGateway.refund_status", return_value=RefundOutcome.SUCCESS):
+        assert sync_pending_refunds() == 0
+    assert PaymentRefund.objects.get(pk=refund.pk).status == RefundStatus.SUCCESS

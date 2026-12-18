@@ -224,6 +224,7 @@ POSTEX_WEBHOOK_TOKEN = env("POSTEX_WEBHOOK_TOKEN", default="")
 
 CELERY_BEAT_SCHEDULE = {
     "expire-pending-orders": {"task": "celery_tasks.orders.expire_pending_orders", "schedule": 600.0},
+    "sync-pending-refunds": {"task": "celery_tasks.payments.sync_pending_refunds", "schedule": 600.0},
     "sync-postex-parcels": {"task": "celery_tasks.shipping.sync_parcels", "schedule": 1800.0},
     "prune-notifications": {"task": "celery_tasks.notifications.prune_notifications", "schedule": 86400.0},
     "flush-expired-tokens": {"task": "celery_tasks.accounts.flush_expired_tokens", "schedule": 86400.0},

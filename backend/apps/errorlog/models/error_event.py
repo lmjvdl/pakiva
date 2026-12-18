@@ -17,6 +17,7 @@ class ErrorOperation(models.TextChoices):
     PAYMENT_START = "payment_start", "شروع پرداخت"
     PAYMENT_VERIFY = "payment_verify", "تأیید پرداخت"
     PAYMENT_DELIVER = "payment_deliver", "اعلام تحویل کالا به درگاه"
+    PAYMENT_REFUND = "payment_refund", "بازگشت وجه از درگاه"
 
 
 class ErrorReason(models.TextChoices):

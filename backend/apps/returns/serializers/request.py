@@ -140,7 +140,7 @@ class InspectionSerializer(ResponseSerializer):
 class RefundSerializer(serializers.Serializer):
     adjustment = serializers.IntegerField(required=False, default=0)
     adjustment_note = serializers.CharField(max_length=300, required=False, allow_blank=True, default="")
-    reference = serializers.CharField(max_length=100)
+    reference = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
 
 
 class AdminNoteSerializer(serializers.Serializer):

@@ -16,3 +16,11 @@ def report_delivery(self, order_id: int) -> None:
         if self.request.retries >= self.max_retries:
             raise
         raise self.retry(exc=error, countdown=DELIVERY_RETRY_DELAYS[self.request.retries])
+
+
+@shared_task(name="celery_tasks.payments.sync_pending_refunds")
+def sync_pending_refunds() -> int:
+    """Pull the final state of gateway refunds that were still pending."""
+    from apps.payments.services.refund import sync_pending_refunds as run
+
+    return run()
