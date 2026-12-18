@@ -10,6 +10,7 @@ import { OptionRow } from "./option-row";
 import { normalize } from "./normalize";
 import type { SelectBaseProps } from "./types";
 import { useAnchorPosition } from "@/lib/use-anchor-position";
+import { KEYBOARD_SAFE_ATTRIBUTE, keyboardSheetStyle, useKeyboardInset } from "@/lib/use-keyboard-inset";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 const SEARCH_THRESHOLD = 8;
@@ -52,6 +53,7 @@ export function Dropdown(props: DropdownProps) {
   const typeahead = useRef({ text: "", at: 0 });
   const desktop = useMediaQuery("(min-width: 640px)");
   const position = useAnchorPosition(anchorRef, open, desktop);
+  const keyboardInset = useKeyboardInset();
   const showSearch = searchable ?? (Boolean(onSearchChange) || options.length >= SEARCH_THRESHOLD);
 
   const visible = useMemo(() => {
@@ -155,7 +157,8 @@ export function Dropdown(props: DropdownProps) {
         ref={panelRef}
         tabIndex={-1}
         onKeyDown={onPanelKey}
-        style={desktop ? position : undefined}
+        style={desktop ? position : keyboardSheetStyle(keyboardInset)}
+        {...{ [KEYBOARD_SAFE_ATTRIBUTE]: "" }}
         className={cn(panelClass, "outline-none")}
       >
         {!desktop && (

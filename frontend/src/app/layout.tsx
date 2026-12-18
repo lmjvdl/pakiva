@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { Analytics } from "@/features/analytics/components/analytics";
 import { ThemeScript } from "@/components/layout/theme-script";
+import { KeepFocusedFieldVisible } from "@/features/layout/keep-focused-field-visible";
 import { VpnNotice } from "@/features/geo/components/vpn-notice";
 import { PwaProvider } from "@/features/pwa/pwa-provider";
 import { Toaster } from "@/components/ui/toaster";
@@ -61,6 +62,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  interactiveWidget: "resizes-content",
   colorScheme: "light",
   themeColor: PWA_THEME_COLORS.light,
 };
@@ -78,6 +80,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="antialiased">
         {children}
         <Toaster />
+        <KeepFocusedFieldVisible />
         <PwaProvider />
         {analyticsEnabled && <Analytics measurementId={measurementId} nonce={nonce} />}
         {isOutsideIran(requestHeaders) && <VpnNotice />}
