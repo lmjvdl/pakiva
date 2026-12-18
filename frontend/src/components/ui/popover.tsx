@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 
 import { cn } from "@/lib/cn";
 import { useAnchorPosition } from "@/lib/use-anchor-position";
+import { KEYBOARD_SAFE_ATTRIBUTE, keyboardSheetStyle, useKeyboardInset } from "@/lib/use-keyboard-inset";
 import { useMediaQuery } from "@/lib/use-media-query";
 
 interface PopoverProps {
@@ -24,6 +25,7 @@ export function Popover({ open, onClose, anchorRef, label, children, width }: Po
   const panelRef = useRef<HTMLDivElement>(null);
   const desktop = useMediaQuery("(min-width: 640px)");
   const position = useAnchorPosition(anchorRef, open, desktop, width);
+  const keyboardInset = useKeyboardInset();
 
   useEffect(() => {
     if (!open) return;
@@ -57,7 +59,8 @@ export function Popover({ open, onClose, anchorRef, label, children, width }: Po
         role="dialog"
         aria-label={label}
         tabIndex={-1}
-        style={desktop ? position : undefined}
+        style={desktop ? position : keyboardSheetStyle(keyboardInset)}
+        {...{ [KEYBOARD_SAFE_ATTRIBUTE]: "" }}
         className={cn(
           "animate-fade-up fixed z-50 flex flex-col overflow-y-auto overflow-x-hidden border border-border bg-surface-raised shadow-card outline-none",
           desktop ? "rounded-2xl" : "inset-x-0 bottom-0 max-h-[90dvh] rounded-t-3xl pb-[env(safe-area-inset-bottom)]",

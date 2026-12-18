@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { hasSession } from "@/features/auth/lib/session-state";
+import { CartAddedPrompt } from "@/features/cart/components/cart-added-prompt";
 import { CartProvider } from "@/features/cart/components/cart-provider";
 import { getBestSellers, getCategoryTree } from "@/features/catalog/api";
 import { BottomNav } from "@/features/layout/bottom-nav";
@@ -16,6 +17,7 @@ export async function ShopShell({ children }: { children: ReactNode }) {
       <main className="animate-fade-up page-container min-w-0 pt-4 pb-4">{children}</main>
       <Footer categories={categories} bestSellers={bestSellers} />
       <BottomNav />
+      <CartAddedPrompt />
     </CartProvider>
   );
 }

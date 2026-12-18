@@ -1,22 +1,24 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { FormEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { notify, requestJson } from "@/lib/api/client";
+import { readStaleValues } from "@/features/checkout/lib/read-autofilled-values";
 import { LocationSelect } from "@/features/geo/components/location-select";
 import { strings } from "@/lib/strings";
 import {
   addressFormSchema, addressSchema, type Address, type AddressFormInput, type AddressFormValues,
 } from "@/features/checkout/schemas";
 
-const fields: { name: keyof AddressFormInput; label: string; dir?: "ltr"; area?: boolean }[] = [
-  { name: "title", label: strings.addressTitle },
-  { name: "receiver_name", label: strings.receiverName },
-  { name: "receiver_mobile", label: strings.receiverMobile, dir: "ltr" },
-  { name: "postal_code", label: strings.postalCode, dir: "ltr" },
-  { name: "address_line", label: strings.addressLine, area: true },
+const fields: { name: keyof AddressFormInput; label: string; dir?: "ltr"; area?: boolean; autoComplete: string }[] = [
+  { name: "title", autoComplete: "off", label: strings.addressTitle },
+  { name: "receiver_name", autoComplete: "name", label: strings.receiverName },
+  { name: "receiver_mobile", autoComplete: "tel", label: strings.receiverMobile, dir: "ltr" },
+  { name: "postal_code", autoComplete: "postal-code", label: strings.postalCode, dir: "ltr" },
+  { name: "address_line", autoComplete: "street-address", label: strings.addressLine, area: true },
 ];
 
 const inputClass =
@@ -37,11 +39,11 @@ const valuesOf = (address: Address): AddressFormInput => ({
 
 /** Address form for create and edit (RHF + zod); success/error text comes from the backend. */
 export function AddressForm({ onSaved, address }: AddressFormProps) {
-  const { register, handleSubmit, reset, control, setValue, formState } = useForm<AddressFormInput, unknown, AddressFormValues>({
+  const { register, handleSubmit, reset, control, setValue, getValues, formState } = useForm<AddressFormInput, unknown, AddressFormValues>({
     resolver: zodResolver(addressFormSchema),
     defaultValues: address ? valuesOf(address) : emptyValues(),
   });
-  const onSubmit = handleSubmit(async (values) => {
+  const submit = handleSubmit(async (values) => {
     const result = await requestJson({
       method: address ? "PATCH" : "POST",
       path: address ? `/accounts/addresses/${address.id}/` : "/accounts/addresses/",
@@ -54,6 +56,12 @@ export function AddressForm({ onSaved, address }: AddressFormProps) {
       onSaved(result.data);
     }
   });
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+    for (const [name, value] of Object.entries(readStaleValues(event.currentTarget, getValues()))) {
+      setValue(name as keyof AddressFormInput, value);
+    }
+    return submit(event);
+  };
   const [province, city] = useWatch({ control, name: ["province", "city"] });
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-3 sm:grid-cols-2">
@@ -67,13 +75,13 @@ export function AddressForm({ onSaved, address }: AddressFormProps) {
         provinceError={formState.errors.province?.message}
         cityError={formState.errors.city?.message}
       />
-      {fields.map(({ name, label, dir, area }) => (
+      {fields.map(({ name, label, dir, area, autoComplete }) => (
         <div key={name} className={area ? "sm:col-span-2" : undefined}>
           <label htmlFor={name} className="mb-1 block text-xs text-fg-muted">{label}</label>
           {area ? (
-            <textarea id={name} rows={3} placeholder={strings.addressLinePlaceholder} {...register(name)} className={inputClass} />
+            <textarea id={name} rows={3} autoComplete={autoComplete} placeholder={strings.addressLinePlaceholder} {...register(name)} className={inputClass} />
           ) : (
-            <input id={name} dir={dir} inputMode={dir ? "numeric" : undefined} {...register(name)} className={inputClass} />
+            <input id={name} autoComplete={autoComplete} dir={dir} inputMode={dir ? "numeric" : undefined} {...register(name)} className={inputClass} />
           )}
           {area && <p className="mt-1 text-xs leading-6 text-fg-muted">{strings.addressLineHint}</p>}
           {formState.errors[name] && <p className="mt-1 text-xs text-danger">{formState.errors[name]?.message}</p>}
