@@ -47,6 +47,7 @@ class Order(TimeStampedModel):
     total = models.BigIntegerField()
 
     tracking_code = models.CharField(max_length=60, blank=True)
+    torob_clid = models.CharField(max_length=64, blank=True, db_index=True, help_text="Torob click id captured when the visitor arrived from Torob.")
     paid_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:

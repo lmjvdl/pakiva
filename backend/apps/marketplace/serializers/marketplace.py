@@ -16,7 +16,7 @@ class MarketplaceSerializer(serializers.ModelSerializer):
         fields = (
             "id", "name", "slug", "kind", "is_active", "token", "default_format", "price_unit", "price_markup_percent",
             "include_out_of_stock", "min_stock", "categories", "utm_source", "utm_medium", "push_url", "push_secret",
-            "has_push_secret", "publishing_enabled", "shop_api_token", "has_shop_api_token", "feed_urls", "last_feed_at",
+            "has_push_secret", "publishing_enabled", "order_tracking_enabled", "shop_api_token", "has_shop_api_token", "feed_urls", "last_feed_at",
         )
         extra_kwargs = {"push_secret": {"write_only": True, "required": False}, "shop_api_token": {"write_only": True, "required": False}}
 
