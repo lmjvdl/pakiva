@@ -48,6 +48,11 @@ class Marketplace(TimeStampedModel):
     utm_source = models.CharField(max_length=50, blank=True)
     utm_medium = models.CharField(max_length=50, default="price-comparison")
 
+    publishing_enabled = models.BooleanField(
+        default=False, help_text="When off, the Torob product API lists nothing, so no product is shown on the partner."
+    )
+    shop_api_token = models.CharField(max_length=200, blank=True, help_text="Torob Shop API token (write-only).")
+
     push_url = models.URLField(blank=True)
     push_secret = models.CharField(max_length=128, blank=True)
 

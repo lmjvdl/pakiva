@@ -7,6 +7,7 @@ from apps.marketplace.models import FeedFormat, FeedLog, Marketplace, PushLog
 class MarketplaceSerializer(serializers.ModelSerializer):
     token = serializers.CharField(read_only=True)
     has_push_secret = serializers.SerializerMethodField()
+    has_shop_api_token = serializers.SerializerMethodField()
     feed_urls = serializers.SerializerMethodField()
     last_feed_at = serializers.SerializerMethodField()
 
@@ -15,9 +16,9 @@ class MarketplaceSerializer(serializers.ModelSerializer):
         fields = (
             "id", "name", "slug", "kind", "is_active", "token", "default_format", "price_unit", "price_markup_percent",
             "include_out_of_stock", "min_stock", "categories", "utm_source", "utm_medium", "push_url", "push_secret",
-            "has_push_secret", "feed_urls", "last_feed_at",
+            "has_push_secret", "publishing_enabled", "shop_api_token", "has_shop_api_token", "feed_urls", "last_feed_at",
         )
-        extra_kwargs = {"push_secret": {"write_only": True, "required": False}}
+        extra_kwargs = {"push_secret": {"write_only": True, "required": False}, "shop_api_token": {"write_only": True, "required": False}}
 
     def validate_price_markup_percent(self, value: int) -> int:
         if not -50 <= value <= 200:
@@ -26,6 +27,9 @@ class MarketplaceSerializer(serializers.ModelSerializer):
 
     def get_has_push_secret(self, obj: Marketplace) -> bool:
         return bool(obj.push_secret)
+
+    def get_has_shop_api_token(self, obj: Marketplace) -> bool:
+        return bool(obj.shop_api_token)
 
     def get_feed_urls(self, obj: Marketplace) -> dict[str, str]:
         base = f"{settings.BACKEND_PUBLIC_URL.rstrip('/')}/api/marketplace/feed/{obj.slug}/"
