@@ -2,7 +2,7 @@ from typing import Any
 
 from apps.catalog.models import Product
 from apps.marketplace.models import Marketplace
-from apps.marketplace.services.items import attribute_value, product_url
+from apps.marketplace.services.items import attribute_value
 from apps.marketplace.selectors.feed import categories_for
 from django.conf import settings
 
@@ -35,7 +35,7 @@ def build_torob_item(product: Product, marketplace: Marketplace) -> dict[str, An
             spec[item.attribute.name[:200]] = _spec_value(value)
     item: dict[str, Any] = {
         "page_unique": str(product.pk),
-        "page_url": product_url(product, marketplace),
+        "page_url": f"{settings.FRONTEND_URL.rstrip('/')}/product/{product.slug}",  # Torob adds its own tracking query
         "title": product.title[:MAX_TITLE],
         "current_price": _price(product.final_price, marketplace) if in_stock else 0,
         "availability": in_stock,
