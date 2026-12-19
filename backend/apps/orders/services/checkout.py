@@ -96,7 +96,7 @@ def _new_number() -> str:
 
 
 @transaction.atomic
-def create_order(user: User, address_id: int, provider_id: int | None = None, raw_code: str = "", pickup_confirmed: bool = False) -> Order:
+def create_order(user: User, address_id: int, provider_id: int | None = None, raw_code: str = "", pickup_confirmed: bool = False, torob_clid: str = "") -> Order:
     """Snapshot the cart into a pending order, reserve stock and count the discount code use."""
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
@@ -119,7 +119,7 @@ def create_order(user: User, address_id: int, provider_id: int | None = None, ra
         items_total=cart["items_total"], insurance_total=cart["insurance_total"], discount_code=code.code if code else "", discount_amount=discount_amount, shipping_cost=shipping.amount,
         shipping_provider=shipping.provider, shipping_pay_on_delivery=shipping.pay_on_delivery, shipping_is_pickup=shipping.is_pickup, shipping_needs_coordination=shipping.needs_coordination, shipping_provider_ref_id=shipping.provider_id, destination_city=address.city,
         parcel_weight_grams=cart["weight_grams"], parcel_length_cm=cart["length_cm"], parcel_width_cm=cart["width_cm"],
-        parcel_height_cm=cart["height_cm"], total=cart["total"] - discount_amount + shipping.amount,
+        parcel_height_cm=cart["height_cm"], torob_clid=torob_clid, total=cart["total"] - discount_amount + shipping.amount,
     )
     if code:
         discounts.redeem(code, user, order.number, discount_amount)

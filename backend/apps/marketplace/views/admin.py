@@ -50,13 +50,13 @@ class MarketplaceViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["post"], url_path="torob-sync")
     def torob_sync(self, request: Request, pk: str | None = None) -> Response:
-        """Make Torob match the publishing switch: activate every product when on, deactivate every product when off."""
+        """Make Torob match the visibility switch: activate every product when on, deactivate every product when off."""
         marketplace = self.get_object()
         if not marketplace.shop_api_token:
             raise DomainError(messages.TOROB_NOT_CONFIGURED)
         ids = [str(pk_) for pk_ in Product.objects.values_list("pk", flat=True)]
         try:
-            known = set_products_active(marketplace, ids, active=marketplace.publishing_enabled)
+            known = set_products_active(marketplace, ids, active=marketplace.products_visible)
         except TorobApiError:
             raise DomainError(messages.TOROB_SYNC_FAILED, 502) from None
         return success_response({"sent": len(ids), "known_to_torob": known}, messages.TOROB_SYNC_DONE)

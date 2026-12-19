@@ -38,3 +38,16 @@ def set_products_active(marketplace: Marketplace, product_ids: list[str], *, act
         data = _call(marketplace, "POST", f"/products/{action}/", {"product_ids": product_ids[start : start + MAX_IDS_PER_REQUEST]})
         found += sum(1 for row in data.get("results", []) if row.get("found"))
     return found
+
+
+def enforce_hold(marketplace: Marketplace) -> int:
+    """Keep every product deactivated on Torob while `products_visible` is off (Torob activates newly imported ones).
+
+    Returns how many products Torob knew about; 0 when there is nothing to enforce.
+    """
+    from apps.catalog.models import Product
+
+    if marketplace.products_visible or not marketplace.shop_api_token or not marketplace.publishing_enabled:
+        return 0
+    ids = [str(pk) for pk in Product.objects.values_list("pk", flat=True)]
+    return set_products_active(marketplace, ids, active=False) if ids else 0

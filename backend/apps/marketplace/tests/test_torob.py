@@ -119,3 +119,16 @@ def test_admin_sync_requires_token_and_reports_failure(mp, admin):
 def test_token_is_write_only(mp, admin):
     response = admin.patch(f"/api/admin/marketplace/marketplaces/{mp.pk}/", {"shop_api_token": "secret"}, format="json")
     assert "shop_api_token" not in response.json()["data"] and response.json()["data"]["has_shop_api_token"] is True
+
+
+def test_hold_keeps_products_deactivated_only_when_hidden_and_published(mp, products) -> None:
+    from apps.marketplace.services.torob_shop_api import enforce_hold
+
+    mp.shop_api_token = "tok"
+    with patch("apps.marketplace.services.torob_shop_api.set_products_active", return_value=3) as call:
+        assert enforce_hold(mp) == 0  # not published yet: nothing to hold
+        mp.publishing_enabled = True
+        assert enforce_hold(mp) == 3 and call.call_args.kwargs == {"active": False}
+        call.reset_mock()
+        mp.products_visible = True
+        assert enforce_hold(mp) == 0 and not call.called

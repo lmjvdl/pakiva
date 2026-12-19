@@ -51,6 +51,12 @@ class Marketplace(TimeStampedModel):
     publishing_enabled = models.BooleanField(
         default=False, help_text="When off, the Torob product API lists nothing, so no product is shown on the partner."
     )
+    products_visible = models.BooleanField(
+        default=False, help_text="Whether Torob may show the products it imported. Off = every product is kept deactivated on Torob."
+    )
+    order_tracking_enabled = models.BooleanField(
+        default=False, help_text="When off, the Torob order tracking endpoint answers 403 and no order data is shared."
+    )
     shop_api_token = models.CharField(max_length=200, blank=True, help_text="Torob Shop API token (write-only).")
 
     push_url = models.URLField(blank=True)
