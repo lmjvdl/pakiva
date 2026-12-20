@@ -1,33 +1,28 @@
 import { formatNumber, formatToman, toPersianDigits } from "@/lib/format";
+import { DataTable, type Column } from "@/features/documents/components/data-table";
+import { usePaper } from "@/features/documents/components/paper-context";
 import { Banks, Facts, Letterhead, PaperFooter, Section, Signatures, TitleBar } from "@/features/documents/components/paper-parts";
 import { tomanInWords } from "@/features/documents/lib/number-words";
 import type { InvoiceDoc } from "@/features/documents/lib/schemas";
 
-const cell = "border border-fg px-2 py-1";
+const columns: Column<InvoiceDoc["lines"][number]>[] = [
+  { header: "ردیف", cell: (_, index) => formatNumber(index + 1), compact: true, tableOnly: true },
+  {
+    header: "شرح کالا", primary: true,
+    cell: (line) => <>{line.title}{line.color && ` — ${line.color}`}{line.insurance > 0 && <span className="block text-xs font-normal">شامل بیمه: {formatToman(line.insurance)}</span>}</>,
+  },
+  { header: "تعداد", cell: (line) => formatNumber(line.quantity), compact: true },
+  { header: "قیمت واحد (تومان)", cell: (line) => formatNumber(line.unit_price), compact: true },
+  { header: "جمع (تومان)", cell: (line) => formatNumber(line.total), compact: true, bold: true },
+];
 
 function Lines({ doc }: { doc: InvoiceDoc }) {
-  return (
-    <table className="w-full border-collapse border-2 border-fg text-sm">
-      <thead>
-        <tr className="bg-fg text-surface">{["ردیف", "شرح کالا", "تعداد", "قیمت واحد (تومان)", "جمع (تومان)"].map((title) => <th key={title} className={`${cell} text-center`}>{title}</th>)}</tr>
-      </thead>
-      <tbody>
-        {doc.lines.map((line, index) => (
-          <tr key={`${line.title}${index}`} className={`break-inside-avoid ${index % 2 === 1 ? "bg-surface-sunken" : ""}`}>
-            <td className={`${cell} w-12 text-center`}>{formatNumber(index + 1)}</td>
-            <td className={`${cell} font-bold`}>{line.title}{line.color && ` — ${line.color}`}{line.insurance > 0 && <span className="block text-xs font-normal">شامل بیمه: {formatToman(line.insurance)}</span>}</td>
-            <td className={`${cell} w-16 text-center`}>{formatNumber(line.quantity)}</td>
-            <td className={`${cell} w-36 text-center`}>{formatNumber(line.unit_price)}</td>
-            <td className={`${cell} w-36 text-center font-bold`}>{formatNumber(line.total)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
+  return <DataTable columns={columns} rows={doc.lines} rowKey={(line, index) => `${line.title}${index}`} />;
 }
 
 function Totals({ doc }: { doc: InvoiceDoc }) {
   const { invoice, tax } = doc;
+  const { stacked } = usePaper();
   const goods = doc.lines.reduce((sum, line) => sum + line.total, 0);
   const rows: [string, number, boolean][] = [["جمع کالاها", goods, false]];
   if (invoice.discount > 0) rows.push(["تخفیف", -invoice.discount, false]);
@@ -35,12 +30,12 @@ function Totals({ doc }: { doc: InvoiceDoc }) {
   if (tax.enabled) rows.push([`مالیات بر ارزش افزوده (${toPersianDigits(tax.percent)}٪، مندرج در مبلغ)`, invoice.vat, false]);
   rows.push(["مبلغ قابل پرداخت", invoice.total, true]);
   return (
-    <div className="mt-2 flex break-inside-avoid items-start gap-3">
-      <p className="flex-1 border border-fg px-3 py-2 text-sm">مبلغ به حروف: <b>{tomanInWords(invoice.total)}</b></p>
-      <dl className="w-72 border-2 border-fg text-sm">
+    <div className={`mt-2 flex break-inside-avoid gap-3 ${stacked ? "flex-col" : "items-start"}`}>
+      <p className="min-w-0 flex-1 border border-fg px-3 py-2 text-sm [overflow-wrap:anywhere]">مبلغ به حروف: <b>{tomanInWords(invoice.total)}</b></p>
+      <dl className={`border-2 border-fg text-sm ${stacked ? "w-full" : "w-72 shrink-0"}`}>
         {rows.map(([label, value, strong]) => (
           <div key={label} className={`flex justify-between gap-2 border-b border-border px-3 py-1 last:border-b-0 ${strong ? "bg-fg font-black text-surface" : ""}`}>
-            <dt>{label}</dt><dd>{formatNumber(value)}</dd>
+            <dt className="min-w-0 [overflow-wrap:anywhere]">{label}</dt><dd className="shrink-0">{formatNumber(value)}</dd>
           </div>
         ))}
       </dl>

@@ -231,6 +231,37 @@
   -webkit-print-color-adjust: exact;
 }
 
+/*
+ * The printed sheet. `--paper-scale` (set per paper size) rescales every Tailwind text size and spacing step inside it,
+ * so a design drawn for A4 stays proportional from a 58 mm roll to A3. On screen the sheet has the real paper width;
+ * on paper the @page margin replaces the sheet padding and the browser flows the content across pages.
+ */
+.paper-sheet {
+  --s: var(--paper-scale, 1);
+  --spacing: calc(0.25rem * var(--s));
+  --text-xs: calc(0.75rem * var(--s));
+  --text-sm: calc(0.875rem * var(--s));
+  --text-base: calc(1rem * var(--s));
+  --text-lg: calc(1.125rem * var(--s));
+  --text-xl: calc(1.25rem * var(--s));
+  --text-2xl: calc(1.5rem * var(--s));
+  --text-3xl: calc(1.875rem * var(--s));
+  box-sizing: border-box;
+  margin-inline: auto;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 0 0 1px var(--border);
+  font-kerning: normal;
+  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
+  overflow-wrap: anywhere;
+}
+
+.paper-framed {
+  border: 4px double var(--fg);
+  padding: calc(1rem * var(--s));
+}
+
 @page {
   size: A4;
   margin: 10mm;
@@ -239,5 +270,22 @@
 @media print {
   .no-print {
     display: none !important;
+  }
+
+  .paper-root {
+    background: var(--surface);
+  }
+
+  .paper-stage {
+    overflow: visible;
+    padding: 0;
+  }
+
+  .paper-sheet {
+    width: auto !important;
+    min-height: 0 !important;
+    margin: 0;
+    padding: 0 !important;
+    box-shadow: none;
   }
 }

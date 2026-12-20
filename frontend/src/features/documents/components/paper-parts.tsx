@@ -1,27 +1,30 @@
 import type { ReactNode } from "react";
 
 import { formatDay, toPersianDigits } from "@/lib/format";
+import { usePaper } from "@/features/documents/components/paper-context";
+import { columnsFor } from "@/features/documents/lib/paper";
 import type { BankInfo, StoreInfo } from "@/features/documents/lib/schemas";
 
 const hasText = (value: string): boolean => value.trim() !== "";
 
 /** Letterhead: logo, brand and the identifiers an official document carries. */
 export function Letterhead({ store }: { store: StoreInfo }) {
+  const { stacked } = usePaper();
   const identifiers: [string, string][] = [
     ["شناسه ملی", store.national_id], ["کد اقتصادی", store.economic_code], ["شماره ثبت", store.registration_number], ["کد پستی", store.postal_code],
   ];
   return (
-    <header className="flex items-center gap-4 border-b-4 border-double border-fg pb-3">
+    <header className={`flex gap-4 border-b-4 border-double border-fg pb-3 ${stacked ? "flex-col items-center text-center" : "items-center"}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- the logo is a user upload on the API host; print needs a plain <img> */}
-      {hasText(store.logo) && <img src={store.logo} alt={store.name} className="size-20 shrink-0 object-contain grayscale contrast-125" />}
+      {hasText(store.logo) && <img src={store.logo} alt={store.name} className={`shrink-0 object-contain grayscale contrast-125 ${stacked ? "size-14" : "size-20"}`} />}
       <div className="min-w-0 flex-1">
-        <h1 className="text-2xl font-black leading-tight">{store.legal_name || store.name || "فروشگاه"}</h1>
+        <h1 className="text-2xl font-black leading-tight [overflow-wrap:anywhere]">{store.legal_name || store.name || "فروشگاه"}</h1>
         {hasText(store.legal_name) && hasText(store.name) && <p className="text-sm font-semibold">{store.name}</p>}
-        <p className="mt-1 flex flex-wrap gap-x-4 text-xs">
+        <p className={`mt-1 flex flex-wrap gap-x-4 text-xs ${stacked ? "justify-center" : ""}`}>
           {identifiers.filter(([, value]) => hasText(value)).map(([label, value]) => <span key={label}>{label}: <b>{toPersianDigits(value)}</b></span>)}
         </p>
       </div>
-      <div className="shrink-0 text-end text-xs leading-6">
+      <div className={`text-xs leading-6 ${stacked ? "text-center" : "shrink-0 text-end"}`}>
         {hasText(store.phone) && <p>تلفن: <b dir="ltr">{toPersianDigits(store.phone)}</b></p>}
         {hasText(store.website) && <p dir="ltr">{store.website}</p>}
       </div>
@@ -31,10 +34,11 @@ export function Letterhead({ store }: { store: StoreInfo }) {
 
 /** Document title bar: bold inverted label next to the number and date box. */
 export function TitleBar({ title, number, date }: { title: string; number: string; date: string }) {
+  const { stacked } = usePaper();
   return (
-    <div className="mt-4 flex items-stretch gap-3">
-      <h2 className="flex-1 bg-fg px-4 py-2 text-center text-xl font-black text-surface">{title}</h2>
-      <dl className="grid min-w-44 grid-cols-[auto_1fr] gap-x-3 border-2 border-fg px-3 py-1 text-sm">
+    <div className={`mt-4 flex gap-3 ${stacked ? "flex-col" : "items-stretch"}`}>
+      <h2 className="flex-1 bg-fg px-4 py-2 text-center text-xl font-black text-surface [overflow-wrap:anywhere]">{title}</h2>
+      <dl className={`grid grid-cols-[auto_1fr] gap-x-3 border-2 border-fg px-3 py-1 text-sm ${stacked ? "" : "min-w-44"}`}>
         <dt>شماره:</dt><dd className="font-bold" dir="ltr">{toPersianDigits(number)}</dd>
         <dt>تاریخ:</dt><dd className="font-bold">{formatDay(date)}</dd>
       </dl>
@@ -53,27 +57,28 @@ export function Section({ title, children }: { title: string; children: ReactNod
 
 /** Label/value cells in a bordered grid. */
 export function Facts({ rows, columns = 3 }: { rows: [string, string][]; columns?: 2 | 3 | 4 }) {
-  const grid = { 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" }[columns];
+  const paper = usePaper();
   return (
-    <dl className={`grid ${grid} border border-fg text-sm`}>
+    <dl className="grid border border-fg text-sm" style={{ gridTemplateColumns: `repeat(${columnsFor(columns, paper)}, minmax(0, 1fr))` }}>
       {rows.filter(([, value]) => hasText(value)).map(([label, value]) => (
-        <div key={label} className="border border-border px-2 py-1"><dt className="text-xs text-fg-muted">{label}</dt><dd className="font-bold">{value}</dd></div>
+        <div key={label} className="min-w-0 border border-border px-2 py-1 [overflow-wrap:anywhere]"><dt className="text-xs text-fg-muted">{label}</dt><dd className="font-bold">{value}</dd></div>
       ))}
     </dl>
   );
 }
 
 export function Banks({ banks }: { banks: BankInfo[] }) {
+  const paper = usePaper();
   if (banks.length === 0) return null;
   return (
     <Section title="حساب‌های پرداخت">
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${columnsFor(2, paper)}, minmax(0, 1fr))` }}>
         {banks.map((bank) => (
-          <div key={`${bank.iban}${bank.account_number}${bank.card_number}`} className="border-2 border-fg px-3 py-2 text-sm leading-6">
+          <div key={`${bank.iban}${bank.account_number}${bank.card_number}`} className="min-w-0 border-2 border-fg px-3 py-2 text-sm leading-6 [overflow-wrap:anywhere]">
             <p className="font-black">{bank.bank_name}{hasText(bank.holder_name) && ` — ${bank.holder_name}`}</p>
             {hasText(bank.account_number) && <p>شماره حساب: <b dir="ltr">{toPersianDigits(bank.account_number)}</b></p>}
             {hasText(bank.card_number) && <p>شماره کارت: <b dir="ltr">{toPersianDigits(bank.card_number)}</b></p>}
-            {hasText(bank.iban) && <p>شبا: <b dir="ltr">{bank.iban}</b></p>}
+            {hasText(bank.iban) && <p>شبا: <b dir="ltr" className="break-all">{bank.iban}</b></p>}
           </div>
         ))}
       </div>
