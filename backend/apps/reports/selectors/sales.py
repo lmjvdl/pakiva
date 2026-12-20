@@ -9,7 +9,7 @@ from apps.inventory.models import InStoreSale
 from apps.orders.models import OrderItem, OrderStatus
 from apps.reports.services.periods import DateRange, bucket_label, bucket_start, iter_bucket_starts
 
-REVENUE_STATUSES = (OrderStatus.PAID, OrderStatus.PROCESSING, OrderStatus.SHIPPED, OrderStatus.DELIVERED)
+REVENUE_STATUSES = (OrderStatus.PAID, OrderStatus.PROCESSING, OrderStatus.PACKING, OrderStatus.SHIPPED, OrderStatus.DELIVERED)
 
 _big = BigIntegerField()
 REVENUE = Sum(ExpressionWrapper(F("unit_price") * F("quantity"), output_field=_big))

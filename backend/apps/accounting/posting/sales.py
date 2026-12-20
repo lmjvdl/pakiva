@@ -1,7 +1,7 @@
 from django.utils import timezone
 
 from apps.accounting.models import Account, JournalEntry
-from apps.accounting.posting.safe import try_post
+from apps.accounting.posting.safe import resolve_failures, try_post
 from apps.accounting.services.journal import LineInput, SourceRef, post_entry, reverse_entry
 from apps.accounting.services.tax import vat_of_sale
 from apps.accounting import messages
@@ -54,7 +54,12 @@ def post_order_paid(order_id: int) -> JournalEntry | None:
 
 def _reverse_source(source_type: str, source_id: str, action: str, reason: str) -> JournalEntry | None:
     original = JournalEntry.objects.filter(source_type=source_type, source_id=source_id, action=action).first()
-    if original is None or hasattr(original, "reversed_by"):
+    if original is None:
+        # The original was never booked (its posting failed); once undone there is nothing to book, and a later retry
+        # must not create a sale that no longer exists.
+        resolve_failures(source_type, source_id, action)
+        return None
+    if hasattr(original, "reversed_by"):
         return None
     return reverse_entry(original, entry_date=timezone.localdate(), reason=reason)
 
