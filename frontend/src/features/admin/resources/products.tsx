@@ -12,7 +12,7 @@ import { notify } from "@/lib/api/client";
 import { PriceInput } from "@/components/ui/price-input";
 import { formatNumber, formatToman } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
-import { ResourceForm } from "@/features/admin/components/forms/resource-form";
+import { ProductForm } from "@/features/admin/components/product-form";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import { Card } from "@/features/admin/components/ui/card";
 import type { Column } from "@/features/admin/components/ui/data-table";
@@ -20,7 +20,7 @@ import { Select } from "@/components/ui/select";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { InlinePriceCell } from "@/features/admin/components/ui/inline-price-cell";
-import { StatCard } from "@/features/admin/components/ui/stat-card";
+import { InlineStockCell } from "@/features/admin/components/ui/inline-stock-cell";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminGet, adminList, withQuery, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
@@ -44,13 +44,13 @@ const productFields: FieldDef[] = [
   { name: "discount_percent", label: "درصد تخفیف", kind: "number", hint: "۰ تا ۱۰۰" },
   { name: "discount_starts_at", label: "شروع تخفیف", kind: "datetime" },
   { name: "discount_ends_at", label: "پایان تخفیف", kind: "datetime" },
-  { name: "cost_price", label: "قیمت فاکتور خرید (تومان) — محرمانه", kind: "price", required: true, hint: "برای گزارش سود؛ هرگز به کاربران نمایش داده نمی‌شود." },
+  { name: "cost_price", label: "قیمت خرید (تومان) — محرمانه", kind: "price", required: true },
   { name: "insurance_cost", label: "هزینه‌ی بیمه (تومان)", kind: "price" },
-  { name: "tracks_serials", label: "ردیابی سریال/IMEI هر دستگاه", kind: "checkbox", hint: "برای گوشی و کالاهایی که هر دستگاه سریال، قیمت خرید و گارانتی جدا دارد. با روشن بودن، ورود و فروش حضوری با سریال انجام می‌شود." },
+  { name: "tracks_serials", label: "ردیابی سریال / IMEI هر دستگاه", kind: "checkbox", hint: "ورود و فروش حضوری با سریال انجام می‌شود." },
   { name: "warranty_months", label: "گارانتی فروشگاه (ماه)", kind: "number", hint: "۰ یعنی بدون گارانتی؛ از تاریخ فروش حساب می‌شود." },
-  { name: "warranty_info", label: "اطلاعات گارانتی", kind: "text", span: 2, hint: "مثلاً «گارانتی ۲۴ ماهه شرکتی» یا «بدون گارانتی»؛ در صفحه‌ی محصول نمایش داده می‌شود." },
-  { name: "is_returnable", label: "قابل مرجوع باشد", kind: "checkbox", hint: "فقط در صورت شکستگی یا خرابی هنگام باز کردن بسته؛ شرایط در صفحه‌ی محصول و بعد از پرداخت به مشتری اعلام می‌شود." },
-  { name: "shipping_mode", label: "روش ارسال محصول", kind: "select", required: true, options: shippingModes, hint: "«پیش‌فرض»: پست پیشتاز، تیپاکس و تیپاکس پس‌کرایه. «خاص»: برای کالاهای حجیم مثل یخچال و لباسشویی که هزینه‌ی حمل باید با باربری هماهنگ شود." },
+  { name: "warranty_info", label: "اطلاعات گارانتی", kind: "text", hint: "مثلاً «گارانتی ۲۴ ماهه شرکتی»" },
+  { name: "is_returnable", label: "قابل مرجوع باشد", kind: "checkbox", hint: "فقط برای شکستگی یا خرابی هنگام باز کردن بسته." },
+  { name: "shipping_mode", label: "روش ارسال محصول", kind: "select", required: true, options: shippingModes },
   { name: "special_shipping_provider", label: "روش باربری (فقط برای روش خاص)", kind: "select", optionsFrom: { path: "shipping/providers/", labelKey: "title", query: { kind: "freight" } } },
   { name: "weight_grams", label: "وزن (گرم)", kind: "number", hint: "برای محاسبه‌ی هزینه‌ی ارسال" },
   { name: "length_cm", label: "طول بسته‌بندی (سانتی‌متر)", kind: "number", required: true, hint: "ابعاد کالا داخل کارتن؛ برای محاسبه‌ی هزینه‌ی ارسال" },
@@ -86,6 +86,19 @@ function PriceCell({ row, field, onSaved }: { row: Row; field: PriceField; onSav
   );
 }
 
+/** Quick stock edit of a product row; recorded as an inventory adjustment so the stock ledger stays complete. */
+function StockCell({ row, onSaved }: { row: Row; onSaved: () => void }) {
+  const hasColors = rowsOf(row, "variants").length > 0;
+  const save = async (count: number): Promise<boolean> => {
+    const result = await adminAction("POST", "inventory/stock/adjust/", {
+      product: Number(str(row, "id")), variant: null, kind: "adjustment", delta: count - num(row, "stock"), note: "ویرایش سریع موجودی از فهرست محصولات",
+    });
+    if (result.ok) onSaved();
+    return result.ok;
+  };
+  return <InlineStockCell value={num(row, "stock")} label={`موجودی ${str(row, "title")}`} onSave={save} lockedReason={hasColors ? "موجودی این محصول جمع موجودی رنگ‌هاست؛ از صفحه‌ی ویرایش، بخش رنگ‌ها تغییر دهید." : undefined} />;
+}
+
 export function ProductsScreen({ initialLow }: { initialLow: boolean }) {
   const router = useRouter();
   const [brand, setBrand] = useState("");
@@ -101,7 +114,7 @@ export function ProductsScreen({ initialLow }: { initialLow: boolean }) {
     { key: "price", label: "قیمت فروش", render: (r) => <PriceCell row={r} field="price" onSaved={reload} /> },
     { key: "cost_price", label: "قیمت خرید", render: (r) => <PriceCell row={r} field="cost_price" onSaved={reload} /> },
     { key: "unit_profit", label: "سود واحد", render: (r) => <span className={num(r, "unit_profit") < 0 ? "text-danger" : "text-success"}>{formatToman(num(r, "unit_profit"))}</span> },
-    { key: "stock", label: "موجودی", render: (r) => <ToneBadge tone={num(r, "stock") === 0 ? "danger" : num(r, "stock") <= 5 ? "warning" : "neutral"}>{formatNumber(num(r, "stock"))}</ToneBadge> },
+    { key: "stock", label: "موجودی", render: (r) => <StockCell row={r} onSaved={reload} /> },
     { key: "is_active", label: "وضعیت", render: (r) => <ToneBadge tone={bool(r, "is_active") ? "success" : "neutral"}>{bool(r, "is_active") ? "فعال" : "غیرفعال"}</ToneBadge> },
   ];
   const resetKey = [brand, category, active, low].join("|");
@@ -295,7 +308,7 @@ function VariantsEditor({ productId, row, onSaved }: { productId: string; row: R
   return (
     <div className="flex flex-col gap-3">
       <p className="text-xs text-fg-muted">
-        اگر برای محصول رنگ تعریف کنید، موجودی هر رنگ جداگانه مدیریت می‌شود و «موجودی» کل محصول خودکار جمع موجودی رنگ‌هاست. مشتری باید هنگام خرید یک رنگ انتخاب کند.
+        با تعریف رنگ، موجودی هر رنگ جدا مدیریت می‌شود و موجودی کل محصول، جمع آن‌هاست.
       </p>
       {drafts.map((draft, index) => {
         const color = palette.find((c) => c.id === draft.color);
@@ -377,7 +390,7 @@ function ImageGroup({ productId, row, kind, onChanged }: { productId: string; ro
     <div>
     <div className="flex flex-wrap gap-3">
       {images.map((image, index) => (
-        <div key={num(image, "id")} className="relative size-24 overflow-hidden rounded-xl border border-border">
+        <div key={num(image, "id")} className="relative size-20 overflow-hidden rounded-xl border border-border">
           {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of arbitrary backend media */}
           <img src={mediaUrl(str(image, "image")) ?? ""} alt="" className="size-full object-cover" />
           {kind === "journal" && index === 0 && <span className="absolute inset-x-0 bottom-0 bg-primary py-0.5 text-center text-[0.65rem] text-primary-fg">تصویر اصلی</span>}
@@ -389,7 +402,7 @@ function ImageGroup({ productId, row, kind, onChanged }: { productId: string; ro
           <button type="button" aria-label="حذف تصویر" onClick={async () => { const r = await adminAction("DELETE", `catalog/products/${productId}/images/${num(image, "id")}/`); if (r.ok) onChanged(); }} className="absolute end-1 top-1 rounded-full bg-scrim p-1 text-surface"><Trash2 className="size-3.5" /></button>
         </div>
       ))}
-      <label className="transition-smooth flex size-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-xs text-fg-muted hover:border-primary hover:text-primary-ink">
+      <label className="transition-smooth flex size-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-xs text-fg-muted hover:border-primary hover:text-primary-ink">
         <Plus className="size-5" />افزودن تصویر
         <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} />
       </label>
@@ -400,8 +413,8 @@ function ImageGroup({ productId, row, kind, onChanged }: { productId: string; ro
 }
 
 const IMAGE_GROUPS: readonly { kind: ImageKind; title: string; hint: string }[] = [
-  { kind: "journal", title: "تصاویر ژورنالی", hint: "عکس‌های استودیویی و رسمی محصول؛ اولین عکس، تصویر اصلی محصول است؛ برای تغییر آن روی «تصویر اصلی شود» زیر هر عکس بزنید." },
-  { kind: "store", title: "تصاویر فروشگاه", hint: "عکس‌های واقعی محصول از فروشگاه. اگر تصویری اضافه نکنید، زبانه‌ی «فروشگاه» در صفحه‌ی محصول نمایش داده نمی‌شود." },
+  { kind: "journal", title: "تصاویر ژورنالی", hint: "عکس‌های رسمی محصول. اولین عکس، تصویر اصلی است." },
+  { kind: "store", title: "تصاویر فروشگاه", hint: "عکس‌های واقعی از فروشگاه؛ بدون تصویر، زبانه‌ی «فروشگاه» نمایش داده نمی‌شود." },
 ];
 
 function ImagesManager({ productId, row, onChanged }: { productId: string; row: Row; onChanged: () => void }) {
@@ -444,32 +457,16 @@ export function ProductEditor({ id }: { id: string | null }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={id ? "ویرایش محصول" : "محصول جدید"} description={id ? str(summary, "title") : undefined} actions={<Link href="/admin/products" className="text-sm text-primary-ink">بازگشت به لیست</Link>} />
-      {id && row && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <StatCard label="قیمت نهایی" value={formatToman(num(summary, "final_price"))} />
-          <StatCard label="قیمت خرید" value={formatToman(num(summary, "cost_price"))} />
-          <StatCard label="سود هر واحد" value={formatToman(num(summary, "unit_profit"))} />
-          <StatCard label="تعداد فروش" value={formatNumber(num(summary, "sold_count"))} />
-        </div>
-      )}
       {loaded && (
-        <Card title="اطلاعات محصول">
-          <ResourceForm
-            key={`${id}-${version}`}
-            fields={hasVariants ? productFields.map((f) => (f.name === "stock" ? { ...f, readOnly: true, hint: "جمع موجودی رنگ‌ها (از بخش رنگ‌ها تغییر دهید)" } : f)) : productFields}
-            endpoint="catalog/products/"
-            row={row}
-            onSaved={(saved) => router.push(id ? "/admin/products" : `/admin/products/${str(saved, "id")}`)}
-          />
-        </Card>
-      )}
-      {id && row && (
-        <>
-          <Card title="رنگ‌ها و موجودی هر رنگ"><VariantsEditor key={version} productId={id} row={summary} onSaved={refresh} /></Card>
-          <Card title="تصاویر"><ImagesManager productId={id} row={summary} onChanged={refresh} /></Card>
-          <Card title="ویژگی‌ها (برای فیلتر و جدول مشخصات)"><AttributesEditor key={version} productId={id} row={summary} onSaved={refresh} /></Card>
-        </>
+        <ProductForm
+          key={`${id}-${version}`}
+          fields={hasVariants ? productFields.map((field) => (field.name === "stock" ? { ...field, readOnly: true } : field)) : productFields}
+          row={row}
+          onSaved={(saved) => router.push(id ? "/admin/products" : `/admin/products/${str(saved, "id")}`)}
+          images={id && row ? <Card title="تصاویر"><ImagesManager productId={id} row={summary} onChanged={refresh} /></Card> : null}
+          colors={id && row ? <Card title="رنگ‌ها و موجودی هر رنگ"><VariantsEditor key={version} productId={id} row={summary} onSaved={refresh} /></Card> : null}
+          attributes={id && row ? <Card title="ویژگی‌ها (برای فیلتر و جدول مشخصات)"><AttributesEditor key={version} productId={id} row={summary} onSaved={refresh} /></Card> : null}
+        />
       )}
     </div>
   );
