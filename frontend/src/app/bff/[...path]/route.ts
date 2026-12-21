@@ -7,21 +7,17 @@ import {
   refreshTokens,
   sessionCookieOptions,
 } from "@/features/auth/lib/session";
+import { BFF_PUBLIC_PATHS, isAllowedBffPath } from "@/lib/api/bff-allowlist";
+import { torobClidHeaders, TOROB_CLID_COOKIE } from "@/features/tracking/lib/torob-clid";
 import { clientIpHeaders } from "@/lib/api/client-ip";
 import { serverEnv } from "@/lib/env/server";
-
-/** Backend path prefixes the browser may reach through this authenticated proxy. */
-const ALLOWED_PREFIXES = [
-  "cart/", "accounts/addresses", "accounts/me", "shop/", "support/", "reviews/", "qa/", "comments/", "surveys/", "feedback/",
-];
-const PUBLIC_PATHS = ["cart/guest-preview/"];
 
 async function forward(request: NextRequest, path: string, token: string | undefined, body: ArrayBuffer | undefined) {
   const contentType = request.headers.get("content-type") ?? "application/json";
   const url = `${serverEnv.API_INTERNAL_URL}/${path}${request.nextUrl.search}`;
   return fetch(url, {
     method: request.method,
-    headers: { "Content-Type": contentType, ...clientIpHeaders(request), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: { "Content-Type": contentType, ...clientIpHeaders(request), ...torobClidHeaders(request.cookies.get(TOROB_CLID_COOKIE)?.value), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body,
     cache: "no-store",
   });
@@ -29,7 +25,7 @@ async function forward(request: NextRequest, path: string, token: string | undef
 
 async function handle(request: NextRequest, context: { params: Promise<{ path: string[] }> }): Promise<NextResponse> {
   const path = `${(await context.params).path.join("/")}/`;
-  if (path.includes("..") || !ALLOWED_PREFIXES.some((prefix) => path.startsWith(prefix))) {
+  if (!isAllowedBffPath(path)) {
     return NextResponse.json({ success: false, message: "", data: null, errors: null }, { status: 404 });
   }
   const jar = await cookies();
@@ -43,9 +39,9 @@ async function handle(request: NextRequest, context: { params: Promise<{ path: s
     access = renewed?.access;
   };
 
-  if (!access && !PUBLIC_PATHS.includes(path)) await renew();
+  if (!access && !BFF_PUBLIC_PATHS.includes(path)) await renew();
   let upstream = await forward(request, path, access, body);
-  if (upstream.status === 401 && !renewed && !PUBLIC_PATHS.includes(path)) {
+  if (upstream.status === 401 && !renewed && !BFF_PUBLIC_PATHS.includes(path)) {
     await renew();
     if (renewed) upstream = await forward(request, path, access, body);
   }

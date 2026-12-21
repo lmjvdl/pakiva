@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { pickupSchema } from "@/features/checkout/schemas";
+
 export const orderItemSchema = z.object({
   id: z.number(),
   slug: z.string().nullable(),
@@ -15,9 +17,15 @@ export const orderItemSchema = z.object({
   unit_price: z.number(),
   insurance_cost: z.number(),
   line_total: z.number(),
+  is_returnable: z.boolean(),
+  returnable_quantity: z.number(),
 });
 
 export const orderEventSchema = z.object({ status: z.string(), label: z.string(), created_at: z.string() });
+
+export const orderReturnSchema = z.object({ number: z.string(), status: z.string(), status_label: z.string(), created_at: z.string() });
+
+export const returnInfoSchema = z.object({ eligible: z.boolean(), message: z.string(), deadline: z.string().nullable(), window_days: z.number() });
 
 export const orderSchema = z.object({
   number: z.string(),
@@ -30,15 +38,23 @@ export const orderSchema = z.object({
   address_line: z.string(),
   items_total: z.number(),
   insurance_total: z.number(),
+  discount_code: z.string(),
+  discount_amount: z.number(),
   shipping_cost: z.number(),
   shipping_provider: z.string(),
   shipping_pay_on_delivery: z.boolean(),
+  shipping_needs_coordination: z.boolean(),
+  shipping_note: z.string(),
+  shipping_is_pickup: z.boolean(),
+  pickup: pickupSchema.nullable(),
   total: z.number(),
   tracking_code: z.string(),
   paid_at: z.string().nullable(),
   created_at: z.string(),
   timeline: z.array(orderEventSchema),
   items: z.array(orderItemSchema),
+  return_info: returnInfoSchema,
+  returns: z.array(orderReturnSchema),
 });
 
 export type Order = z.infer<typeof orderSchema>;

@@ -2,18 +2,25 @@ from rest_framework import serializers
 
 from apps.common import messages
 from apps.orders.models import Order, OrderItem, OrderStatus, OrderStatusEvent
+from apps.returns.models import ReturnPolicy
+from apps.shipping.services.pickup import pickup_info
+from apps.returns.selectors.eligibility import order_return_state, returnable_quantity
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
     """Customer-facing line: no cost price."""
 
     line_total = serializers.SerializerMethodField()
+    returnable_quantity = serializers.SerializerMethodField()
     slug = serializers.CharField(source="product.slug", default=None, read_only=True)
     image = serializers.SerializerMethodField()
 
     class Meta:
         model = OrderItem
-        fields = ("id", "slug", "title", "image", "sku", "brand_name", "color_name", "color_hex", "quantity", "original_price", "discount_percent", "unit_price", "insurance_cost", "line_total")
+        fields = ("id", "slug", "title", "image", "sku", "brand_name", "color_name", "color_hex", "quantity", "original_price", "discount_percent", "unit_price", "insurance_cost", "line_total", "is_returnable", "returnable_quantity")
+
+    def get_returnable_quantity(self, obj: OrderItem) -> int:
+        return returnable_quantity(obj)
 
     def get_image(self, obj: OrderItem) -> str | None:
         images = list(obj.product.images.all()) if obj.product else []
@@ -31,22 +38,51 @@ class OrderStatusEventSerializer(serializers.ModelSerializer):
         fields = ("status", "label", "created_at")
 
 
+class OrderReturnSerializer(serializers.Serializer):
+    """A return request of the order, as a short line in the order page."""
+
+    id = serializers.IntegerField()
+    number = serializers.CharField()
+    status = serializers.CharField()
+    status_label = serializers.CharField(source="get_status_display")
+    created_at = serializers.DateTimeField()
+
+
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
     status_label = serializers.CharField(source="get_status_display", read_only=True)
     status_message = serializers.SerializerMethodField()
     timeline = OrderStatusEventSerializer(source="events", many=True, read_only=True)
+    return_info = serializers.SerializerMethodField()
+    returns = OrderReturnSerializer(source="return_requests", many=True, read_only=True)
+    pickup = serializers.SerializerMethodField()
+    shipping_note = serializers.SerializerMethodField()
 
     class Meta:
         model = Order
         fields = (
+            "shipping_is_pickup", "pickup",
             "number", "status", "status_label", "status_message", "receiver_name", "receiver_mobile", "province",
-            "city", "postal_code", "address_line", "items_total", "insurance_total", "shipping_cost",
-            "shipping_provider", "shipping_pay_on_delivery", "total", "tracking_code", "paid_at", "created_at", "timeline", "items",
+            "city", "postal_code", "address_line", "items_total", "insurance_total", "discount_code", "discount_amount", "shipping_cost",
+            "shipping_provider", "shipping_pay_on_delivery", "shipping_needs_coordination", "shipping_note", "total", "tracking_code", "paid_at", "created_at", "timeline", "items", "return_info", "returns",
         )
+
+    def get_shipping_note(self, obj: Order) -> str:
+        """The method's explanation (freight coordination, pay on delivery), read from the provider the order used."""
+        return obj.shipping_provider_ref.description if obj.shipping_provider_ref else ""
+
+    def get_pickup(self, obj: Order) -> dict[str, object] | None:
+        info = pickup_info() if obj.shipping_is_pickup else None
+        return info.as_dict() if info else None
 
     def get_status_message(self, obj: Order) -> str:
         return messages.ORDER_STATUS_MESSAGES[obj.status]
+
+    def get_return_info(self, obj: Order) -> dict[str, object]:
+        """Whether a return can be requested now; the policy is loaded once per request via the serializer context."""
+        policy = self.context.get("return_policy") or ReturnPolicy.load()
+        state = order_return_state(obj, policy)
+        return {"eligible": state.eligible, "message": state.message, "deadline": state.deadline, "window_days": policy.window_days}
 
 
 class AdminOrderItemSerializer(OrderItemSerializer):
@@ -74,3 +110,5 @@ class AdminOrderUpdateSerializer(serializers.Serializer):
 class AddressChoiceSerializer(serializers.Serializer):
     address_id = serializers.IntegerField(min_value=1)
     shipping_provider_id = serializers.IntegerField(min_value=1, required=False)
+    discount_code = serializers.CharField(max_length=30, required=False, allow_blank=True)
+    pickup_confirmed = serializers.BooleanField(required=False, default=False)

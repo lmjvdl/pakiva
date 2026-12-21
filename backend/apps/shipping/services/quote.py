@@ -14,6 +14,7 @@ from apps.shipping.models import ShippingOrigin, ShippingProvider, ShippingProvi
 from apps.shipping.services.error_log import log_quote_failure
 from apps.shipping.services.failure import PricedQuote, ShippingProviderError, classify
 from apps.shipping.services.parcel import Parcel
+from apps.shipping.services.pickup import pickup_info
 from apps.shipping.services.postex import postex_quote_request
 
 
@@ -23,6 +24,9 @@ class ShippingQuote:
     amount: int
     provider_id: int
     pay_on_delivery: bool = False
+    is_pickup: bool = False
+    needs_coordination: bool = False
+    note: str = ""
 
 
 def _active_providers() -> list[ShippingProvider]:
@@ -30,9 +34,15 @@ def _active_providers() -> list[ShippingProvider]:
     return list(ShippingProvider.objects.filter(is_active=True).order_by("-is_default", "title", "pk"))
 
 
+def _offered(provider: ShippingProvider) -> bool:
+    """Pickup is offered only once the store address is known; freight only through products that need it."""
+    if provider.kind == ShippingProviderKind.FREIGHT:
+        return False
+    return provider.kind != ShippingProviderKind.PICKUP or pickup_info() is not None
+
+
 def _regular_providers() -> list[ShippingProvider]:
-    """Providers offered in the normal list; pay-on-delivery ones are only a fallback."""
-    return [provider for provider in _active_providers() if not provider.pay_on_delivery]
+    return [provider for provider in _active_providers() if _offered(provider)]
 
 
 def _fixed(provider: ShippingProvider, items_total: int, parcel: Parcel) -> int:
@@ -81,7 +91,7 @@ def _prepare(provider: ShippingProvider, address: Address, items_total: int, par
         return _external(provider, address, items_total, parcel)
     if provider.kind == ShippingProviderKind.POSTEX:
         return postex_quote_request(provider, address, items_total, parcel)
-    priced = PricedQuote(_fixed(provider, items_total, parcel))
+    priced = PricedQuote(0 if provider.kind == ShippingProviderKind.PICKUP else _fixed(provider, items_total, parcel))
     return lambda: priced
 
 
@@ -113,12 +123,15 @@ def _settle(provider: ShippingProvider, send: Callable[[], PricedQuote], request
         raise
     if priced.failure:
         _log_failure(provider, priced.failure, request, fallback_used=True)
-    return ShippingQuote(provider=provider.title, amount=priced.amount, provider_id=provider.pk, pay_on_delivery=provider.pay_on_delivery)
+    return ShippingQuote(
+        provider=provider.title, amount=priced.amount, provider_id=provider.pk, pay_on_delivery=provider.pay_on_delivery,
+        is_pickup=provider.kind == ShippingProviderKind.PICKUP, note=provider.description,
+    )
 
 
 def quote_shipping(address: Address, items_total: int, parcel: Parcel, provider_id: int | None = None, user: User | None = None) -> ShippingQuote:
-    """Shipping cost (Rial) from the chosen provider, or from the default regular one when none is chosen."""
-    providers = _regular_providers() if provider_id is None else [p for p in _active_providers() if p.pk == provider_id]
+    """Shipping cost (Toman) from the chosen provider, or from the default regular one when none is chosen."""
+    providers = _regular_providers() if provider_id is None else [p for p in _active_providers() if p.pk == provider_id and _offered(p)]
     if not providers:
         raise DomainError(SHIPPING_UNAVAILABLE, 503)
     provider = providers[0]
@@ -148,7 +161,9 @@ def quote_options(address: Address, items_total: int, parcel: Parcel, user: User
     return options
 
 
-def fallback_option() -> ShippingQuote | None:
-    """The pay-on-delivery method offered when no carrier price can be fetched (the carrier fee is not charged here)."""
-    provider = next((p for p in _active_providers() if p.pay_on_delivery), None)
-    return ShippingQuote(provider=provider.title, amount=0, provider_id=provider.pk, pay_on_delivery=True) if provider else None
+def coordinated_quotes(providers: list[ShippingProvider]) -> list[ShippingQuote]:
+    """Freight methods of products that need a phone-arranged shipment: no online price, the customer is told why."""
+    return [
+        ShippingQuote(provider=p.title, amount=0, provider_id=p.pk, needs_coordination=True, note=p.description)
+        for p in providers
+    ]

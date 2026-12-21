@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Eye, EyeOff, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, Eye, EyeOff, Info, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
@@ -16,7 +16,9 @@ import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminGet, adminGetAny, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
+import { categoryTrail } from "@/features/admin/lib/category-trail";
 import { bool, num, str } from "@/features/admin/lib/row";
+import { CategoryDetails } from "@/features/admin/resources/category-details";
 
 interface TreeNode {
   id: number;
@@ -47,41 +49,38 @@ const categoryFields: FieldDef[] = [
 
 interface TreeActions {
   onAdd: (parent: TreeNode) => void;
+  onView: (node: TreeNode) => void;
   onEdit: (node: TreeNode) => void;
   onToggle: (node: TreeNode) => void;
   onDelete: (node: TreeNode) => void;
 }
 
-/** Icon-only row action: a 40px touch target on phones, compact from `sm` up. */
-const TREE_ACTION = "grid size-10 place-items-center rounded-lg sm:size-8";
-
-function TreeItem({ node, onAdd, onEdit, onToggle, onDelete }: TreeActions & { node: TreeNode }) {
+function TreeItem({ node, onAdd, onView, onEdit, onToggle, onDelete }: TreeActions & { node: TreeNode }) {
   const [open, setOpen] = useState(node.depth < 1);
   const hasChildren = node.children.length > 0;
   return (
     <li>
       <div className="transition-smooth group flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl px-2 py-1.5 hover:bg-surface-sunken">
-        <button type="button" aria-label="باز/بسته" onClick={() => setOpen((v) => !v)} className={cn("grid size-9 place-items-center", !hasChildren && "invisible")}>
+        <button type="button" aria-label="باز/بسته" onClick={() => setOpen((v) => !v)} className={cn("p-1", !hasChildren && "invisible")}>
           <ChevronDown className={cn("transition-smooth size-4", !open && "-rotate-90")} />
         </button>
         <span className={cn("relative size-8 shrink-0 overflow-hidden rounded-lg", !node.is_active && "opacity-50")}><MediaImage src={node.icon} alt="" sizes="32px" /></span>
-        <div className="flex min-w-0 flex-1 basis-28 flex-wrap items-center gap-x-2 gap-y-1">
-          <span className={cn("break-words text-sm font-medium", !node.is_active && "text-fg-muted")}>{node.name}</span>
-          {!node.is_active && <ToneBadge>غیرفعال</ToneBadge>}
-          <ToneBadge>{formatNumber(node.children.length)} زیرمجموعه</ToneBadge>
-        </div>
-        <div className="ms-auto flex items-center opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-          <button type="button" aria-label="افزودن زیرمجموعه" title="افزودن زیرمجموعه" onClick={() => onAdd(node)} className={cn(TREE_ACTION, "text-primary-ink hover:bg-primary-soft")}><Plus className="size-4" /></button>
-          <button type="button" aria-label={node.is_active ? "غیرفعال کردن" : "فعال کردن"} title={node.is_active ? "غیرفعال کردن" : "فعال کردن"} onClick={() => onToggle(node)} className={cn(TREE_ACTION, "hover:bg-surface-raised")}>
+        <span className={cn("min-w-0 flex-1 basis-32 text-sm font-medium", !node.is_active && "text-fg-muted")}>{node.name}</span>
+        {!node.is_active && <ToneBadge>غیرفعال</ToneBadge>}
+        <ToneBadge>{formatNumber(node.children.length)} زیرمجموعه</ToneBadge>
+        <div data-actions className="flex items-center gap-1 max-sm:w-full max-sm:justify-end opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+          <button type="button" aria-label="افزودن زیرمجموعه" onClick={() => onAdd(node)} className="rounded-lg p-1.5 text-primary-ink hover:bg-primary-soft"><Plus className="size-4" /></button>
+          <button type="button" aria-label={node.is_active ? "غیرفعال کردن" : "فعال کردن"} onClick={() => onToggle(node)} className="rounded-lg p-1.5 hover:bg-surface-raised">
             {node.is_active ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
           </button>
-          <button type="button" aria-label="ویرایش" onClick={() => onEdit(node)} className={cn(TREE_ACTION, "hover:bg-surface-raised")}><Pencil className="size-4" /></button>
-          <button type="button" aria-label="حذف" onClick={() => onDelete(node)} className={cn(TREE_ACTION, "text-danger hover:bg-danger/10")}><Trash2 className="size-4" /></button>
+          <button type="button" aria-label="مشاهده جزئیات" onClick={() => onView(node)} className="rounded-lg p-1.5 hover:bg-surface-raised"><Info className="size-4" /></button>
+          <button type="button" aria-label="ویرایش" onClick={() => onEdit(node)} className="rounded-lg p-1.5 hover:bg-surface-raised"><Pencil className="size-4" /></button>
+          <button type="button" aria-label="حذف" onClick={() => onDelete(node)} className="rounded-lg p-1.5 text-danger hover:bg-danger/10"><Trash2 className="size-4" /></button>
         </div>
       </div>
       {hasChildren && open && (
-        <ul className="ms-3 border-s border-border ps-1 sm:ms-6 sm:ps-2">
-          {node.children.map((child) => <TreeItem key={child.id} node={child} onAdd={onAdd} onEdit={onEdit} onToggle={onToggle} onDelete={onDelete} />)}
+        <ul className="ms-6 border-s border-border ps-2">
+          {node.children.map((child) => <TreeItem key={child.id} node={child} onAdd={onAdd} onView={onView} onEdit={onEdit} onToggle={onToggle} onDelete={onDelete} />)}
         </ul>
       )}
     </li>
@@ -94,6 +93,7 @@ export function CategoriesScreen() {
   const [version, setVersion] = useState(0);
   const [dialog, setDialog] = useState<{ row: Row | null; defaults?: Row } | null>(null);
   const [deleting, setDeleting] = useState<TreeNode | null>(null);
+  const [viewing, setViewing] = useState<TreeNode | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -104,9 +104,13 @@ export function CategoriesScreen() {
   }, [version]);
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
-  const edit = async (node: TreeNode) => {
+  const edit = async (node: Pick<TreeNode, "id">) => {
     const result = await adminGet(`catalog/categories/${node.id}/`);
     if (result.ok) setDialog({ row: result.data });
+  };
+  const editById = (id: number) => {
+    setViewing(null);
+    void edit({ id });
   };
   const toggleActive = async (node: TreeNode) => {
     const result = await adminAction("PATCH", `catalog/categories/${node.id}/`, { is_active: !node.is_active });
@@ -124,9 +128,10 @@ export function CategoriesScreen() {
       <PageHeader title="دسته‌بندی‌ها" description="درخت دسته‌بندی با هر تعداد سطح؛ برای هر دسته می‌توانید زیرمجموعه بسازید." actions={<Button onClick={() => setDialog({ row: null })}><Plus className="size-4" />دسته‌ی اصلی جدید</Button>} />
       <div className="rounded-card border border-border bg-surface-raised p-3">
         {tree.length === 0 ? <p className="p-6 text-center text-sm text-fg-muted">هنوز دسته‌بندی‌ای ساخته نشده است.</p> : (
-          <ul>{tree.map((node) => <TreeItem key={node.id} node={node} onAdd={(parent) => setDialog({ row: null, defaults: { parent: parent.id, is_active: true } })} onEdit={edit} onToggle={toggleActive} onDelete={setDeleting} />)}</ul>
+          <ul>{tree.map((node) => <TreeItem key={node.id} node={node} onAdd={(parent) => setDialog({ row: null, defaults: { parent: parent.id, is_active: true } })} onView={setViewing} onEdit={edit} onToggle={toggleActive} onDelete={setDeleting} />)}</ul>
         )}
       </div>
+      <CategoryDetails category={viewing && { id: viewing.id, name: viewing.name, subcategories: viewing.children.length, trail: categoryTrail(tree, viewing.id) }} onClose={() => setViewing(null)} onEdit={editById} />
       <Modal open={dialog !== null} onClose={() => setDialog(null)} title={dialog?.row ? "ویرایش دسته‌بندی" : "دسته‌بندی جدید"}>
         {dialog && <ResourceForm fields={categoryFields} endpoint="catalog/categories/" row={dialog.row} defaults={dialog.defaults} onSaved={() => { setDialog(null); reload(); }} />}
       </Modal>

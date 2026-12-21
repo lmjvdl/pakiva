@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Row } from "@/features/admin/lib/api";
 
 export type FieldKind =
-  | "text" | "textarea" | "number" | "price" | "checkbox" | "select" | "multiselect" | "image" | "file" | "datetime" | "color" | "tags" | "lines" | "password";
+  | "text" | "textarea" | "richtext" | "number" | "price" | "checkbox" | "select" | "multiselect" | "image" | "file" | "datetime" | "date" | "color" | "tags" | "lines" | "password";
 
 export interface OptionsSource {
   path: string;
@@ -30,6 +30,8 @@ export interface FieldDef {
   span?: 1 | 2;
   /** Shown but not editable (value is still submitted). */
   readOnly?: boolean;
+  /** Set to false to hide the +/- arrows on a number field (identifiers, codes, free values). */
+  stepper?: boolean;
 }
 
 export type FormValues = Record<string, unknown>;

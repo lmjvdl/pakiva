@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ColorDot } from "@/components/ui/color-dot";
 import { MediaImage } from "@/components/ui/media-image";
 import { Price } from "@/components/ui/price";
-import { formatNumber, formatRial } from "@/lib/format";
+import { formatNumber, formatToman } from "@/lib/format";
 import { strings } from "@/lib/strings";
 import { useCart } from "@/features/cart/components/cart-provider";
 import type { CartLine } from "@/features/cart/schemas";
@@ -32,7 +32,7 @@ export function CartLineRow({ line }: { line: CartLine }) {
         )}
         {!line.available && <p className="text-xs font-medium text-danger">{strings.outOfStock}</p>}
         {(line.insurance_cost ?? 0) > 0 && (
-          <p className="text-xs text-fg-muted">{strings.insurance}: {formatRial(line.insurance_cost ?? 0)}</p>
+          <p className="text-xs text-fg-muted">{strings.insurance}: {formatToman(line.insurance_cost ?? 0)}</p>
         )}
         <div className="mt-auto flex items-end justify-between">
           <div className="flex items-center gap-1 rounded-xl border border-border">
@@ -42,7 +42,7 @@ export function CartLineRow({ line }: { line: CartLine }) {
               {quantity === 1 ? <Trash2 className="size-4 text-danger" /> : <Minus className="size-4" />}
             </button>
           </div>
-          <Price price={product.price} finalPrice={line.unit_price ?? product.final_price} discountPercent={product.discount_percent} />
+          <Price price={line.unit_original_price ?? product.price} finalPrice={line.unit_price ?? product.final_price} discountPercent={product.discount_percent} />
         </div>
       </div>
     </li>

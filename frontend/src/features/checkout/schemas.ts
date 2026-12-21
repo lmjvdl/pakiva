@@ -14,6 +14,7 @@ export const addressSchema = z.object({
   postal_code: z.string(),
   address_line: z.string(),
   is_default: z.boolean(),
+  is_locked: z.boolean(),
 });
 export type Address = z.infer<typeof addressSchema>;
 
@@ -26,16 +27,21 @@ export const addressFormSchema = z.object({
   province: z.string().regex(/^\d+$/, "استان را انتخاب کنید."),
   city: z.string().regex(/^\d+$/, "شهر را انتخاب کنید."),
   postal_code: z.string().transform(digits).pipe(z.string().regex(/^\d{10}$/, "کد پستی باید ۱۰ رقم باشد.")),
-  address_line: z.string().trim().min(15, "نشانی کوتاه است. نشانی را به‌صورت کامل بنویسید: خیابان، کوچه، پلاک و واحد (حداقل ۱۵ نویسه)."),
+  address_line: z.string().trim().min(5, "نشانی کوتاه است. نشانی را به‌صورت کامل بنویسید: خیابان، کوچه، پلاک و واحد (حداقل ۵ نویسه)."),
 });
 export type AddressFormInput = z.input<typeof addressFormSchema>;
 export type AddressFormValues = z.output<typeof addressFormSchema>;
 
-export const shippingOptionSchema = z.object({ id: z.number(), title: z.string(), amount: z.number() });
+export const shippingOptionSchema = z.object({ id: z.number(), title: z.string(), amount: z.number(), pay_on_delivery: z.boolean(), needs_coordination: z.boolean(), note: z.string() });
 export type ShippingOption = z.infer<typeof shippingOptionSchema>;
 
-export const fallbackOptionSchema = z.object({ id: z.number(), title: z.string(), note: z.string() });
-export type FallbackOption = z.infer<typeof fallbackOptionSchema>;
+export const pickupSchema = z.object({
+  address: z.string(),
+  hours: z.array(z.object({ from: z.string(), to: z.string() })),
+  note: z.string(),
+  confirm_label: z.string(),
+});
+export type Pickup = z.infer<typeof pickupSchema>;
 
 export const quoteSchema = z.object({
   items_total: z.number(),
@@ -44,11 +50,16 @@ export const quoteSchema = z.object({
   shipping_provider: z.string().nullable(),
   shipping_provider_id: z.number().nullable(),
   shipping_pay_on_delivery: z.boolean(),
+  shipping_needs_coordination: z.boolean(),
   shipping_options: z.array(shippingOptionSchema),
   shipping_unavailable: z.boolean(),
   shipping_message: z.string().nullable(),
-  fallback_option: fallbackOptionSchema.nullable(),
+  pickup: pickupSchema.nullable(),
+  discount_code: z.string(),
+  discount_amount: z.number(),
   total: z.number(),
 });
+
+export const discountCheckSchema = z.object({ code: z.string(), discount_amount: z.number() });
 
 export const checkoutResultSchema = z.object({ order_number: z.string(), payment_url: z.string() });

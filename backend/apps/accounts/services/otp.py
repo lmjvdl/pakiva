@@ -6,7 +6,7 @@ from django.conf import settings
 from django.core.cache import cache
 
 from apps.accounts.models import User
-from apps.accounts.services.sms import send_sms
+from apps.accounts.services.sms import send_otp_sms
 
 
 class OtpError(Exception):
@@ -46,7 +46,7 @@ def request_otp(mobile: str) -> str | None:
     cache.set(_key("attempts", mobile), 0, settings.OTP_TTL_SECONDS)
     cache.set(_key("cooldown", mobile), True, settings.OTP_COOLDOWN_SECONDS)
     cache.set(_key("count", mobile), count + 1, 3600)
-    send_sms(mobile, f"کد ورود شما: {code}")
+    send_otp_sms(mobile, code)
     return None
 
 

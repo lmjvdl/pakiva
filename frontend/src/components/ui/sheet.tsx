@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
+import { KEYBOARD_SAFE_ATTRIBUTE, keyboardSheetStyle, useKeyboardInset } from "@/lib/use-keyboard-inset";
 
 interface SheetProps {
   open: boolean;
@@ -14,6 +15,7 @@ interface SheetProps {
 
 /** Bottom sheet with backdrop; slides with transform/opacity only. */
 export function Sheet({ open, onClose, title, children }: SheetProps) {
+  const keyboardInset = useKeyboardInset();
   useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
@@ -35,6 +37,8 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
+        style={keyboardSheetStyle(keyboardInset)}
+        {...{ [KEYBOARD_SAFE_ATTRIBUTE]: "" }}
         className={cn(
           "transition-smooth absolute inset-x-0 bottom-0 flex max-h-[85dvh] translate-y-full flex-col rounded-t-3xl",
           "border-t border-border bg-surface-raised shadow-card",

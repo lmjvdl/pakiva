@@ -10,6 +10,7 @@ export const cartLineSchema = z.object({
   product: productListItemSchema.optional(),
   quantity: z.number().optional(),
   unit_price: z.number().optional(),
+  unit_original_price: z.number().optional(),
   insurance_cost: z.number().optional(),
   line_total: z.number().optional(),
   line_insurance: z.number().optional(),

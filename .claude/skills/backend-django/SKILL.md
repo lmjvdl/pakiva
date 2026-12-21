@@ -8,7 +8,7 @@ description: Backend structure and conventions for the Django project. Use for a
 - Apps: accounts, common, permissions, rbac, utils (date_converter, helper_functions), plus catalog, brands, cart, orders, payments, shipping, sms, tickets, articles, reports, marketplace, settings (site config), banners.
 - Layering: views thin -> services (writes, business logic) -> selectors (reads/queries) -> models. No business logic in views/serializers.
 - Every API response uses one envelope: `{success, message, data, errors}`; `message` is Persian and is what the frontend toasts.
-- Money: BigIntegerField in Rial. `cost_price` never in public serializers (separate admin serializers).
+- Money: BigIntegerField in Toman. `cost_price` never in public serializers (separate admin serializers).
 - Admin API under `/api/admin/` requires superuser (IsSuperUser permission) and `/admin/login` is superuser-only.
 - Comments/docstrings English only. Type hints everywhere. Tests: pytest + pytest-django + factory_boy per app.
 - Dockerfile, Dockerfile.stage, Dockerfile.prod, entrypoint.sh (migrate, collectstatic, gunicorn/uvicorn).

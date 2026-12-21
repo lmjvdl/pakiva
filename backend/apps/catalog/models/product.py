@@ -4,10 +4,16 @@ from django.db.models import Q
 
 from apps.common.fields import WebPImageField
 from apps.common.models import SeoModel, TimeStampedModel
+from apps.common.rich_text import sanitize_rich_text
+
+
+class ShippingMode(models.TextChoices):
+    DEFAULT = "default", "روش‌های پیش‌فرض فروشگاه"
+    SPECIAL = "special", "روش خاص (باربری و هماهنگی)"
 
 
 class Product(SeoModel, TimeStampedModel):
-    """A sellable product. Prices are integer Rials; cost_price is admin-only."""
+    """A sellable product. Prices are integer Toman; cost_price is admin-only."""
 
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True, allow_unicode=True)
@@ -34,6 +40,15 @@ class Product(SeoModel, TimeStampedModel):
     sold_count = models.PositiveIntegerField(default=0, db_index=True)
     is_active = models.BooleanField(default=True, db_index=True)
     is_featured = models.BooleanField(default=False)
+    is_returnable = models.BooleanField(default=True, help_text="Whether customers may return this product (see the return policy).")
+    tracks_serials = models.BooleanField(default=False, help_text="Every unit has its own serial/IMEI, cost and warranty (phones and similar).")
+    warranty_months = models.PositiveSmallIntegerField(default=0, help_text="Store warranty length counted from the sale; 0 means none.")
+    warranty_info = models.CharField(max_length=300, blank=True, help_text="Warranty details shown to customers, e.g. the issuing company and length.")
+    shipping_mode = models.CharField(max_length=10, choices=ShippingMode.choices, default=ShippingMode.DEFAULT)
+    special_shipping_provider = models.ForeignKey(
+        "shipping.ShippingProvider", null=True, blank=True, on_delete=models.PROTECT, related_name="+",
+        limit_choices_to={"kind": "freight"}, help_text="Required when the shipping mode is special.",
+    )
 
     class Meta:
         ordering = ("-created_at",)
@@ -50,17 +65,31 @@ class Product(SeoModel, TimeStampedModel):
     def __str__(self) -> str:
         return self.title
 
+    def save(self, *args, **kwargs) -> None:
+        self.description = sanitize_rich_text(self.description)
+        super().save(*args, **kwargs)
+
+
+class ProductImageKind(models.TextChoices):
+    # Values sort alphabetically in display order (journal first), which the model ordering relies on.
+    JOURNAL = "journal", "ژورنالی"
+    STORE = "store", "فروشگاه"
+
 
 class ProductImage(models.Model):
-    """Gallery image; the first by sort_order is the cover."""
+    """Gallery image: an editorial (journal) shot or a real photo taken at the store.
+
+    Ordering puts journal images first, so the cover (first image) is a journal shot whenever one exists.
+    """
 
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images")
     image = WebPImageField(upload_to="products/")
+    kind = models.CharField(max_length=10, choices=ProductImageKind.choices, default=ProductImageKind.JOURNAL)
     alt = models.CharField(max_length=200, blank=True)
     sort_order = models.PositiveIntegerField(default=0)
 
     class Meta:
-        ordering = ("sort_order", "id")
+        ordering = ("kind", "sort_order", "id")
 
 
 class ProductAttributeValue(models.Model):

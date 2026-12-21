@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
-from apps.sms.models import SmsLog, SmsProvider, SmsTemplate
+from apps.sms.models import SmsAdminRecipient, SmsLog, SmsProvider, SmsProviderKind, SmsTemplate
+from apps.sms.services.send import placeholders, provider_pattern_text
 
 
 class SmsProviderSerializer(serializers.ModelSerializer):
@@ -25,15 +26,42 @@ class SmsProviderSerializer(serializers.ModelSerializer):
 
 
 class SmsTemplateSerializer(serializers.ModelSerializer):
+    variables = serializers.SerializerMethodField()
+    pattern_text = serializers.SerializerMethodField()
+
     class Meta:
         model = SmsTemplate
-        fields = ("id", "key", "title", "body", "is_active")
+        fields = ("id", "key", "title", "body", "audience", "pattern_code", "is_active", "variables", "pattern_text")
+
+    def get_variables(self, obj: SmsTemplate) -> list[str]:
+        return placeholders(obj.body)
+
+    def get_pattern_text(self, obj: SmsTemplate) -> str:
+        return provider_pattern_text(obj.body)
+
+
+class SmsAdminRecipientSerializer(serializers.ModelSerializer):
+    mobile = serializers.RegexField(r"^09\d{9}$")
+
+    class Meta:
+        model = SmsAdminRecipient
+        fields = ("id", "title", "mobile", "is_active")
 
 
 class SmsLogSerializer(serializers.ModelSerializer):
+    delivery = serializers.SerializerMethodField()
+
     class Meta:
         model = SmsLog
-        fields = ("id", "mobile", "text", "provider", "success", "response", "created_at")
+        fields = (
+            "id", "mobile", "text", "provider", "provider_kind", "success", "delivery", "response", "template_key", "pattern_code", "created_at",
+        )
+
+    def get_delivery(self, obj: SmsLog) -> str:
+        """`failed`, `simulated` (console provider: written to the log only, nothing reached a handset) or `sent` (accepted by the real provider)."""
+        if not obj.success:
+            return "failed"
+        return "simulated" if obj.provider_kind == SmsProviderKind.CONSOLE else "sent"
 
 
 class TestSmsSerializer(serializers.Serializer):

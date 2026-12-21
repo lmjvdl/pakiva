@@ -2,12 +2,15 @@ from django.conf import settings
 from django.db import transaction
 from django.db.models import F
 
+from apps.accounting.posting.stock import is_postable_kind, post_stock_movement
 from apps.accounts.models import User
+from apps.alerts.services.alerts import notify_back_in_stock
 from apps.catalog.models import Product, ProductVariant
 from apps.common.exceptions import DomainError
 from apps.common.realtime import publish_event
 from apps.inventory import messages
 from apps.inventory.models import DECREASE_ONLY_KINDS, INCREASE_ONLY_KINDS, MovementKind, StockMovement
+from apps.sms.services.send import send_admin_template
 
 
 def low_stock_level(product: Product) -> int:
@@ -39,10 +42,18 @@ def _check_direction(kind: str, delta: int) -> None:
 
 def _notify_if_running_low(product: Product, before: int, after: int) -> None:
     level = low_stock_level(product)
-    if before <= level or after > level:
+    crossed_low_level = before > level >= after
+    ran_out = before > 0 and after == 0
+    if not (crossed_low_level or ran_out):
         return
     text = f"«{product.title}» ناموجود شد." if after == 0 else f"موجودی «{product.title}» به {after} عدد رسید."
     transaction.on_commit(lambda: publish_event("low_stock", text))
+    transaction.on_commit(lambda: _sms_admins_low_stock(product, after))
+
+
+def _sms_admins_low_stock(product: Product, after: int) -> None:
+    template = "out_of_stock_admin" if after == 0 else "low_stock_admin"
+    send_admin_template(template, quiet_key=f"{product.pk}:{after}", product=product.title, stock=after)
 
 
 def _apply(
@@ -59,8 +70,12 @@ def _apply(
         product=product, variant=variant, product_title=product.title, sku=product.sku, color_name=variant.color.name if variant else "",
         kind=kind, delta=delta, balance_after=current + delta, unit_cost=unit_cost, reference=reference, note=note, actor=actor,
     )
+    if is_postable_kind(kind):
+        post_stock_movement(movement.pk)
     if delta < 0:
         _notify_if_running_low(product, before_total, before_total + delta)
+    if delta > 0 and before_total == 0:
+        transaction.on_commit(lambda: notify_back_in_stock(product.pk))
     return movement
 
 

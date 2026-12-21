@@ -25,6 +25,8 @@ class ProductVariant(models.Model):
     product = models.ForeignKey("catalog.Product", on_delete=models.CASCADE, related_name="variants")
     color = models.ForeignKey(Color, on_delete=models.PROTECT, related_name="variants")
     stock = models.PositiveIntegerField(default=0)
+    price_delta = models.BigIntegerField(default=0, help_text="Toman added to (or, if negative, taken off) the product price for this color; 0 means the product price.")
+    cost_delta = models.BigIntegerField(default=0, help_text="Toman added to (or, if negative, taken off) the product purchase price for this color. Admin-only.")
     sort_order = models.PositiveIntegerField(default=0)
 
     class Meta:

@@ -1,6 +1,6 @@
 /** Typed Google Analytics 4 (gtag) helpers. Everything is a no-op when analytics is not loaded. */
 
-/** Must equal the GA4 property currency (USD: the property cannot use IRR). Amounts sent are Rial values, so reports show Rial numbers with a dollar sign. */
+/** Must equal the GA4 property currency (USD: the property cannot use IRR). Amounts sent are Toman values, so reports show Toman numbers with a dollar sign. */
 export const ANALYTICS_CURRENCY = "USD";
 
 export interface AnalyticsItem {
@@ -9,7 +9,7 @@ export interface AnalyticsItem {
   item_brand?: string;
   item_category?: string;
   item_variant?: string;
-  /** Unit price in Rial. */
+  /** Unit price in Toman. */
   price: number;
   quantity: number;
 }

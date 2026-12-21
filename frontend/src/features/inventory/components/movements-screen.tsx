@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { cn } from "@/lib/cn";
-import { formatDateTime, formatNumber, formatRial } from "@/lib/format";
+import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
@@ -29,7 +29,7 @@ const columns: Column[] = [
   },
   { key: "balance_after", label: "موجودی پس از", render: (row) => formatNumber(num(row, "balance_after")) },
   { key: "reference", label: "مرجع", className: "font-mono text-xs", render: (row) => str(row, "reference") || "—" },
-  { key: "unit_cost", label: "قیمت خرید واحد", hideOnMobile: true, render: (row) => (str(row, "unit_cost") ? formatRial(num(row, "unit_cost")) : "—") },
+  { key: "unit_cost", label: "قیمت خرید واحد", hideOnMobile: true, render: (row) => (str(row, "unit_cost") ? formatToman(num(row, "unit_cost")) : "—") },
   { key: "note", label: "توضیح", hideOnMobile: true, render: (row) => str(row, "note") || "—" },
   { key: "actor_name", label: "ثبت‌کننده", hideOnMobile: true },
 ];

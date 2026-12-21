@@ -5,6 +5,7 @@ from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
 
+from apps.accounting.posting.sales import post_order_cancelled, post_order_paid
 from apps.cart.services.cart import clear as clear_cart
 from apps.common.realtime import publish_event
 from apps.catalog.models import Product
@@ -12,9 +13,11 @@ from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import change_stock
+from apps.inventory.services.units import release_order_units
+from apps.marketing.services.discount import release as release_discount
 from apps.orders.models import Order, OrderStatus, OrderStatusEvent
 from apps.shipping.services.dispatch import schedule_parcel_registration
-from apps.sms.services.send import send_template
+from apps.sms.services.send import send_admin_template, send_template
 
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     OrderStatus.PAID: {OrderStatus.PROCESSING, OrderStatus.PACKING, OrderStatus.SHIPPED, OrderStatus.CANCELLED},
@@ -27,6 +30,13 @@ ALLOWED_TRANSITIONS: dict[str, set[str]] = {
 def record_status(order: Order) -> None:
     """Append the order's current status to its history."""
     OrderStatusEvent.objects.create(order=order, status=order.status)
+
+
+def _release_reservations(order: Order) -> None:
+    """A cancelled order gives back its stock and its discount code use."""
+    _restock(order)
+    release_order_units(order.pk)
+    release_discount(order.number)
 
 
 def _restock(order: Order) -> None:
@@ -45,11 +55,13 @@ def mark_order_paid(order_id: int) -> Order:
     order.status, order.paid_at = OrderStatus.PAID, timezone.now()
     order.save(update_fields=["status", "paid_at", "updated_at"])
     record_status(order)
+    post_order_paid(order.pk)
     for item in order.items.all():
         if item.product_id:
             Product.objects.filter(pk=item.product_id).update(sold_count=F("sold_count") + item.quantity)
     clear_cart(order.user)
     send_template("order_paid", order.receiver_mobile, order_number=order.number, total=order.total)
+    send_admin_template("order_paid_admin", order_number=order.number, total=order.total)
     schedule_parcel_registration(order)
     publish_event("orders_to_process", f"سفارش {order.number} پرداخت شد و در انتظار پردازش است.")
     return order
@@ -60,11 +72,18 @@ def cancel_pending_order(order_id: int) -> Order:
     """Cancel an unpaid order and release reserved stock (idempotent)."""
     order = Order.objects.select_for_update().get(pk=order_id)
     if order.status == OrderStatus.PENDING_PAYMENT:
-        _restock(order)
+        _release_reservations(order)
         order.status = OrderStatus.CANCELLED
         order.save(update_fields=["status", "updated_at"])
         record_status(order)
     return order
+
+
+def _schedule_delivery_report(order: Order) -> None:
+    """Queue the delivery notice for credit gateways once the status change commits."""
+    from celery_tasks.payments import report_delivery
+
+    transaction.on_commit(lambda: report_delivery.delay(order.pk))
 
 
 @transaction.atomic
@@ -76,7 +95,8 @@ def change_status(order: Order, new_status: str, tracking_code: str | None = Non
         if new_status not in ALLOWED_TRANSITIONS.get(order.status, set()):
             raise DomainError(messages.INVALID_TRANSITION)
         if new_status == OrderStatus.CANCELLED:
-            _restock(order)
+            _release_reservations(order)
+            post_order_cancelled(order.pk)
         order.status = new_status
         status_changed = True
     if tracking_code is not None:
@@ -86,6 +106,8 @@ def change_status(order: Order, new_status: str, tracking_code: str | None = Non
         record_status(order)
     if new_status == OrderStatus.SHIPPED and status_changed:
         send_template("order_shipped", order.receiver_mobile, order_number=order.number, tracking_code=order.tracking_code)
+    if new_status == OrderStatus.DELIVERED and status_changed:
+        _schedule_delivery_report(order)
     return order
 
 

@@ -6,6 +6,7 @@ from django.conf import settings
 
 from apps.accounts.models import Address
 from apps.common.exceptions import DomainError
+from apps.common.money import rial_to_toman, toman_to_rial
 from apps.errorlog.models import ErrorReason
 from apps.orders.models import Order
 from apps.shipping.messages import CITY_UNSUPPORTED, SHIPPING_UNAVAILABLE
@@ -61,7 +62,7 @@ def _payload(provider: ShippingProvider, from_code: int, to_code: int, items_tot
             "payment_type": PAYER_SENDER,
             "parcel_properties": {
                 "length": parcel.length_cm, "width": parcel.width_cm, "height": parcel.height_cm,
-                "total_weight": max(parcel.weight_grams, 1), "total_value": items_total, "box_type_id": provider.box_type_id,
+                "total_weight": max(parcel.weight_grams, 1), "total_value": toman_to_rial(items_total), "box_type_id": provider.box_type_id,
             },
         }],
     }
@@ -76,7 +77,7 @@ def postex_quote_request(provider: ShippingProvider, address: Address, items_tot
         try:
             response = httpx.post(_url("/api/v1/shipping/quotes"), json=payload, headers=_headers(), timeout=settings.EXTERNAL_HTTP_TIMEOUT)
             response.raise_for_status()
-            return PricedQuote(int(response.json()["shipping_price"]))
+            return PricedQuote(rial_to_toman(int(response.json()["shipping_price"])))
         except (httpx.HTTPError, KeyError, ValueError, TypeError) as error:
             failure = classify(error)
             if provider.fallback_cost:
@@ -111,12 +112,12 @@ def _registration_payload(order: Order, provider: ShippingProvider, origin: Ship
                 "location": {"city_id": to_code, "address": order.address_line, "post_code": normalize_digits(order.postal_code)},
             },
             "parcel_items": [
-                {"description": item.title, "sku": item.sku, "quantity": item.quantity, "price": item.unit_price}
+                {"description": item.title, "sku": item.sku, "quantity": item.quantity, "price": toman_to_rial(item.unit_price)}
                 for item in order.items.all()
             ],
             "parcel_properties": {
                 "length": order.parcel_length_cm, "width": order.parcel_width_cm, "height": order.parcel_height_cm,
-                "total_weight": max(order.parcel_weight_grams, 1), "total_value": order.items_total, "pre_paid_amount": 0,
+                "total_weight": max(order.parcel_weight_grams, 1), "total_value": toman_to_rial(order.items_total), "pre_paid_amount": 0,
                 "total_value_currency": "IRR", "box_type_id": provider.box_type_id,
             },
             "courier": {"name": provider.courier_code, "service_type": provider.service_type, "payment_type": PAYER_SENDER},
@@ -151,7 +152,7 @@ def _parse_registration(body: dict) -> RegisteredParcel:
         return RegisteredParcel(
             parcel_no=int(data["parcel_no"]), tracking_number=tracking.get("tracking_number") or "",
             barcode=tracking.get("barcode") or "", tracking_url=tracking.get("tracking_url") or "",
-            cost=int(shipment["shipping_rate"]["total_amount"]),
+            cost=rial_to_toman(int(shipment["shipping_rate"]["total_amount"])),
         )
     except (KeyError, IndexError, TypeError, ValueError) as error:
         raise PostexError(f"Unexpected registration response: {body!r}", Failure(ErrorReason.BAD_RESPONSE, repr(body))) from error

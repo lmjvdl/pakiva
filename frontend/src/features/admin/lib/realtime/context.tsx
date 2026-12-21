@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { usePathname } from "next/navigation";
 import { z } from "zod";
 
 import {
@@ -32,28 +33,47 @@ const incomingEventSchema = z.object({
   title: z.string(),
   url: z.string(),
   sound: z.string(),
+  id: z.number().nullable().optional(),
+  created_at: z.string().nullable().optional(),
+  category: z.string().optional(),
+  severity: z.string().optional(),
 });
+
+export type IncomingEvent = z.infer<typeof incomingEventSchema>;
+type Listener = (event: IncomingEvent) => void;
 
 interface RealtimeState {
   counts: LiveCounts;
   events: LiveEvent[];
   dismiss: (id: string) => void;
+  /** Listen to every raw event (used by the notification centre); returns the unsubscribe function. */
+  subscribe: (listener: Listener) => () => void;
 }
 
 const RealtimeContext = createContext<RealtimeState>({
   counts: ZERO_COUNTS,
   events: [],
   dismiss: () => undefined,
+  subscribe: () => () => undefined,
 });
 
-/** Live admin notifications: seeds counts from the overview report, then keeps them (and a toast queue)
+/** Live admin notifications: seeds counts from the overview report (re-seeded on every navigation so answered items drop off), then keeps them (and a toast queue)
  * in sync over a single shared WebSocket for the whole panel session. */
 export function RealtimeProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [counts, setCounts] = useState<LiveCounts>(ZERO_COUNTS);
   const [events, setEvents] = useState<LiveEvent[]>([]);
   const socketRef = useRef<WebSocket | null>(null);
   const attemptRef = useRef(0);
   const stoppedRef = useRef(false);
+  const listenersRef = useRef(new Set<Listener>());
+
+  const subscribe = useCallback((listener: Listener) => {
+    listenersRef.current.add(listener);
+    return () => {
+      listenersRef.current.delete(listener);
+    };
+  }, []);
 
   const dismiss = useCallback(
     (id: string) =>
@@ -76,7 +96,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     stoppedRef.current = false;
@@ -95,9 +115,12 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         const parsed = incomingEventSchema.safeParse(
           JSON.parse(raw.data as string),
         );
-        if (!parsed.success || !isLiveEventKey(parsed.data.key)) return;
+        if (!parsed.success) return;
         const { key, message, title, url, sound } = parsed.data;
-        setCounts((current) => ({ ...current, [key]: current[key] + 1 }));
+        if (isLiveEventKey(key)) {
+          setCounts((current) => ({ ...current, [key]: current[key] + 1 }));
+        }
+        listenersRef.current.forEach((listener) => listener(parsed.data));
         const id = `${key}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
         setEvents((current) => [
           ...current,
@@ -125,7 +148,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <RealtimeContext.Provider value={{ counts, events, dismiss }}>
+    <RealtimeContext.Provider value={{ counts, events, dismiss, subscribe }}>
       {children}
     </RealtimeContext.Provider>
   );

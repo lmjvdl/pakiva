@@ -7,7 +7,7 @@ Detailed rules live in `.claude/skills/*/SKILL.md` — read the relevant one bef
 
 ## Global rules (never violate)
 1. Code, comments, docstrings, commit messages: English only. UI text: Persian only. No Persian comments.
-2. Currency is Rial (IRR). Store integers (BigInteger), format on the client. Jalali dates in the UI, UTC in the DB.
+2. Currency is Toman (the stored and displayed unit everywhere). Store integers (BigInteger), format on the client. External APIs that need Rial (Zibal, Postex, structured data) are converted only at that boundary (`apps.common.money`, `tomanToRial`). Jalali dates in the UI, UTC in the DB.
 3. No hard-coded color values anywhere in code. Colors come only from Tailwind theme tokens (see ui-ux-theme).
 4. Frontend: TypeScript strict, ZERO `any`, no `@ts-ignore`. Validation with zod, forms with react-hook-form.
 5. User-facing messages (toasts, errors, success) come from the backend response (`message` field). The frontend never invents message text.

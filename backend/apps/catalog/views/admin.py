@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
@@ -5,7 +6,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.catalog.codenames import ATTRIBUTE_MANAGE, CATEGORY_MANAGE, PRODUCT_MANAGE, PRODUCT_VIEW
-from apps.catalog.models import AttributeDefinition, Category, Color, Product, ProductImage
+from apps.catalog.models import AttributeDefinition, Category, Color, Product, ProductImage, ProductImageKind
 from apps.catalog.selectors.categories import category_tree
 from apps.catalog.selectors.products import with_pricing
 from apps.catalog.serializers.attribute import AttributeAdminSerializer
@@ -14,6 +15,7 @@ from apps.catalog.serializers.color import ColorAdminSerializer
 from apps.catalog.serializers.product_admin import ProductAdminSerializer
 from apps.catalog.serializers.product_public import ProductImageSerializer
 from apps.catalog.services.category import refresh_category_path
+from apps.catalog.services.product import set_cover_image
 from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.common.responses import success_response
@@ -83,7 +85,7 @@ class ProductAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
 
     serializer_class = ProductAdminSerializer
     parser_classes = [JSONParser, MultiPartParser, FormParser]
-    filterset_fields = {"brand": ["exact"], "category": ["exact"], "is_active": ["exact"], "is_featured": ["exact"], "stock": ["lte", "gte"]}
+    filterset_fields = {"brand": ["exact"], "category": ["exact"], "is_active": ["exact"], "is_featured": ["exact"], "tracks_serials": ["exact"], "stock": ["lte", "gte"]}
     search_fields = ("title", "sku", "slug")
     ordering_fields = ("created_at", "price", "stock", "sold_count")
     permission_classes = [has_permission(PRODUCT_MANAGE)]
@@ -100,6 +102,13 @@ class ProductAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save(product=product)
         return success_response(serializer.data, http_status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["post"], url_path=r"images/(?P<image_id>\d+)/cover")
+    def set_cover(self, request: Request, pk: str | None = None, image_id: str = "") -> Response:
+        """Make a journal image the product's main image."""
+        image = get_object_or_404(ProductImage, product=self.get_object(), pk=image_id, kind=ProductImageKind.JOURNAL)
+        set_cover_image(image)
+        return success_response(message=messages.PRODUCT_COVER_CHANGED)
 
     @action(detail=True, methods=["delete"], url_path=r"images/(?P<image_id>\d+)")
     def delete_image(self, request: Request, pk: str | None = None, image_id: str = "") -> Response:

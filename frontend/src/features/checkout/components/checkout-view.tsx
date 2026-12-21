@@ -12,6 +12,7 @@ import { useDelayedFlag } from "@/lib/hooks/use-delayed-flag";
 import { strings } from "@/lib/strings";
 import { useCart } from "@/features/cart/components/cart-provider";
 import { CartSummary } from "@/features/cart/components/cart-summary";
+import { DiscountCodeField } from "@/features/checkout/components/discount-code-field";
 import { AddressForm } from "@/features/checkout/components/address-form";
 import { ShippingSection, type ShippingState } from "@/features/checkout/components/shipping-section";
 import type { Cart } from "@/features/cart/schemas";
@@ -28,8 +29,8 @@ function shippingState(outcome: QuoteOutcome | null, slow: boolean): ShippingSta
   if (outcome === null) return { kind: "loading", slow };
   const quote = outcome.data;
   if (quote === null) return { kind: "failed", message: outcome.message };
-  if (quote.shipping_unavailable) return { kind: "unavailable", message: quote.shipping_message ?? "", fallback: quote.fallback_option };
-  return { kind: "ready", options: quote.shipping_options, selectedId: quote.shipping_provider_id, payOnDelivery: quote.shipping_pay_on_delivery, note: quote.shipping_message };
+  if (quote.shipping_unavailable) return { kind: "unavailable", message: quote.shipping_message ?? "" };
+  return { kind: "ready", options: quote.shipping_options, selectedId: quote.shipping_provider_id, pickup: quote.pickup };
 }
 
 const checkoutItems = (lines: Cart["items"]): AnalyticsItem[] =>
@@ -48,36 +49,36 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
   const [outcome, setOutcome] = useState<QuoteOutcome | null>(null);
   const [providerId, setProviderId] = useState<number | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [discountCode, setDiscountCode] = useState("");
+  /** Provider the customer confirmed in-store pickup for, so changing the method asks again. */
+  const [pickupConfirmedFor, setPickupConfirmedFor] = useState<number | null>(null);
   const [paying, setPaying] = useState(false);
 
-  const requestKey = selected === null || cart.items_count === 0 ? null : `${selected}:${providerId ?? "default"}:${attempt}`;
+  const requestKey = selected === null || cart.items_count === 0 ? null : `${selected}:${providerId ?? "default"}:${discountCode}:${attempt}`;
   useEffect(() => {
     if (requestKey === null || selected === null) return;
     let active = true;
-    void requestJson({ method: "POST", path: "/shop/checkout/quote/", body: { address_id: selected, ...(providerId === null ? {} : { shipping_provider_id: providerId }) }, schema: quoteSchema }).then((result) => {
+    void requestJson({ method: "POST", path: "/shop/checkout/quote/", body: { address_id: selected, ...(providerId === null ? {} : { shipping_provider_id: providerId }), ...(discountCode ? { discount_code: discountCode } : {}) }, schema: quoteSchema }).then((result) => {
       if (!active) return;
       setOutcome({ key: requestKey, data: result.ok ? result.data : null, message: result.ok ? "" : result.message });
     });
     return () => {
       active = false;
     };
-  }, [requestKey, selected, providerId]);
+  }, [requestKey, selected, providerId, discountCode]);
 
   const current = outcome?.key === requestKey ? outcome : null;
   const quote = current?.data ?? null;
   const slow = useDelayedFlag(requestKey !== null && current === null ? requestKey : null, SLOW_QUOTE_MS);
-  const canPay = quote !== null && !quote.shipping_unavailable && !paying;
+  const pickupConfirmed = quote !== null && pickupConfirmedFor === quote.shipping_provider_id;
+  const canPay = quote !== null && !quote.shipping_unavailable && !paying && (quote.pickup === null || pickupConfirmed);
   const retry = () => setAttempt((count) => count + 1);
-  const backToCarrier = () => {
-    setProviderId(null);
-    retry();
-  };
 
   const pay = async () => {
     if (selected === null || !quote || quote.shipping_provider_id === null) return;
     setPaying(true);
     track({ name: "begin_checkout", params: { currency: ANALYTICS_CURRENCY, value: quote?.total ?? cart.total, items: checkoutItems(cart.items) } });
-    const result = await requestJson({ method: "POST", path: "/shop/checkout/", body: { address_id: selected, shipping_provider_id: quote.shipping_provider_id }, schema: checkoutResultSchema });
+    const result = await requestJson({ method: "POST", path: "/shop/checkout/", body: { address_id: selected, shipping_provider_id: quote.shipping_provider_id, ...(discountCode ? { discount_code: discountCode } : {}), ...(quote.pickup ? { pickup_confirmed: true } : {}) }, schema: checkoutResultSchema });
     notify(result);
     if (result.ok) {
       window.location.assign(result.data.payment_url);
@@ -109,7 +110,7 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
         {adding ? (
           <div className="rounded-card border border-border bg-surface-raised p-4">
             <AddressForm
-              onCreated={(address) => {
+              onSaved={(address) => {
                 setAddresses((list) => [...list, address]);
                 setSelected(address.id);
                 setProviderId(null);
@@ -121,22 +122,25 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
           <Button variant="soft" onClick={() => setAdding(true)} className="self-start">{strings.addAddress}</Button>
         )}
         {requestKey !== null && (
-          <ShippingSection state={shippingState(current, slow)} onSelect={setProviderId} onRetry={retry} onChooseFallback={setProviderId} onBackToCarrier={backToCarrier} />
+          <ShippingSection state={shippingState(current, slow)} onSelect={setProviderId} onRetry={retry} pickupConfirmed={pickupConfirmed} onConfirmPickup={(confirmed) => setPickupConfirmedFor(confirmed ? (quote?.shipping_provider_id ?? null) : null)} />
         )}
       </section>
       <div className="lg:sticky lg:top-24 lg:self-start">
         <CartSummary
           itemsTotal={quote?.items_total ?? cart.items_total}
           insuranceTotal={quote?.insurance_total ?? cart.insurance_total}
+          discountAmount={quote?.discount_amount ?? 0}
           shippingCost={quote?.shipping_cost}
           shippingPayOnDelivery={quote?.shipping_pay_on_delivery ?? false}
+          shippingNeedsCoordination={quote?.shipping_needs_coordination ?? false}
           total={quote?.total ?? cart.total}
           action={
             <>
+              <DiscountCodeField itemsTotal={cart.items_total} code={discountCode} onChange={setDiscountCode} />
               <Button onClick={pay} disabled={!canPay} className="h-12">
                 {strings.payNow}
               </Button>
-              {!canPay && !paying && current !== null && <p className="text-center text-xs text-fg-muted">{strings.shippingRequiredHint}</p>}
+              {!canPay && !paying && current !== null && <p className="text-center text-xs text-fg-muted">{quote?.pickup ? strings.pickupConfirmRequired : strings.shippingRequiredHint}</p>}
             </>
           }
         />

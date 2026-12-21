@@ -12,7 +12,8 @@ const PAGE_SIZE = 20;
 
 interface ResourceListProps {
   endpoint: string;
-  columns: Column[];
+  /** Columns, or a function of `reload` for columns that edit rows in place and refresh the list. */
+  columns: Column[] | ((reload: () => void) => Column[]);
   params?: Record<string, string | undefined>;
   searchable?: boolean;
   onRowClick?: (row: Row) => void;
@@ -28,7 +29,7 @@ export function ResourceList({ endpoint, columns, params, searchable, onRowClick
   const [search, setSearch] = useState("");
   const [pageState, setPageState] = useState({ page: 1, key: resetKey });
   const page = pageState.key === resetKey ? pageState.page : 1;
-  const { rows, count, loading } = useAdminList(endpoint, { search: search || undefined, page: page > 1 ? String(page) : undefined, ...params });
+  const { rows, count, loading, reload } = useAdminList(endpoint, { search: search || undefined, page: page > 1 ? String(page) : undefined, ...params });
   useEffect(() => {
     if (!loading) onLoaded?.();
   }, [loading, onLoaded]);
@@ -44,7 +45,7 @@ export function ResourceList({ endpoint, columns, params, searchable, onRowClick
         )}
         {filters}
       </div>
-      <DataTable columns={columns} rows={rows} loading={loading} onRowClick={onRowClick} />
+      <DataTable columns={typeof columns === "function" ? columns(reload) : columns} rows={rows} loading={loading} onRowClick={onRowClick} />
       <Pager page={page} count={count} pageSize={PAGE_SIZE} onChange={(next) => setPageState({ page: next, key: resetKey })} />
     </div>
   );

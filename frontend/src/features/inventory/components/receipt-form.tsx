@@ -9,17 +9,17 @@ import { Button } from "@/components/ui/button";
 import { NumericInput } from "@/components/ui/numeric-input";
 import { PriceInput } from "@/components/ui/price-input";
 import { Select } from "@/components/ui/select";
-import { formatNumber, formatRial } from "@/lib/format";
+import { formatNumber, formatToman } from "@/lib/format";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { adminAction, type Row } from "@/features/admin/lib/api";
 import { num, rows, str } from "@/features/admin/lib/row";
 import { useOptions } from "@/features/admin/lib/use-options";
 import { ProductPicker } from "@/features/inventory/components/product-picker";
-import { receiptLineTotal, receiptPayload, receiptSchema, type ReceiptLineValues, type ReceiptValues } from "@/features/inventory/lib/schemas";
+import { receiptLineTotal, receiptPayload, receiptSchema, splitSerials, type ReceiptLineValues, type ReceiptValues } from "@/features/inventory/lib/schemas";
 import { serverErrorText } from "@/features/inventory/lib/server-message";
 
 const inputClass = "w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none transition-smooth focus:border-primary";
-const emptyLine: ReceiptLineValues = { product: "", variant: "", quantity: "", unit_cost: "" };
+const emptyLine: ReceiptLineValues = { product: "", variant: "", quantity: "", unit_cost: "", serials: "" };
 const supplierSource = { path: "inventory/suppliers/", labelKey: "name", query: { is_active: "true" } };
 
 const initialValues = (receipt: Row | null): ReceiptValues => ({
@@ -27,13 +27,13 @@ const initialValues = (receipt: Row | null): ReceiptValues => ({
   invoice_number: receipt ? str(receipt, "invoice_number") : "",
   note: receipt ? str(receipt, "note") : "",
   lines: receipt
-    ? rows(receipt, "lines").map((line) => ({ product: str(line, "product"), variant: str(line, "variant"), quantity: str(line, "quantity"), unit_cost: str(line, "unit_cost") }))
+    ? rows(receipt, "lines").map((line) => ({ product: str(line, "product"), variant: str(line, "variant"), quantity: str(line, "quantity"), unit_cost: str(line, "unit_cost"), serials: Array.isArray(line.serials) ? line.serials.join("\n") : "" }))
     : [emptyLine],
 });
 
 /** Products already chosen on an existing receipt, keyed by id, so edit mode shows their names and colors. */
 const knownProducts = (receipt: Row | null): Record<string, Row> =>
-  Object.fromEntries(rows(receipt ?? {}, "lines").map((line) => [str(line, "product"), { id: line.product, title: line.product_title, sku: line.sku, stock: 0, variants: [] } satisfies Row]));
+  Object.fromEntries(rows(receipt ?? {}, "lines").map((line) => [str(line, "product"), { id: line.product, title: line.product_title, sku: line.sku, stock: 0, variants: [], tracks_serials: line.tracks_serials === true } satisfies Row]));
 
 interface ReceiptFormProps {
   /** Draft being edited, or null to record a new receipt. */
@@ -103,13 +103,25 @@ export function ReceiptForm({ receipt, onSaved }: ReceiptFormProps) {
                 )}
               </div>
               <div className="sm:col-span-2">
-                <NumericInput aria-label="تعداد" placeholder="تعداد" value={lines[index]?.quantity ?? ""} onValueChange={(next) => setValue(`lines.${index}.quantity`, next, { shouldValidate: formState.isSubmitted })} className={inputClass} />
+                <NumericInput aria-label="تعداد" readOnly={product?.tracks_serials === true} placeholder="تعداد" value={lines[index]?.quantity ?? ""} onValueChange={(next) => setValue(`lines.${index}.quantity`, next, { shouldValidate: formState.isSubmitted })} className={inputClass} />
                 <FieldError message={lineErrors?.quantity?.message} />
               </div>
               <div className="sm:col-span-4">
-                <PriceInput aria-label="قیمت خرید واحد (ریال)" placeholder="قیمت خرید واحد (ریال)" value={lines[index]?.unit_cost ?? ""} onValueChange={(next) => setValue(`lines.${index}.unit_cost`, next, { shouldValidate: formState.isSubmitted })} className={inputClass} />
+                <PriceInput aria-label="قیمت خرید واحد (تومان)" placeholder="قیمت خرید واحد (تومان)" value={lines[index]?.unit_cost ?? ""} onValueChange={(next) => setValue(`lines.${index}.unit_cost`, next, { shouldValidate: formState.isSubmitted })} className={inputClass} />
                 <FieldError message={lineErrors?.unit_cost?.message} />
               </div>
+              {product?.tracks_serials === true && (
+                <div className="sm:col-span-12">
+                  <label className="mb-1 block text-sm font-medium">سریال/IMEI هر دستگاه (هر خط یک سریال)</label>
+                  <textarea
+                    dir="ltr" rows={3} value={lines[index]?.serials ?? ""} aria-label="سریال‌ها" className={inputClass}
+                    onChange={(event) => {
+                      setValue(`lines.${index}.serials`, event.target.value);
+                      setValue(`lines.${index}.quantity`, String(splitSerials(event.target.value).length || ""), { shouldValidate: formState.isSubmitted });
+                    }}
+                  />
+                </div>
+              )}
               <div className="flex items-start justify-end sm:col-span-1">
                 <button type="button" aria-label="حذف ردیف" disabled={fields.length === 1} onClick={() => remove(index)} className="rounded-lg p-2 text-danger hover:bg-danger/10 disabled:opacity-30"><Trash2 className="size-4" /></button>
               </div>
@@ -125,7 +137,7 @@ export function ReceiptForm({ receipt, onSaved }: ReceiptFormProps) {
       </div>
       <FieldError message={formState.errors.root?.server?.message} />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm">جمع رسید: <b>{formatRial(total)}</b></p>
+        <p className="text-sm">جمع رسید: <b>{formatToman(total)}</b></p>
         <Button type="submit" disabled={formState.isSubmitting}>{receipt ? "ذخیره‌ی پیش‌نویس" : "ثبت پیش‌نویس رسید"}</Button>
       </div>
     </form>

@@ -17,6 +17,7 @@ export function FooterBrand() {
   ].filter((value): value is string => Boolean(value));
   const email = publicEnv.NEXT_PUBLIC_CONTACT_EMAIL;
   const address = publicEnv.NEXT_PUBLIC_CONTACT_ADDRESS;
+  const postalCode = publicEnv.NEXT_PUBLIC_CONTACT_POSTAL_CODE;
   const socials = buildSocialLinks({
     instagram: publicEnv.NEXT_PUBLIC_SOCIAL_INSTAGRAM,
     telegram: publicEnv.NEXT_PUBLIC_SOCIAL_TELEGRAM,
@@ -57,7 +58,7 @@ export function FooterBrand() {
         {address && (
           <p className={row}>
             <span className={iconBox}><MapPin className="size-4" /></span>
-            <span className="leading-6">{address}</span>
+            <span className="leading-6">{address}{postalCode && <span className="block text-xs">کد پستی: <bdi>{postalCode}</bdi></span>}</span>
           </p>
         )}
       </address>

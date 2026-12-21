@@ -1,4 +1,4 @@
-import { Warehouse, BarChart3, FileText, MessagesSquare, Headset, LayoutDashboard, Package, Receipt, Settings, Store, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Warehouse, Calculator, BarChart3, FileText, MessagesSquare, Headset, LayoutDashboard, Package, Receipt, Settings, Megaphone, Store, TriangleAlert, ScrollText, type LucideIcon } from "lucide-react";
 
 export interface NavItem {
   href: string;
@@ -34,13 +34,38 @@ export const adminNavigation: NavGroup[] = [
       { href: "/admin/inventory/movements", label: "تاریخچه حرکات" },
       { href: "/admin/inventory/receipts", label: "رسید ورود کالا" },
       { href: "/admin/inventory/stocktakes", label: "انبارگردانی" },
+      { href: "/admin/inventory/units", label: "دستگاه‌های سریال‌دار" },
       { href: "/admin/inventory/suppliers", label: "تأمین‌کنندگان" },
+    ],
+  },
+  {
+    label: "حسابداری", icon: Calculator,
+    items: [
+      { href: "/admin/accounting/guide", label: "راهنمای حسابداری" },
+      { href: "/admin/treasury/vouchers", label: "دریافت و پرداخت" },
+      { href: "/admin/treasury/cheques", label: "چک و سفته" },
+      { href: "/admin/installments/contracts", label: "قراردادهای اقساطی" },
+      { href: "/admin/installments/plans", label: "طرح‌های اقساطی" },
+      { href: "/admin/treasury/parties", label: "طرف‌حساب‌ها" },
+      { href: "/admin/treasury/cash-boxes", label: "صندوق‌ها" },
+      { href: "/admin/treasury/bank-accounts", label: "حساب‌های بانکی" },
+      { href: "/admin/treasury/pos-terminals", label: "کارتخوان‌ها" },
+      { href: "/admin/treasury/reconciliation", label: "تطبیق بانکی" },
+      { href: "/admin/accounting/entries", label: "اسناد حسابداری" },
+      { href: "/admin/accounting/accounts", label: "سرفصل‌ها" },
+      { href: "/admin/accounting/fiscal-years", label: "سال مالی" },
+      { href: "/admin/accounting/trial-balance", label: "تراز آزمایشی" },
+      { href: "/admin/accounting/reports", label: "گزارش‌های مالی" },
+      { href: "/admin/accounting/posting-failures", label: "رویدادهای ثبت‌نشده" },
+      { href: "/admin/accounting/tax", label: "مالیات" },
+      { href: "/admin/accounting/store-profile", label: "مشخصات فروشگاه (سربرگ)" },
     ],
   },
   {
     label: "فروش", icon: Receipt,
     items: [
       { href: "/admin/orders", label: "سفارش‌ها" },
+      { href: "/admin/returns", label: "مرجوعی‌ها" },
       { href: "/admin/payments", label: "پرداخت‌ها" },
       { href: "/admin/users", label: "کاربران" },
     ],
@@ -67,6 +92,7 @@ export const adminNavigation: NavGroup[] = [
     label: "تعامل با مشتریان", icon: MessagesSquare,
     items: [
       { href: "/admin/reviews", label: "دیدگاه و امتیاز محصولات" },
+      { href: "/admin/buyer-photos", label: "تصاویر ارسالی خریداران" },
       { href: "/admin/questions", label: "پرسش و پاسخ محصولات" },
       { href: "/admin/comments", label: "دیدگاه مقالات" },
       { href: "/admin/surveys", label: "نظرسنجی‌ها" },
@@ -87,6 +113,7 @@ export const adminNavigation: NavGroup[] = [
       { href: "/admin/reports/payments", label: "پرداخت‌ها" },
       { href: "/admin/reports/orders", label: "سفارش‌ها و استان‌ها" },
       { href: "/admin/reports/tickets", label: "پشتیبانی" },
+      { href: "/admin/reports/returns", label: "مرجوعی‌ها" },
     ],
   },
   {
@@ -97,15 +124,25 @@ export const adminNavigation: NavGroup[] = [
       { href: "/admin/marketplace-logs/push", label: "لاگ وب‌هوک" },
     ],
   },
+  {
+    label: "بازاریابی", icon: Megaphone,
+    items: [
+      { href: "/admin/marketing/discount-codes", label: "کدهای تخفیف" },
+      { href: "/admin/marketing/campaigns", label: "کمپین‌های پیامکی" },
+    ],
+  },
   { label: "خطاها", icon: TriangleAlert, href: "/admin/errors" },
+  { label: "گزارش فعالیت مدیران", icon: ScrollText, href: "/admin/audit" },
   {
     label: "تنظیمات", icon: Settings,
     items: [
       { href: "/admin/settings/payment", label: "درگاه‌های پرداخت" },
       { href: "/admin/settings/sms", label: "سرویس پیامک" },
       { href: "/admin/settings/sms-templates", label: "قالب‌های پیامک" },
+      { href: "/admin/settings/sms-recipients", label: "پیامک مدیران" },
       { href: "/admin/settings/sms-logs", label: "گزارش پیامک‌ها" },
       { href: "/admin/settings/shipping", label: "روش‌های ارسال" },
+      { href: "/admin/settings/returns", label: "قوانین مرجوعی" },
       { href: "/admin/roles", label: "نقش‌ها و دسترسی‌ها" },
     ],
   },

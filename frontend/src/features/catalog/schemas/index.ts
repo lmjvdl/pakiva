@@ -46,6 +46,8 @@ export const productVariantSchema = z.object({
   hex_code: z.string(),
   stock: z.number(),
   in_stock: z.boolean(),
+  price: z.number(),
+  final_price: z.number(),
 });
 
 export const productListItemSchema = z.object({
@@ -59,19 +61,31 @@ export const productListItemSchema = z.object({
   final_price: z.number(),
   discount_percent: z.number(),
   has_discount: z.boolean(),
+  discount_ends_at: z.string().nullable(),
   in_stock: z.boolean(),
   sold_count: z.number(),
   colors: z.array(colorSwatchSchema),
+  min_price: z.number(),
+  min_final_price: z.number(),
+  price_varies: z.boolean(),
 });
+
+/** Gallery image groups managed by staff (buyer photos are a separate, moderated source). */
+export const productImageKindSchema = z.enum(["journal", "store"]);
+export type ProductImageKind = z.infer<typeof productImageKindSchema>;
 
 export const productDetailSchema = productListItemSchema.extend({
   sku: z.string(),
   short_description: z.string(),
   description: z.string(),
   insurance_cost: z.number(),
+  is_returnable: z.boolean(),
+  warranty_months: z.number(),
+  warranty_info: z.string(),
+  special_shipping: z.object({ title: z.string(), note: z.string() }).nullable(),
   stock: z.number(),
   variants: z.array(productVariantSchema),
-  images: z.array(z.object({ id: z.number(), image: z.string(), alt: z.string(), sort_order: z.number() })),
+  images: z.array(z.object({ id: z.number(), image: z.string(), kind: productImageKindSchema, alt: z.string(), sort_order: z.number() })),
   attributes: z.array(
     z.object({
       name: z.string(),
@@ -81,7 +95,6 @@ export const productDetailSchema = productListItemSchema.extend({
     }),
   ),
   breadcrumbs: z.array(z.object({ name: z.string(), slug: z.string() })),
-  discount_ends_at: z.string().nullable(),
   meta_title: z.string(),
   meta_description: z.string(),
 });

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { DiscountTimer } from "@/features/catalog/components/discount-timer";
 import { ColorDot } from "@/components/ui/color-dot";
 import { MediaImage } from "@/components/ui/media-image";
 import { CardAddButton } from "@/features/cart/components/card-add-button";
@@ -36,6 +37,7 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
           priority={priority}
           className="transition-smooth group-hover:scale-105"
         />
+        {product.discount_ends_at && <DiscountTimer endsAt={product.discount_ends_at} className="absolute start-2 top-2 z-10" />}
         {product.in_stock && (
           <CardAddButton
             productId={product.id}
@@ -66,7 +68,7 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
           </ul>
         )}
         <div className="mt-auto">
-          <Price price={product.price} finalPrice={product.final_price} discountPercent={product.discount_percent} />
+          <Price price={product.min_price} finalPrice={product.min_final_price} discountPercent={product.discount_percent} from={product.price_varies} />
         </div>
       </div>
     </div>

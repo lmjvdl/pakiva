@@ -4,12 +4,14 @@ from typing import Any
 from django.db import transaction
 from django.utils import timezone
 
+from apps.accounting.posting.purchasing import post_receipt_confirmed
 from apps.accounts.models import User
 from apps.catalog.models import Product
 from apps.common.exceptions import DomainError
 from apps.inventory import messages
 from apps.inventory.models import MovementKind, ReceiptStatus, StockReceipt, StockReceiptLine
 from apps.inventory.services.stock import change_stock
+from apps.inventory.services.units import clean_serials, receive_units
 
 
 def _new_number() -> str:
@@ -22,7 +24,7 @@ def _new_number() -> str:
 def _write_lines(receipt: StockReceipt, lines: list[dict[str, Any]]) -> None:
     receipt.lines.all().delete()
     StockReceiptLine.objects.bulk_create(
-        StockReceiptLine(receipt=receipt, product=row["product"], variant=row.get("variant"), quantity=row["quantity"], unit_cost=row["unit_cost"])
+        StockReceiptLine(receipt=receipt, product=row["product"], variant=row.get("variant"), quantity=row["quantity"], unit_cost=row["unit_cost"], serials=row.get("serials", []))
         for row in lines
     )
 
@@ -75,13 +77,20 @@ def confirm_receipt(receipt: StockReceipt, user: User | None) -> StockReceipt:
     if not lines:
         raise DomainError(messages.RECEIPT_EMPTY)
     for line in lines:
+        if line.product.tracks_serials:
+            clean_serials(line.serials, expected=line.quantity)
+    for line in lines:
         product = Product.objects.select_for_update().get(pk=line.product_id)
-        new_cost = weighted_average_cost(product.stock, product.cost_price, line.quantity, line.unit_cost)
+        base_unit_cost = max(0, line.unit_cost - (line.variant.cost_delta if line.variant else 0))
+        new_cost = weighted_average_cost(product.stock, product.cost_price, line.quantity, base_unit_cost)
         change_stock(
             product_id=product.pk, variant_id=line.variant_id, delta=line.quantity, kind=MovementKind.RECEIPT, actor=user,
             reference=receipt.number, unit_cost=line.unit_cost, note=receipt.supplier.name if receipt.supplier else "",
         )
         Product.objects.filter(pk=product.pk).update(cost_price=new_cost)
+        if product.tracks_serials:
+            receive_units(product=product, variant_id=line.variant_id, serials=line.serials, unit_cost=line.unit_cost, receipt=receipt, actor=user)
     receipt.status, receipt.confirmed_at = ReceiptStatus.CONFIRMED, timezone.now()
     receipt.save(update_fields=["status", "confirmed_at", "updated_at"])
+    post_receipt_confirmed(receipt.pk)
     return receipt

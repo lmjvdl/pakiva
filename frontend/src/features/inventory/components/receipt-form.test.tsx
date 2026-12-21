@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { formatRial } from "@/lib/format";
+import { formatToman } from "@/lib/format";
 
 import { ReceiptForm } from "./receipt-form";
 
@@ -48,11 +48,11 @@ describe("ReceiptForm", () => {
     const onSaved = vi.fn();
     render(<ReceiptForm receipt={draft} onSaved={onSaved} />);
     expect(screen.getByText("یخچال")).toBeInTheDocument();
-    expect(screen.getByText(formatRial(4000))).toBeInTheDocument();
+    expect(screen.getByText(formatToman(4000))).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("تعداد"), { target: { value: "6" } });
     fireEvent.click(screen.getByRole("button", { name: "ذخیره‌ی پیش‌نویس" }));
     await waitFor(() => expect(adminAction).toHaveBeenCalledWith("PATCH", "inventory/receipts/9/", {
-      supplier: 3, invoice_number: "INV-1", note: "", lines: [{ product: 5, variant: null, quantity: 6, unit_cost: 1000 }],
+      supplier: 3, invoice_number: "INV-1", note: "", lines: [{ product: 5, variant: null, quantity: 6, unit_cost: 1000, serials: [] }],
     }));
     await waitFor(() => expect(onSaved).toHaveBeenCalled());
   });

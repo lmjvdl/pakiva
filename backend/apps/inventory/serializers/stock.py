@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from apps.catalog.models import Product, ProductVariant
 from apps.catalog.codenames import PRODUCT_COST_VIEW
+from apps.catalog.selectors.products import variant_prices
 from apps.inventory.models import MovementKind, StockMovement
 from apps.rbac.services.access import user_has_permission
 
@@ -16,16 +17,20 @@ def can_see_cost(serializer: serializers.Serializer) -> bool:
 class StockVariantSerializer(serializers.ModelSerializer):
     color_name = serializers.CharField(source="color.name", read_only=True)
     color_hex = serializers.CharField(source="color.hex_code", read_only=True)
+    final_price = serializers.SerializerMethodField()
 
     class Meta:
         model = ProductVariant
-        fields = ("id", "color_name", "color_hex", "stock")
+        fields = ("id", "color_name", "color_hex", "stock", "final_price")
+
+    def get_final_price(self, obj: ProductVariant) -> int:
+        return variant_prices(self.context["product"], obj)[1]
 
 
 class StockUnitSerializer(serializers.ModelSerializer):
     """A product row of the warehouse list, with its colors."""
 
-    variants = StockVariantSerializer(many=True, read_only=True)
+    variants = serializers.SerializerMethodField()
     category_name = serializers.CharField(source="category.name", read_only=True)
     low_level = serializers.IntegerField(read_only=True)
     final_price = serializers.IntegerField(read_only=True)
@@ -35,7 +40,10 @@ class StockUnitSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Product
-        fields = ("id", "title", "sku", "category_name", "stock", "reorder_level", "low_level", "final_price", "status", "image", "cost_price", "is_active", "variants")
+        fields = ("id", "title", "sku", "category_name", "stock", "reorder_level", "low_level", "final_price", "status", "image", "cost_price", "is_active", "tracks_serials", "variants")
+
+    def get_variants(self, obj: Product) -> list[dict]:
+        return StockVariantSerializer(obj.variants.all(), many=True, context={**self.context, "product": obj}).data
 
     def get_status(self, obj: Product) -> str:
         if obj.stock == 0:

@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { notify } from "@/lib/api/client";
-import { formatDateTime, formatNumber, formatRial } from "@/lib/format";
+import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
 import { ResourceForm } from "@/features/admin/components/forms/resource-form";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import { Card } from "@/features/admin/components/ui/card";
@@ -35,7 +35,7 @@ export function OrdersScreen({ initialStatus }: { initialStatus: string }) {
     { key: "number", label: "شماره سفارش", className: "font-mono" },
     { key: "customer_mobile", label: "مشتری", className: "font-mono text-xs" },
     { key: "created_at", label: "تاریخ", render: (r) => formatDateTime(str(r, "created_at")) },
-    { key: "total", label: "مبلغ کل", render: (r) => formatRial(num(r, "total")) },
+    { key: "total", label: "مبلغ کل", render: (r) => formatToman(num(r, "total")) },
     { key: "status", label: "وضعیت", render: (r) => <ToneBadge tone={statusTone[str(r, "status")] ?? "neutral"}>{str(r, "status_label")}</ToneBadge> },
   ];
   return (
@@ -58,10 +58,10 @@ const ORDER_STATUS_FIELDS = ["status", "tracking_code"];
 const TICKET_REPLY_FIELDS = ["body", "internal", "attachments"];
 
 export function OrderDetail({ id }: { id: string }) {
+  const router = useRouter();
   const [order, setOrder] = useState<Row | null>(null);
   const [status, setStatus] = useState("");
   const [tracking, setTracking] = useState("");
-  const [version, setVersion] = useState(0);
   const serverErrors = useServerErrors(ORDER_STATUS_FIELDS);
   const { capture } = serverErrors;
 
@@ -77,23 +77,24 @@ export function OrderDetail({ id }: { id: string }) {
     return () => {
       active = false;
     };
-  }, [id, version]);
+  }, [id]);
 
   const save = useCallback(async () => {
     const result = await adminAction("PATCH", `orders/orders/${id}/status/`, { status, tracking_code: tracking });
     capture(result);
-    if (result.ok) setVersion((v) => v + 1);
-  }, [id, status, tracking, capture]);
+    if (result.ok) router.push("/admin/orders");
+  }, [id, status, tracking, capture, router]);
 
   if (!order) return <p className="text-sm text-fg-muted">در حال بارگذاری...</p>;
   const items = rowsOf(order, "items");
+  const returns = rowsOf(order, "returns");
   const lineProfit = (row: Row) => (num(row, "unit_price") - num(row, "cost_price")) * num(row, "quantity");
   const totalProfit = items.reduce((sum, row) => sum + lineProfit(row), 0);
   const columns: Column[] = [
     { key: "title", label: "محصول" }, { key: "quantity", label: "تعداد", render: (r) => formatNumber(num(r, "quantity")) },
-    { key: "unit_price", label: "قیمت واحد", render: (r) => formatRial(num(r, "unit_price")) },
-    { key: "cost_price", label: "قیمت خرید", render: (r) => formatRial(num(r, "cost_price")) },
-    { key: "profit", label: "سود", render: (r) => formatRial(lineProfit(r)) },
+    { key: "unit_price", label: "قیمت واحد", render: (r) => formatToman(num(r, "unit_price")) },
+    { key: "cost_price", label: "قیمت خرید", render: (r) => formatToman(num(r, "cost_price")) },
+    { key: "profit", label: "سود", render: (r) => formatToman(lineProfit(r)) },
   ];
   const input = "h-11 rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary";
   return (
@@ -111,6 +112,7 @@ export function OrderDetail({ id }: { id: string }) {
               <FieldError message={serverErrors.of("tracking_code")} />
             </div>
             <Button onClick={save}>ذخیره</Button>
+            <a href={`/admin/print/order/${id}`} target="_blank" rel="noopener noreferrer" className="text-center text-sm text-primary-ink">چاپ فاکتور سفارش</a>
             {order.has_shipment === true && (
               <a href={downloadUrl(`shipping/shipments/${id}/label/`, {})} target="_blank" rel="noopener noreferrer" className="text-center text-sm text-primary-ink">
                 چاپ برچسب پستی پستکس
@@ -128,12 +130,27 @@ export function OrderDetail({ id }: { id: string }) {
         </Card>
       </div>
       <DataTable columns={columns} rows={items} />
+      {returns.length > 0 && (
+        <Card title="مرجوعی‌های این سفارش">
+          <ul className="flex flex-col gap-2 text-sm">
+            {returns.map((row) => (
+              <li key={num(row, "id")}>
+                <Link href={`/admin/returns/${num(row, "id")}`} className="flex items-center justify-between gap-3 rounded-xl border border-border p-2 hover:bg-surface-sunken">
+                  <span className="font-mono">{str(row, "number")}</span>
+                  <span className="text-xs text-fg-muted">{formatDateTime(str(row, "created_at"))}</span>
+                  <ToneBadge tone={str(row, "status") === "refunded" ? "success" : str(row, "status") === "rejected" ? "danger" : "primary"}>{str(row, "status_label")}</ToneBadge>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
       <Card>
         <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-5">
           {[
-            ["جمع کالاها", formatRial(num(order, "items_total"))], ["بیمه", formatRial(num(order, "insurance_total"))],
-            [`ارسال (${str(order, "shipping_provider")})`, bool(order, "shipping_pay_on_delivery") ? "کرایه در مقصد، پرداخت مشتری به پیک" : formatRial(num(order, "shipping_cost"))],
-            ["مبلغ کل", formatRial(num(order, "total"))], ["سود ناخالص", formatRial(totalProfit)],
+            ["جمع کالاها", formatToman(num(order, "items_total"))], ["بیمه", formatToman(num(order, "insurance_total"))],
+            [`ارسال (${str(order, "shipping_provider")})`, bool(order, "shipping_pay_on_delivery") ? "کرایه در مقصد، پرداخت مشتری به پیک" : formatToman(num(order, "shipping_cost"))],
+            ["مبلغ کل", formatToman(num(order, "total"))], ["سود ناخالص", formatToman(totalProfit)],
           ].map(([label, value]) => (
             <div key={label}><dt className="text-xs text-fg-muted">{label}</dt><dd className="font-bold">{value}</dd></div>
           ))}

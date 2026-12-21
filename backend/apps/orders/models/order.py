@@ -21,6 +21,7 @@ class Order(TimeStampedModel):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="orders")
     status = models.CharField(max_length=20, choices=OrderStatus.choices, default=OrderStatus.PENDING_PAYMENT, db_index=True)
 
+    address = models.ForeignKey("accounts.Address", null=True, blank=True, on_delete=models.SET_NULL, related_name="orders")
     receiver_name = models.CharField(max_length=100)
     receiver_mobile = models.CharField(max_length=11)
     province = models.CharField(max_length=60)
@@ -30,9 +31,13 @@ class Order(TimeStampedModel):
 
     items_total = models.BigIntegerField()
     insurance_total = models.BigIntegerField(default=0)
+    discount_code = models.CharField(max_length=30, blank=True)
+    discount_amount = models.BigIntegerField(default=0, help_text="Toman taken off the items total by the discount code.")
     shipping_cost = models.BigIntegerField(default=0)
     shipping_provider = models.CharField(max_length=100, blank=True)
+    shipping_is_pickup = models.BooleanField(default=False, help_text="The customer collects the order at the store; nothing is sent.")
     shipping_pay_on_delivery = models.BooleanField(default=False, help_text="The customer pays the carrier fee to the courier at delivery.")
+    shipping_needs_coordination = models.BooleanField(default=False, help_text="Shipping cost is agreed by phone after the order (freight).")
     shipping_provider_ref = models.ForeignKey("shipping.ShippingProvider", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     destination_city = models.ForeignKey("geo.City", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
     parcel_weight_grams = models.PositiveIntegerField(default=0)
@@ -42,6 +47,7 @@ class Order(TimeStampedModel):
     total = models.BigIntegerField()
 
     tracking_code = models.CharField(max_length=60, blank=True)
+    torob_clid = models.CharField(max_length=64, blank=True, db_index=True, help_text="Torob click id captured when the visitor arrived from Torob.")
     paid_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
@@ -67,6 +73,9 @@ class OrderItem(models.Model):
     unit_price = models.BigIntegerField()
     cost_price = models.BigIntegerField(default=0)
     insurance_cost = models.BigIntegerField(default=0)
+    is_returnable = models.BooleanField(default=True, help_text="Snapshot of the product's returnable flag at purchase time.")
+    returned_quantity = models.PositiveIntegerField(default=0, help_text="Units refunded through a return; reports count the line net of these.")
+    restocked_quantity = models.PositiveIntegerField(default=0, help_text="Returned units that went back to stock (the rest are a loss at cost price).")
 
 
 class OrderStatusEvent(models.Model):

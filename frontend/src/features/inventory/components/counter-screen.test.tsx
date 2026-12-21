@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { formatRial } from "@/lib/format";
+import { formatToman } from "@/lib/format";
 import { markTourSeen } from "@/features/onboarding/lib/tour-store";
 
 import { CounterScreen } from "./counter-screen";
@@ -17,7 +17,7 @@ vi.mock("@/lib/api/client", async (importOriginal) => ({ ...(await importOrigina
 
 const grinder = {
   id: 1, title: "خردکن کاخلر", sku: "KH-1", stock: 5, status: "ok", low_level: 2, final_price: 1_200_000,
-  variants: [{ id: 10, color_name: "سفید", color_hex: "#ffffff", stock: 3 }, { id: 11, color_name: "مشکی", color_hex: "#000000", stock: 2 }],
+  variants: [{ id: 10, color_name: "سفید", color_hex: "#ffffff", stock: 3, final_price: 1_200_000 }, { id: 11, color_name: "مشکی", color_hex: "#000000", stock: 2, final_price: 1_700_000 }],
 };
 const kettle = { id: 2, title: "کتری برقی", sku: "KT-1", stock: 4, status: "ok", low_level: 2, final_price: 500_000, variants: [] };
 const sale = { id: 7, title: "خردکن کاخلر", color_name: "مشکی", quantity: 1, total: 1_200_000, sold_at: "2026-12-10T10:00:00Z", actor_name: "علی", is_voided: false };
@@ -40,6 +40,13 @@ describe("CounterScreen", () => {
     expect(await screen.findByText("خردکن کاخلر")).toBeInTheDocument();
     expect(screen.getByText("پرفروش‌ترین کالاها")).toBeInTheDocument();
     expect(adminList.mock.calls.some((call) => String(call[0]).includes("ordering=-sold_count"))).toBe(true);
+  });
+
+  it("shows each color at its own price", async () => {
+    render(<CounterScreen />);
+    fireEvent.click(await screen.findByRole("button", { name: /خردکن کاخلر/ }));
+    expect(within(unitRow("مشکی")).getByText(new RegExp(formatToman(1_700_000).replace(/[()]/g, "\\$&")))).toBeInTheDocument();
+    expect(within(unitRow("سفید")).getByText(new RegExp(formatToman(1_200_000).replace(/[()]/g, "\\$&")))).toBeInTheDocument();
   });
 
   it("sells one black unit with a single tap on «فروختم»", async () => {
@@ -80,9 +87,9 @@ describe("CounterScreen", () => {
   it("shows the price a sale will be recorded at and sends it only when the seller changes it", async () => {
     render(<CounterScreen />);
     fireEvent.click(await screen.findByRole("button", { name: /کتری برقی/ }));
-    expect(screen.getByText(formatRial(500_000))).toBeInTheDocument();
+    expect(screen.getByText(formatToman(500_000))).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "تغییر قیمت" }));
-    fireEvent.change(screen.getByLabelText("قیمت فروش هر عدد (ریال)"), { target: { value: "450000" } });
+    fireEvent.change(screen.getByLabelText("قیمت فروش هر عدد (تومان)"), { target: { value: "450000" } });
     fireEvent.click(screen.getByRole("button", { name: "فروختم" }));
     await waitFor(() => expect(adminAction).toHaveBeenCalledWith("POST", "inventory/in-store-sales/", { product: 2, variant: null, quantity: 1, unit_price: 450_000 }));
   });

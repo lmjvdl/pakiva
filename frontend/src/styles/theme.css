@@ -65,6 +65,22 @@
 }
 
 
+/*
+ * Admin panel legibility. Working screens are read for hours at arm's length, so secondary text, field borders and the
+ * smallest type steps are stronger here than on the storefront. Applied on the admin root and on <body> (for portals).
+ */
+.admin-scope {
+  --fg-muted: oklch(0.36 0.012 var(--ink-hue));
+  --border: oklch(0.78 0.012 var(--neutral-hue));
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+}
+
+.dark .admin-scope {
+  --fg-muted: oklch(0.84 0.01 var(--dark-hue));
+  --border: oklch(0.42 0.01 var(--dark-hue));
+}
+
 @theme inline {
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
@@ -110,32 +126,29 @@
     /* Safety net: a single overflowing child must never create sideways page scroll. */
     overflow-x: clip;
   }
-  /* iOS Safari zooms the page when a focused field is under 16px; keep fields at 16px on touch-size screens. */
-  @media (max-width: 47.99rem) {
-    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-    select,
-    textarea {
-      font-size: 1rem;
-    }
+  /*
+   * A grid without column templates gets one `auto` column, whose minimum is the widest unbreakable child; one long
+   * title then stretches the whole page past the screen. Default to a column that may shrink; `grid-cols-*` still wins.
+   */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Soft gold wash behind the top of light pages. */
-  :root:not(.dark) body {
-    background-image:
-      radial-gradient(60rem 24rem at 50% -10rem, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%),
-      radial-gradient(36rem 20rem at 0% 40%, color-mix(in oklab, var(--accent) 7%, transparent), transparent 70%);
-    background-repeat: no-repeat;
-  }
-  /* Faint brand glow at the top of dark pages adds depth. */
-  .dark body {
-    background-image:
-      radial-gradient(60rem 28rem at 50% -8rem, color-mix(in oklab, var(--primary) 9%, transparent), transparent 70%),
-      radial-gradient(40rem 22rem at 100% 30%, color-mix(in oklab, var(--accent) 6%, transparent), transparent 70%);
-    background-repeat: no-repeat;
-  }
   :focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
+  }
+}
+
+/*
+ * iOS Safari zooms the whole page when a focused field has a font under 16px and never zooms back. This sits outside
+ * every layer on purpose: utility classes such as `text-sm` live in a layer and would otherwise override it.
+ */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: max(1rem, 16px);
   }
 }
 
@@ -184,6 +197,108 @@
   }
 }
 
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tooltip-in-below {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 @theme inline {
   --animate-fade-up: fade-up 350ms var(--ease-smooth) backwards;
+  --animate-tooltip-in: tooltip-in 160ms var(--ease-smooth) backwards;
+  --animate-tooltip-in-below: tooltip-in-below 160ms var(--ease-smooth) backwards;
+}
+
+/*
+ * Print paper: pure black on white for black-and-white printers. Scope any printed document with `.paper`;
+ * it ignores the active light/dark theme so a printout never depends on what is on screen.
+ */
+.paper {
+  --surface: oklch(1 0 0);
+  --surface-raised: oklch(1 0 0);
+  --surface-sunken: oklch(0.94 0 0);
+  --border: oklch(0.45 0 0);
+  --fg: oklch(0 0 0);
+  --fg-muted: oklch(0.32 0 0);
+  --primary: oklch(0 0 0);
+  --primary-fg: oklch(1 0 0);
+  color: var(--fg);
+  background: var(--surface);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/*
+ * The printed sheet. `--paper-scale` (set per paper size) rescales every Tailwind text size and spacing step inside it,
+ * so a design drawn for A4 stays proportional from a 58 mm roll to A3. On screen the sheet has the real paper width;
+ * on paper the @page margin replaces the sheet padding and the browser flows the content across pages.
+ */
+.paper-sheet {
+  --s: var(--paper-scale, 1);
+  --spacing: calc(0.25rem * var(--s));
+  --text-xs: calc(0.75rem * var(--s));
+  --text-sm: calc(0.875rem * var(--s));
+  --text-base: calc(1rem * var(--s));
+  --text-lg: calc(1.125rem * var(--s));
+  --text-xl: calc(1.25rem * var(--s));
+  --text-2xl: calc(1.5rem * var(--s));
+  --text-3xl: calc(1.875rem * var(--s));
+  box-sizing: border-box;
+  margin-inline: auto;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 0 0 1px var(--border);
+  font-kerning: normal;
+  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
+  overflow-wrap: anywhere;
+}
+
+.paper-framed {
+  border: 4px double var(--fg);
+  padding: calc(1rem * var(--s));
+}
+
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .paper-root {
+    background: var(--surface);
+  }
+
+  .paper-stage {
+    overflow: visible;
+    padding: 0;
+  }
+
+  .paper-sheet {
+    width: auto !important;
+    min-height: 0 !important;
+    margin: 0;
+    padding: 0 !important;
+    box-shadow: none;
+  }
 }

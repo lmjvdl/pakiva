@@ -25,10 +25,12 @@ class ReceiptLineSerializer(serializers.ModelSerializer):
     quantity = serializers.IntegerField(min_value=1, max_value=1_000_000)
     unit_cost = serializers.IntegerField(min_value=0)
     line_total = serializers.SerializerMethodField()
+    serials = serializers.ListField(child=serializers.CharField(max_length=40), required=False, default=list)
+    tracks_serials = serializers.BooleanField(source="product.tracks_serials", read_only=True)
 
     class Meta:
         model = StockReceiptLine
-        fields = ("id", "product", "variant", "product_title", "sku", "color_name", "quantity", "unit_cost", "line_total")
+        fields = ("id", "product", "variant", "product_title", "sku", "color_name", "quantity", "unit_cost", "line_total", "serials", "tracks_serials")
 
     def get_color_name(self, obj: StockReceiptLine) -> str:
         return obj.variant.color.name if obj.variant else ""

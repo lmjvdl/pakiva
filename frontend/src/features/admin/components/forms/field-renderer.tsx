@@ -4,6 +4,7 @@ import { Controller, type Control, type FieldErrors, type UseFormRegister } from
 
 import { JalaliDateTimePicker } from "@/components/ui/jalali-datetime-picker";
 import { NumericInput } from "@/components/ui/numeric-input";
+import { RichTextEditor } from "@/components/rich-text/rich-text-editor";
 import { PriceInput } from "@/components/ui/price-input";
 import { cn } from "@/lib/cn";
 import { FieldError } from "@/features/admin/components/ui/field-error";
@@ -12,8 +13,10 @@ import { Select } from "@/components/ui/select";
 import type { FieldDef, FormValues } from "@/features/admin/lib/fields";
 import { useOptions } from "@/features/admin/lib/use-options";
 
-const inputClass =
+const defaultInputClass =
   "w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none transition-smooth focus:border-primary disabled:opacity-50";
+const compactInputClass =
+  "w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-sm outline-none transition-smooth focus:border-primary disabled:opacity-50";
 
 interface FieldRendererProps {
   field: FieldDef;
@@ -21,10 +24,13 @@ interface FieldRendererProps {
   control: Control<FormValues>;
   errors: FieldErrors<FormValues>;
   currentImage?: string | null;
+  /** Tighter fields for dense screens such as the product editor. */
+  compact?: boolean;
 }
 
 /** Renders one field definition with label, hint and error. */
-export function FieldRenderer({ field, register, control, errors, currentImage }: FieldRendererProps) {
+export function FieldRenderer({ field, register, control, errors, currentImage, compact = false }: FieldRendererProps) {
+  const inputClass = compact ? compactInputClass : defaultInputClass;
   const error = errors[field.name]?.message;
   const id = `f-${field.name}`;
   const fetched = useOptions(field.optionsFrom);
@@ -35,6 +41,15 @@ export function FieldRenderer({ field, register, control, errors, currentImage }
     case "textarea":
     case "lines":
       control_ = <textarea id={id} rows={field.kind === "lines" ? 4 : 3} dir={field.ltr ? "ltr" : undefined} {...register(field.name)} className={inputClass} />;
+      break;
+    case "richtext":
+      control_ = (
+        <Controller
+          control={control}
+          name={field.name}
+          render={({ field: { value, onChange } }) => <RichTextEditor id={id} value={typeof value === "string" ? value : ""} onChange={onChange} invalid={Boolean(error)} />}
+        />
+      );
       break;
     case "checkbox":
       control_ = (
@@ -77,6 +92,17 @@ export function FieldRenderer({ field, register, control, errors, currentImage }
     case "file":
       control_ = <input id={id} type="file" accept=".jsx,.tsx,.js,.txt" {...register(field.name)} className={inputClass} />;
       break;
+    case "date":
+      control_ = (
+        <Controller
+          control={control}
+          name={field.name}
+          render={({ field: { value, onChange } }) => (
+            <JalaliDateTimePicker id={id} dateOnly value={value ? `${String(value)}T00:00` : ""} onChange={(next) => onChange(next.slice(0, 10))} />
+          )}
+        />
+      );
+      break;
     case "datetime":
       control_ = (
         <Controller
@@ -118,7 +144,7 @@ export function FieldRenderer({ field, register, control, errors, currentImage }
           control={control}
           name={field.name}
           render={({ field: { value, onChange } }) => (
-            <NumericInput id={id} decimal value={String(value ?? "")} onValueChange={onChange} readOnly={field.readOnly} className={cn(inputClass, field.readOnly && "opacity-60")} />
+            <NumericInput id={id} decimal stepper={field.stepper !== false} value={String(value ?? "")} onValueChange={onChange} readOnly={field.readOnly} className={cn(inputClass, field.readOnly && "opacity-60")} />
           )}
         />
       );
@@ -132,7 +158,7 @@ export function FieldRenderer({ field, register, control, errors, currentImage }
 
   return (
     <div className={cn(field.span === 2 && "sm:col-span-2")}>
-      {field.kind !== "checkbox" && <label htmlFor={id} className="mb-1 block text-xs text-fg-muted">{field.label}{field.required && " *"}</label>}
+      {field.kind !== "checkbox" && <label htmlFor={id} className="mb-1 block text-xs font-medium text-fg-muted">{field.label}{field.required && " *"}</label>}
       {control_}
       {field.hint && <p className="mt-1 text-xs text-fg-muted">{field.hint}</p>}
       <FieldError message={typeof error === "string" ? error : undefined} />

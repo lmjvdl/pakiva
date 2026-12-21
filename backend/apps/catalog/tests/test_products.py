@@ -32,6 +32,15 @@ def test_final_price_with_discount_and_expiry(client) -> None:
 
 
 @pytest.mark.django_db
+def test_listing_exposes_discount_end_only_while_active(client) -> None:
+    ProductFactory(slug="timed", price=100_000, discount_percent=20, discount_ends_at=timezone.now() + timedelta(hours=5))
+    ProductFactory(slug="plain", price=100_000)
+    data = {p["slug"]: p for p in results(client.get(URL))}
+    assert data["timed"]["discount_ends_at"] is not None
+    assert data["plain"]["discount_ends_at"] is None
+
+
+@pytest.mark.django_db
 def test_amazing_only_active_discounts_limited(client, settings) -> None:
     settings.AMAZING_OFFERS_LIMIT = 2
     for i in range(3):
@@ -114,3 +123,17 @@ def test_facets(client) -> None:
     ProductFactory(category=cat, brand=brand, price=1000)
     data = client.get("/api/catalog/facets/", {"category": cat.slug}).json()["data"]
     assert data["brands"][0]["count"] == 1 and data["price"]["min"] == 1000
+
+
+@pytest.mark.django_db
+def test_special_shipping_needs_a_freight_method_and_is_public(admin_client, client) -> None:
+    from apps.shipping.models import ShippingProvider, ShippingProviderKind
+
+    product = ProductFactory()
+    url = f"/api/admin/catalog/products/{product.pk}/"
+    assert admin_client.patch(url, {"shipping_mode": "special"}, format="json").status_code == 400
+    freight = ShippingProvider.objects.create(kind=ShippingProviderKind.FREIGHT, title="باربری", description="تماس بگیرید")
+    assert admin_client.patch(url, {"shipping_mode": "special", "special_shipping_provider": freight.pk}, format="json").status_code == 200
+    detail = client.get(f"{URL}{product.slug}/").json()["data"]
+    assert detail["special_shipping"] == {"title": "باربری", "note": "تماس بگیرید"}
+    assert admin_client.patch(url, {"shipping_mode": "default"}, format="json").json()["data"]["special_shipping_provider"] is None

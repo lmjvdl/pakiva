@@ -1,7 +1,7 @@
 from django.db.models import BigIntegerField, BooleanField, Case, ExpressionWrapper, F, Q, QuerySet, Value, When
 from django.utils import timezone
 
-from apps.catalog.models import Product
+from apps.catalog.models import Product, ProductVariant
 
 
 def discount_active_q() -> Q:
@@ -15,7 +15,7 @@ def discount_active_q() -> Q:
 
 
 def with_pricing(queryset: QuerySet[Product]) -> QuerySet[Product]:
-    """Annotate `is_discounted` and `final_price` (integer Rials)."""
+    """Annotate `is_discounted` and `final_price` (integer Toman)."""
     active = discount_active_q()
     discounted_price = ExpressionWrapper(
         F("price") - (F("price") * F("discount_percent")) / 100, output_field=BigIntegerField()
@@ -26,10 +26,25 @@ def with_pricing(queryset: QuerySet[Product]) -> QuerySet[Product]:
     )
 
 
+def variant_prices(product: Product, variant: "ProductVariant | None") -> tuple[int, int]:
+    """(original, final) unit price in Toman for a product, shifted by the color's price delta.
+
+    `product` must carry the `with_pricing` annotations; the active discount applies on top of the shifted price.
+    """
+    original = max(0, product.price + (variant.price_delta if variant else 0))
+    final = original - original * product.discount_percent // 100 if product.is_discounted else original
+    return original, final
+
+
+def variant_cost(product: Product, variant: "ProductVariant | None") -> int:
+    """Purchase price in Toman of one unit of the product in the given color."""
+    return max(0, product.cost_price + (variant.cost_delta if variant else 0))
+
+
 def public_products() -> QuerySet[Product]:
     """Active products of active brands, ready for storefront listing."""
     queryset = Product.objects.filter(is_active=True, brand__is_active=True, category__is_active=True)
-    return with_pricing(queryset.select_related("brand", "category").prefetch_related("images", "variants__color"))
+    return with_pricing(queryset.select_related("brand", "category", "special_shipping_provider").prefetch_related("images", "variants__color"))
 
 
 def amazing_offers(limit: int) -> QuerySet[Product]:

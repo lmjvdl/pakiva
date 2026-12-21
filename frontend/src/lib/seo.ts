@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { formatNumber, tomanToRial } from "@/lib/format";
 import { publicEnv } from "@/lib/env/public";
 import { mediaUrl } from "@/lib/media";
 import type { ArticleDetail } from "@/features/articles/schemas";
@@ -16,12 +17,12 @@ export const absoluteUrl = (path: string): string => new URL(path, publicEnv.NEX
 
 /** Optional contact/sameAs fields, included only when configured. */
 function organizationContact(): Record<string, unknown> {
-  const { NEXT_PUBLIC_CONTACT_EMAIL: email, NEXT_PUBLIC_CONTACT_ADDRESS: address } = publicEnv;
+  const { NEXT_PUBLIC_CONTACT_EMAIL: email, NEXT_PUBLIC_CONTACT_ADDRESS: address, NEXT_PUBLIC_CONTACT_POSTAL_CODE: postalCode } = publicEnv;
   const phones = [publicEnv.NEXT_PUBLIC_CONTACT_LANDLINE, publicEnv.NEXT_PUBLIC_CONTACT_PHONE, publicEnv.NEXT_PUBLIC_CONTACT_PHONE_SECONDARY].filter(Boolean);
   const sameAs = [publicEnv.NEXT_PUBLIC_SOCIAL_INSTAGRAM, publicEnv.NEXT_PUBLIC_SOCIAL_TELEGRAM, publicEnv.NEXT_PUBLIC_SOCIAL_LINKEDIN].filter(Boolean);
   return {
     ...(phones.length > 0 || email ? { contactPoint: { "@type": "ContactPoint", contactType: "customer service", availableLanguage: "fa", ...(phones.length > 0 ? { telephone: phones.length === 1 ? phones[0] : phones } : {}), ...(email ? { email } : {}) } } : {}),
-    ...(address ? { address: { "@type": "PostalAddress", streetAddress: address, addressCountry: "IR" } } : {}),
+    ...(address ? { address: { "@type": "PostalAddress", streetAddress: address, addressCountry: "IR", ...(postalCode ? { postalCode } : {}) } } : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
   };
 }
@@ -108,7 +109,24 @@ export function ratingJsonLd(rating: ProductRatingData | null | undefined): Reco
   };
 }
 
-export function productJsonLd(product: ProductDetail, rating?: ProductRatingData | null): Record<string, unknown> {
+/** schema.org return policy of an offer: a finite window for returnable products, "not permitted" otherwise. Omitted when returns are off. */
+export function returnPolicyJsonLd(product: Pick<ProductDetail, "is_returnable">, policy: { is_enabled: boolean; window_days: number } | null | undefined): Record<string, unknown> {
+  if (!policy?.is_enabled) return {};
+  const base = { "@type": "MerchantReturnPolicy", applicableCountry: "IR" };
+  if (!product.is_returnable) return { hasMerchantReturnPolicy: { ...base, returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted" } };
+  return {
+    hasMerchantReturnPolicy: {
+      ...base, returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: policy.window_days,
+      returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnFeesCustomerResponsibility",
+    },
+  };
+}
+
+export function productJsonLd(
+  product: ProductDetail,
+  rating?: ProductRatingData | null,
+  returnPolicy?: { is_enabled: boolean; window_days: number } | null,
+): Record<string, unknown> {
   return {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -121,28 +139,35 @@ export function productJsonLd(product: ProductDetail, rating?: ProductRatingData
       "@type": "Offer",
       url: absoluteUrl(`/product/${product.slug}`),
       priceCurrency: "IRR",
-      price: product.final_price,
+      price: tomanToRial(product.final_price),
       availability: product.in_stock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       ...(product.discount_ends_at ? { priceValidUntil: product.discount_ends_at } : {}),
+      ...returnPolicyJsonLd(product, returnPolicy),
     },
     ...ratingJsonLd(rating),
   };
 }
 
-/** Metadata for filtered/paginated listings: canonical to the base URL, noindex when filtered. */
-export function listingMetadata(
-  title: string,
-  description: string,
-  path: string,
-  filtered: boolean,
-  robots?: Metadata["robots"],
-): Metadata {
+/** Current listing page from the raw `page` query value (1 for missing or invalid values). */
+export function listingPage(raw: string | undefined): number {
+  const page = Number(raw);
+  return Number.isInteger(page) && page > 1 ? page : 1;
+}
+
+/**
+ * Metadata for listings. Every page of an unfiltered listing is indexable and canonical to itself
+ * (`?page=N`, with "صفحه N" in the title so titles stay unique); sorting is ignored. Filtered views are
+ * noindex and canonical to the base listing URL.
+ */
+export function listingMetadata(title: string, description: string, path: string, filtered: boolean, page = 1): Metadata {
+  const canonical = !filtered && page > 1 ? `${path}?page=${page}` : path;
+  const pageTitle = !filtered && page > 1 ? `${title} - صفحه ${formatNumber(page)}` : title;
   return {
-    title,
+    title: pageTitle,
     description,
-    alternates: pageAlternates(path),
-    robots: robots ?? (filtered ? { index: false, follow: true } : undefined),
-    openGraph: { title, description, url: absoluteUrl(path) },
+    alternates: pageAlternates(canonical),
+    robots: filtered ? { index: false, follow: true } : undefined,
+    openGraph: { title: pageTitle, description, url: absoluteUrl(canonical) },
   };
 }
 

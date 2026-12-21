@@ -6,10 +6,12 @@ interface PriceProps {
   finalPrice: number;
   discountPercent: number;
   size?: "sm" | "lg";
+  /** Prefix the price with "از" when it is the lowest of several. */
+  from?: boolean;
 }
 
 /** Shows the original price struck through with a discount badge when discounted. */
-export function Price({ price, finalPrice, discountPercent, size = "sm" }: PriceProps) {
+export function Price({ price, finalPrice, discountPercent, size = "sm", from = false }: PriceProps) {
   const discounted = discountPercent > 0;
   return (
     <div className="flex flex-col gap-0.5">
@@ -22,8 +24,9 @@ export function Price({ price, finalPrice, discountPercent, size = "sm" }: Price
         </div>
       )}
       <div className={cn("flex items-baseline gap-1 font-bold", size === "lg" ? "text-2xl" : "text-base")}>
+        {from && <span className="text-xs font-normal text-fg-muted">از</span>}
         <span>{formatNumber(finalPrice)}</span>
-        <span className="text-xs font-normal text-fg-muted">ریال</span>
+        <span className="text-xs font-normal text-fg-muted">تومان</span>
       </div>
     </div>
   );

@@ -17,6 +17,7 @@ class ShippingProviderViewSet(viewsets.ModelViewSet):
     serializer_class = ShippingProviderSerializer
     permission_classes = [has_permission(SHIPPING_MANAGE)]
     pagination_class = None
+    filterset_fields = ("kind",)
 
 
 class ShippingOriginView(APIView):

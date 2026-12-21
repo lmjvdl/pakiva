@@ -6,6 +6,7 @@ from apps.common.models import TimeStampedModel
 
 class ErrorSource(models.TextChoices):
     POSTEX = "postex", "پستکس"
+    PAYMENT = "payment", "درگاه پرداخت"
 
 
 class ErrorOperation(models.TextChoices):
@@ -13,6 +14,10 @@ class ErrorOperation(models.TextChoices):
     REGISTER = "register", "ثبت مرسوله"
     STATUS = "status", "دریافت وضعیت مرسوله"
     LABEL = "label", "دریافت برچسب پستی"
+    PAYMENT_START = "payment_start", "شروع پرداخت"
+    PAYMENT_VERIFY = "payment_verify", "تأیید پرداخت"
+    PAYMENT_DELIVER = "payment_deliver", "اعلام تحویل کالا به درگاه"
+    PAYMENT_REFUND = "payment_refund", "بازگشت وجه از درگاه"
 
 
 class ErrorReason(models.TextChoices):

@@ -99,3 +99,65 @@ def test_gateway_error_cancels_order(api, address, product, shipping, gateway) -
         response = api.post("/api/shop/checkout/", {"address_id": address.pk}, format="json")
     assert response.status_code == 502
     assert Order.objects.get().status == OrderStatus.CANCELLED
+
+
+def _code(**overrides):
+    from apps.marketing.models import DiscountCode, DiscountKind
+
+    return DiscountCode.objects.create(**{"code": "OFF10", "kind": DiscountKind.PERCENT, "value": 10, **overrides})
+
+
+@pytest.mark.django_db
+def test_quote_applies_discount_code(api, address, product, shipping) -> None:
+    _code()
+    fill_cart(api, product)
+    data = api.post("/api/shop/checkout/quote/", {"address_id": address.pk, "discount_code": " off10 "}, format="json").json()["data"]
+    # items 160_000, 10% => 16_000 off; insurance 4_000; shipping 40_000
+    assert data["discount_code"] == "OFF10" and data["discount_amount"] == 16_000 and data["total"] == 160_000 + 4_000 - 16_000 + 40_000
+
+
+@pytest.mark.django_db
+def test_quote_rejects_invalid_code_with_message(api, address, product, shipping) -> None:
+    fill_cart(api, product)
+    response = api.post("/api/shop/checkout/quote/", {"address_id": address.pk, "discount_code": "NOPE"}, format="json")
+    assert response.status_code == 400 and response.json()["message"] == "کد تخفیف نامعتبر است."
+
+
+@pytest.mark.django_db
+def test_checkout_charges_discounted_total_and_counts_use(api, address, product, shipping, gateway) -> None:
+    from apps.marketing.models import DiscountRedemption
+
+    code = _code()
+    fill_cart(api, product)
+    number = api.post("/api/shop/checkout/", {"address_id": address.pk, "discount_code": "off10"}, format="json").json()["data"]["order_number"]
+    order = Order.objects.get(number=number)
+    assert order.discount_code == "OFF10" and order.discount_amount == 16_000 and order.total == 188_000
+    assert Payment.objects.get(order=order).amount == 188_000
+    code.refresh_from_db()
+    assert code.used_count == 1 and DiscountRedemption.objects.get(order_number=number).amount == 16_000
+    # per-user limit of 1: a second order with the same code is refused and no order is created
+    fill_cart(api, product)
+    again = api.post("/api/shop/checkout/", {"address_id": address.pk, "discount_code": "OFF10"}, format="json")
+    assert again.status_code == 400 and Order.objects.count() == 1
+
+
+@pytest.mark.django_db
+def test_cancelled_order_gives_the_code_use_back(api, address, product, shipping, gateway) -> None:
+    code = _code()
+    fill_cart(api, product)
+    data = api.post("/api/shop/checkout/", {"address_id": address.pk, "discount_code": "OFF10"}, format="json").json()["data"]
+    payment = Payment.objects.get(order__number=data["order_number"])
+    api.get(f"/api/payments/callback/{payment.pk}/?Status=NOK")
+    code.refresh_from_db()
+    assert code.used_count == 0
+    fill_cart(api, product)
+    assert api.post("/api/shop/checkout/quote/", {"address_id": address.pk, "discount_code": "OFF10"}, format="json").status_code == 200
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("header", "expected"), [("abc-123", "abc-123"), ("bad value!", ""), (None, "")])
+def test_checkout_stores_valid_torob_click_id(api, address, product, shipping, gateway, header, expected) -> None:
+    fill_cart(api, product)
+    extra = {"HTTP_X_TOROB_CLID": header} if header else {}
+    number = api.post("/api/shop/checkout/", {"address_id": address.pk}, format="json", **extra).json()["data"]["order_number"]
+    assert Order.objects.get(number=number).torob_clid == expected

@@ -45,7 +45,7 @@ export function FiltersPanel({ facets, hideDiscountToggle }: FiltersPanelProps) 
       {!hideDiscountToggle && (
         <ToggleRow label={strings.hasDiscount} checked={searchParams.get("has_discount") === "true"} onChange={(on) => update({ has_discount: on ? "true" : null })} />
       )}
-      <FilterGroup title={`${strings.price} (ریال)`}>
+      <FilterGroup title={`${strings.price} (تومان)`}>
         <PriceRangeForm
           key={`${searchParams.get("min_price")}-${searchParams.get("max_price")}`}
           defaultMin={searchParams.get("min_price") ?? ""}

@@ -23,7 +23,7 @@ interface PriceRangeFormProps {
   onApply: (min: string, max: string) => void;
 }
 
-/** Min/max price inputs (Rial). */
+/** Min/max price inputs (Toman). */
 export function PriceRangeForm({ defaultMin, defaultMax, onApply }: PriceRangeFormProps) {
   const { control, handleSubmit, formState } = useForm<PriceRangeValues>({
     resolver: zodResolver(schema),

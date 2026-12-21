@@ -10,6 +10,7 @@ import {
   paginatedSchema,
   productDetailSchema,
   productListItemSchema,
+  type ProductDetail,
 } from "@/features/catalog/schemas";
 
 export const getCategoryTree = () => apiGet("/catalog/categories/", z.array(categoryNodeSchema), { tags: ["categories"] });
@@ -27,6 +28,18 @@ export const getProducts = (query: Record<string, string | number | undefined>) 
     query: { page_size: serverEnv.PRODUCTS_PAGE_SIZE, ...query },
     tags: ["products"],
   });
+
+const RELATED_LIMIT = 8;
+
+/** Same-category products first, topped up with same-brand products when the category is sparse. */
+export async function getRelatedProducts(product: ProductDetail) {
+  const exclude = (items: z.infer<typeof productListItemSchema>[]) => items.filter((p) => p.id !== product.id);
+  const sameCategory = exclude((await getProducts({ category: product.category.slug, page_size: RELATED_LIMIT + 1 })).results);
+  if (sameCategory.length >= RELATED_LIMIT) return sameCategory.slice(0, RELATED_LIMIT);
+  const taken = new Set(sameCategory.map((p) => p.id));
+  const sameBrand = exclude((await getProducts({ brand: product.brand.slug, page_size: RELATED_LIMIT + 1 })).results).filter((p) => !taken.has(p.id));
+  return [...sameCategory, ...sameBrand].slice(0, RELATED_LIMIT);
+}
 
 export const getProduct = (slug: string) =>
   apiGet(`/catalog/products/${encodeURIComponent(slug)}/`, productDetailSchema, { tags: ["products"] });

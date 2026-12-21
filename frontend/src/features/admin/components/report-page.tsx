@@ -16,7 +16,7 @@ import { defaultRange, rangeParams } from "@/features/admin/lib/range";
 import { bool, record, rows as rowsOf, str, num } from "@/features/admin/lib/row";
 import { useAdminRow } from "@/features/admin/lib/use-admin-row";
 import type { ReportConfig } from "@/features/admin/resources/reports";
-import { formatNumber, formatRial } from "@/lib/format";
+import { formatNumber, formatToman } from "@/lib/format";
 
 /** Generic report screen: range bar, KPI tiles, optional chart/donut, table and CSV export. */
 export function ReportPage({ config }: { config: ReportConfig }) {
@@ -58,7 +58,7 @@ export function ReportPage({ config }: { config: ReportConfig }) {
             <LineChart
               points={series.map((row) => ({ label: str(row, "label"), values: [num(row, "revenue"), num(row, "profit")] }))}
               series={[{ name: "فروش", tone: "primary" }, { name: "سود", tone: "accent" }]}
-              format={formatRial}
+              format={formatToman}
             />
           </Card>
         )}

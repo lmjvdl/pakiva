@@ -13,11 +13,15 @@ from apps.orders.serializers.order import (
     AddressChoiceSerializer, AdminOrderSerializer, AdminOrderUpdateSerializer, OrderSerializer,
 )
 from apps.orders.services.checkout import create_order, quote_checkout
+from apps.orders.services.torob_clid import clean_torob_clid
 from apps.orders.services.status import change_status
 from apps.payments.services.payment import start_payment
-from apps.shipping.messages import PAY_ON_DELIVERY_NOTE, SHIPPING_TEMPORARILY_UNAVAILABLE
+from apps.shipping.messages import SHIPPING_TEMPORARILY_UNAVAILABLE
 from apps.rbac.mixins import PermissionByActionMixin
 from apps.rbac.permissions import has_permission
+from apps.returns.models import ReturnPolicy
+
+ORDER_PREFETCH = ("items__product__images", "items__return_items__request", "events", "return_requests")
 
 
 class CheckoutQuoteView(APIView):
@@ -29,18 +33,23 @@ class CheckoutQuoteView(APIView):
         serializer = AddressChoiceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        quote = quote_checkout(request.user, data["address_id"], data.get("shipping_provider_id"))
+        quote = quote_checkout(request.user, data["address_id"], data.get("shipping_provider_id"), data.get("discount_code", ""))
         return success_response({
+            "discount_code": quote.discount_code, "discount_amount": quote.discount_amount,
             "items_total": quote.cart["items_total"], "insurance_total": quote.cart["insurance_total"],
             "shipping_cost": quote.shipping.amount if quote.shipping else None,
             "shipping_provider": quote.shipping.provider if quote.shipping else None,
             "shipping_provider_id": quote.shipping.provider_id if quote.shipping else None,
             "shipping_pay_on_delivery": bool(quote.shipping and quote.shipping.pay_on_delivery),
+            "pickup": quote.pickup,
             "total": quote.total,
-            "shipping_options": [{"id": option.provider_id, "title": option.provider, "amount": option.amount} for option in quote.options],
+            "shipping_needs_coordination": bool(quote.shipping and quote.shipping.needs_coordination),
+            "shipping_options": [
+                {"id": o.provider_id, "title": o.provider, "amount": o.amount, "pay_on_delivery": o.pay_on_delivery, "needs_coordination": o.needs_coordination, "note": o.note}
+                for o in quote.options
+            ],
             "shipping_unavailable": quote.shipping is None,
-            "shipping_message": SHIPPING_TEMPORARILY_UNAVAILABLE if quote.shipping is None else (PAY_ON_DELIVERY_NOTE if quote.shipping.pay_on_delivery else None),
-            "fallback_option": {"id": quote.fallback.provider_id, "title": quote.fallback.provider, "note": PAY_ON_DELIVERY_NOTE} if quote.fallback else None,
+            "shipping_message": SHIPPING_TEMPORARILY_UNAVAILABLE if quote.shipping is None else (quote.shipping.note or None),
         })
 
 
@@ -53,7 +62,7 @@ class CheckoutView(APIView):
         serializer = AddressChoiceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        order = create_order(request.user, data["address_id"], data.get("shipping_provider_id"))
+        order = create_order(request.user, data["address_id"], data.get("shipping_provider_id"), data.get("discount_code", ""), data["pickup_confirmed"], clean_torob_clid(request.headers.get("X-Torob-Clid", "")))
         payment_url = start_payment(order)
         return success_response({"order_number": order.number, "payment_url": payment_url}, "در حال انتقال به درگاه پرداخت...", status.HTTP_201_CREATED)
 
@@ -66,7 +75,10 @@ class MyOrderViewSet(viewsets.ReadOnlyModelViewSet):
     lookup_field = "number"
 
     def get_queryset(self):
-        return Order.objects.filter(user=self.request.user).prefetch_related("items__product__images", "events")
+        return Order.objects.filter(user=self.request.user).prefetch_related(*ORDER_PREFETCH)
+
+    def get_serializer_context(self) -> dict:
+        return {**super().get_serializer_context(), "return_policy": ReturnPolicy.load()}
 
 
 class AdminOrderViewSet(PermissionByActionMixin, viewsets.ReadOnlyModelViewSet):
@@ -80,7 +92,10 @@ class AdminOrderViewSet(PermissionByActionMixin, viewsets.ReadOnlyModelViewSet):
     ordering_fields = ("created_at", "total")
 
     def get_queryset(self):
-        return Order.objects.select_related("user", "shipment").prefetch_related("items__product__images", "events")
+        return Order.objects.select_related("user", "shipment").prefetch_related(*ORDER_PREFETCH)
+
+    def get_serializer_context(self) -> dict:
+        return {**super().get_serializer_context(), "return_policy": ReturnPolicy.load()}
 
     @action(detail=True, methods=["patch"], url_path="status")
     def update_status(self, request: Request, pk: str | None = None) -> Response:

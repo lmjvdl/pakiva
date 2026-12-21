@@ -28,3 +28,7 @@ class OtpVerifySerializer(serializers.Serializer):
 class AdminLoginSerializer(serializers.Serializer):
     username = serializers.CharField(max_length=150)
     password = serializers.CharField(max_length=128, trim_whitespace=False)
+
+
+class RefreshTokenSerializer(serializers.Serializer):
+    refresh = serializers.CharField(max_length=2048)

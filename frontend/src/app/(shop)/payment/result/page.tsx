@@ -1,11 +1,13 @@
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { CheckCircle2, XCircle } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { TrackEvent } from "@/features/analytics/components/track-event";
 import { getAccessToken } from "@/features/auth/lib/session";
+import { getReturnPolicy } from "@/features/returns/api";
+import { ReturnTerms } from "@/features/returns/components/return-terms";
+import { OrderResultHero } from "@/features/orders/components/order-result-hero";
 import { OrderDetail } from "@/features/orders/components/order-detail";
 import { orderSchema } from "@/features/orders/schemas";
 import { ANALYTICS_CURRENCY, type AnalyticsItem } from "@/lib/analytics/events";
@@ -27,6 +29,7 @@ export default async function PaymentResultPage({ searchParams }: PageProps) {
     throw error;
   });
   const failed = order.status === "cancelled";
+  const returnPolicy = failed ? null : await getReturnPolicy().catch(() => null);
   const purchasedItems: AnalyticsItem[] = order.items.map((line) => ({
     item_id: String(line.id),
     item_name: line.title,
@@ -35,7 +38,6 @@ export default async function PaymentResultPage({ searchParams }: PageProps) {
     price: line.unit_price,
     quantity: line.quantity,
   }));
-  const Icon = failed ? XCircle : CheckCircle2;
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6 py-6">
       {!failed && order.paid_at !== null && (
@@ -48,14 +50,16 @@ export default async function PaymentResultPage({ searchParams }: PageProps) {
         />
       )}
       <Breadcrumbs items={[{ name: strings.myOrders, href: "/orders" }, { name: strings.paymentResult, href: "/payment/result" }]} />
-      <div className="flex flex-col items-center gap-2 text-center">
-        <Icon className={failed ? "size-16 text-danger" : "size-16 text-success"} strokeWidth={1.5} />
-        <h1 className="text-lg font-black">{order.status_message}</h1>
-      </div>
+      <OrderResultHero order={order} failed={failed} />
       <OrderDetail order={order} />
-      <div className="flex justify-center gap-4 text-sm text-primary-ink">
-        <Link href="/orders">{strings.myOrders}</Link>
-        <Link href="/">{strings.backToShop}</Link>
+      {!failed && returnPolicy?.is_enabled && <ReturnTerms policy={returnPolicy} />}
+      <div className="grid gap-2 sm:grid-cols-2">
+        <Link href="/orders" className="transition-smooth inline-flex h-12 items-center justify-center rounded-xl bg-primary px-5 text-sm font-medium text-primary-fg hover:bg-primary-strong active:scale-[0.97]">
+          {strings.myOrders}
+        </Link>
+        <Link href="/" className="transition-smooth inline-flex h-12 items-center justify-center rounded-xl bg-primary-soft px-5 text-sm font-medium text-primary-ink hover:bg-surface-sunken active:scale-[0.97]">
+          {strings.backToShop}
+        </Link>
       </div>
     </div>
   );

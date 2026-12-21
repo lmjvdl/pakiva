@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { formatDateTime, formatNumber, formatRial } from "@/lib/format";
+import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import { ConfirmButton } from "@/features/admin/components/ui/confirm-button";
 import type { Column } from "@/features/admin/components/ui/data-table";
@@ -16,10 +16,11 @@ import { ToneBadge, type Tone } from "@/features/admin/components/ui/tone-badge"
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
 import { bool, num, record, str } from "@/features/admin/lib/row";
 
-const sourceOptions = [{ value: "postex", label: "پستکس" }];
+const sourceOptions = [{ value: "postex", label: "پستکس" }, { value: "payment", label: "درگاه پرداخت" }];
 const operationOptions = [
   { value: "quote", label: "استعلام هزینه ارسال" }, { value: "register", label: "ثبت مرسوله" },
   { value: "status", label: "دریافت وضعیت مرسوله" }, { value: "label", label: "دریافت برچسب پستی" },
+  { value: "payment_start", label: "شروع پرداخت" }, { value: "payment_verify", label: "تأیید پرداخت" },
 ];
 const reasonOptions = [
   { value: "timeout", label: "پاسخ نداد (زمان انتظار تمام شد)" }, { value: "connection", label: "اتصال برقرار نشد" },
@@ -34,7 +35,7 @@ const CONTEXT_LABELS: Record<string, string> = {
 };
 
 const dateOrDash = (value: string): string => (value ? formatDateTime(value) : "—");
-const contextValue = (key: string, value: unknown): string => (key === "items_total" && typeof value === "number" ? formatRial(value) : String(value));
+const contextValue = (key: string, value: unknown): string => (key === "items_total" && typeof value === "number" ? formatToman(value) : String(value));
 
 function ErrorsSummary({ version }: { version: number }) {
   const [summary, setSummary] = useState<Row | null>(null);

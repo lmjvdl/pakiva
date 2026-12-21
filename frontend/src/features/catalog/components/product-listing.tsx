@@ -6,6 +6,7 @@ import { FiltersPanel } from "@/features/catalog/components/filters-panel";
 import { MobileFilters } from "@/features/catalog/components/mobile-filters";
 import { ProductGrid } from "@/features/catalog/components/product-grid";
 import { SortTabs } from "@/features/catalog/components/sort-tabs";
+import { orNotFound } from "@/lib/api/not-found";
 import { serverEnv } from "@/lib/env/server";
 import { formatNumber } from "@/lib/format";
 
@@ -25,7 +26,7 @@ interface ProductListingProps {
 export async function ProductListing({ basePath, fixedParams, params, header, hideDiscountToggle, gridClassName }: ProductListingProps) {
   const query = { ...params, ...fixedParams };
   const facetQuery = { category: query.category };
-  const [products, facets] = await Promise.all([getProducts(query), getFacets(facetQuery)]);
+  const [products, facets] = await Promise.all([orNotFound(getProducts(query)), getFacets(facetQuery)]);
   const page = Math.max(1, Number(params.page ?? 1) || 1);
   const totalPages = Math.ceil(products.count / serverEnv.PRODUCTS_PAGE_SIZE);
   const panel = (

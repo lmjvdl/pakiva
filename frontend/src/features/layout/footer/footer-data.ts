@@ -1,4 +1,4 @@
-import { formatRial } from "@/lib/format";
+import { formatToman } from "@/lib/format";
 import type { CategoryNode, ProductListItem } from "@/features/catalog/schemas";
 
 export interface FooterLink {
@@ -28,10 +28,20 @@ export const serviceLinks: FooterLink[] = [
   { label: "پشتیبانی و ثبت تیکت", href: "/tickets/new" },
   { label: "پیگیری تیکت‌ها", href: "/tickets" },
   { label: "پیگیری سفارش", href: "/orders" },
+  { label: "شرایط مرجوعی کالا", href: "/return-policy" },
   { label: "مقالات و راهنمای خرید", href: "/articles" },
   { label: "ارتباط با ما", href: "/contact" },
   { label: "انتقادات و پیشنهادات", href: "/feedback" },
   { label: "نظرسنجی‌ها", href: "/surveys" },
+];
+
+/** Policy pages every online shop must link from every page (also required for the e-Namad review). */
+export const legalLinks: FooterLink[] = [
+  { label: "شرایط و قوانین استفاده", href: "/terms" },
+  { label: "حریم خصوصی", href: "/privacy" },
+  { label: "هزینه و زمان ارسال", href: "/shipping" },
+  { label: "روش‌های پرداخت", href: "/payment-methods" },
+  { label: "شرایط مرجوعی کالا", href: "/return-policy" },
 ];
 
 export const accountLinks: FooterLink[] = [
@@ -57,7 +67,7 @@ export function buildFooterColumns(categories: CategoryNode[], bestSellers: Prod
       id: "best-sellers",
       title: "پرفروش‌ترین‌ها",
       links: bestSellers.slice(0, TOP_BEST_SELLERS).map((p) => ({
-        label: p.title, href: `/product/${p.slug}`, image: p.cover, caption: formatRial(p.final_price),
+        label: p.title, href: `/product/${p.slug}`, image: p.cover, caption: formatToman(p.final_price),
       })),
     },
     { id: "service", title: "خدمات مشتریان", links: serviceLinks },
@@ -86,4 +96,25 @@ export function buildSocialLinks(sources: SocialSources): SocialLink[] {
 /** Phone number as a tel: href (digits and leading + only). */
 export function telHref(phone: string): string {
   return `tel:${phone.replace(/[^\d+]/g, "")}`;
+}
+
+export interface EnamadBadge {
+  /** Verification page on trustseal.enamad.ir. */
+  href: string;
+  /** Official badge image for the same id/code. */
+  image: string;
+}
+
+/** The official badge needs the `id` and `Code` query values of the trust-seal URL; anything else falls back to a text link. */
+export function parseEnamadUrl(url: string | undefined): EnamadBadge | null {
+  if (!url) return null;
+  try {
+    const parsed = new URL(url);
+    const id = parsed.searchParams.get("id");
+    const code = parsed.searchParams.get("Code") ?? parsed.searchParams.get("code");
+    if (!id || !code || !/^[\w-]+$/.test(id) || !/^[\w-]+$/.test(code) || !parsed.hostname.endsWith("enamad.ir")) return null;
+    return { href: url, image: `https://trustseal.enamad.ir/logo.aspx?id=${id}&Code=${code}` };
+  } catch {
+    return null;
+  }
 }

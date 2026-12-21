@@ -11,12 +11,12 @@ export function formatCell(key: string, value: unknown): string {
   return String(value);
 }
 
-export type SummaryFormat = "rial" | "number" | "percent" | "hours" | "rating";
+export type SummaryFormat = "toman" | "number" | "percent" | "hours" | "rating";
 
 export function formatSummary(value: unknown, format: SummaryFormat): string {
   if (typeof value !== "number") return "—";
   switch (format) {
-    case "rial": return `${formatNumber(value)} ریال`;
+    case "toman": return `${formatNumber(value)} تومان`;
     case "percent": return `${formatNumber(value)}٪`;
     case "hours": return `${formatNumber(value)} ساعت`;
     case "rating": return `${formatNumber(value)} از ۵`;

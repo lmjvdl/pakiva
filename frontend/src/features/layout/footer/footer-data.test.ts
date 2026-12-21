@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { CategoryNode, ProductListItem } from "@/features/catalog/schemas";
-import { buildFooterColumns, buildSocialLinks, telHref } from "./footer-data";
+import { buildFooterColumns, buildSocialLinks, legalLinks, parseEnamadUrl, telHref } from "./footer-data";
 
 const category = (n: number): CategoryNode => ({ id: n, name: `دسته ${n}`, slug: `c${n}`, icon: null, image: null, depth: 0, children: [] });
 const product = (n: number): ProductListItem => ({
   id: n, title: `کالا ${n}`, slug: `p${n}`, brand: { id: 1, name: "برند", slug: "b", icon: null }, category: { id: 1, name: "دسته", slug: "c" },
-  cover: `/media/p${n}.webp`, price: 2000, final_price: 1500, discount_percent: 25, has_discount: true, in_stock: true, sold_count: n, colors: [],
+  cover: `/media/p${n}.webp`, price: 2000, final_price: 1500, discount_percent: 25, has_discount: true, discount_ends_at: null, in_stock: true, sold_count: n, colors: [], min_price: 2000, min_final_price: 1500, price_varies: false,
 });
 
 describe("footer data", () => {
@@ -22,7 +22,7 @@ describe("footer data", () => {
   });
   it("describes best sellers with link, thumbnail and final price", () => {
     const [first] = buildFooterColumns([], [product(1)]).find((c) => c.id === "best-sellers")?.links ?? [];
-    expect(first).toEqual({ label: "کالا 1", href: "/product/p1", image: "/media/p1.webp", caption: "۱٬۵۰۰ ریال" });
+    expect(first).toEqual({ label: "کالا 1", href: "/product/p1", image: "/media/p1.webp", caption: "۱٬۵۰۰ تومان" });
   });
   it("drops the best-sellers column when there are none", () => {
     expect(buildFooterColumns([], []).map((c) => c.id)).not.toContain("best-sellers");
@@ -34,5 +34,18 @@ describe("footer data", () => {
   });
   it("builds a clean tel: href", () => {
     expect(telHref("+98 21 1234-5678")).toBe("tel:+982112345678");
+  });
+
+  it("links every policy page a trust-seal review requires", () => {
+    expect(legalLinks.map((link) => link.href)).toEqual(["/terms", "/privacy", "/shipping", "/payment-methods", "/return-policy"]);
+  });
+  it("builds the official e-Namad badge only from a valid trust-seal URL", () => {
+    expect(parseEnamadUrl("https://trustseal.enamad.ir/?id=123456&Code=AbC123")).toEqual({
+      href: "https://trustseal.enamad.ir/?id=123456&Code=AbC123",
+      image: "https://trustseal.enamad.ir/logo.aspx?id=123456&Code=AbC123",
+    });
+    expect(parseEnamadUrl("https://evil.example/?id=1&Code=2")).toBeNull();
+    expect(parseEnamadUrl("https://trustseal.enamad.ir/")).toBeNull();
+    expect(parseEnamadUrl(undefined)).toBeNull();
   });
 });

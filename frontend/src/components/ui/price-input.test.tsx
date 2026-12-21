@@ -47,11 +47,16 @@ describe("PriceInput", () => {
 describe("PriceInput stepping", () => {
   it("steps by the default amount with arrows and keys", async () => {
     const onValueChange = vi.fn();
-    render(<PriceInput aria-label="p" value="5000" onValueChange={onValueChange} />);
+    render(<PriceInput stepper aria-label="p" value="5000" onValueChange={onValueChange} />);
     await userEvent.click(screen.getByRole("button", { name: "افزایش" }));
     expect(onValueChange).toHaveBeenLastCalledWith("6000");
     screen.getByLabelText("p").focus();
     await userEvent.keyboard("{ArrowDown}");
     expect(onValueChange).toHaveBeenLastCalledWith("4000");
+  });
+
+  it("shows no arrows by default", () => {
+    render(<PriceInput aria-label="p" value="5000" onValueChange={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: "افزایش" })).toBeNull();
   });
 });

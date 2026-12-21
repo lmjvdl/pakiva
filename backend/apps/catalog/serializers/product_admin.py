@@ -3,7 +3,7 @@ from typing import Any
 from rest_framework import serializers
 
 from apps.accounts.models import User
-from apps.catalog.models import AttributeDefinition, AttributeKind, AttributeOption, Product, ProductAttributeValue
+from apps.catalog.models import AttributeDefinition, AttributeKind, AttributeOption, Product, ProductAttributeValue, ShippingMode
 from apps.catalog.serializers.color import ProductVariantAdminSerializer
 from apps.catalog.serializers.product_public import ProductImageSerializer
 from apps.catalog.services.product import save_product
@@ -52,7 +52,7 @@ class ProductAdminSerializer(serializers.ModelSerializer):
         fields = (
             "id", "title", "slug", "sku", "brand", "category", "owner", "short_description", "description",
             "price", "discount_percent", "discount_starts_at", "discount_ends_at", "cost_price",
-            "insurance_cost", "weight_grams", "length_cm", "width_cm", "height_cm", "stock", "sold_count", "is_active", "is_featured", "meta_title",
+            "insurance_cost", "weight_grams", "length_cm", "width_cm", "height_cm", "stock", "sold_count", "is_active", "is_featured", "is_returnable", "tracks_serials", "warranty_months", "warranty_info", "shipping_mode", "special_shipping_provider", "meta_title",
             "meta_description", "final_price", "unit_profit", "attributes", "attribute_values", "images", "variants",
         )
         read_only_fields = ("sold_count",)
@@ -72,7 +72,33 @@ class ProductAdminSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"discount_ends_at": "پایان تخفیف باید بعد از شروع آن باشد."})
         if attrs.get("discount_percent", 0) > 100:
             raise serializers.ValidationError({"discount_percent": "درصد تخفیف نمی‌تواند بیشتر از ۱۰۰ باشد."})
+        self._check_shipping(attrs)
+        self._check_color_amounts(attrs)
         return attrs
+
+    def _check_shipping(self, attrs: dict[str, Any]) -> None:
+        """A special shipping mode needs a freight method; the default mode keeps none."""
+        if not {"shipping_mode", "special_shipping_provider"} & attrs.keys():
+            return
+        mode = attrs.get("shipping_mode", self.instance.shipping_mode if self.instance else ShippingMode.DEFAULT)
+        provider = attrs["special_shipping_provider"] if "special_shipping_provider" in attrs else getattr(self.instance, "special_shipping_provider", None)
+        if mode == ShippingMode.SPECIAL and provider is None:
+            raise serializers.ValidationError({"special_shipping_provider": "برای روش ارسال خاص، باید یک روش باربری انتخاب کنید."})
+        if mode == ShippingMode.DEFAULT:
+            attrs["special_shipping_provider"] = None
+
+    def _check_color_amounts(self, attrs: dict[str, Any]) -> None:
+        """A color's price and purchase price are the product's plus its difference; neither may end up negative."""
+        if not {"price", "cost_price", "variants"} & attrs.keys():
+            return
+        variants = attrs["variants"] if "variants" in attrs else list(self.instance.variants.all()) if self.instance else []
+        price = attrs.get("price", self.instance.price if self.instance else 0)
+        cost = attrs.get("cost_price", self.instance.cost_price if self.instance else 0)
+        rows = [(row.get("price_delta", 0), row.get("cost_delta", 0)) if isinstance(row, dict) else (row.price_delta, row.cost_delta) for row in variants]
+        if attrs.keys() & {"price", "variants"} and any(price + price_delta < 0 for price_delta, _ in rows):
+            raise serializers.ValidationError({"price": "با این قیمت، قیمت یکی از رنگ‌ها منفی می‌شود. تفاوت قیمت رنگ‌ها را اصلاح کنید یا قیمت بالاتری وارد کنید."})
+        if attrs.keys() & {"cost_price", "variants"} and any(cost + cost_delta < 0 for _, cost_delta in rows):
+            raise serializers.ValidationError({"cost_price": "با این قیمت خرید، بهای خرید یکی از رنگ‌ها منفی می‌شود. تفاوت بهای رنگ‌ها را اصلاح کنید یا مبلغ بالاتری وارد کنید."})
 
     def _actor(self) -> User | None:
         user = getattr(self.context.get("request"), "user", None)

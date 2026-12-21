@@ -25,6 +25,7 @@ export const receiptLineSchema = z.object({
   variant: z.string(),
   quantity: positive("تعداد معتبر وارد کنید."),
   unit_cost: digits("قیمت خرید معتبر وارد کنید."),
+  serials: z.string(),
 });
 
 export const receiptSchema = z.object({
@@ -47,6 +48,9 @@ export type StocktakeValues = z.infer<typeof stocktakeSchema>;
 export const stocktakeEditSchema = stocktakeSchema.pick({ title: true, note: true });
 export type StocktakeEditValues = z.infer<typeof stocktakeEditSchema>;
 
+/** One serial/IMEI per line of the text area, blanks dropped. */
+export const splitSerials = (text: string): string[] => text.split("\n").map((item) => item.trim()).filter(Boolean);
+
 /** API payload of a receipt form. Empty optional ids are omitted/nullified. */
 export function receiptPayload(values: ReceiptValues) {
   return {
@@ -58,6 +62,7 @@ export function receiptPayload(values: ReceiptValues) {
       variant: line.variant ? Number(line.variant) : null,
       quantity: Number(line.quantity),
       unit_cost: Number(line.unit_cost),
+      serials: splitSerials(line.serials),
     })),
   };
 }

@@ -5,27 +5,33 @@ import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { bool, num, str } from "@/features/admin/lib/row";
 import type { FieldDef } from "@/features/admin/lib/fields";
-import { formatDateTime, formatNumber, formatRial } from "@/lib/format";
+import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
 import { Button } from "@/components/ui/button";
 import { MediaImage } from "@/components/ui/media-image";
 import { ColorDot } from "@/components/ui/color-dot";
 import { LocationSelect } from "@/features/geo/components/location-select";
 import { Card } from "@/features/admin/components/ui/card";
+import { FilterSelect } from "@/features/admin/components/ui/filter-select";
+import { Modal } from "@/features/admin/components/ui/modal";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { toast } from "sonner";
+
+import { notify } from "@/lib/api/client";
 
 const active = (row: Row) => <ToneBadge tone={bool(row, "is_active") ? "success" : "neutral"}>{bool(row, "is_active") ? "فعال" : "غیرفعال"}</ToneBadge>;
 const dateCell = (key: string) => (row: Row) => (str(row, key) ? formatDateTime(str(row, key)) : "—");
 
 const providerKinds = [
   { value: "console", label: "کنسول (آزمایشی)" }, { value: "kavenegar", label: "کاوه‌نگار" }, { value: "melipayamak", label: "ملی‌پیامک" },
+  { value: "ippanel", label: "آی‌پی‌پنل" },
 ];
 const gatewayKinds = [
-  { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
+  { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "digipay", label: "دیجی‌پی (اعتباری و اقساطی)" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
 ];
-const shippingKinds = [{ value: "fixed", label: "نرخ ثابت / وزنی" }, { value: "http_json", label: "وب‌سرویس (اداره پست و ...)" }, { value: "postex", label: "پستکس (پست، چاپار، دکاپست و ...)" }];
+const shippingKinds = [{ value: "fixed", label: "نرخ ثابت / وزنی" }, { value: "http_json", label: "وب‌سرویس (اداره پست و ...)" }, { value: "postex", label: "پستکس (پست، چاپار، دکاپست و ...)" }, { value: "pickup", label: "تحویل حضوری از فروشگاه" }, { value: "freight", label: "باربری (هماهنگی تلفنی، فقط کالاهای خاص)" }];
 const postexCollectionTypes = [
   { value: "courier_drop_off", label: "تحویل حضوری به شرکت پستی" }, { value: "postex_drop_off", label: "تحویل حضوری به پستکس" },
 ];
@@ -147,30 +153,123 @@ export function SmsProvidersScreen() {
     { key: "has_api_key", label: "کلید API", render: (r) => (bool(r, "has_api_key") ? "ثبت‌شده" : "—") },
     { key: "is_active", label: "وضعیت", render: active },
   ];
-  return <ResourceCrud title="سرویس پیامک" description="کلیدها فقط نوشتنی‌اند و پس از ذخیره نمایش داده نمی‌شوند." endpoint="sms/providers/" columns={columns} fields={fields} />;
+  const credit = (row: Row) =>
+    str(row, "kind") === "ippanel" ? (
+      <Button variant="soft" className="h-8 px-3" onClick={async () => {
+        const result = await adminGet(`sms/providers/${num(row, "id")}/credit/`);
+        notify(result);
+        if (result.ok) toast.info(`اعتبار پنل: ${formatNumber(Number(result.data.credit))}`);
+      }}>اعتبار</Button>
+    ) : null;
+  return (
+    <ResourceCrud
+      title="سرویس پیامک" description="کلیدها فقط نوشتنی‌اند و پس از ذخیره نمایش داده نمی‌شوند. برای آی‌پی‌پنل، کلید API و شماره خط ارسال را وارد کنید."
+      endpoint="sms/providers/" columns={columns} fields={fields} extraActions={credit}
+    />
+  );
+}
+
+export function SmsAdminRecipientsScreen() {
+  const fields: FieldDef[] = [
+    { name: "title", label: "عنوان", kind: "text", required: true, hint: "مثلاً: مدیر فروشگاه" },
+    { name: "mobile", label: "موبایل", kind: "text", required: true, ltr: true, hint: "09120000000" },
+    { name: "is_active", label: "فعال", kind: "checkbox" },
+  ];
+  const columns: Column[] = [
+    { key: "title", label: "عنوان" }, { key: "mobile", label: "موبایل", className: "font-mono text-left [direction:ltr]" },
+    { key: "is_active", label: "وضعیت", render: active },
+  ];
+  return <ResourceCrud title="دریافت‌کنندگان پیامک مدیران" description="هشدارهای مدیریتی (تیکت جدید، سفارش، کمبود موجودی، خطاها) به این شماره‌ها پیامک می‌شود." endpoint="sms/admin-recipients/" columns={columns} fields={fields} />;
 }
 
 export function SmsTemplatesScreen() {
   const fields: FieldDef[] = [
     { name: "key", label: "کلید قالب", kind: "text", required: true, ltr: true, hint: "order_paid، order_shipped، ticket_reply" },
     { name: "title", label: "عنوان", kind: "text", required: true },
-    { name: "body", label: "متن پیامک", kind: "textarea", required: true, span: 2, hint: "متغیرها: {order_number} {total} {tracking_code} {ticket_number}" },
+    { name: "audience", label: "گیرنده", kind: "select", required: true, options: [{ value: "customer", label: "مشتری" }, { value: "admin", label: "مدیران" }] },
+    { name: "pattern_code", label: "کد پترن آی‌پی‌پنل", kind: "text", ltr: true, hint: "پس از تأیید پترن در پنل آی‌پی‌پنل وارد کنید؛ خالی یعنی ارسال متن ساده" },
+    { name: "body", label: "متن پیامک", kind: "textarea", required: true, span: 2, hint: "متغیرها با آکولاد نوشته می‌شوند، مثل {order_number} {code} {product}. نام متغیرها باید با پترن یکی باشد." },
     { name: "is_active", label: "فعال", kind: "checkbox" },
   ];
   const columns: Column[] = [
     { key: "key", label: "کلید", className: "font-mono text-xs" }, { key: "title", label: "عنوان" },
+    { key: "audience", label: "گیرنده", render: (r) => (str(r, "audience") === "admin" ? "مدیران" : "مشتری") },
+    { key: "pattern_code", label: "پترن", render: (r) => (str(r, "pattern_code") ? <ToneBadge tone="success">دارد</ToneBadge> : <ToneBadge tone="neutral">متن ساده</ToneBadge>) },
     { key: "body", label: "متن", className: "max-w-sm truncate text-fg-muted" }, { key: "is_active", label: "وضعیت", render: active },
   ];
   return <ResourceCrud title="قالب‌های پیامک" endpoint="sms/templates/" columns={columns} fields={fields} />;
 }
 
+type DeliveryInfo = { label: string; tone: "success" | "warning" | "danger" };
+const failedDelivery: DeliveryInfo = { label: "ناموفق", tone: "danger" };
+const deliveryBadge: Record<string, DeliveryInfo> = {
+  sent: { label: "ارسال شد (تحویل به پنل پیامک)", tone: "success" },
+  simulated: { label: "سیستمی (ارسال نشده)", tone: "warning" },
+  failed: failedDelivery,
+};
+const deliveryShort: Record<string, string> = { sent: "ارسال شد", simulated: "سیستمی", failed: "ناموفق" };
+
+function DeliveryBadge({ row, short }: { row: Row; short?: boolean }) {
+  const info = deliveryBadge[str(row, "delivery")] ?? failedDelivery;
+  return <ToneBadge tone={info.tone}>{short ? (deliveryShort[str(row, "delivery")] ?? info.label) : info.label}</ToneBadge>;
+}
+
+function LogField({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <dt className="text-xs text-fg-muted">{label}</dt>
+      <dd className="text-sm font-medium">{children}</dd>
+    </div>
+  );
+}
+
+function SmsLogDetail({ row, onClose }: { row: Row; onClose: () => void }) {
+  const kindLabel = providerKinds.find((kind) => kind.value === str(row, "provider_kind"))?.label ?? "—";
+  return (
+    <Modal open onClose={onClose} title="جزئیات پیامک" wide>
+      <dl className="grid gap-4 sm:grid-cols-2">
+        <LogField label="زمان">{dateCell("created_at")(row)}</LogField>
+        <LogField label="موبایل"><span className="font-mono" dir="ltr">{str(row, "mobile")}</span></LogField>
+        <LogField label="وضعیت"><DeliveryBadge row={row} /></LogField>
+        <LogField label="ارائه‌دهنده">{str(row, "provider") || "—"} <span className="text-xs text-fg-muted">({kindLabel})</span></LogField>
+        <LogField label="قالب"><span className="font-mono text-xs" dir="ltr">{str(row, "template_key") || "متن آزاد"}</span></LogField>
+        <LogField label="کد پترن"><span className="font-mono text-xs" dir="ltr">{str(row, "pattern_code") || "—"}</span></LogField>
+      </dl>
+      {str(row, "delivery") === "simulated" && (
+        <p className="mt-4 rounded-xl bg-surface-sunken p-3 text-xs text-fg-muted">
+          هیچ سرویس پیامکی واقعی فعال نبود، پس این پیام فقط در سیستم ثبت شد و به گوشی نرسید.
+        </p>
+      )}
+      <section className="mt-5">
+        <h3 className="mb-2 text-sm font-bold">متن پیامک</h3>
+        <p className="whitespace-pre-wrap rounded-xl bg-surface-sunken p-3 text-sm">{str(row, "text")}</p>
+      </section>
+      <section className="mt-5">
+        <h3 className="mb-2 text-sm font-bold">پاسخ خام ارائه‌دهنده</h3>
+        <pre dir="ltr" className="max-h-64 overflow-auto whitespace-pre-wrap break-all rounded-xl bg-surface-sunken p-3 text-left text-xs">{str(row, "response") || "—"}</pre>
+      </section>
+    </Modal>
+  );
+}
+
 export function SmsLogsScreen() {
+  const [open, setOpen] = useState<Row | null>(null);
+  const [delivery, setDelivery] = useState("");
   const columns: Column[] = [
     { key: "created_at", label: "زمان", render: dateCell("created_at") }, { key: "mobile", label: "موبایل", className: "font-mono text-left [direction:ltr]" },
-    { key: "text", label: "متن", className: "max-w-sm truncate" }, { key: "provider", label: "ارائه‌دهنده" },
-    { key: "success", label: "نتیجه", render: (r) => <ToneBadge tone={bool(r, "success") ? "success" : "danger"}>{bool(r, "success") ? "ارسال شد" : "ناموفق"}</ToneBadge> },
+    { key: "text", label: "متن", className: "max-w-sm truncate" }, { key: "provider", label: "ارائه‌دهنده" }, { key: "template_key", label: "قالب", className: "font-mono text-xs" },
+    { key: "delivery", label: "وضعیت", render: (r) => <DeliveryBadge row={r} short /> },
   ];
-  return <ResourceCrud title="گزارش پیامک‌ها" endpoint="sms/logs/" columns={columns} fields={[]} readOnly searchable />;
+  return (
+    <>
+      <ResourceCrud
+        title="گزارش پیامک‌ها" description="برای دیدن جزئیات کامل هر پیام، روی ردیف آن بزنید. «سیستمی» یعنی پیام فقط ثبت شده و به پنل پیامکی داده نشده است."
+        endpoint="sms/logs/" columns={columns} fields={[]} readOnly searchable onRowOpen={setOpen} filterParams={{ delivery: delivery || undefined }}
+        filters={<FilterSelect label="وضعیت" value={delivery} onChange={setDelivery} options={Object.entries(deliveryShort).map(([value, label]) => ({ value, label }))} />}
+      />
+      {open && <SmsLogDetail row={open} onClose={() => setOpen(null)} />}
+    </>
+  );
 }
 
 export function GatewaysScreen() {
@@ -181,6 +280,7 @@ export function GatewaysScreen() {
     { name: "sandbox", label: "حالت آزمایشی (sandbox)", kind: "checkbox" },
     { name: "is_active", label: "فعال", kind: "checkbox" },
     { name: "is_default", label: "درگاه پیش‌فرض", kind: "checkbox" },
+    { name: "test_mobiles", label: "شماره‌های مجاز درگاه آزمایشی", kind: "textarea", span: 2, ltr: true, hint: "فقط برای درگاه آزمایشی: هر شماره در یک خط یا با کاما جدا. فقط همین شماره‌ها می‌توانند با آن «پرداخت» کنند؛ بقیه‌ی مشتریان از درگاه واقعی استفاده می‌کنند." },
   ];
   const columns: Column[] = [
     { key: "title", label: "عنوان" }, { key: "kind", label: "نوع" },
@@ -188,13 +288,13 @@ export function GatewaysScreen() {
     { key: "is_default", label: "پیش‌فرض", render: (r) => (bool(r, "is_default") ? <ToneBadge tone="primary">پیش‌فرض</ToneBadge> : "—") },
     { key: "is_active", label: "وضعیت", render: active },
   ];
-  return <ResourceCrud title="درگاه‌های پرداخت" description="مرچنت‌کد پس از ذخیره نمایش داده نمی‌شود. درگاه آزمایشی در محیط production غیرفعال است." endpoint="payments/gateways/" columns={columns} fields={fields} />;
+  return <ResourceCrud title="درگاه‌های پرداخت" description="مرچنت‌کد پس از ذخیره نمایش داده نمی‌شود. درگاه آزمایشی در محیط production فقط برای شماره‌های مجاز کار می‌کند." endpoint="payments/gateways/" columns={columns} fields={fields} />;
 }
 
 export function PaymentsScreen() {
   const columns: Column[] = [
     { key: "created_at", label: "زمان", render: dateCell("created_at") }, { key: "order_number", label: "سفارش", className: "font-mono" },
-    { key: "gateway_title", label: "درگاه" }, { key: "amount", label: "مبلغ", render: (r) => formatRial(num(r, "amount")) },
+    { key: "gateway_title", label: "درگاه" }, { key: "amount", label: "مبلغ", render: (r) => formatToman(num(r, "amount")) },
     { key: "status", label: "وضعیت", render: (r) => <ToneBadge tone={str(r, "status") === "paid" ? "success" : str(r, "status") === "failed" ? "danger" : "warning"}>{{ paid: "موفق", failed: "ناموفق", pending: "در انتظار" }[str(r, "status")] ?? str(r, "status")}</ToneBadge> },
     { key: "ref_id", label: "کد پیگیری", className: "font-mono text-xs" },
   ];
@@ -260,9 +360,9 @@ export function ShippingProvidersScreen() {
   const fields: FieldDef[] = [
     { name: "title", label: "عنوان", kind: "text", required: true },
     { name: "kind", label: "نوع", kind: "select", required: true, options: shippingKinds },
-    { name: "base_cost", label: "هزینه‌ی پایه (ریال)", kind: "price" },
-    { name: "per_kg_cost", label: "هزینه به‌ازای هر کیلو (ریال)", kind: "price" },
-    { name: "free_over", label: "ارسال رایگان بالای (ریال)", kind: "price", hint: "۰ = غیرفعال" },
+    { name: "base_cost", label: "هزینه‌ی پایه (تومان)", kind: "price" },
+    { name: "per_kg_cost", label: "هزینه به‌ازای هر کیلو (تومان)", kind: "price" },
+    { name: "free_over", label: "ارسال رایگان بالای (تومان)", kind: "price", hint: "۰ = غیرفعال" },
     { name: "fallback_cost", label: "هزینه‌ی جایگزین هنگام خطای وب‌سرویس", kind: "price", hint: "۰ = توقف پرداخت" },
     { name: "endpoint", label: "آدرس وب‌سرویس", kind: "text", ltr: true, span: 2 },
     { name: "token", label: "توکن", kind: "password", secret: true, ltr: true },
@@ -271,16 +371,17 @@ export function ShippingProvidersScreen() {
     { name: "courier_code", label: "کد حامل پستکس", kind: "text", ltr: true, hint: "فقط پستکس؛ مثلاً IR_POST ، CHAPAR ، POSTEX_EXPRESS" },
     { name: "service_type", label: "نوع سرویس پستکس", kind: "text", ltr: true, hint: "فقط پستکس؛ مثلاً EXPRESS ، PRIORITY ، DGX_STANDARD" },
     { name: "collection_type", label: "نحوه‌ی جمع‌آوری مرسوله", kind: "select", options: postexCollectionTypes, hint: "فقط پستکس؛ بسته را خودتان به شرکت پستی تحویل می‌دهید." },
-    { name: "box_type_id", label: "شناسه‌ی جعبه‌ی پستکس", kind: "number", hint: "فقط پستکس؛ مثلاً ۹ برای جعبه‌ی سایز ۶، ۱۳ برای بزرگ‌تر از ۹" },
-    { name: "origin_city_code", label: "کد شهر مبدأ پستکس", kind: "number", hint: "فقط پستکس؛ اگر شهر شما پشتیبانی نمی‌شود، کد نزدیک‌ترین شهر پشتیبانی‌شده (مثلاً شهرکرد ۲۳۶). خالی = شهر مبدأ ارسال" },
-    { name: "pay_on_delivery", label: "کرایه را مشتری هنگام تحویل بپردازد", kind: "checkbox", span: 2, hint: "مثلاً «تیپاکس با کرایه در مقصد». این روش در فهرست عادی نمی‌آید و فقط وقتی پیشنهاد می‌شود که قیمت پستکس دریافت نشود؛ مبلغی از مشتری گرفته نمی‌شود." },
+    { name: "box_type_id", label: "شناسه‌ی جعبه‌ی پستکس", kind: "number", stepper: false, hint: "فقط پستکس؛ مثلاً ۹ برای جعبه‌ی سایز ۶، ۱۳ برای بزرگ‌تر از ۹" },
+    { name: "origin_city_code", label: "کد شهر مبدأ پستکس", kind: "number", stepper: false, hint: "فقط پستکس؛ اگر شهر شما پشتیبانی نمی‌شود، کد نزدیک‌ترین شهر پشتیبانی‌شده (مثلاً شهرکرد ۲۳۶). خالی = شهر مبدأ ارسال" },
+    { name: "pay_on_delivery", label: "کرایه را مشتری هنگام تحویل بپردازد", kind: "checkbox", span: 2, hint: "مثلاً «تیپاکس پس‌کرایه»؛ در فهرست روش‌ها می‌آید و مبلغی آنلاین از مشتری گرفته نمی‌شود." },
+    { name: "description", label: "توضیح برای مشتری", kind: "textarea", span: 2, hint: "کنار این روش در پرداخت و در سفارش نمایش داده می‌شود؛ برای باربری دلیل نبودن قیمت و راه هماهنگی را بنویسید." },
     { name: "is_active", label: "فعال", kind: "checkbox" },
     { name: "is_default", label: "پیش‌فرض", kind: "checkbox" },
   ];
   const columns: Column[] = [
     { key: "title", label: "عنوان" }, { key: "kind", label: "نوع" },
-    { key: "base_cost", label: "پایه", render: (r) => formatRial(num(r, "base_cost")) },
-    { key: "per_kg_cost", label: "هر کیلو", render: (r) => formatRial(num(r, "per_kg_cost")) },
+    { key: "base_cost", label: "پایه", render: (r) => formatToman(num(r, "base_cost")) },
+    { key: "per_kg_cost", label: "هر کیلو", render: (r) => formatToman(num(r, "per_kg_cost")) },
     { key: "is_default", label: "پیش‌فرض", render: (r) => (bool(r, "is_default") ? <ToneBadge tone="primary">پیش‌فرض</ToneBadge> : "—") },
     { key: "is_active", label: "وضعیت", render: active },
   ];

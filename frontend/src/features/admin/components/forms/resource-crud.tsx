@@ -26,6 +26,8 @@ interface ResourceCrudProps {
   /** Extra row actions rendered before edit/delete. */
   extraActions?: (row: Row, reload: () => void) => ReactNode;
   readOnly?: boolean;
+  /** Read-only lists: called when a row is clicked (e.g. to open a detail dialog). */
+  onRowOpen?: (row: Row) => void;
   canCreate?: boolean;
   canDelete?: boolean;
   filters?: ReactNode;
@@ -40,7 +42,7 @@ interface ResourceCrudProps {
 
 /** List + modal create/edit + delete for any admin collection endpoint. */
 export function ResourceCrud({
-  title, description, endpoint, columns, fields, searchable, extraActions, readOnly, canCreate = true, canDelete = true,
+  title, description, endpoint, columns, fields, searchable, extraActions, readOnly, onRowOpen, canCreate = true, canDelete = true,
   filters, filterParams, wide, header, actionsBefore, addTourId,
 }: ResourceCrudProps) {
   const [search, setSearch] = useState("");
@@ -88,7 +90,7 @@ export function ResourceCrud({
         columns={columns}
         rows={rows}
         loading={loading}
-        onRowClick={readOnly ? undefined : (row) => setEditing(row)}
+        onRowClick={readOnly ? onRowOpen : (row) => setEditing(row)}
         actions={readOnly ? undefined : (row) => (
           <div className="flex items-center gap-1">
             {extraActions?.(row, reload)}

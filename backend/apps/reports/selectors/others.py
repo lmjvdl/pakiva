@@ -7,16 +7,18 @@ from django.db.models import Avg, BigIntegerField, Count, ExpressionWrapper, F, 
 from django.utils import timezone
 
 from apps.accounts.models import User
-from apps.catalog.models import Product
+from apps.catalog.models import Product, ProductVariant
 from apps.inventory.selectors.stock import with_low_level
 from apps.orders.models import Order, OrderStatus
 from apps.payments.models import Payment
 from apps.reports.selectors.sales import REVENUE_STATUSES, paid_items
 from apps.reports.services.periods import DateRange
+from apps.buyerphotos.models import PhotoSubmission
 from apps.comments.models import ArticleComment
 from apps.common.models import ModerationStatus
 from apps.feedback.models import Feedback, FeedbackStatus
 from apps.qa.models import Question
+from apps.returns.models import ReturnItem, ReturnRequest, ReturnStatus
 from apps.reviews.models import Review
 from apps.tickets.models import Ticket, TicketStatus
 
@@ -62,13 +64,17 @@ def inventory_report(limit: int = 100) -> dict[str, Any]:
     value = ExpressionWrapper(F("stock") * F("cost_price"), output_field=BigIntegerField())
     retail = ExpressionWrapper(F("stock") * F("price"), output_field=BigIntegerField())
     totals = products.aggregate(units=Sum("stock"), cost_value=Sum(value), retail_value=Sum(retail))
+    shifts = ProductVariant.objects.filter(product__in=products).aggregate(
+        cost=Sum(ExpressionWrapper(F("stock") * F("cost_delta"), output_field=BigIntegerField())),
+        retail=Sum(ExpressionWrapper(F("stock") * F("price_delta"), output_field=BigIntegerField())),
+    )
     low = products.filter(stock__lte=F("low_level")).order_by("stock").values("id", "title", "sku", "stock")[:limit]
     return {
         "summary": {
             "threshold": threshold,
             "units": int(totals["units"] or 0),
-            "cost_value": int(totals["cost_value"] or 0),
-            "retail_value": int(totals["retail_value"] or 0),
+            "cost_value": int((totals["cost_value"] or 0) + (shifts["cost"] or 0)),
+            "retail_value": int((totals["retail_value"] or 0) + (shifts["retail"] or 0)),
             "out_of_stock": products.filter(stock=0).count(),
             "low_stock": products.filter(stock__gt=0, stock__lte=F("low_level")).count(),
         },
@@ -128,18 +134,21 @@ def tickets_report(date_range: DateRange) -> dict[str, Any]:
 
 
 def live_counters() -> dict[str, int]:
-    """Not period-bound: what needs attention right now."""
+    """Not period-bound: what needs attention right now (tickets and feedback count only until staff answer)."""
     from apps.tickets.selectors.tickets import with_overdue
 
     return {
         "orders_to_process": Order.objects.filter(status=OrderStatus.PAID).count(),
-        "open_tickets": Ticket.objects.exclude(status=TicketStatus.CLOSED).count(),
+        "open_tickets": Ticket.objects.filter(status__in=(TicketStatus.OPEN, TicketStatus.CUSTOMER_REPLY)).count(),
         "overdue_tickets": with_overdue(Ticket.objects.all()).filter(is_overdue=True).count(),
         "low_stock": with_low_level(Product.objects.filter(is_active=True)).filter(stock__lte=F("low_level")).count(),
         "pending_reviews": Review.objects.filter(status=ModerationStatus.PENDING).count(),
+        "pending_buyer_photos": PhotoSubmission.objects.filter(status=ModerationStatus.PENDING).count(),
         "pending_questions": Question.objects.filter(status=ModerationStatus.PENDING).count(),
         "pending_comments": ArticleComment.objects.filter(status=ModerationStatus.PENDING).count(),
-        "new_feedback": Feedback.objects.filter(status=FeedbackStatus.NEW).count(),
+        "new_feedback": Feedback.objects.filter(status=FeedbackStatus.NEW, responded_at__isnull=True).count(),
+        "pending_returns": ReturnRequest.objects.filter(status=ReturnStatus.REQUESTED).count(),
+        "returns_to_refund": ReturnRequest.objects.filter(status=ReturnStatus.RECEIVED).count(),
     }
 
 
@@ -171,4 +180,29 @@ def community_overview() -> dict[str, Any]:
             }
             for review in negative_reviews
         ],
+    }
+
+
+def returns_report(date_range: DateRange) -> dict[str, Any]:
+    """Return requests opened in the range: how many, how much was refunded, and why customers return goods."""
+    start, end = _bounds(date_range)
+    requests = ReturnRequest.objects.filter(created_at__gte=start, created_at__lte=end)
+    refunded = requests.filter(status=ReturnStatus.REFUNDED)
+    sold_units = int(paid_items(date_range).aggregate(units=Sum("quantity"))["units"] or 0)
+    returned_units = int(refunded.aggregate(units=Sum("items__accepted_quantity"))["units"] or 0)
+    reasons = (
+        ReturnItem.objects.filter(request__in=requests).values("reason_title")
+        .annotate(requests=Count("request", distinct=True), units=Sum("quantity")).order_by("-units")
+    )
+    return {
+        "summary": {
+            "requests": requests.count(),
+            "open": requests.filter(status__in=(ReturnStatus.REQUESTED, ReturnStatus.APPROVED, ReturnStatus.RECEIVED)).count(),
+            "refunded": refunded.count(),
+            "rejected": requests.filter(status=ReturnStatus.REJECTED).count(),
+            "refunded_amount": int(refunded.aggregate(total=Sum("refund_amount"))["total"] or 0),
+            "returned_units": returned_units,
+            "return_rate": round(returned_units / sold_units * 100, 1) if sold_units else 0.0,
+        },
+        "rows": [{"reason": row["reason_title"], "requests": row["requests"], "units": int(row["units"] or 0)} for row in reasons],
     }

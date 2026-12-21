@@ -6,7 +6,7 @@ import { Footer } from "./footer";
 const categories = [{ id: 1, name: "یخچال", slug: "cups", icon: null, image: null, depth: 0, children: [] }];
 const bestSellers = [{
   id: 1, title: "یخچال آریا", slug: "arya-fridge", brand: { id: 1, name: "آریا", slug: "arya", icon: null }, category: { id: 1, name: "یخچال", slug: "cups" },
-  cover: null, price: 100000, final_price: 90000, discount_percent: 10, has_discount: true, in_stock: true, sold_count: 9, colors: [],
+  cover: null, price: 100000, final_price: 90000, discount_percent: 10, has_discount: true, discount_ends_at: null, in_stock: true, sold_count: 9, colors: [], min_price: 100000, min_final_price: 90000, price_varies: false,
 }];
 
 describe("Footer", () => {
@@ -19,7 +19,7 @@ describe("Footer", () => {
     expect(container.querySelector("footer")).not.toBeNull();
     expect(screen.getByRole("link", { name: "یخچال" })).toHaveAttribute("href", "/category/cups");
     expect(screen.getByRole("link", { name: /یخچال آریا/ })).toHaveAttribute("href", "/product/arya-fridge");
-    expect(screen.getByText("۹۰٬۰۰۰ ریال")).toBeInTheDocument();
+    expect(screen.getByText("۹۰٬۰۰۰ تومان")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "همه محصولات" })).toHaveAttribute("href", "/products");
     expect(screen.getByRole("link", { name: "پیگیری سفارش" })).toHaveAttribute("href", "/orders");
     expect(container.querySelector('a[href^="tel:"]')).toBeNull();

@@ -7,6 +7,8 @@ class ShippingProviderKind(models.TextChoices):
     FIXED = "fixed", "نرخ ثابت / وزنی"
     HTTP_JSON = "http_json", "وب‌سرویس (اداره پست و ...)"
     POSTEX = "postex", "پستکس (پست، چاپار، دکاپست و ...)"
+    PICKUP = "pickup", "تحویل حضوری از فروشگاه"
+    FREIGHT = "freight", "باربری (هماهنگی تلفنی، فقط کالاهای خاص)"
 
 
 class PostexCollectionType(models.TextChoices):
@@ -29,9 +31,8 @@ class ShippingProvider(TimeStampedModel):
     username = models.CharField(max_length=100, blank=True)
     password = models.CharField(max_length=255, blank=True)
     fallback_cost = models.BigIntegerField(default=0, help_text="Used when the external API fails (0 = block checkout).")
-    pay_on_delivery = models.BooleanField(
-        default=False, help_text="Carrier fee is paid by the customer to the courier at delivery. Offered only when no price can be fetched.",
-    )
+    pay_on_delivery = models.BooleanField(default=False, help_text="Carrier fee is paid by the customer to the courier at delivery; no amount is charged online.")
+    description = models.TextField(blank=True, help_text="Explanation shown to the customer next to this method.")
     courier_code = models.CharField(max_length=30, blank=True, help_text="Postex courier, e.g. IR_POST.")
     service_type = models.CharField(max_length=30, blank=True, help_text="Postex service of the courier, e.g. EXPRESS.")
     collection_type = models.CharField(max_length=20, choices=PostexCollectionType.choices, default=PostexCollectionType.COURIER_DROP_OFF)

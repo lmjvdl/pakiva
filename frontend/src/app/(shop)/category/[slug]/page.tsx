@@ -8,7 +8,7 @@ import { ProductListing } from "@/features/catalog/components/product-listing";
 import { findCategoryPath } from "@/features/catalog/lib/category-path";
 import { hasActiveFilters, pickListingParams, type RawSearchParams } from "@/features/catalog/lib/listing-params";
 import { publicEnv } from "@/lib/env/public";
-import { listingMetadata } from "@/lib/seo";
+import { listingMetadata, listingPage } from "@/lib/seo";
 import { strings } from "@/lib/strings";
 
 interface PageProps {
@@ -21,12 +21,13 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   const path = findCategoryPath(await getCategoryTree(), slug);
   const category = path?.at(-1);
   if (!category) return {};
-  const filtered = hasActiveFilters(pickListingParams(await searchParams));
+  const listing = pickListingParams(await searchParams);
   return listingMetadata(
     `خرید ${category.name}`,
     `خرید آنلاین ${category.name} با بهترین قیمت از ${publicEnv.NEXT_PUBLIC_SITE_NAME}؛ مقایسه، فیلتر و ارسال سریع.`,
     `/category/${slug}`,
-    filtered,
+    hasActiveFilters(listing),
+    listingPage(listing.page),
   );
 }
 

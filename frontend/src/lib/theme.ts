@@ -1,42 +1,32 @@
-export type ThemePreference = "system" | "light" | "dark";
+export type ThemePreference = "light" | "dark";
 
 const KEY = "theme";
-const QUERY = "(prefers-color-scheme: dark)";
 
-/** The visitor's explicit choice; anything else means "follow the operating system". */
+/** The visitor's saved choice; the site is light for everyone until they pick dark themselves (the OS theme is ignored). */
 export function readPreference(): ThemePreference {
-  const stored = localStorage.getItem(KEY);
-  return stored === "light" || stored === "dark" ? stored : "system";
+  return localStorage.getItem(KEY) === "dark" ? "dark" : "light";
 }
 
-/** Toggle the `dark` class (and the native color-scheme) for a preference. */
+/** Toggle the `dark` class (and the native color-scheme) for a theme. */
 export function applyPreference(preference: ThemePreference): boolean {
-  const dark = preference === "dark" || (preference === "system" && window.matchMedia(QUERY).matches);
+  const dark = preference === "dark";
   document.documentElement.classList.toggle("dark", dark);
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
   return dark;
 }
 
 export function setPreference(preference: ThemePreference): void {
-  if (preference === "system") localStorage.removeItem(KEY);
-  else localStorage.setItem(KEY, preference);
+  localStorage.setItem(KEY, preference);
   applyPreference(preference);
   window.dispatchEvent(new Event("themechange"));
 }
 
-/** Notify on preference changes (this tab, other tabs) and re-apply live when the OS theme flips while following the system. */
+/** Notify on theme changes in this tab and in other tabs. */
 export function subscribeToTheme(onChange: () => void): () => void {
-  const media = window.matchMedia(QUERY);
-  const onSystemChange = () => {
-    if (readPreference() === "system") applyPreference("system");
-    onChange();
-  };
   window.addEventListener("themechange", onChange);
   window.addEventListener("storage", onChange);
-  media.addEventListener("change", onSystemChange);
   return () => {
     window.removeEventListener("themechange", onChange);
     window.removeEventListener("storage", onChange);
-    media.removeEventListener("change", onSystemChange);
   };
 }
