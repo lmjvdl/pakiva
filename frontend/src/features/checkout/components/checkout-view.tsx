@@ -56,18 +56,30 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
   const [paying, setPaying] = useState(false);
   const [gatewayId, setGatewayId] = useState<number | null>(null);
 
-  const requestKey = selected === null || cart.items_count === 0 ? null : `${selected}:${providerId ?? "default"}:${discountCode}:${attempt}`;
+  const requestKey = selected === null || cart.items_count === 0 ? null : `${selected}:${providerId ?? "default"}:${discountCode}:${gatewayId ?? "default"}:${attempt}`;
   useEffect(() => {
     if (requestKey === null || selected === null) return;
     let active = true;
-    void requestJson({ method: "POST", path: "/shop/checkout/quote/", body: { address_id: selected, ...(providerId === null ? {} : { shipping_provider_id: providerId }), ...(discountCode ? { discount_code: discountCode } : {}) }, schema: quoteSchema }).then((result) => {
+    void requestJson({ method: "POST", path: "/shop/checkout/quote/", body: { address_id: selected, ...(providerId === null ? {} : { shipping_provider_id: providerId }), ...(discountCode ? { discount_code: discountCode } : {}), ...(gatewayId === null ? {} : { gateway_id: gatewayId }) }, schema: quoteSchema }).then((result) => {
       if (!active) return;
       setOutcome({ key: requestKey, data: result.ok ? result.data : null, message: result.ok ? "" : result.message });
     });
     return () => {
       active = false;
     };
-  }, [requestKey, selected, providerId, discountCode]);
+  }, [requestKey, selected, providerId, discountCode, gatewayId]);
+
+  useEffect(() => {
+    /** Coming back from the gateway via the browser's back button restores this page frozen mid-payment. */
+    const restored = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setPaying(false);
+      setAttempt((count) => count + 1);
+      void reload();
+    };
+    window.addEventListener("pageshow", restored);
+    return () => window.removeEventListener("pageshow", restored);
+  }, [reload]);
 
   const current = outcome?.key === requestKey ? outcome : null;
   const quote = current?.data ?? null;
@@ -133,6 +145,7 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
           itemsTotal={quote?.items_total ?? cart.items_total}
           insuranceTotal={quote?.insurance_total ?? cart.insurance_total}
           discountAmount={quote?.discount_amount ?? 0}
+          gatewayFee={quote?.gateway_fee ?? 0}
           shippingCost={quote?.shipping_cost}
           shippingPayOnDelivery={quote?.shipping_pay_on_delivery ?? false}
           shippingNeedsCoordination={quote?.shipping_needs_coordination ?? false}

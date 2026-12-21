@@ -70,13 +70,19 @@
  * smallest type steps are stronger here than on the storefront. Applied on the admin root and on <body> (for portals).
  */
 .admin-scope {
-  --fg-muted: oklch(0.36 0.012 var(--ink-hue));
-  --border: oklch(0.78 0.012 var(--neutral-hue));
   --text-xs: 0.8125rem;
   --text-sm: 0.9375rem;
 }
 
-.dark .admin-scope {
+/* The customer's account panel shares the admin's stronger secondary text and borders. */
+.admin-scope,
+.account-scope {
+  --fg-muted: oklch(0.36 0.012 var(--ink-hue));
+  --border: oklch(0.78 0.012 var(--neutral-hue));
+}
+
+.dark .admin-scope,
+.dark .account-scope {
   --fg-muted: oklch(0.84 0.01 var(--dark-hue));
   --border: oklch(0.42 0.01 var(--dark-hue));
 }

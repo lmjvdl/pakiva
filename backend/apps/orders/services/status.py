@@ -118,3 +118,9 @@ def expire_pending_orders() -> int:
     for order_id in ids:
         cancel_pending_order(order_id)
     return len(ids)
+
+
+def cancel_abandoned_orders(user) -> None:
+    """A customer starting a new checkout supersedes their earlier unpaid orders (e.g. they left the gateway), freeing the reserved stock."""
+    for order_id in list(Order.objects.filter(user=user, status=OrderStatus.PENDING_PAYMENT).values_list("pk", flat=True)):
+        cancel_pending_order(order_id)

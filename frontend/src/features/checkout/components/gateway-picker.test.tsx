@@ -7,8 +7,8 @@ import { GatewayPicker } from "./gateway-picker";
 const requestJson = vi.fn();
 vi.mock("@/lib/api/client", () => ({ requestJson: (options: unknown) => requestJson(options) }));
 
-const zibal = { id: 3, kind: "zibal", title: "زیبال", is_default: true };
-const digipay = { id: 2, kind: "digipay", title: "دیجی‌پی", is_default: false };
+const zibal = { id: 3, kind: "zibal", title: "زیبال", is_default: true, icon: null, fee_percent: "0.00" };
+const digipay = { id: 2, kind: "digipay", title: "دیجی‌پی", is_default: false, icon: null, fee_percent: "9.00" };
 
 describe("GatewayPicker", () => {
   beforeEach(() => requestJson.mockReset());

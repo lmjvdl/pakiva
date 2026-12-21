@@ -135,7 +135,8 @@ def test_checkout_charges_discounted_total_and_counts_use(api, address, product,
     assert Payment.objects.get(order=order).amount == 188_000
     code.refresh_from_db()
     assert code.used_count == 1 and DiscountRedemption.objects.get(order_number=number).amount == 16_000
-    # per-user limit of 1: a second order with the same code is refused and no order is created
+    # per-user limit of 1: once the first order is paid, a second order with the same code is refused
+    Order.objects.filter(pk=order.pk).update(status="paid")
     fill_cart(api, product)
     again = api.post("/api/shop/checkout/", {"address_id": address.pk, "discount_code": "OFF10"}, format="json")
     assert again.status_code == 400 and Order.objects.count() == 1
@@ -161,3 +162,28 @@ def test_checkout_stores_valid_torob_click_id(api, address, product, shipping, g
     extra = {"HTTP_X_TOROB_CLID": header} if header else {}
     number = api.post("/api/shop/checkout/", {"address_id": address.pk}, format="json", **extra).json()["data"]["order_number"]
     assert Order.objects.get(number=number).torob_clid == expected
+
+
+@pytest.mark.django_db
+def test_new_checkout_cancels_the_abandoned_unpaid_order_and_frees_its_stock(api, address, product, shipping, gateway) -> None:
+    fill_cart(api, product)
+    first = api.post("/api/shop/checkout/", {"address_id": address.pk}, format="json").json()["data"]["order_number"]
+    product.refresh_from_db()
+    assert product.stock == 8
+    api.post("/api/shop/checkout/quote/", {"address_id": address.pk}, format="json")
+    assert Order.objects.get(number=first).status == "cancelled"
+    product.refresh_from_db()
+    assert product.stock == 10
+
+
+@pytest.mark.django_db
+def test_gateway_fee_is_added_to_the_goods_price(api, address, product, shipping) -> None:
+    from decimal import Decimal
+
+    from apps.payments.models import GatewayKind, PaymentGateway
+
+    fee_gateway = PaymentGateway.objects.create(kind=GatewayKind.FAKE, title="کارمزدی", is_default=True, fee_percent=Decimal("9"))
+    fill_cart(api, product)
+    data = api.post("/api/shop/checkout/quote/", {"address_id": address.pk, "gateway_id": fee_gateway.pk}, format="json").json()["data"]
+    goods = 160_000 + 4_000
+    assert data["gateway_fee"] == 14_760 and data["total"] == goods + 14_760 + 40_000
