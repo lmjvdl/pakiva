@@ -32,13 +32,13 @@ export function StocktakeNewForm({ onCreated }: { onCreated: (stocktake: Row) =>
     setError("root.server", { type: "server", message: serverErrorText(result.errors) });
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-4">
+    <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-4">
       <div>
         <label htmlFor="stocktake-title" className="mb-1 block text-sm font-medium">عنوان (اختیاری)</label>
         <input id="stocktake-title" {...register("title")} placeholder="مثلاً انبارگردانی پایان سال" className={inputClass} />
         <FieldError message={formState.errors.title?.message} />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-sm font-medium">فقط این دسته</label>
           <Controller control={control} name="category" render={({ field }) => <Select label="دسته" value={field.value} onChange={field.onChange} options={categories} clearable placeholder="همه‌ی دسته‌ها" />} />

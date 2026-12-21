@@ -200,7 +200,7 @@ function AttributesEditor({ productId, row, onSaved }: { productId: string; row:
   if (defs.length === 0) return <p className="text-sm text-fg-muted">ویژگی‌ای تعریف نشده است. از بخش «ویژگی‌ها» اضافه کنید.</p>;
   const input = "h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary";
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {defs.map((def) => (
         <label key={def.id} className="text-xs text-fg-muted">
           {def.name}{def.unit && ` (${def.unit})`}

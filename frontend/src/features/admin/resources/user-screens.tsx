@@ -105,7 +105,7 @@ function ProfileCard({ user, onSaved }: { user: Row; onSaved: () => void }) {
   const isActive = bool(user, "is_active");
   return (
     <Card title="مشخصات" className="lg:col-span-2">
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <span className="mb-1 block text-xs text-fg-muted">موبایل</span>
           <p className="flex h-11 items-center font-mono text-sm" dir="ltr">{str(user, "mobile") || str(user, "username")}</p>
@@ -154,7 +154,7 @@ function UserStats({ user }: { user: Row }) {
   ];
   return (
     <Card title="خلاصه فعالیت">
-      <dl className="grid gap-3 text-sm">
+      <dl className="grid grid-cols-1 gap-3 text-sm">
         {stats.map(([label, value]) => (
           <div key={label} className="flex items-center justify-between gap-2"><dt className="text-fg-muted">{label}</dt><dd className="font-bold">{value}</dd></div>
         ))}
@@ -194,7 +194,7 @@ export function UserDetail({ id }: { id: string }) {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={fullName(user) === "—" ? str(user, "mobile") : fullName(user)} description={str(user, "mobile")} actions={<Link href="/admin/users" className="text-sm text-primary-ink">بازگشت به لیست</Link>} />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <ProfileCard key={`${id}-${version}`} user={user} onSaved={reload} />
         <UserStats user={user} />
       </div>

@@ -35,7 +35,7 @@ export function ReorderLevelModal({ product, onClose, onSaved }: ReorderLevelMod
   });
   return (
     <Modal open onClose={onClose} title={`حد سفارش — ${str(product, "title")}`}>
-      <form onSubmit={onSubmit} noValidate className="grid gap-4">
+      <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-4">
         <div>
           <label htmlFor="reorder-level" className="mb-1 block text-sm font-medium">هشدار وقتی موجودی به این عدد یا کمتر رسید</label>
           <NumericInput

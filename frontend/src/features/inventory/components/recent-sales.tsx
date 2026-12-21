@@ -18,7 +18,7 @@ export function RecentSales({ sales, onUndo }: RecentSalesProps) {
   return (
     <section className="mt-8 xl:mt-0">
       <h2 className="mb-2 text-sm font-bold">آخرین فروش‌های حضوری</h2>
-      <ul className="grid gap-2">
+      <ul className="grid grid-cols-1 gap-2">
         {sales.map((sale) => {
           const voided = bool(sale, "is_voided");
           return (
