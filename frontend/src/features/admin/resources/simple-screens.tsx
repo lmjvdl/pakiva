@@ -280,10 +280,14 @@ export function GatewaysScreen() {
     { name: "sandbox", label: "حالت آزمایشی (sandbox)", kind: "checkbox" },
     { name: "is_active", label: "فعال", kind: "checkbox" },
     { name: "is_default", label: "درگاه پیش‌فرض", kind: "checkbox" },
+    { name: "icon", label: "تصویر درگاه", kind: "image", hint: "لوگوی درگاه که هنگام انتخاب درگاه به مشتری نمایش داده می‌شود (PNG، JPG یا WebP)." },
+    { name: "fee_percent", label: "کارمزد درگاه (درصد)", kind: "number", ltr: true, hint: "درصدی از قیمت کالاها که هنگام پرداخت با این درگاه به مبلغ سفارش اضافه می‌شود؛ ۰ یعنی بدون کارمزد." },
     { name: "test_mobiles", label: "شماره‌های مجاز درگاه آزمایشی", kind: "textarea", span: 2, ltr: true, hint: "فقط برای درگاه آزمایشی: هر شماره در یک خط یا با کاما جدا. فقط همین شماره‌ها می‌توانند با آن «پرداخت» کنند؛ بقیه‌ی مشتریان از درگاه واقعی استفاده می‌کنند." },
   ];
   const columns: Column[] = [
+    { key: "icon", label: "تصویر", render: (r) => <span className="relative block size-10 overflow-hidden rounded-lg border border-border bg-surface-sunken"><MediaImage src={str(r, "icon") || null} alt="" sizes="40px" fit="contain" /></span> },
     { key: "title", label: "عنوان" }, { key: "kind", label: "نوع" },
+    { key: "fee_percent", label: "کارمزد", render: (r) => `${str(r, "fee_percent") || "0"}٪` },
     { key: "sandbox", label: "آزمایشی", render: (r) => (bool(r, "sandbox") ? "بله" : "خیر") },
     { key: "is_default", label: "پیش‌فرض", render: (r) => (bool(r, "is_default") ? <ToneBadge tone="primary">پیش‌فرض</ToneBadge> : "—") },
     { key: "is_active", label: "وضعیت", render: active },

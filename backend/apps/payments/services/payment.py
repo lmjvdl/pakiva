@@ -8,8 +8,7 @@ from apps.errorlog.models import ErrorOperation, ErrorReason, ErrorSource
 from apps.errorlog.services.record import record_error
 from apps.orders.models import Order
 from apps.orders.services.status import cancel_pending_order, mark_order_paid
-from apps.payments.models import Payment, PaymentStatus
-from apps.payments.selectors.gateway import active_gateway
+from apps.payments.models import Payment, PaymentGateway, PaymentStatus
 from apps.payments.services.gateways import build_gateway
 from apps.payments.services.types import GatewayError
 
@@ -29,9 +28,8 @@ def log_gateway_failure(operation: str, gateway_title: str, order: Order, error:
     )
 
 
-def start_payment(order: Order, gateway_id: int | None = None) -> str:
+def start_payment(order: Order, gateway: PaymentGateway | None) -> str:
     """Create a payment and return the gateway redirect URL. Cancels the order on failure."""
-    gateway = active_gateway(order.user, gateway_id)
     if gateway is None:
         cancel_pending_order(order.pk)
         raise DomainError(messages.PAYMENT_GATEWAY_UNAVAILABLE, 503)
