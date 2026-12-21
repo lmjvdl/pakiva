@@ -7,7 +7,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import type { Row } from "@/features/admin/lib/api";
-import { adminAction } from "@/features/admin/lib/api";
+import { adminSubmit } from "@/features/admin/lib/api";
 import { buildSchema, toFormValues, toPayload, type FieldDef, type FormValues } from "@/features/admin/lib/fields";
 import { applyServerErrors } from "@/features/admin/lib/apply-server-errors";
 import { FieldRenderer } from "@/features/admin/components/forms/field-renderer";
@@ -40,7 +40,7 @@ export function ResourceForm({ fields, endpoint, row, defaults, submit, transfor
     const built = toPayload(fields, values, isEdit);
     const payload = transform && !(built instanceof FormData) ? transform(built) : built;
     const path = submit?.path ?? (isEdit ? `${endpoint}${String(row.id ?? row.slug)}/` : endpoint);
-    const result = await adminAction(submit?.method ?? (isEdit ? "PATCH" : "POST"), path, payload);
+    const result = await adminSubmit(submit?.method ?? (isEdit ? "PATCH" : "POST"), path, payload);
     if (result.ok) {
       onSaved(result.data);
       return;

@@ -38,5 +38,17 @@ export async function adminAction(method: "POST" | "PATCH" | "PUT" | "DELETE", p
   return result;
 }
 
+const hasFieldErrors = (errors: unknown): boolean => typeof errors === "object" && errors !== null && Object.keys(errors).length > 0;
+
+/**
+ * Send a form submission. Success messages are toasted; a failure that carries per-field errors is NOT toasted,
+ * because the form shows each error under its own input and a generic banner on top would only repeat it.
+ */
+export async function adminSubmit(method: "POST" | "PATCH" | "PUT", path: string, body?: unknown): Promise<ApiResult<Row>> {
+  const result = await adminSend(method, path, body);
+  if (result.ok || !hasFieldErrors(result.errors)) notify(result);
+  return result;
+}
+
 export const downloadUrl = (path: string, params: Record<string, string | undefined>): string =>
   `${BASE}/${withQuery(path, params)}`;
