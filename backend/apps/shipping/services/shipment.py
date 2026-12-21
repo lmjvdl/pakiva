@@ -40,13 +40,13 @@ def register_order_parcel(order_id: int) -> Shipment | None:
         )
     except IntegrityError:
         return Shipment.objects.get(order=order)
-    order.tracking_code = parcel.tracking_number
-    order.save(update_fields=["tracking_code", "updated_at"])
     return shipment
 
 
 def _advance_order(order: Order, group: int | None) -> None:
     """Move the order forward from the carrier's status group; never backwards."""
+    if order.shipping_is_pickup:
+        return
     if group in (GROUP_IN_TRANSIT, GROUP_DELIVERED) and order.status in {OrderStatus.PAID, OrderStatus.PROCESSING, OrderStatus.PACKING}:
         order = change_status(order, OrderStatus.SHIPPED)
     if group == GROUP_DELIVERED and order.status == OrderStatus.SHIPPED:

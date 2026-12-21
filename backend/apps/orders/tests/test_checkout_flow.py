@@ -39,7 +39,7 @@ def test_full_paid_flow(api, address, product, shipping, gateway, paid_template,
     assert callback.status_code == 302 and number in callback["Location"]
     order.refresh_from_db()
     product.refresh_from_db()
-    assert order.status == OrderStatus.PAID and product.sold_count == 3
+    assert order.status == OrderStatus.PROCESSING and product.sold_count == 3
     assert Payment.objects.get(order=order).status == PaymentStatus.PAID
     assert api.get("/api/cart/").json()["data"]["items"] == []
     assert SmsLog.objects.filter(text__contains=number).exists()

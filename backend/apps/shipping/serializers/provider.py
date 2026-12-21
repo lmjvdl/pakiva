@@ -12,7 +12,7 @@ class ShippingProviderSerializer(serializers.ModelSerializer):
         fields = (
             "id", "kind", "title", "is_active", "is_default", "base_cost", "per_kg_cost", "free_over",
             "endpoint", "token", "username", "password", "fallback_cost",
-            "courier_code", "service_type", "collection_type", "box_type_id", "origin_city_code", "pay_on_delivery", "description",
+            "courier_code", "service_type", "collection_type", "box_type_id", "origin_city_code", "pay_on_delivery", "description", "tracking_url_template",
         )
         extra_kwargs = {"token": {"write_only": True, "required": False}, "password": {"write_only": True, "required": False}}
 

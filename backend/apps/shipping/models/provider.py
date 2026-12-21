@@ -37,6 +37,7 @@ class ShippingProvider(TimeStampedModel):
     service_type = models.CharField(max_length=30, blank=True, help_text="Postex service of the courier, e.g. EXPRESS.")
     collection_type = models.CharField(max_length=20, choices=PostexCollectionType.choices, default=PostexCollectionType.COURIER_DROP_OFF)
     box_type_id = models.PositiveIntegerField(null=True, blank=True, help_text="Postex box type id used for every parcel.")
+    tracking_url_template = models.CharField(max_length=300, blank=True, help_text="Carrier tracking page; {code} is replaced by the tracking code.")
     origin_city_code = models.PositiveIntegerField(
         null=True, blank=True,
         help_text="Postex city id to ship from when the shop's own city is not served; empty = the shipping origin city.",

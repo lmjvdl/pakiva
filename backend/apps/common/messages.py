@@ -45,6 +45,7 @@ ORDER_STATUS_MESSAGES = {
 }
 ADDRESS_REQUIRED = "لطفاً یک آدرس معتبر انتخاب کنید."
 INVALID_TRANSITION = "تغییر وضعیت به این حالت مجاز نیست."
+TRACKING_CODE_ONLY_WHEN_SHIPPING = "کد رهگیری فقط هنگام تغییر وضعیت به «ارسال‌شده» قابل ثبت است."
 ORDER_UPDATED = "سفارش به‌روزرسانی شد."
 PAYMENT_GATEWAY_UNAVAILABLE = "درگاه پرداخت در دسترس نیست. لطفاً بعداً تلاش کنید."
 PAYMENT_START_FAILED = "اتصال به درگاه پرداخت ناموفق بود. لطفاً دوباره تلاش کنید."

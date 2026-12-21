@@ -60,7 +60,7 @@ def paid_order(db) -> Order:
 
 
 @pytest.mark.django_db
-def test_register_creates_shipment_and_sets_tracking_code(paid_order, settings) -> None:
+def test_register_creates_shipment_without_exposing_the_tracking_code(paid_order, settings) -> None:
     settings.POSTEX_API_KEY = "key"
     with patch(POST, return_value=_registration()) as post:
         shipment = register_order_parcel(paid_order.pk)
@@ -74,7 +74,7 @@ def test_register_creates_shipment_and_sets_tracking_code(paid_order, settings) 
     assert post.call_args.kwargs["headers"] == {"x-api-key": "key"}
     paid_order.refresh_from_db()
     assert shipment.parcel_no == 3420987941173 and shipment.carrier_cost == 183_370
-    assert paid_order.tracking_code == "PX1"
+    assert shipment.tracking_number == "PX1" and paid_order.tracking_code == ""
 
 
 @pytest.mark.django_db

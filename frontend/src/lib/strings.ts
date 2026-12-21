@@ -143,6 +143,7 @@ export const strings = {
   notifyOnPriceDrop: "کاهش قیمت شد خبرم کن",
   marketingConsentTitle: "پیامک تخفیف‌ها و پیشنهادها",
   marketingConsentHint: "هر زمان می‌توانید از همین‌جا یا از لینک داخل پیامک، دریافت آن را لغو کنید.",
+  trackParcel: "رهگیری مرسوله",
   unsubscribeTitle: "لغو دریافت پیامک تبلیغاتی",
   unsubscribeHint: "با تأیید، دیگر پیامک تخفیف و پیشنهاد برای شما ارسال نمی‌شود. پیامک‌های سفارش و پشتیبانی ادامه دارد.",
   unsubscribeAction: "لغو دریافت",
