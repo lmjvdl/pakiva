@@ -72,6 +72,8 @@ export function CounterScreen() {
   return (
     <div className="pb-28">
       <PageHeader title="فروش حضوری" description="کالایی که در فروشگاه فروختید را پیدا کنید و دکمه‌ی «فروختم» را بزنید؛ موجودی خودکار کم می‌شود." actions={<TourHelpButton tour={tour} />} />
+      <div className={cn(recent.length > 0 && "xl:grid xl:grid-cols-[minmax(0,1fr)_23rem] xl:items-start xl:gap-6")}>
+      <div className="min-w-0">
       {moneyAccounts.length > 0 && (
         <div className="mb-3 max-w-xs">
           <Select label="دریافت وجه در" value={payTo} onChange={setPayTo} options={moneyAccounts} clearable placeholder="صندوق پیش‌فرض" />
@@ -81,7 +83,7 @@ export function CounterScreen() {
         <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-fg-muted" />
         <input
           autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="نام یا کد کالا را بنویسید..." aria-label="جستجوی کالا"
-          className="h-14 w-full rounded-2xl border border-border bg-surface-raised ps-12 pe-12 text-lg outline-none transition-smooth focus:border-primary"
+          className="h-12 w-full rounded-2xl border border-border bg-surface-raised ps-12 pe-12 text-base outline-none transition-smooth focus:border-primary sm:h-14 sm:text-lg"
         />
         {query && <button type="button" aria-label="پاک کردن جستجو" onClick={() => setQuery("")} className="absolute end-3 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-full hover:bg-surface-sunken"><X className="size-5" /></button>}
       </div>
@@ -94,15 +96,15 @@ export function CounterScreen() {
           const sell = sellProduct(product);
           const price = num(product, "final_price");
           return (
-            <li key={id} className="rounded-2xl border border-border bg-surface-raised">
-              <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? "" : id)} className="flex min-h-16 w-full items-center gap-3 p-4 text-start">
+            <li key={id} className="min-w-0 rounded-2xl border border-border bg-surface-raised">
+              <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? "" : id)} className="flex min-h-16 w-full min-w-0 items-center gap-3 p-3 text-start sm:p-4">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base font-bold">{str(product, "title")}</span>
                   <span className="block text-xs text-fg-muted" dir="ltr">{str(product, "sku")}</span>
                 </span>
-                <StockBadge status={str(product, "status")} />
-                <b className="text-xl">{formatNumber(num(product, "stock"))}</b>
-                <ChevronDown className={cn("size-5 text-fg-muted transition-smooth", open && "rotate-180")} />
+                <span className="max-sm:hidden"><StockBadge status={str(product, "status")} /></span>
+                <b className="shrink-0 text-xl">{formatNumber(num(product, "stock"))}</b>
+                <ChevronDown className={cn("size-5 shrink-0 text-fg-muted transition-smooth", open && "rotate-180")} />
               </button>
               {open && (
                 <ul className="grid gap-2 border-t border-border p-3">
@@ -120,7 +122,9 @@ export function CounterScreen() {
         })}
         {products.length === 0 && !loading && <li className="rounded-2xl border border-dashed border-border p-8 text-center text-fg-muted">کالایی با این نام یا کد پیدا نشد.</li>}
       </ul>
-      <RecentSales sales={recent} onUndo={(sale) => void undo(num(sale, "id"))} />
+      </div>
+      <aside className="min-w-0 xl:sticky xl:top-20"><RecentSales sales={recent} onUndo={(sale) => void undo(num(sale, "id"))} /></aside>
+      </div>
       {lastSale && (
         <div role="status" className="fixed inset-x-3 bottom-4 z-40 mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-border bg-surface-raised p-3 shadow-card">
           <p className="min-w-0 flex-1 text-sm"><b>{formatNumber(lastSale.quantity)} عدد</b> «{lastSale.label}» فروخته شد.</p>

@@ -65,6 +65,22 @@
 }
 
 
+/*
+ * Admin panel legibility. Working screens are read for hours at arm's length, so secondary text, field borders and the
+ * smallest type steps are stronger here than on the storefront. Applied on the admin root and on <body> (for portals).
+ */
+.admin-scope {
+  --fg-muted: oklch(0.36 0.012 var(--ink-hue));
+  --border: oklch(0.78 0.012 var(--neutral-hue));
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+}
+
+.dark .admin-scope {
+  --fg-muted: oklch(0.84 0.01 var(--dark-hue));
+  --border: oklch(0.42 0.01 var(--dark-hue));
+}
+
 @theme inline {
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
@@ -110,32 +126,29 @@
     /* Safety net: a single overflowing child must never create sideways page scroll. */
     overflow-x: clip;
   }
-  /* iOS Safari zooms the page when a focused field is under 16px; keep fields at 16px on touch-size screens. */
-  @media (max-width: 47.99rem) {
-    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-    select,
-    textarea {
-      font-size: 1rem;
-    }
+  /*
+   * A grid without column templates gets one `auto` column, whose minimum is the widest unbreakable child; one long
+   * title then stretches the whole page past the screen. Default to a column that may shrink; `grid-cols-*` still wins.
+   */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Soft gold wash behind the top of light pages. */
-  :root:not(.dark) body {
-    background-image:
-      radial-gradient(60rem 24rem at 50% -10rem, color-mix(in oklab, var(--primary) 18%, transparent), transparent 70%),
-      radial-gradient(36rem 20rem at 0% 40%, color-mix(in oklab, var(--accent) 7%, transparent), transparent 70%);
-    background-repeat: no-repeat;
-  }
-  /* Faint brand glow at the top of dark pages adds depth. */
-  .dark body {
-    background-image:
-      radial-gradient(60rem 28rem at 50% -8rem, color-mix(in oklab, var(--primary) 9%, transparent), transparent 70%),
-      radial-gradient(40rem 22rem at 100% 30%, color-mix(in oklab, var(--accent) 6%, transparent), transparent 70%);
-    background-repeat: no-repeat;
-  }
   :focus-visible {
     outline: 2px solid var(--primary);
     outline-offset: 2px;
+  }
+}
+
+/*
+ * iOS Safari zooms the whole page when a focused field has a font under 16px and never zooms back. This sits outside
+ * every layer on purpose: utility classes such as `text-sm` live in a layer and would otherwise override it.
+ */
+@media (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: max(1rem, 16px);
   }
 }
 

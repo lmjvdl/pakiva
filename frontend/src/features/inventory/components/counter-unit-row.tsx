@@ -38,13 +38,13 @@ export function CounterUnitRow({ label, stock, price, onSell, tracked = false }:
     }
   };
   return (
-    <li className="grid gap-2 rounded-2xl bg-surface-sunken p-3">
+    <li className="grid min-w-0 gap-2 rounded-2xl bg-surface-sunken p-3">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="flex min-w-32 flex-1 items-center gap-2 text-base font-medium">{label}</span>
+        <span className="flex min-w-0 flex-1 basis-36 items-center gap-2 text-base font-medium">{label}</span>
         <span className="text-center leading-tight"><b className="block text-2xl">{formatNumber(stock)}</b><span className="text-xs text-fg-muted">موجود</span></span>
         {tracked ? (
           <input dir="ltr" value={serial} onChange={(event) => setSerial(event.target.value)} placeholder="سریال / IMEI" aria-label="سریال یا IMEI دستگاه"
-            className="h-12 w-52 rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary" />
+            className="h-12 w-full min-w-0 rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary sm:w-52" />
         ) : (
         <span className="flex items-center gap-1" role="group" aria-label="تعداد فروخته‌شده">
           <button type="button" aria-label="کمتر" disabled={amount <= 1} onClick={() => setQuantity(amount - 1)} className="grid size-11 place-items-center rounded-xl border border-border bg-surface-raised disabled:opacity-30"><Minus className="size-5" /></button>
@@ -52,16 +52,16 @@ export function CounterUnitRow({ label, stock, price, onSell, tracked = false }:
           <button type="button" aria-label="بیشتر" disabled={amount >= stock} onClick={() => setQuantity(amount + 1)} className="grid size-11 place-items-center rounded-xl border border-border bg-surface-raised disabled:opacity-30"><Plus className="size-5" /></button>
         </span>
         )}
-        <Button className="h-12 min-w-28 text-base" disabled={stock === 0 || busy || (tracked && serial.trim() === "")} onClick={() => void sell()}>{stock === 0 ? "ناموجود" : "فروختم"}</Button>
+        <Button className="h-12 min-w-28 flex-1 text-base sm:flex-none" disabled={stock === 0 || busy || (tracked && serial.trim() === "")} onClick={() => void sell()}>{stock === 0 ? "ناموجود" : "فروختم"}</Button>
       </div>
       {custom === null ? (
         <p className="text-xs text-fg-muted">قیمت فروش: <b className="text-fg">{formatToman(price)}</b>{" "}
           <button type="button" onClick={() => setCustom(String(price))} className="text-primary-ink underline">تغییر قیمت</button>
         </p>
       ) : (
-        <div className="flex items-center gap-2 text-xs text-fg-muted">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
           <span>قیمت فروش هر عدد (تومان)</span>
-          <PriceInput aria-label="قیمت فروش هر عدد (تومان)" value={custom} onValueChange={setCustom} className="h-10 w-40 rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary" />
+          <PriceInput aria-label="قیمت فروش هر عدد (تومان)" value={custom} onValueChange={setCustom} className="h-10 w-full min-w-0 max-w-48 flex-1 rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary" />
           <button type="button" onClick={() => setCustom(null)} className="underline">قیمت سایت</button>
         </div>
       )}

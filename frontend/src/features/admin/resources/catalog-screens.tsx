@@ -60,15 +60,15 @@ function TreeItem({ node, onAdd, onView, onEdit, onToggle, onDelete }: TreeActio
   const hasChildren = node.children.length > 0;
   return (
     <li>
-      <div className="transition-smooth group flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-surface-sunken">
+      <div className="transition-smooth group flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl px-2 py-1.5 hover:bg-surface-sunken">
         <button type="button" aria-label="باز/بسته" onClick={() => setOpen((v) => !v)} className={cn("p-1", !hasChildren && "invisible")}>
           <ChevronDown className={cn("transition-smooth size-4", !open && "-rotate-90")} />
         </button>
         <span className={cn("relative size-8 shrink-0 overflow-hidden rounded-lg", !node.is_active && "opacity-50")}><MediaImage src={node.icon} alt="" sizes="32px" /></span>
-        <span className={cn("flex-1 text-sm font-medium", !node.is_active && "text-fg-muted")}>{node.name}</span>
+        <span className={cn("min-w-0 flex-1 basis-32 text-sm font-medium", !node.is_active && "text-fg-muted")}>{node.name}</span>
         {!node.is_active && <ToneBadge>غیرفعال</ToneBadge>}
         <ToneBadge>{formatNumber(node.children.length)} زیرمجموعه</ToneBadge>
-        <div data-actions className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+        <div data-actions className="flex items-center gap-1 max-sm:w-full max-sm:justify-end opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
           <button type="button" aria-label="افزودن زیرمجموعه" onClick={() => onAdd(node)} className="rounded-lg p-1.5 text-primary-ink hover:bg-primary-soft"><Plus className="size-4" /></button>
           <button type="button" aria-label={node.is_active ? "غیرفعال کردن" : "فعال کردن"} onClick={() => onToggle(node)} className="rounded-lg p-1.5 hover:bg-surface-raised">
             {node.is_active ? <Eye className="size-4" /> : <EyeOff className="size-4" />}

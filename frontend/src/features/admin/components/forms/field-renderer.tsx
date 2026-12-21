@@ -12,8 +12,10 @@ import { Select } from "@/components/ui/select";
 import type { FieldDef, FormValues } from "@/features/admin/lib/fields";
 import { useOptions } from "@/features/admin/lib/use-options";
 
-const inputClass =
+const defaultInputClass =
   "w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none transition-smooth focus:border-primary disabled:opacity-50";
+const compactInputClass =
+  "w-full rounded-lg border border-border bg-surface px-3 py-1.5 text-sm outline-none transition-smooth focus:border-primary disabled:opacity-50";
 
 interface FieldRendererProps {
   field: FieldDef;
@@ -21,10 +23,13 @@ interface FieldRendererProps {
   control: Control<FormValues>;
   errors: FieldErrors<FormValues>;
   currentImage?: string | null;
+  /** Tighter fields for dense screens such as the product editor. */
+  compact?: boolean;
 }
 
 /** Renders one field definition with label, hint and error. */
-export function FieldRenderer({ field, register, control, errors, currentImage }: FieldRendererProps) {
+export function FieldRenderer({ field, register, control, errors, currentImage, compact = false }: FieldRendererProps) {
+  const inputClass = compact ? compactInputClass : defaultInputClass;
   const error = errors[field.name]?.message;
   const id = `f-${field.name}`;
   const fetched = useOptions(field.optionsFrom);
@@ -143,7 +148,7 @@ export function FieldRenderer({ field, register, control, errors, currentImage }
 
   return (
     <div className={cn(field.span === 2 && "sm:col-span-2")}>
-      {field.kind !== "checkbox" && <label htmlFor={id} className="mb-1 block text-xs text-fg-muted">{field.label}{field.required && " *"}</label>}
+      {field.kind !== "checkbox" && <label htmlFor={id} className="mb-1 block text-xs font-medium text-fg-muted">{field.label}{field.required && " *"}</label>}
       {control_}
       {field.hint && <p className="mt-1 text-xs text-fg-muted">{field.hint}</p>}
       <FieldError message={typeof error === "string" ? error : undefined} />
