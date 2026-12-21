@@ -63,7 +63,7 @@ class CheckoutView(APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         order = create_order(request.user, data["address_id"], data.get("shipping_provider_id"), data.get("discount_code", ""), data["pickup_confirmed"], clean_torob_clid(request.headers.get("X-Torob-Clid", "")))
-        payment_url = start_payment(order)
+        payment_url = start_payment(order, data.get("gateway_id"))
         return success_response({"order_number": order.number, "payment_url": payment_url}, "در حال انتقال به درگاه پرداخت...", status.HTTP_201_CREATED)
 
 

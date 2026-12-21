@@ -10,6 +10,7 @@ vi.mock("@/lib/analytics/events", () => ({ ANALYTICS_CURRENCY: "IRR", track: vi.
 vi.mock("@/features/cart/components/cart-provider", () => ({
   useCart: () => ({ cart: { items_count: 1, items_total: 1000, insurance_total: 0, total: 1000, items: [] }, loading: false, reload: vi.fn() }),
 }));
+vi.mock("@/features/checkout/components/gateway-picker", () => ({ GatewayPicker: () => null }));
 vi.mock("@/features/checkout/components/address-form", () => ({ AddressForm: () => null }));
 
 const address = { id: 1, title: "خانه", receiver_name: "علی", receiver_mobile: "09120000000", province: 1, province_name: "تهران", city: 1, city_name: "تهران", postal_code: "1234567890", address_line: "خیابان ولیعصر پلاک یک", is_default: true, is_locked: false };

@@ -20,6 +20,12 @@ class PaymentGatewaySerializer(serializers.ModelSerializer):
         return attrs
 
 
+class SelectableGatewaySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PaymentGateway
+        fields = ("id", "kind", "title", "is_default")
+
+
 class PaymentSerializer(serializers.ModelSerializer):
     order_number = serializers.CharField(source="order.number", read_only=True)
     gateway_title = serializers.CharField(source="gateway.title", read_only=True)

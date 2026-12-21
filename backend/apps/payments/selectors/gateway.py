@@ -11,13 +11,24 @@ def test_mobile_list(value: str) -> set[str]:
     return {item for item in re.split(r"[\s,;]+", value) if item}
 
 
-def active_gateway(user: User | None = None) -> PaymentGateway | None:
+def selectable_gateways() -> list[PaymentGateway]:
+    """Real gateways a customer can pick at checkout, the default one first."""
+    return list(PaymentGateway.objects.filter(is_active=True).exclude(kind=GatewayKind.FAKE).order_by("-is_default", "pk"))
+
+
+def active_gateway(user: User | None = None, gateway_id: int | None = None) -> PaymentGateway | None:
     """Gateway to pay with.
+
+    A customer's explicit choice wins when it is one of the selectable real gateways; otherwise the default applies.
 
     The fake gateway is only used when explicitly allowed (development), or in production for the
     mobiles listed on its `test_mobiles`, so real customers can never settle an order without paying.
     """
     queryset = PaymentGateway.objects.filter(is_active=True)
+    if gateway_id is not None:
+        chosen = queryset.exclude(kind=GatewayKind.FAKE).filter(pk=gateway_id).first()
+        if chosen is not None:
+            return chosen
     if settings.PAYMENTS_ALLOW_FAKE:
         return queryset.filter(is_default=True).first() or queryset.first()
     mobile = getattr(user, "mobile", "") if user is not None else ""

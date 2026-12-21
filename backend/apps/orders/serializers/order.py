@@ -112,3 +112,4 @@ class AddressChoiceSerializer(serializers.Serializer):
     shipping_provider_id = serializers.IntegerField(min_value=1, required=False)
     discount_code = serializers.CharField(max_length=30, required=False, allow_blank=True)
     pickup_confirmed = serializers.BooleanField(required=False, default=False)
+    gateway_id = serializers.IntegerField(min_value=1, required=False)

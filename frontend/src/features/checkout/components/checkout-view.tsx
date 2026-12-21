@@ -14,6 +14,7 @@ import { useCart } from "@/features/cart/components/cart-provider";
 import { CartSummary } from "@/features/cart/components/cart-summary";
 import { DiscountCodeField } from "@/features/checkout/components/discount-code-field";
 import { AddressForm } from "@/features/checkout/components/address-form";
+import { GatewayPicker } from "@/features/checkout/components/gateway-picker";
 import { ShippingSection, type ShippingState } from "@/features/checkout/components/shipping-section";
 import type { Cart } from "@/features/cart/schemas";
 import { checkoutResultSchema, quoteSchema, type Address } from "@/features/checkout/schemas";
@@ -53,6 +54,7 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
   /** Provider the customer confirmed in-store pickup for, so changing the method asks again. */
   const [pickupConfirmedFor, setPickupConfirmedFor] = useState<number | null>(null);
   const [paying, setPaying] = useState(false);
+  const [gatewayId, setGatewayId] = useState<number | null>(null);
 
   const requestKey = selected === null || cart.items_count === 0 ? null : `${selected}:${providerId ?? "default"}:${discountCode}:${attempt}`;
   useEffect(() => {
@@ -78,7 +80,7 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
     if (selected === null || !quote || quote.shipping_provider_id === null) return;
     setPaying(true);
     track({ name: "begin_checkout", params: { currency: ANALYTICS_CURRENCY, value: quote?.total ?? cart.total, items: checkoutItems(cart.items) } });
-    const result = await requestJson({ method: "POST", path: "/shop/checkout/", body: { address_id: selected, shipping_provider_id: quote.shipping_provider_id, ...(discountCode ? { discount_code: discountCode } : {}), ...(quote.pickup ? { pickup_confirmed: true } : {}) }, schema: checkoutResultSchema });
+    const result = await requestJson({ method: "POST", path: "/shop/checkout/", body: { address_id: selected, shipping_provider_id: quote.shipping_provider_id, ...(discountCode ? { discount_code: discountCode } : {}), ...(quote.pickup ? { pickup_confirmed: true } : {}), ...(gatewayId === null ? {} : { gateway_id: gatewayId }) }, schema: checkoutResultSchema });
     notify(result);
     if (result.ok) {
       window.location.assign(result.data.payment_url);
@@ -124,6 +126,7 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
         {requestKey !== null && (
           <ShippingSection state={shippingState(current, slow)} onSelect={setProviderId} onRetry={retry} pickupConfirmed={pickupConfirmed} onConfirmPickup={(confirmed) => setPickupConfirmedFor(confirmed ? (quote?.shipping_provider_id ?? null) : null)} />
         )}
+        <GatewayPicker selectedId={gatewayId} onSelect={setGatewayId} />
       </section>
       <div className="lg:sticky lg:top-24 lg:self-start">
         <CartSummary
