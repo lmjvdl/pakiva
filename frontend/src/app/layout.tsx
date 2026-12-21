@@ -13,6 +13,7 @@ import { isOutsideIran } from "@/lib/geo";
 import { publicEnv } from "@/lib/env/public";
 import { PWA_THEME_COLORS } from "@/lib/pwa/theme-colors";
 import "@/styles/theme.css";
+import "@/styles/rich-content.css";
 
 const pelak = localFont({
   src: [
