@@ -47,7 +47,7 @@ function ReceiptView({ receipt, onEdit, onChanged }: { receipt: Row; onEdit: () 
         <div><dt className="text-xs text-fg-muted">ثبت‌کننده</dt><dd className="font-medium">{str(receipt, "created_by_name")}</dd></div>
         <div><dt className="text-xs text-fg-muted">تاریخ تأیید</dt><dd className="font-medium">{str(receipt, "confirmed_at") ? formatDateTime(str(receipt, "confirmed_at")) : "—"}</dd></div>
       </dl>
-      <ul className="grid gap-2">
+      <ul className="grid grid-cols-1 gap-2">
         {rows(receipt, "lines").map((line) => (
           <li key={str(line, "id")} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3 text-sm">
             <span>{str(line, "product_title")}{str(line, "color_name") && <span className="text-fg-muted"> — {str(line, "color_name")}</span>}</span>

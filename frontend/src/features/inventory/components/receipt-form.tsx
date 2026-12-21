@@ -61,8 +61,8 @@ export function ReceiptForm({ receipt, onSaved }: ReceiptFormProps) {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+    <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-sm font-medium">تأمین‌کننده</label>
           <Controller control={control} name="supplier" render={({ field }) => (
@@ -75,14 +75,14 @@ export function ReceiptForm({ receipt, onSaved }: ReceiptFormProps) {
           <FieldError message={formState.errors.invoice_number?.message} />
         </div>
       </div>
-      <div className="grid gap-3">
+      <div className="grid grid-cols-1 gap-3">
         {fields.map((field, index) => {
           const productId = lines[index]?.product ?? "";
           const product = products[productId] ?? null;
           const variants = product ? rows(product, "variants") : [];
           const lineErrors = formState.errors.lines?.[index];
           return (
-            <div key={field.id} className="grid gap-3 rounded-xl border border-border p-3 sm:grid-cols-12">
+            <div key={field.id} className="grid grid-cols-1 gap-3 rounded-xl border border-border p-3 sm:grid-cols-12">
               <div className="sm:col-span-5">
                 <ProductPicker
                   label="کالا" value={product} invalid={Boolean(lineErrors?.product)}

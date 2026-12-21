@@ -48,7 +48,7 @@ function PageSettingsCard() {
   };
   return (
     <Card title="متن‌ها و نشانی" className="mb-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {PAGE_FIELDS.map((field) => (
           <div key={field.key} className={field.multiline ? "sm:col-span-2" : undefined}>
             <label htmlFor={`contact-${field.key}`} className="mb-1 block text-xs text-fg-muted">{field.label}</label>

@@ -80,7 +80,7 @@ function ErrorDetail({ row, onClose, onChanged }: { row: Row; onClose: () => voi
   };
   return (
     <Modal open onClose={onClose} title="جزئیات خطا" wide>
-      <dl className="grid gap-4 sm:grid-cols-2">
+      <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="زمان رویداد">{dateOrDash(str(row, "created_at"))}</Field>
         <Field label="سرویس و عملیات">{str(row, "source_label")} — {str(row, "operation_label")}</Field>
         <Field label="روش ارسال">{str(row, "method_title") || "—"}</Field>
@@ -94,7 +94,7 @@ function ErrorDetail({ row, onClose, onChanged }: { row: Row; onClose: () => voi
       {context.length > 0 && (
         <section className="mt-5">
           <h3 className="mb-2 text-sm font-bold">اطلاعات درخواست</h3>
-          <dl className="grid gap-3 rounded-xl bg-surface-sunken p-3 sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-3 rounded-xl bg-surface-sunken p-3 sm:grid-cols-2">
             {context.map(([key, value]) => <Field key={key} label={CONTEXT_LABELS[key] ?? key}>{contextValue(key, value)}</Field>)}
           </dl>
         </section>

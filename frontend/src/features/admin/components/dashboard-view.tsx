@@ -86,7 +86,7 @@ export function DashboardView() {
           <StatCard label="میانگین سبد" value={formatToman(num(summary, "aov"))} />
           <StatCard label="تخفیف داده‌شده" value={formatToman(num(summary, "discount"))} />
         </div>
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Card title="روند فروش و سود" className="lg:col-span-2">
             {series.length > 0 ? (
               <LineChart
