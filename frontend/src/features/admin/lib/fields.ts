@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Row } from "@/features/admin/lib/api";
 
 export type FieldKind =
-  | "text" | "textarea" | "number" | "price" | "checkbox" | "select" | "multiselect" | "image" | "file" | "datetime" | "date" | "color" | "tags" | "lines" | "password";
+  | "text" | "textarea" | "richtext" | "number" | "price" | "checkbox" | "select" | "multiselect" | "image" | "file" | "datetime" | "date" | "color" | "tags" | "lines" | "password";
 
 export interface OptionsSource {
   path: string;

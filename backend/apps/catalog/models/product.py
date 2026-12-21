@@ -4,6 +4,7 @@ from django.db.models import Q
 
 from apps.common.fields import WebPImageField
 from apps.common.models import SeoModel, TimeStampedModel
+from apps.common.rich_text import sanitize_rich_text
 
 
 class ShippingMode(models.TextChoices):
@@ -63,6 +64,10 @@ class Product(SeoModel, TimeStampedModel):
 
     def __str__(self) -> str:
         return self.title
+
+    def save(self, *args, **kwargs) -> None:
+        self.description = sanitize_rich_text(self.description)
+        super().save(*args, **kwargs)
 
 
 class ProductImageKind(models.TextChoices):

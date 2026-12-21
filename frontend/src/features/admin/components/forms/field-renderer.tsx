@@ -4,6 +4,7 @@ import { Controller, type Control, type FieldErrors, type UseFormRegister } from
 
 import { JalaliDateTimePicker } from "@/components/ui/jalali-datetime-picker";
 import { NumericInput } from "@/components/ui/numeric-input";
+import { RichTextEditor } from "@/components/rich-text/rich-text-editor";
 import { PriceInput } from "@/components/ui/price-input";
 import { cn } from "@/lib/cn";
 import { FieldError } from "@/features/admin/components/ui/field-error";
@@ -40,6 +41,15 @@ export function FieldRenderer({ field, register, control, errors, currentImage, 
     case "textarea":
     case "lines":
       control_ = <textarea id={id} rows={field.kind === "lines" ? 4 : 3} dir={field.ltr ? "ltr" : undefined} {...register(field.name)} className={inputClass} />;
+      break;
+    case "richtext":
+      control_ = (
+        <Controller
+          control={control}
+          name={field.name}
+          render={({ field: { value, onChange } }) => <RichTextEditor id={id} value={typeof value === "string" ? value : ""} onChange={onChange} invalid={Boolean(error)} />}
+        />
+      );
       break;
     case "checkbox":
       control_ = (

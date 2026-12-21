@@ -60,7 +60,7 @@ const productFields: FieldDef[] = [
   { name: "is_active", label: "فعال (قابل نمایش)", kind: "checkbox" },
   { name: "is_featured", label: "محصول ویژه", kind: "checkbox" },
   { name: "short_description", label: "توضیح کوتاه", kind: "text", span: 2 },
-  { name: "description", label: "توضیحات کامل", kind: "textarea", span: 2 },
+  { name: "description", label: "توضیحات کامل", kind: "richtext", span: 2 },
   { name: "meta_title", label: "عنوان سئو", kind: "text", span: 2 },
   { name: "meta_description", label: "توضیحات سئو", kind: "textarea", span: 2 },
 ];
