@@ -171,3 +171,25 @@ def test_stranger_cannot_touch_someone_elses_request(approved) -> None:
     other = APIClient()
     other.force_authenticate(User.objects.create(username="09160000000", mobile="09160000000"))
     assert other.post(f"/api/returns/requests/{approved.number}/cancel/").status_code == 404
+
+
+@pytest.mark.django_db
+def test_return_is_refunded_through_digipay_without_a_manual_reference(admin, approved, order) -> None:
+    from unittest.mock import patch
+
+    from apps.payments.models import GatewayKind, Payment, PaymentGateway, PaymentStatus
+
+    gateway = PaymentGateway.objects.create(kind=GatewayKind.DIGIPAY, title="d")
+    Payment.objects.create(order=order, gateway=gateway, amount=order.total, status=PaymentStatus.PAID, ref_id="TRK", purchase_type=5)
+    inspect(admin, approved, accepted=3, restock=3)
+    with patch("apps.payments.services.refund.DigipayGateway.refund", return_value="R77") as refund:
+        done = act(admin, approved, "refund", {})
+    assert done.status_code == 200 and refund.call_args.args[2] == 246_000
+    approved.refresh_from_db()
+    assert approved.refund_reference == "R77"
+
+
+@pytest.mark.django_db
+def test_manual_refund_still_needs_a_reference_when_not_paid_through_digipay(admin, approved) -> None:
+    inspect(admin, approved, accepted=3, restock=3)
+    assert act(admin, approved, "refund", {}).status_code == 400

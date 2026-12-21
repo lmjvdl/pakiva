@@ -152,3 +152,12 @@ def test_cancelled_order_gives_the_code_use_back(api, address, product, shipping
     assert code.used_count == 0
     fill_cart(api, product)
     assert api.post("/api/shop/checkout/quote/", {"address_id": address.pk, "discount_code": "OFF10"}, format="json").status_code == 200
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("header", "expected"), [("abc-123", "abc-123"), ("bad value!", ""), (None, "")])
+def test_checkout_stores_valid_torob_click_id(api, address, product, shipping, gateway, header, expected) -> None:
+    fill_cart(api, product)
+    extra = {"HTTP_X_TOROB_CLID": header} if header else {}
+    number = api.post("/api/shop/checkout/", {"address_id": address.pk}, format="json", **extra).json()["data"]["order_number"]
+    assert Order.objects.get(number=number).torob_clid == expected

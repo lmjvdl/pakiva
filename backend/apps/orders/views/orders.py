@@ -13,6 +13,7 @@ from apps.orders.serializers.order import (
     AddressChoiceSerializer, AdminOrderSerializer, AdminOrderUpdateSerializer, OrderSerializer,
 )
 from apps.orders.services.checkout import create_order, quote_checkout
+from apps.orders.services.torob_clid import clean_torob_clid
 from apps.orders.services.status import change_status
 from apps.payments.services.payment import start_payment
 from apps.shipping.messages import SHIPPING_TEMPORARILY_UNAVAILABLE
@@ -61,7 +62,7 @@ class CheckoutView(APIView):
         serializer = AddressChoiceSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
-        order = create_order(request.user, data["address_id"], data.get("shipping_provider_id"), data.get("discount_code", ""), data["pickup_confirmed"])
+        order = create_order(request.user, data["address_id"], data.get("shipping_provider_id"), data.get("discount_code", ""), data["pickup_confirmed"], clean_torob_clid(request.headers.get("X-Torob-Clid", "")))
         payment_url = start_payment(order)
         return success_response({"order_number": order.number, "payment_url": payment_url}, "در حال انتقال به درگاه پرداخت...", status.HTTP_201_CREATED)
 

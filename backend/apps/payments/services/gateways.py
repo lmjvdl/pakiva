@@ -1,34 +1,10 @@
-from dataclasses import dataclass
-from typing import Protocol
-
 import httpx
 from django.conf import settings
 
 from apps.common.money import toman_to_rial
 from apps.payments.models import GatewayKind, Payment, PaymentGateway
-
-
-class GatewayError(Exception):
-    """Gateway request failed."""
-
-
-@dataclass(frozen=True)
-class StartResult:
-    authority: str
-    redirect_url: str
-
-
-@dataclass(frozen=True)
-class VerifyResult:
-    ok: bool
-    ref_id: str = ""
-    card_pan: str = ""
-
-
-class Gateway(Protocol):
-    def start(self, payment: Payment, callback_url: str) -> StartResult: ...
-
-    def verify(self, payment: Payment, params: dict[str, str]) -> VerifyResult: ...
+from apps.payments.services.digipay import DigipayGateway
+from apps.payments.services.types import Gateway, GatewayError, StartResult, VerifyResult
 
 
 def _post(url: str, payload: dict) -> dict:
@@ -123,7 +99,10 @@ class FakeGateway:
         return VerifyResult(params.get("Status") == "OK", f"FAKE-REF-{payment.pk}", "6037-****-****-1234")
 
 
-_GATEWAYS = {GatewayKind.ZARINPAL: ZarinpalGateway, GatewayKind.ZIBAL: ZibalGateway, GatewayKind.FAKE: FakeGateway}
+_GATEWAYS = {
+    GatewayKind.ZARINPAL: ZarinpalGateway, GatewayKind.ZIBAL: ZibalGateway,
+    GatewayKind.DIGIPAY: DigipayGateway, GatewayKind.FAKE: FakeGateway,
+}
 
 
 def build_gateway(gateway: PaymentGateway) -> Gateway:

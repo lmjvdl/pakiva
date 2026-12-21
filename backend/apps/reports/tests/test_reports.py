@@ -25,6 +25,17 @@ def test_profit_math_excludes_unpaid_and_passthrough(admin, customer) -> None:
 
 
 @pytest.mark.django_db
+def test_pickup_orders_count_as_in_store_sales(admin, customer) -> None:
+    make_order(customer, paid_at=at(1))
+    pickup = make_order(customer, paid_at=at(1), number="PK900000003")
+    pickup.shipping_is_pickup = True
+    pickup.save(update_fields=["shipping_is_pickup"])
+    summary = admin.get("/api/admin/reports/sales/", RANGE).json()["data"]["summary"]
+    assert summary["revenue"] == 480_000 and summary["profit"] == 180_000
+    assert summary["store_revenue"] == 240_000 and summary["store_profit"] == 90_000
+
+
+@pytest.mark.django_db
 def test_series_is_zero_filled(admin, customer) -> None:
     make_order(customer, paid_at=at(2))
     series = admin.get("/api/admin/reports/sales/", RANGE).json()["data"]["series"]
@@ -171,3 +182,12 @@ def test_live_counters_ignore_answered_tickets_and_feedback(customer) -> None:
     counters = live_counters()
     assert counters["open_tickets"] == 2
     assert counters["new_feedback"] == 1
+
+
+@pytest.mark.django_db
+def test_every_paid_stage_counts_and_cancelled_or_unpaid_never_do(admin, customer) -> None:
+    for number, status in enumerate((OrderStatus.PAID, OrderStatus.PROCESSING, OrderStatus.PACKING, OrderStatus.SHIPPED, OrderStatus.DELIVERED), start=1):
+        make_order(customer, paid_at=at(1), status=status, number=f"PK80000000{number}")
+    make_order(customer, paid_at=at(1), status=OrderStatus.CANCELLED, number="PK800000009")
+    summary = admin.get("/api/admin/reports/sales/", RANGE).json()["data"]["summary"]
+    assert summary["orders"] == 5 and summary["revenue"] == 5 * 240_000

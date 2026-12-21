@@ -50,7 +50,7 @@ export function SurveyEditor({ id }: { id?: string }) {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <PageHeader title={id ? "ویرایش نظرسنجی" : "نظرسنجی جدید"} actions={<Button type="submit" disabled={formState.isSubmitting}>ذخیره</Button>} />
-      <div className="grid gap-4 rounded-card border border-border bg-surface-raised p-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 rounded-card border border-border bg-surface-raised p-4 sm:grid-cols-2">
         <label className="flex flex-col gap-1 text-xs text-fg-muted">عنوان<input {...register("title")} className={fieldClass} />{errors.title && <span role="alert" className="text-danger">{errors.title.message}</span>}</label>
         <label className="flex flex-col gap-1 text-xs text-fg-muted">نامک (slug)<input dir="ltr" {...register("slug")} className={fieldClass} />{errors.slug && <span role="alert" className="text-danger">{errors.slug.message}</span>}</label>
         <label className="flex flex-col gap-1 text-xs text-fg-muted sm:col-span-2">توضیحات<textarea rows={2} {...register("description")} className={fieldClass} /></label>

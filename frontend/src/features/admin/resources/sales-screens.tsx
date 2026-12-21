@@ -100,7 +100,7 @@ export function OrderDetail({ id }: { id: string }) {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={`سفارش ${str(order, "number")}`} description={formatDateTime(str(order, "created_at"))} actions={<Link href="/admin/orders" className="text-sm text-primary-ink">بازگشت به لیست</Link>} />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="وضعیت سفارش" className="lg:col-span-1">
           <div className="flex flex-col gap-3">
             <div>
@@ -122,7 +122,7 @@ export function OrderDetail({ id }: { id: string }) {
           </div>
         </Card>
         <Card title="مشتری و آدرس" className="lg:col-span-2">
-          <dl className="grid gap-2 text-sm sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
             <div><dt className="text-xs text-fg-muted">موبایل حساب</dt><dd className="font-mono">{str(order, "customer_mobile")}</dd></div>
             <div><dt className="text-xs text-fg-muted">گیرنده</dt><dd>{str(order, "receiver_name")} — <span className="font-mono">{str(order, "receiver_mobile")}</span></dd></div>
             <div className="sm:col-span-2"><dt className="text-xs text-fg-muted">نشانی</dt><dd>{str(order, "province")}، {str(order, "city")}، {str(order, "address_line")} — کد پستی <span className="font-mono">{str(order, "postal_code")}</span></dd></div>
@@ -146,7 +146,7 @@ export function OrderDetail({ id }: { id: string }) {
         </Card>
       )}
       <Card>
-        <dl className="grid gap-2 text-sm sm:grid-cols-5">
+        <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-5">
           {[
             ["جمع کالاها", formatToman(num(order, "items_total"))], ["بیمه", formatToman(num(order, "insurance_total"))],
             [`ارسال (${str(order, "shipping_provider")})`, bool(order, "shipping_pay_on_delivery") ? "کرایه در مقصد، پرداخت مشتری به پیک" : formatToman(num(order, "shipping_cost"))],
@@ -253,7 +253,7 @@ export function TicketDetail({ id }: { id: string }) {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title={str(ticket, "subject")} description={`${str(ticket, "number")} — ${str(ticket, "customer_mobile")} — ${str(ticket, "department")}`} actions={<Link href="/admin/tickets" className="text-sm text-primary-ink">بازگشت به لیست</Link>} />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-3 lg:col-span-2">
           {messages.map((message) => {
             const staff = message.is_staff === true, note = message.is_internal === true;

@@ -57,7 +57,7 @@ export function AdjustStockModal({ product, onClose, onSaved }: AdjustStockModal
 
   return (
     <Modal open onClose={onClose} title={`تعدیل موجودی — ${str(product, "title")}`}>
-      <form onSubmit={onSubmit} noValidate className="grid gap-4">
+      <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-4">
         {variants.length > 0 && (
           <div>
             <label className="mb-1 block text-sm font-medium">رنگ</label>

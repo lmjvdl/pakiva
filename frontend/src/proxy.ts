@@ -5,6 +5,7 @@ import {
 } from "@/features/auth/lib/session";
 import { findUrlChange, isTrackedPath, loadUrlChanges } from "@/features/seo/lib/url-changes";
 import { buildCsp, originOf } from "@/lib/csp";
+import { parseTorobClid, TOROB_CLID_COOKIE, torobClidCookieOptions } from "@/features/tracking/lib/torob-clid";
 import { serverEnv } from "@/lib/env/server";
 
 /** 301 for renamed products/categories/brands/articles, 410 for deleted ones; null to render normally. */
@@ -21,7 +22,8 @@ async function urlChangeResponse(request: NextRequest, nonceHeaders: Headers): P
  * Runs before every page render:
  * 1. silently renews an expired access token (cookie gone) from the refresh cookie;
  * 2. issues a per-request CSP nonce (Next.js applies it to its own scripts);
- * 3. answers 301/410 for old product, category, brand and article URLs.
+ * 3. answers 301/410 for old product, category, brand and article URLs;
+ * 4. remembers the Torob click id (`?torob_clid=`) for seven days so a later order can be attributed to Torob.
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const names: SessionCookies = request.nextUrl.pathname.startsWith("/admin") ? ADMIN_COOKIES : CUSTOMER_COOKIES;
@@ -48,6 +50,8 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
 
   const response = (await urlChangeResponse(request, requestHeaders)) ?? NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);
+  const clid = parseTorobClid(request.nextUrl.searchParams.get(TOROB_CLID_COOKIE));
+  if (clid) response.cookies.set(TOROB_CLID_COOKIE, clid, torobClidCookieOptions((process.env.NEXT_PUBLIC_SITE_URL ?? "").startsWith("https:")));
   if (tokens) {
     const options = sessionCookieOptions();
     response.cookies.set(names.access, tokens.access, options.access);

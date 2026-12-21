@@ -6,6 +6,7 @@ from apps.common.models import TimeStampedModel
 class GatewayKind(models.TextChoices):
     ZARINPAL = "zarinpal", "زرین‌پال"
     ZIBAL = "zibal", "زیبال"
+    DIGIPAY = "digipay", "دیجی‌پی (اعتباری و اقساطی)"
     FAKE = "fake", "درگاه آزمایشی"
 
 
@@ -46,7 +47,28 @@ class Payment(TimeStampedModel):
     authority = models.CharField(max_length=100, blank=True, db_index=True)
     ref_id = models.CharField(max_length=100, blank=True)
     card_pan = models.CharField(max_length=30, blank=True)
+    purchase_type = models.PositiveSmallIntegerField(null=True, blank=True, help_text="Gateway-specific purchase type reported in the callback (DigiPay).")
     paid_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ("-created_at",)
+
+
+class RefundStatus(models.TextChoices):
+    PENDING = "pending", "در انتظار"
+    SUCCESS = "success", "انجام‌شده"
+    FAILED = "failed", "ناموفق"
+
+
+class PaymentRefund(TimeStampedModel):
+    """A refund sent back to the gateway for a paid payment (DigiPay settles it asynchronously)."""
+
+    payment = models.ForeignKey(Payment, on_delete=models.PROTECT, related_name="refunds")
+    provider_id = models.CharField(max_length=100, unique=True, help_text="Our unique id of this refund request; reused when asking for its status.")
+    amount = models.BigIntegerField()
+    status = models.CharField(max_length=10, choices=RefundStatus.choices, default=RefundStatus.PENDING, db_index=True)
+    tracking_code = models.CharField(max_length=100, blank=True)
+    failure_reason = models.CharField(max_length=200, blank=True)
 
     class Meta:
         ordering = ("-created_at",)

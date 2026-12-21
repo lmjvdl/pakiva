@@ -213,13 +213,20 @@ BACKEND_PUBLIC_URL = env("BACKEND_PUBLIC_URL", default="http://localhost:8000")
 ORDER_PENDING_EXPIRE_MINUTES = env.int("ORDER_PENDING_EXPIRE_MINUTES", default=30)
 PAYMENTS_ALLOW_FAKE = env.bool("PAYMENTS_ALLOW_FAKE", default=False)
 EXTERNAL_HTTP_TIMEOUT = env.float("EXTERNAL_HTTP_TIMEOUT", default=10.0)
+DIGIPAY_API_URL = env("DIGIPAY_API_URL", default="https://api.mydigipay.com/digipay/api")
+DIGIPAY_USERNAME = env("DIGIPAY_USERNAME", default="")
+DIGIPAY_PASSWORD = env("DIGIPAY_PASSWORD", default="")
+DIGIPAY_CLIENT_ID = env("DIGIPAY_CLIENT_ID", default="")
+DIGIPAY_CLIENT_SECRET = env("DIGIPAY_CLIENT_SECRET", default="")
 POSTEX_API_URL = env("POSTEX_API_URL", default="https://api.postex.ir")
 POSTEX_API_KEY = env("POSTEX_API_KEY", default="")
 POSTEX_WEBHOOK_TOKEN = env("POSTEX_WEBHOOK_TOKEN", default="")
 
 CELERY_BEAT_SCHEDULE = {
     "expire-pending-orders": {"task": "celery_tasks.orders.expire_pending_orders", "schedule": 600.0},
+    "sync-pending-refunds": {"task": "celery_tasks.payments.sync_pending_refunds", "schedule": 600.0},
     "sync-postex-parcels": {"task": "celery_tasks.shipping.sync_parcels", "schedule": 1800.0},
+    "enforce-torob-hold": {"task": "celery_tasks.marketplace.enforce_torob_hold", "schedule": 900.0},
     "prune-notifications": {"task": "celery_tasks.notifications.prune_notifications", "schedule": 86400.0},
     "flush-expired-tokens": {"task": "celery_tasks.accounts.flush_expired_tokens", "schedule": 86400.0},
     "prune-admin-actions": {"task": "celery_tasks.auditlog.prune_admin_actions", "schedule": 86400.0},

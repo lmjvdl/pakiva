@@ -25,6 +25,11 @@ def _record_failure(source: SourceRef, error: Exception) -> None:
         failure.save(update_fields=["error", "attempts", "updated_at"])
 
 
+def resolve_failures(source_type: str, source_id: str, action: str) -> None:
+    """Close open failures of an event that no longer needs booking (e.g. the sale was voided before it ever reached the books)."""
+    PostingFailure.objects.filter(source_type=source_type, source_id=source_id, action=action, resolved_at__isnull=True).update(resolved_at=timezone.now())
+
+
 def try_post(source: SourceRef, build: Callable[[], JournalEntry | None]) -> JournalEntry | None:
     """Run a posting rule without ever breaking the business operation that triggered it.
 
@@ -41,5 +46,5 @@ def try_post(source: SourceRef, build: Callable[[], JournalEntry | None]) -> Jou
         logger.exception("Posting crashed for %s %s %s", source.type, source.id, source.action)
         _record_failure(source, error)
         return None
-    PostingFailure.objects.filter(source_type=source.type, source_id=source.id, action=source.action, resolved_at__isnull=True).update(resolved_at=timezone.now())
+    resolve_failures(source.type, source.id, source.action)
     return entry

@@ -27,7 +27,7 @@ export const addressFormSchema = z.object({
   province: z.string().regex(/^\d+$/, "استان را انتخاب کنید."),
   city: z.string().regex(/^\d+$/, "شهر را انتخاب کنید."),
   postal_code: z.string().transform(digits).pipe(z.string().regex(/^\d{10}$/, "کد پستی باید ۱۰ رقم باشد.")),
-  address_line: z.string().trim().min(15, "نشانی کوتاه است. نشانی را به‌صورت کامل بنویسید: خیابان، کوچه، پلاک و واحد (حداقل ۱۵ نویسه)."),
+  address_line: z.string().trim().min(5, "نشانی کوتاه است. نشانی را به‌صورت کامل بنویسید: خیابان، کوچه، پلاک و واحد (حداقل ۵ نویسه)."),
 });
 export type AddressFormInput = z.input<typeof addressFormSchema>;
 export type AddressFormValues = z.output<typeof addressFormSchema>;

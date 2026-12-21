@@ -8,6 +8,7 @@ import {
   sessionCookieOptions,
 } from "@/features/auth/lib/session";
 import { BFF_PUBLIC_PATHS, isAllowedBffPath } from "@/lib/api/bff-allowlist";
+import { torobClidHeaders, TOROB_CLID_COOKIE } from "@/features/tracking/lib/torob-clid";
 import { clientIpHeaders } from "@/lib/api/client-ip";
 import { serverEnv } from "@/lib/env/server";
 
@@ -16,7 +17,7 @@ async function forward(request: NextRequest, path: string, token: string | undef
   const url = `${serverEnv.API_INTERNAL_URL}/${path}${request.nextUrl.search}`;
   return fetch(url, {
     method: request.method,
-    headers: { "Content-Type": contentType, ...clientIpHeaders(request), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: { "Content-Type": contentType, ...clientIpHeaders(request), ...torobClidHeaders(request.cookies.get(TOROB_CLID_COOKIE)?.value), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body,
     cache: "no-store",
   });

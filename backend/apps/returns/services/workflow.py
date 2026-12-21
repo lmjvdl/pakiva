@@ -11,6 +11,7 @@ from apps.common.exceptions import DomainError
 from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import change_stock
 from apps.orders.models import Order, OrderItem
+from apps.payments.services.refund import refund_order_payment, refundable_payment
 from apps.returns import messages
 from apps.returns.models import ReturnFault, ReturnItem, ReturnPolicy, ReturnRequest, ReturnStatus
 from apps.returns.services.events import notify_customer, record_status
@@ -183,7 +184,8 @@ def refund(request: ReturnRequest, *, adjustment: int, adjustment_note: str, ref
     """Finish a received return: freeze the final amount, book the sale as returned and tell the customer."""
     request = _locked(request)
     _require_status(request, ReturnStatus.RECEIVED)
-    if not reference.strip():
+    through_gateway = refundable_payment(request.order) is not None
+    if not reference.strip() and not through_gateway:
         raise DomainError(messages.REFUND_REFERENCE_REQUIRED)
     if adjustment and not adjustment_note.strip():
         raise DomainError(messages.REFUND_ADJUSTMENT_NOTE_REQUIRED)
@@ -192,6 +194,9 @@ def refund(request: ReturnRequest, *, adjustment: int, adjustment_note: str, ref
         raise DomainError(messages.REFUND_NEGATIVE)
     if amount + _refunded_elsewhere(request) > request.order.total:
         raise DomainError(messages.REFUND_EXCEEDS_ORDER)
+    gateway_refund = refund_order_payment(request.order, amount)
+    if gateway_refund is not None:
+        reference = gateway_refund.tracking_code or gateway_refund.provider_id
     for row in request.items.all():
         if row.order_item_id and row.accepted_quantity:
             OrderItem.objects.filter(pk=row.order_item_id).update(

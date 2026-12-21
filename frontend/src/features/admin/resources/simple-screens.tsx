@@ -29,7 +29,7 @@ const providerKinds = [
   { value: "ippanel", label: "آی‌پی‌پنل" },
 ];
 const gatewayKinds = [
-  { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
+  { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "digipay", label: "دیجی‌پی (اعتباری و اقساطی)" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
 ];
 const shippingKinds = [{ value: "fixed", label: "نرخ ثابت / وزنی" }, { value: "http_json", label: "وب‌سرویس (اداره پست و ...)" }, { value: "postex", label: "پستکس (پست، چاپار، دکاپست و ...)" }, { value: "pickup", label: "تحویل حضوری از فروشگاه" }, { value: "freight", label: "باربری (هماهنگی تلفنی، فقط کالاهای خاص)" }];
 const postexCollectionTypes = [
@@ -337,7 +337,7 @@ function ShippingOriginCard() {
   };
   return (
     <Card title="مبدأ ارسال مرسوله‌ها" className="mb-4">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <LocationSelect province={location.province} city={location.city} onChange={(value) => { setLocation(value); serverErrors.clear("province"); serverErrors.clear("city"); }} provinceError={serverErrors.of("province") ?? serverErrors.general} cityError={serverErrors.of("city")} />
         {ORIGIN_DETAILS.map((detail) => (
           <div key={detail.key} className={detail.span ? "sm:col-span-2" : undefined}>

@@ -9,7 +9,7 @@ from apps.inventory.models import InStoreSale
 from apps.orders.models import OrderItem, OrderStatus
 from apps.reports.services.periods import DateRange, bucket_label, bucket_start, iter_bucket_starts
 
-REVENUE_STATUSES = (OrderStatus.PAID, OrderStatus.PROCESSING, OrderStatus.SHIPPED, OrderStatus.DELIVERED)
+REVENUE_STATUSES = (OrderStatus.PAID, OrderStatus.PROCESSING, OrderStatus.PACKING, OrderStatus.SHIPPED, OrderStatus.DELIVERED)
 
 _big = BigIntegerField()
 REVENUE = Sum(ExpressionWrapper(F("unit_price") * F("quantity"), output_field=_big))
@@ -40,6 +40,11 @@ def paid_items(date_range: DateRange) -> QuerySet[OrderItem]:
 def store_sales(date_range: DateRange) -> QuerySet[InStoreSale]:
     """Over-the-counter sales sold inside the range (voided ones never count)."""
     return InStoreSale.objects.filter(voided_at__isnull=True, sold_at__date__gte=date_range.start, sold_at__date__lte=date_range.end)
+
+
+def pickup_items(date_range: DateRange) -> QuerySet[OrderItem]:
+    """Paid lines of orders the customer collects at the store: they count as in-person sales."""
+    return paid_items(date_range).filter(order__shipping_is_pickup=True)
 
 
 def sources(date_range: DateRange) -> list[QuerySet[Any]]:
@@ -78,7 +83,7 @@ def aggregate(querysets: list[QuerySet[Any]]) -> dict[str, Any]:
 
 def totals(date_range: DateRange) -> dict[str, Any]:
     result = aggregate(sources(date_range))
-    store = aggregate([store_sales(date_range)])
+    store = aggregate([store_sales(date_range), pickup_items(date_range)])
     return {**result, "store_revenue": store["revenue"], "store_profit": store["profit"]}
 
 

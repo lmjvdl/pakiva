@@ -35,6 +35,10 @@ const fields: FieldDef[] = [
   { name: "utm_medium", label: "utm_medium", kind: "text", ltr: true },
   { name: "push_url", label: "آدرس وب‌هوک همگام‌سازی (اختیاری)", kind: "text", ltr: true, span: 2, hint: "با هر تغییر محصول، آیتم جدید به این آدرس POST می‌شود (با امضای HMAC)." },
   { name: "push_secret", label: "کلید امضای وب‌هوک", kind: "password", secret: true, span: 2 },
+  { name: "publishing_enabled", label: "انتشار محصولات در مارکت‌پلیس", kind: "checkbox", span: 2, hint: "تا وقتی خاموش است هیچ محصولی به مارکت‌پلیس داده نمی‌شود (ترب فهرست خالی می‌بیند)." },
+  { name: "products_visible", label: "نمایش محصولات در ترب", kind: "checkbox", span: 2, hint: "خاموش = ترب محصولات را می‌گیرد ولی همه‌ی آن‌ها غیرفعال می‌مانند و هر ۱۵ دقیقه دوباره غیرفعال می‌شوند. بعد از روشن کردن، دکمه «همگام‌سازی با ترب» را بزنید." },
+  { name: "order_tracking_enabled", label: "اجازه‌ی ردیابی سفارش‌ها به ترب (فقط ترب)", kind: "checkbox", span: 2, hint: "با روشن بودن، ترب فقط سفارش‌های آمده از کلیک خودش را می‌خواند. خاموش = بدون دسترسی." },
+  { name: "shop_api_token", label: "توکن Shop API ترب (فقط ترب)", kind: "password", secret: true, ltr: true, span: 2, hint: "از پنل فروشندگان ترب، بخش «دسترسی API» ساخته می‌شود." },
 ];
 
 function CopyRow({ label, value }: { label: string; value: string }) {
@@ -101,6 +105,17 @@ function FeedLinksButton({ row, reload }: { row: Row; reload: () => void }) {
   );
 }
 
+function TorobSyncButton({ row }: { row: Row }) {
+  const [busy, setBusy] = useState(false);
+  if (str(row, "kind") !== "torob" || !bool(row, "has_shop_api_token")) return null;
+  const sync = async () => {
+    setBusy(true);
+    await adminAction("POST", `marketplace/marketplaces/${str(row, "id")}/torob-sync/`);
+    setBusy(false);
+  };
+  return <button type="button" disabled={busy} onClick={sync} className="rounded-lg px-2 py-1 text-xs text-primary-ink hover:bg-primary-soft disabled:opacity-50">همگام‌سازی با ترب</button>;
+}
+
 export function MarketplacesScreen() {
   const columns: Column[] = [
     { key: "name", label: "مارکت‌پلیس", render: (r) => <span className="font-medium">{str(r, "name")}</span> },
@@ -118,7 +133,12 @@ export function MarketplacesScreen() {
       columns={columns}
       fields={fields}
       wide
-      extraActions={(row, reload) => <FeedLinksButton row={row} reload={reload} />}
+      extraActions={(row, reload) => (
+        <>
+          <FeedLinksButton row={row} reload={reload} />
+          <TorobSyncButton row={row} />
+        </>
+      )}
     />
   );
 }

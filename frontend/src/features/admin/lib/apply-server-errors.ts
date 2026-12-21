@@ -10,9 +10,12 @@ import { splitServerErrors } from "@/features/admin/lib/server-errors";
 export function applyServerErrors(setError: UseFormSetError<FormValues>, errors: unknown, fields: FieldDef[]): void {
   const keyOf = (field: FieldDef) => field.payloadKey ?? field.name;
   const { fields: byKey, general } = splitServerErrors(errors, fields.map(keyOf));
+  let focused = false;
   for (const field of fields) {
     const message = byKey[keyOf(field)];
-    if (message) setError(field.name, { type: "server", message });
+    if (!message) continue;
+    setError(field.name, { type: "server", message }, { shouldFocus: !focused });
+    focused = true;
   }
   if (general) setError("root.server", { type: "server", message: general });
 }

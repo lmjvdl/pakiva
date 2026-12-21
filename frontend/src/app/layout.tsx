@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { Analytics } from "@/features/analytics/components/analytics";
 import { ThemeScript } from "@/components/layout/theme-script";
+import { KeepFocusedFieldVisible } from "@/features/layout/keep-focused-field-visible";
 import { VpnNotice } from "@/features/geo/components/vpn-notice";
 import { PwaProvider } from "@/features/pwa/pwa-provider";
 import { Toaster } from "@/components/ui/toaster";
@@ -12,6 +13,7 @@ import { isOutsideIran } from "@/lib/geo";
 import { publicEnv } from "@/lib/env/public";
 import { PWA_THEME_COLORS } from "@/lib/pwa/theme-colors";
 import "@/styles/theme.css";
+import "@/styles/rich-content.css";
 
 const pelak = localFont({
   src: [
@@ -61,11 +63,9 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: PWA_THEME_COLORS.light },
-    { media: "(prefers-color-scheme: dark)", color: PWA_THEME_COLORS.dark },
-  ],
+  interactiveWidget: "resizes-content",
+  colorScheme: "light",
+  themeColor: PWA_THEME_COLORS.light,
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -81,6 +81,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="antialiased">
         {children}
         <Toaster />
+        <KeepFocusedFieldVisible />
         <PwaProvider />
         {analyticsEnabled && <Analytics measurementId={measurementId} nonce={nonce} />}
         {isOutsideIran(requestHeaders) && <VpnNotice />}
