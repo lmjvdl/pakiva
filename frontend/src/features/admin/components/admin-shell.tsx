@@ -79,7 +79,7 @@ export function AdminShell({
 
           <div
             className={cn(
-              "fixed inset-0 z-40 lg:hidden",
+              "fixed inset-0 z-40 overflow-hidden lg:hidden",
               !open && "pointer-events-none",
             )}
           >

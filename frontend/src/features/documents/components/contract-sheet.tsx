@@ -1,52 +1,45 @@
 import { formatDay, formatNumber, formatToman, toPersianDigits } from "@/lib/format";
+import { DataTable, type Column } from "@/features/documents/components/data-table";
 import { Banks, Facts, Letterhead, PaperFooter, Section, Signatures, TitleBar } from "@/features/documents/components/paper-parts";
 import { tomanInWords } from "@/features/documents/lib/number-words";
 import type { ContractDoc, StoreInfo } from "@/features/documents/lib/schemas";
 
-const cell = "border border-fg px-2 py-1";
+type Installment = ContractDoc["installments"][number];
+type Item = ContractDoc["items"][number];
+
+const scheduleColumns: Column<Installment>[] = [
+  { header: "قسط", cell: (item) => formatNumber(item.number), compact: true, bold: true, tableOnly: true },
+  { header: "سررسید", cell: (item) => formatDay(item.due_date), primary: true },
+  { header: "مبلغ (تومان)", cell: (item) => formatNumber(item.amount), compact: true, bold: true },
+  { header: "تاریخ پرداخت", cell: () => null, blank: true },
+  { header: "امضا / رسید", cell: () => null, blank: true },
+];
+
+const goodsColumns: Column<Item>[] = [
+  { header: "ردیف", cell: (_, index) => formatNumber(index + 1), compact: true, tableOnly: true },
+  { header: "شرح کالا", cell: (item) => <>{item.title}{item.color && ` — ${item.color}`}</>, primary: true },
+  { header: "تعداد", cell: (item) => formatNumber(item.quantity), compact: true },
+  { header: "قیمت نقدی واحد", cell: (item) => formatToman(item.unit_price), compact: true },
+];
 
 function Schedule({ doc }: { doc: ContractDoc }) {
+  const total = doc.contract.total_payable;
   return (
-    <table className="w-full border-collapse border-2 border-fg text-sm">
-      <thead>
-        <tr className="bg-fg text-surface">
-          {["قسط", "سررسید", "مبلغ (تومان)", "تاریخ پرداخت", "امضا / رسید"].map((title) => <th key={title} className={`${cell} text-center`}>{title}</th>)}
-        </tr>
-      </thead>
-      <tbody>
-        {doc.installments.map((item, index) => (
-          <tr key={item.number} className={`break-inside-avoid ${index % 2 === 1 ? "bg-surface-sunken" : ""}`}>
-            <td className={`${cell} text-center font-bold`}>{formatNumber(item.number)}</td>
-            <td className={`${cell} text-center`}>{formatDay(item.due_date)}</td>
-            <td className={`${cell} text-center font-bold`}>{formatNumber(item.amount)}</td>
-            <td className={`${cell} h-9`} />
-            <td className={`${cell} w-32`} />
-          </tr>
-        ))}
-      </tbody>
-      <tfoot>
-        <tr className="font-black"><td className={cell} colSpan={2}>جمع اقساط</td><td className={`${cell} text-center`}>{formatNumber(doc.contract.total_payable)}</td><td className={cell} colSpan={2}>{tomanInWords(doc.contract.total_payable)}</td></tr>
-      </tfoot>
-    </table>
+    <DataTable
+      columns={scheduleColumns}
+      rows={doc.installments}
+      rowKey={(item) => String(item.number)}
+      footer={(stacked) => stacked ? (
+        <div className="border-t-2 border-fg px-2 py-1 font-black"><p className="flex justify-between gap-2"><span>جمع اقساط</span><span>{formatNumber(total)}</span></p><p className="text-xs font-bold [overflow-wrap:anywhere]">{tomanInWords(total)}</p></div>
+      ) : (
+        <tr className="font-black"><td className="border border-fg px-2 py-1" colSpan={2}>جمع اقساط</td><td className="whitespace-nowrap border border-fg px-2 py-1 text-center">{formatNumber(total)}</td><td className="border border-fg px-2 py-1 [overflow-wrap:anywhere]" colSpan={2}>{tomanInWords(total)}</td></tr>
+      )}
+    />
   );
 }
 
 function Goods({ doc }: { doc: ContractDoc }) {
-  return (
-    <table className="w-full border-collapse border-2 border-fg text-sm">
-      <thead><tr className="bg-surface-sunken">{["ردیف", "شرح کالا", "تعداد", "قیمت نقدی واحد"].map((title) => <th key={title} className={`${cell} text-center`}>{title}</th>)}</tr></thead>
-      <tbody>
-        {doc.items.map((item, index) => (
-          <tr key={`${item.title}${index}`}>
-            <td className={`${cell} w-12 text-center`}>{formatNumber(index + 1)}</td>
-            <td className={`${cell} font-bold`}>{item.title}{item.color && ` — ${item.color}`}</td>
-            <td className={`${cell} w-16 text-center`}>{formatNumber(item.quantity)}</td>
-            <td className={`${cell} w-40 text-center`}>{formatToman(item.unit_price)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
+  return <DataTable columns={goodsColumns} rows={doc.items} rowKey={(item, index) => `${item.title}${index}`} headerClassName="bg-surface-sunken" />;
 }
 
 function Summary({ doc }: { doc: ContractDoc }) {

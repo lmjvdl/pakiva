@@ -174,3 +174,20 @@ def test_tax_and_failure_endpoints(admin, year):
     listed = admin.get(f"{base}/posting-failures/").json()["data"]["results"]
     assert len(listed) == 1
     assert admin.post(f"{base}/posting-failures/{listed[0]['id']}/retry/").status_code == 400
+
+
+def test_voiding_a_sale_whose_posting_failed_closes_the_failure(year):
+    product = stocked_product(5, price=100_000, cost_price=60_000)
+    sale = record_in_store_sale(product_id=product.pk, variant_id=None, quantity=1, unit_price=90_000)
+    failure = PostingFailure.objects.get()
+    undo_in_store_sale(sale, None)
+    failure.refresh_from_db()
+    assert failure.resolved_at is not None
+    assert JournalEntry.objects.filter(source_type="in_store_sale").count() == 0
+
+
+def test_cancelling_an_order_whose_posting_failed_closes_the_failure(db):
+    order = pending_order()
+    mark_order_paid(order.pk)
+    change_status(order, OrderStatus.CANCELLED)
+    assert PostingFailure.objects.filter(resolved_at__isnull=True).count() == 0

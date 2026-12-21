@@ -182,3 +182,12 @@ def test_live_counters_ignore_answered_tickets_and_feedback(customer) -> None:
     counters = live_counters()
     assert counters["open_tickets"] == 2
     assert counters["new_feedback"] == 1
+
+
+@pytest.mark.django_db
+def test_every_paid_stage_counts_and_cancelled_or_unpaid_never_do(admin, customer) -> None:
+    for number, status in enumerate((OrderStatus.PAID, OrderStatus.PROCESSING, OrderStatus.PACKING, OrderStatus.SHIPPED, OrderStatus.DELIVERED), start=1):
+        make_order(customer, paid_at=at(1), status=status, number=f"PK80000000{number}")
+    make_order(customer, paid_at=at(1), status=OrderStatus.CANCELLED, number="PK800000009")
+    summary = admin.get("/api/admin/reports/sales/", RANGE).json()["data"]["summary"]
+    assert summary["orders"] == 5 and summary["revenue"] == 5 * 240_000

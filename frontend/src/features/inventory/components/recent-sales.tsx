@@ -16,14 +16,14 @@ interface RecentSalesProps {
 export function RecentSales({ sales, onUndo }: RecentSalesProps) {
   if (sales.length === 0) return null;
   return (
-    <section className="mt-8">
+    <section className="mt-8 xl:mt-0">
       <h2 className="mb-2 text-sm font-bold">آخرین فروش‌های حضوری</h2>
       <ul className="grid gap-2">
         {sales.map((sale) => {
           const voided = bool(sale, "is_voided");
           return (
             <li key={str(sale, "id")} className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface-raised p-3 text-sm">
-              <span className="min-w-40 flex-1">
+              <span className="min-w-0 flex-1 basis-40">
                 <span className={voided ? "text-fg-muted line-through" : "font-medium"}>{str(sale, "title")}{str(sale, "color_name") && ` — ${str(sale, "color_name")}`}</span>
                 <span className="block text-xs text-fg-muted">{formatDateTime(str(sale, "sold_at"))} · {str(sale, "actor_name")}</span>
               </span>
