@@ -27,19 +27,24 @@ function flatten(nodes: TreeNode[], depth = 0): Option[] {
 export function useOptions(source: OptionsSource | undefined, search = ""): Option[] {
   const [options, setOptions] = useState<Option[]>([]);
   const path = source?.path;
+  const tree = source?.tree ?? false;
+  const valueKey = source?.valueKey ?? "id";
+  const labelKey = source?.labelKey ?? "";
+  // Callers pass `source` as an inline object, so depend on its primitive parts; the object itself changes every render.
+  const queryKey = JSON.stringify(source?.query ?? {});
   useEffect(() => {
-    if (!source || !path) return;
+    if (!path) return;
     let active = true;
-    const load = source.tree
+    const load = tree
       ? adminGetAny(path, treeSchema).then((r) => (r.ok ? flatten(r.data) : []))
-      : adminList(withQuery(path, { page_size: "30", search: search || undefined, ...source.query })).then((r) =>
-          r.ok ? r.data.results.map((row) => ({ value: String(row[source.valueKey ?? "id"]), label: String(row[source.labelKey]) })) : [],
+      : adminList(withQuery(path, { page_size: "30", search: search || undefined, ...(JSON.parse(queryKey) as Record<string, string>) })).then((r) =>
+          r.ok ? r.data.results.map((row) => ({ value: String(row[valueKey]), label: String(row[labelKey]) })) : [],
         );
     void load.then((items) => active && setOptions(items));
     return () => {
       active = false;
     };
-  }, [path, source, search]);
+  }, [path, tree, valueKey, labelKey, queryKey, search]);
   return options;
 }
 

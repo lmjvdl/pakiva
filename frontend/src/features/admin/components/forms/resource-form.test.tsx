@@ -5,8 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { FieldDef } from "@/features/admin/lib/fields";
 import { ResourceForm } from "./resource-form";
 
-const adminAction = vi.fn();
-vi.mock("@/features/admin/lib/api", () => ({ adminAction: (...args: unknown[]) => adminAction(...args) }));
+const adminSubmit = vi.fn();
+vi.mock("@/features/admin/lib/api", () => ({ adminSubmit: (...args: unknown[]) => adminSubmit(...args) }));
 vi.mock("@/features/admin/lib/use-options", () => ({ useOptions: () => [] }));
 
 const fields: FieldDef[] = [
@@ -15,10 +15,10 @@ const fields: FieldDef[] = [
 ];
 
 describe("ResourceForm server errors", () => {
-  beforeEach(() => adminAction.mockReset());
+  beforeEach(() => adminSubmit.mockReset());
 
   it("shows server errors under their inputs, including renamed payload keys and general ones", async () => {
-    adminAction.mockResolvedValue({
+    adminSubmit.mockResolvedValue({
       ok: false, message: "x", status: 400,
       errors: { title: ["عنوان تکراری است."], brand: ["برند نامعتبر است."], non_field_errors: ["ترکیب نامعتبر است."] },
     });
