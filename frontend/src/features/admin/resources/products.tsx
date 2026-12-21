@@ -22,7 +22,7 @@ import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { InlinePriceCell } from "@/features/admin/components/ui/inline-price-cell";
 import { InlineStockCell } from "@/features/admin/components/ui/inline-stock-cell";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
-import { adminAction, adminGet, adminList, withQuery, type Row } from "@/features/admin/lib/api";
+import { adminAction, adminSubmit, adminGet, adminList, withQuery, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { profitHint, type PriceField } from "@/features/admin/lib/product-price-hint";
@@ -182,7 +182,7 @@ function AttributesEditor({ productId, row, onSaved }: { productId: string; row:
       if (def.kind === "boolean") return { attribute: def.id, value_bool: value === "true" };
       return { attribute: def.id, value_text: value };
     });
-    const result = await adminAction("PATCH", `catalog/products/${productId}/`, { attributes });
+    const result = await adminSubmit("PATCH", `catalog/products/${productId}/`, { attributes });
     if (result.ok) {
       setErrors({});
       onSaved();
@@ -296,7 +296,7 @@ function VariantsEditor({ productId, row, onSaved }: { productId: string; row: R
 
   const save = async () => {
     const variants = drafts.map((d) => ({ color: d.color, stock: Number(d.stock), price_delta: deltaValue(d.price), cost_delta: deltaValue(d.cost) }));
-    const result = await adminAction("PATCH", `catalog/products/${productId}/`, { variants });
+    const result = await adminSubmit("PATCH", `catalog/products/${productId}/`, { variants });
     if (result.ok) {
       setErrors({ items: [] });
       onSaved();

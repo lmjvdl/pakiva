@@ -13,7 +13,7 @@ import { FieldRenderer } from "@/features/admin/components/forms/field-renderer"
 import { Card } from "@/features/admin/components/ui/card";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
-import { adminAction, type Row } from "@/features/admin/lib/api";
+import { adminSubmit, type Row } from "@/features/admin/lib/api";
 import { applyServerErrors } from "@/features/admin/lib/apply-server-errors";
 import { buildSchema, toFormValues, toPayload, type FieldDef, type FormValues } from "@/features/admin/lib/fields";
 import { bool, num, str } from "@/features/admin/lib/row";
@@ -57,7 +57,7 @@ export function ProductForm({ fields, row, onSaved, images, colors, attributes }
 
   const onSubmit = handleSubmit(async (values) => {
     const payload = toPayload(fields, values, isEdit);
-    const result = await adminAction(isEdit ? "PATCH" : "POST", isEdit ? `${ENDPOINT}${String(row.id)}/` : ENDPOINT, payload);
+    const result = await adminSubmit(isEdit ? "PATCH" : "POST", isEdit ? `${ENDPOINT}${String(row.id)}/` : ENDPOINT, payload);
     if (result.ok) return onSaved(result.data);
     applyServerErrors(setError, result.errors, fields);
   });
