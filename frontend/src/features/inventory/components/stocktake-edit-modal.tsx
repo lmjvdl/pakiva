@@ -36,7 +36,7 @@ export function StocktakeEditModal({ stocktake, onClose, onSaved }: StocktakeEdi
   });
   return (
     <Modal open onClose={onClose} title={`ویرایش انبارگردانی ${str(stocktake, "number")}`}>
-      <form onSubmit={onSubmit} noValidate className="grid gap-4">
+      <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-4">
         <div>
           <label htmlFor="stocktake-edit-title" className="mb-1 block text-sm font-medium">عنوان</label>
           <input id="stocktake-edit-title" {...register("title")} className={inputClass} />
