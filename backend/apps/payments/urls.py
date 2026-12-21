@@ -1,9 +1,12 @@
 from django.urls import path
 from rest_framework.routers import DefaultRouter
 
-from apps.payments.views.payments import PaymentAdminViewSet, PaymentCallbackView, PaymentGatewayViewSet
+from apps.payments.views.payments import PaymentAdminViewSet, PaymentCallbackView, PaymentGatewayViewSet, SelectableGatewaysView
 
-urlpatterns = [path("callback/<int:payment_id>/", PaymentCallbackView.as_view(), name="payment-callback")]
+urlpatterns = [
+    path("gateways/", SelectableGatewaysView.as_view(), name="payment-gateways"),
+    path("callback/<int:payment_id>/", PaymentCallbackView.as_view(), name="payment-callback"),
+]
 
 router = DefaultRouter()
 router.register("gateways", PaymentGatewayViewSet, basename="admin-gateway")

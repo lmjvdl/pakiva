@@ -103,3 +103,31 @@ def test_zibal_verify_accepts_matching_amount_and_order() -> None:
 ])
 def test_zibal_verify_rejects_mismatched_transactions(body: dict) -> None:
     assert not _zibal_verify(body)
+
+
+@pytest.mark.django_db
+def test_customer_choice_wins_over_the_default_but_never_picks_the_fake_gateway(settings) -> None:
+    settings.PAYMENTS_ALLOW_FAKE = False
+    zibal = PaymentGateway.objects.create(kind=GatewayKind.ZIBAL, title="zb", merchant_id="m", is_default=True)
+    digipay = PaymentGateway.objects.create(kind=GatewayKind.DIGIPAY, title="dp")
+    fake = PaymentGateway.objects.create(kind=GatewayKind.FAKE, title="f")
+    assert active_gateway() == zibal
+    assert active_gateway(gateway_id=digipay.pk) == digipay
+    assert active_gateway(gateway_id=fake.pk) == zibal
+    digipay.is_active = False
+    digipay.save()
+    assert active_gateway(gateway_id=digipay.pk) == zibal
+
+
+@pytest.mark.django_db
+def test_selectable_gateways_list_default_first_without_credentials() -> None:
+    from apps.accounts.models import User
+    from rest_framework.test import APIClient
+    api = APIClient()
+    api.force_authenticate(User.objects.create(mobile="09130000009", username="cust"))
+    PaymentGateway.objects.create(kind=GatewayKind.DIGIPAY, title="dp")
+    PaymentGateway.objects.create(kind=GatewayKind.ZIBAL, title="zb", merchant_id="SECRET", is_default=True)
+    PaymentGateway.objects.create(kind=GatewayKind.FAKE, title="f")
+    response = api.get("/api/payments/gateways/")
+    assert [item["kind"] for item in response.json()["data"]] == ["zibal", "digipay"]
+    assert "SECRET" not in response.content.decode()

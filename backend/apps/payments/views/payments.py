@@ -1,11 +1,13 @@
 from django.http import HttpResponseRedirect
 from rest_framework import viewsets
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.views import APIView
 
+from apps.common.responses import success_response
 from apps.payments.codenames import GATEWAY_MANAGE, PAYMENT_VIEW
 from apps.payments.models import Payment, PaymentGateway
-from apps.payments.serializers.gateway import PaymentGatewaySerializer, PaymentSerializer
+from apps.payments.selectors.gateway import selectable_gateways
+from apps.payments.serializers.gateway import PaymentGatewaySerializer, PaymentSerializer, SelectableGatewaySerializer
 from apps.payments.services.payment import handle_callback, result_url
 from apps.rbac.permissions import has_permission
 
@@ -33,6 +35,15 @@ class PaymentCallbackView(APIView):
         if request.method == "POST":
             response.status_code = 303  # See Other: the browser must follow with GET
         return response
+
+
+class SelectableGatewaysView(APIView):
+    """Gateways the customer can choose at checkout (default first); never exposes credentials."""
+
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request) -> Response:
+        return success_response(SelectableGatewaySerializer(selectable_gateways(), many=True).data)
 
 
 class PaymentGatewayViewSet(viewsets.ModelViewSet):

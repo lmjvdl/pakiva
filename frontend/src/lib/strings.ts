@@ -247,6 +247,7 @@ export const strings = {
   addressLinePlaceholder: "مثال: خیابان ولیعصر، کوچه‌ی گلها، پلاک ۱۲، واحد ۳",
   addressLineHint: "بدون تکرار استان و شهر، فقط خیابان یا محله، کوچه، پلاک و واحد را بنویسید؛ مثلاً «خیابان امام، کوچه‌ی ۵، پلاک ۱۲، طبقه‌ی دوم، واحد ۴».",
   payNow: "پرداخت",
+  choosePaymentGateway: "انتخاب درگاه پرداخت",
   myOrders: "سفارش‌های من",
   orderNumber: "شماره سفارش",
   trackingCode: "کد رهگیری",
