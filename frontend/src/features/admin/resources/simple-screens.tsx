@@ -372,6 +372,7 @@ export function ShippingProvidersScreen() {
     { name: "token", label: "توکن", kind: "password", secret: true, ltr: true },
     { name: "username", label: "نام کاربری وب‌سرویس", kind: "text", ltr: true },
     { name: "password", label: "رمز وب‌سرویس", kind: "password", secret: true },
+    { name: "tracking_url_template", label: "آدرس رهگیری مرسوله", kind: "text", ltr: true, span: 2, hint: "صفحه‌ی رهگیری شرکت حمل؛ به‌جای کد رهگیری بنویسید {code} . مثلاً https://tracking.post.ir/?id={code}" },
     { name: "courier_code", label: "کد حامل پستکس", kind: "text", ltr: true, hint: "فقط پستکس؛ مثلاً IR_POST ، CHAPAR ، POSTEX_EXPRESS" },
     { name: "service_type", label: "نوع سرویس پستکس", kind: "text", ltr: true, hint: "فقط پستکس؛ مثلاً EXPRESS ، PRIORITY ، DGX_STANDARD" },
     { name: "collection_type", label: "نحوه‌ی جمع‌آوری مرسوله", kind: "select", options: postexCollectionTypes, hint: "فقط پستکس؛ بسته را خودتان به شرکت پستی تحویل می‌دهید." },

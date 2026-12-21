@@ -12,12 +12,14 @@ const STEPS = [
   { status: "delivered", label: "تحویل‌شده" },
 ] as const;
 
+const PICKUP_STEPS = STEPS.filter((step) => step.status === "paid" || step.status === "delivered");
+
 /** Vertical progress of an order; a cancelled order shows its recorded history instead. */
-export function OrderTimeline({ order }: { order: Pick<Order, "status" | "timeline"> }) {
+export function OrderTimeline({ order }: { order: Pick<Order, "status" | "timeline" | "shipping_is_pickup"> }) {
   const reached = new Map(order.timeline.map((event) => [event.status, event.created_at]));
   const steps = order.status === "cancelled"
     ? order.timeline.filter((e) => e.status !== "pending_payment").map((e) => ({ status: e.status, label: e.label }))
-    : STEPS;
+    : order.shipping_is_pickup ? PICKUP_STEPS : STEPS;
   const current = steps.findLastIndex((step) => reached.has(step.status));
   return (
     <ol className="flex flex-col rounded-card border border-border bg-surface-raised p-4">

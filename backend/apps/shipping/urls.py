@@ -3,6 +3,7 @@ from rest_framework.routers import DefaultRouter
 
 from apps.shipping.views.admin import ShippingOriginView, ShippingProviderViewSet
 from apps.shipping.views.label import ShipmentLabelView
+from apps.shipping.views.tracking import TrackingRedirectView
 from apps.shipping.views.webhook import PostexWebhookView
 
 router = DefaultRouter()
@@ -14,4 +15,7 @@ admin_urlpatterns = [
     *router.urls,
 ]
 
-urlpatterns = [path("postex/webhook/", PostexWebhookView.as_view(), name="postex-webhook")]
+urlpatterns = [
+    path("postex/webhook/", PostexWebhookView.as_view(), name="postex-webhook"),
+    path("track/<str:code>/", TrackingRedirectView.as_view(), name="shipment-tracking"),
+]

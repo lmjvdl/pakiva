@@ -26,6 +26,7 @@ const statusOptions = [
   { value: "pending_payment", label: "در انتظار پرداخت" }, { value: "paid", label: "پرداخت‌شده" }, { value: "processing", label: "در حال پردازش" }, { value: "packing", label: "در حال بسته‌بندی" },
   { value: "shipped", label: "ارسال‌شده" }, { value: "delivered", label: "تحویل‌شده" }, { value: "cancelled", label: "لغو‌شده" },
 ];
+const PICKUP_STATUSES = new Set(["pending_payment", "paid", "delivered", "cancelled"]);
 const statusTone: Record<string, Tone> = { pending_payment: "warning", paid: "success", processing: "primary", packing: "primary", shipped: "primary", delivered: "success", cancelled: "danger" };
 
 export function OrdersScreen({ initialStatus }: { initialStatus: string }) {
@@ -80,12 +81,13 @@ export function OrderDetail({ id }: { id: string }) {
   }, [id]);
 
   const save = useCallback(async () => {
-    const result = await adminAction("PATCH", `orders/orders/${id}/status/`, { status, tracking_code: tracking });
+    const result = await adminAction("PATCH", `orders/orders/${id}/status/`, { status, ...(status === "shipped" ? { tracking_code: tracking } : {}) });
     capture(result);
     if (result.ok) router.push("/admin/orders");
   }, [id, status, tracking, capture, router]);
 
   if (!order) return <p className="text-sm text-fg-muted">در حال بارگذاری...</p>;
+  const isPickup = bool(order, "shipping_is_pickup");
   const items = rowsOf(order, "items");
   const returns = rowsOf(order, "returns");
   const lineProfit = (row: Row) => (num(row, "unit_price") - num(row, "cost_price")) * num(row, "quantity");
@@ -104,13 +106,15 @@ export function OrderDetail({ id }: { id: string }) {
         <Card title="وضعیت سفارش" className="lg:col-span-1">
           <div className="flex flex-col gap-3">
             <div>
-              <Select label="وضعیت" value={status} onChange={(next) => { setStatus(next); serverErrors.clear("status"); }} options={statusOptions} invalid={Boolean(serverErrors.of("status"))} />
+              <Select label="وضعیت" value={status} onChange={(next) => { setStatus(next); serverErrors.clear("status"); }} options={isPickup ? statusOptions.filter((option) => PICKUP_STATUSES.has(option.value)) : statusOptions} invalid={Boolean(serverErrors.of("status"))} />
               <FieldError message={serverErrors.of("status") ?? serverErrors.general} />
             </div>
+            {status === "shipped" && (
             <div>
               <input aria-label="کد رهگیری" dir="ltr" value={tracking} onChange={(e) => { setTracking(e.target.value); serverErrors.clear("tracking_code"); }} placeholder="کد رهگیری مرسوله" className={`${input} w-full`} />
               <FieldError message={serverErrors.of("tracking_code")} />
             </div>
+            )}
             <Button onClick={save}>ذخیره</Button>
             <a href={`/admin/print/order/${id}`} target="_blank" rel="noopener noreferrer" className="text-center text-sm text-primary-ink">چاپ فاکتور سفارش</a>
             {order.has_shipment === true && (
@@ -118,7 +122,7 @@ export function OrderDetail({ id }: { id: string }) {
                 چاپ برچسب پستی پستکس
               </a>
             )}
-            <p className="text-xs text-fg-muted">با ارسال، پیامک کد رهگیری برای مشتری فرستاده می‌شود. گذارهای نامجاز را سیستم رد می‌کند.</p>
+            <p className="text-xs text-fg-muted">کد رهگیری فقط هنگام تغییر وضعیت به «ارسال‌شده» ثبت می‌شود و با پیامک برای مشتری فرستاده می‌شود. گذارهای نامجاز را سیستم رد می‌کند.</p>
           </div>
         </Card>
         <Card title="مشتری و آدرس" className="lg:col-span-2">

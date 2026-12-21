@@ -19,6 +19,10 @@ from apps.orders.models import Order, OrderStatus, OrderStatusEvent
 from apps.shipping.services.dispatch import schedule_parcel_registration
 from apps.sms.services.send import send_admin_template, send_template
 
+PICKUP_TRANSITIONS: dict[str, set[str]] = {
+    OrderStatus.PAID: {OrderStatus.DELIVERED, OrderStatus.CANCELLED},
+}
+
 ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     OrderStatus.PAID: {OrderStatus.PROCESSING, OrderStatus.PACKING, OrderStatus.SHIPPED, OrderStatus.CANCELLED},
     OrderStatus.PROCESSING: {OrderStatus.PACKING, OrderStatus.SHIPPED, OrderStatus.CANCELLED},
@@ -55,6 +59,10 @@ def mark_order_paid(order_id: int) -> Order:
     order.status, order.paid_at = OrderStatus.PAID, timezone.now()
     order.save(update_fields=["status", "paid_at", "updated_at"])
     record_status(order)
+    if not order.shipping_is_pickup:
+        order.status = OrderStatus.PROCESSING
+        order.save(update_fields=["status", "updated_at"])
+        record_status(order)
     post_order_paid(order.pk)
     for item in order.items.all():
         if item.product_id:
@@ -87,26 +95,45 @@ def _schedule_delivery_report(order: Order) -> None:
     transaction.on_commit(lambda: report_delivery.delay(order.pk))
 
 
+def _carrier_tracking_number(order: Order) -> str:
+    """The tracking number the carrier gave the registered parcel, when there is one."""
+    shipment = getattr(order, "shipment", None)
+    return shipment.tracking_number if shipment else ""
+
+
+def _sms_shipped(order: Order) -> None:
+    """Tell the customer the parcel is with the carrier, with a link that opens its tracking."""
+    if not order.tracking_code:
+        return
+    link = f"{settings.FRONTEND_URL.rstrip('/')}/track/{order.tracking_code}"
+    send_template("order_shipped", order.receiver_mobile, order_number=order.number, tracking_code=order.tracking_code, link=link)
+
+
 @transaction.atomic
 def change_status(order: Order, new_status: str, tracking_code: str | None = None) -> Order:
     """Admin status change following the allowed transitions."""
     order = Order.objects.select_for_update().get(pk=order.pk)
     status_changed = False
     if new_status != order.status:
-        if new_status not in ALLOWED_TRANSITIONS.get(order.status, set()):
+        transitions = PICKUP_TRANSITIONS if order.shipping_is_pickup else ALLOWED_TRANSITIONS
+        if new_status not in transitions.get(order.status, set()):
             raise DomainError(messages.INVALID_TRANSITION)
         if new_status == OrderStatus.CANCELLED:
             _release_reservations(order)
             post_order_cancelled(order.pk)
         order.status = new_status
         status_changed = True
-    if tracking_code is not None:
+    if tracking_code is not None and tracking_code != order.tracking_code:
+        if not (status_changed and new_status == OrderStatus.SHIPPED):
+            raise DomainError(messages.TRACKING_CODE_ONLY_WHEN_SHIPPING)
         order.tracking_code = tracking_code
+    if status_changed and new_status == OrderStatus.SHIPPED and not order.tracking_code:
+        order.tracking_code = _carrier_tracking_number(order)
     order.save()
     if status_changed:
         record_status(order)
     if new_status == OrderStatus.SHIPPED and status_changed:
-        send_template("order_shipped", order.receiver_mobile, order_number=order.number, tracking_code=order.tracking_code)
+        _sms_shipped(order)
     if new_status == OrderStatus.DELIVERED and status_changed:
         _schedule_delivery_report(order)
     return order

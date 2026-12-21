@@ -93,7 +93,7 @@ def test_cancelling_a_paid_order_reverses_the_sale(year):
 def test_missing_fiscal_year_never_blocks_the_order(db):
     order = pending_order()
     paid = mark_order_paid(order.pk)
-    assert paid.status == OrderStatus.PAID
+    assert paid.status == OrderStatus.PROCESSING
     failure = PostingFailure.objects.get()
     assert (failure.source_type, failure.action, failure.resolved_at) == ("order", "paid", None)
     assert failure.error
