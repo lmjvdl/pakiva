@@ -12,7 +12,7 @@ from apps.catalog.models import Product
 from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.inventory.models import MovementKind
-from apps.inventory.services.stock import change_stock
+from apps.inventory.services.stock import change_stock, sms_admins_after_sale
 from apps.inventory.services.units import release_order_units
 from apps.marketing.services.discount import release as release_discount
 from apps.orders.models import Order, OrderStatus, OrderStatusEvent
@@ -59,6 +59,7 @@ def mark_order_paid(order_id: int) -> Order:
     for item in order.items.all():
         if item.product_id:
             Product.objects.filter(pk=item.product_id).update(sold_count=F("sold_count") + item.quantity)
+            sms_admins_after_sale(item.product_id, item.quantity)
     clear_cart(order.user)
     send_template("order_paid", order.receiver_mobile, order_number=order.number, total=order.total)
     send_admin_template("order_paid_admin", order_number=order.number, total=order.total)

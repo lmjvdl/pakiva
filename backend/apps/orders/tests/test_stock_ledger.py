@@ -72,3 +72,30 @@ def test_checkout_after_a_write_off_never_sells_units_that_are_gone(api, address
     product.refresh_from_db()
     assert order.items.get().quantity == 1 and product.stock == 0
     assert StockMovement.objects.filter(product=product).aggregate(t=Sum("delta"))["t"] == 0
+
+
+@pytest.mark.django_db
+def test_out_of_stock_sms_goes_out_only_when_the_order_is_paid(api, address, product, shipping, gateway, django_capture_on_commit_callbacks) -> None:
+    from apps.orders.services.status import mark_order_paid
+    from apps.sms.models import SmsAdminRecipient, SmsLog
+
+    SmsAdminRecipient.objects.create(title="A", mobile="09120000001")
+    with django_capture_on_commit_callbacks(execute=True):
+        order = checkout(api, address, product, 10)
+    assert not SmsLog.objects.filter(mobile="09120000001").exists()
+    cancel_pending_order(order.pk)
+    assert not SmsLog.objects.filter(mobile="09120000001").exists()
+    response = api.post("/api/shop/checkout/", {"address_id": address.pk}, format="json")
+    order = Order.objects.get(number=response.json()["data"]["order_number"])
+    with django_capture_on_commit_callbacks(execute=True):
+        mark_order_paid(order.pk)
+    assert SmsLog.objects.filter(mobile="09120000001", text__contains=product.title).exists()
+
+
+@pytest.mark.django_db
+def test_cart_still_shows_units_held_by_the_users_own_unpaid_order(api, address, product, shipping, gateway) -> None:
+    checkout(api, address, product, 10)
+    product.refresh_from_db()
+    assert product.stock == 0
+    line = api.get("/api/cart/").json()["data"]["items"][0]
+    assert line["available"] is True and line["quantity"] == 10

@@ -40,15 +40,24 @@ def _check_direction(kind: str, delta: int) -> None:
         raise DomainError(messages.STOCK_MUST_DECREASE)
 
 
-def _notify_if_running_low(product: Product, before: int, after: int) -> None:
-    level = low_stock_level(product)
-    crossed_low_level = before > level >= after
-    ran_out = before > 0 and after == 0
-    if not (crossed_low_level or ran_out):
+def _crossed_low_level(product: Product, before: int, after: int) -> bool:
+    return before > low_stock_level(product) >= after or (before > 0 and after == 0)
+
+
+def _notify_if_running_low(product: Product, before: int, after: int, *, sms: bool = True) -> None:
+    if not _crossed_low_level(product, before, after):
         return
     text = f"«{product.title}» ناموجود شد." if after == 0 else f"موجودی «{product.title}» به {after} عدد رسید."
     transaction.on_commit(lambda: publish_event("low_stock", text))
-    transaction.on_commit(lambda: _sms_admins_low_stock(product, after))
+    if sms:
+        transaction.on_commit(lambda: _sms_admins_low_stock(product, after))
+
+
+def sms_admins_after_sale(product_id: int, quantity: int) -> None:
+    """Text the admins when a paid order's units took the product to out of stock or its low level."""
+    product = Product.objects.get(pk=product_id)
+    if _crossed_low_level(product, product.stock + quantity, product.stock):
+        transaction.on_commit(lambda: _sms_admins_low_stock(product, product.stock))
 
 
 def _sms_admins_low_stock(product: Product, after: int) -> None:
@@ -73,7 +82,7 @@ def _apply(
     if is_postable_kind(kind):
         post_stock_movement(movement.pk)
     if delta < 0:
-        _notify_if_running_low(product, before_total, before_total + delta)
+        _notify_if_running_low(product, before_total, before_total + delta, sms=kind != MovementKind.ORDER_RESERVE)
     if delta > 0 and before_total == 0:
         transaction.on_commit(lambda: notify_back_in_stock(product.pk))
     return movement

@@ -3,7 +3,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.cart.selectors.cart import build_cart_view, cart_pairs
+from apps.cart.selectors.cart import build_cart_view, cart_pairs, held_units
 from apps.cart.serializers.cart import CartItemInputSerializer, CartPairsSerializer, CartQuantitySerializer
 from apps.cart.services import cart as cart_service
 from apps.common import messages
@@ -11,7 +11,7 @@ from apps.common.responses import success_response
 
 
 def _cart_response(request: Request, message: str = messages.OK) -> Response:
-    return success_response(build_cart_view(cart_pairs(request.user), {"request": request}), message)
+    return success_response(build_cart_view(cart_pairs(request.user), {"request": request}, held_units(request.user)), message)
 
 
 class CartView(APIView):

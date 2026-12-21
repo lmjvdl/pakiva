@@ -5,6 +5,7 @@ from apps.catalog.models import Product
 from apps.catalog.selectors.products import public_products, variant_prices
 from apps.catalog.serializers.product_public import ProductListSerializer
 from apps.cart.models import Cart
+from apps.orders.models import OrderItem, OrderStatus
 
 
 def get_cart(user: User) -> Cart:
@@ -19,6 +20,15 @@ CartLine = tuple[int, int | None, int]
 def cart_pairs(user: User) -> list[CartLine]:
     """Lines of a user's cart."""
     return list(get_cart(user).items.values_list("product_id", "variant_id", "quantity"))
+
+
+def held_units(user: User) -> dict[tuple[int, int | None], int]:
+    """Units the user's own unpaid orders hold in stock, by (product_id, variant_id); they still count as available to that user."""
+    rows = OrderItem.objects.filter(order__user=user, order__status=OrderStatus.PENDING_PAYMENT, product__isnull=False).values_list("product_id", "variant_id", "quantity")
+    held: dict[tuple[int, int | None], int] = {}
+    for product_id, variant_id, quantity in rows:
+        held[(product_id, variant_id)] = held.get((product_id, variant_id), 0) + quantity
+    return held
 
 
 def priced_products(product_ids: list[int]) -> dict[int, Product]:
@@ -41,8 +51,9 @@ def resolve_variant(product: Product, variant_id: int | None):
     return variants[variant_id]
 
 
-def build_cart_view(pairs: list[CartLine], context: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Compute lines and totals for cart lines. Used for users and guests."""
+def build_cart_view(pairs: list[CartLine], context: dict[str, Any] | None = None, held: dict[tuple[int, int | None], int] | None = None) -> dict[str, Any]:
+    """Compute lines and totals for cart lines. Used for users and guests; `held` adds back units reserved by the user's own unpaid orders."""
+    held = held or {}
     products = priced_products([pid for pid, _, _ in pairs])
     lines: list[dict[str, Any]] = []
     items_total = insurance_total = weight = height = length = width = 0
@@ -55,7 +66,7 @@ def build_cart_view(pairs: list[CartLine], context: dict[str, Any] | None = None
         if product is None:
             lines.append({"product_id": product_id, "variant_id": variant_id, "variant": None, "available": False})
             continue
-        stock = variant.stock if variant else product.stock
+        stock = (variant.stock if variant else product.stock) + held.get((product_id, variant.pk if variant else None), 0)
         quantity = min(quantity, stock) if stock else quantity
         original_price, unit_price = variant_prices(product, variant)
         line_total = unit_price * quantity
