@@ -5,6 +5,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.accounts.models import User
 from apps.common import messages
 from apps.common.responses import success_response
 from apps.orders.codenames import ORDER_MANAGE, ORDER_VIEW
@@ -12,10 +13,11 @@ from apps.orders.models import Order
 from apps.orders.serializers.order import (
     AddressChoiceSerializer, AdminOrderSerializer, AdminOrderUpdateSerializer, OrderSerializer,
 )
-from apps.orders.services.checkout import create_order, quote_checkout
+from apps.orders.services.checkout import CheckoutQuote, create_order, quote_checkout
 from apps.orders.services.torob_clid import clean_torob_clid
 from apps.orders.services.status import change_status
-from apps.payments.selectors.gateway import active_gateway
+from apps.payments.selectors.gateway import active_gateway, checkout_gateways
+from apps.payments.serializers.gateway import SelectableGatewaySerializer
 from apps.payments.services.payment import start_payment
 from apps.shipping.messages import SHIPPING_TEMPORARILY_UNAVAILABLE
 from apps.rbac.mixins import PermissionByActionMixin
@@ -43,6 +45,7 @@ class CheckoutQuoteView(APIView):
             "shipping_provider_id": quote.shipping.provider_id if quote.shipping else None,
             "shipping_pay_on_delivery": bool(quote.shipping and quote.shipping.pay_on_delivery),
             "pickup": quote.pickup,
+            "gateways": self._gateways(request.user, quote),
             "total": quote.total,
             "shipping_needs_coordination": bool(quote.shipping and quote.shipping.needs_coordination),
             "shipping_options": [
@@ -52,6 +55,12 @@ class CheckoutQuoteView(APIView):
             "shipping_unavailable": quote.shipping is None,
             "shipping_message": SHIPPING_TEMPORARILY_UNAVAILABLE if quote.shipping is None else (quote.shipping.note or None),
         })
+
+    @staticmethod
+    def _gateways(user: User, quote: CheckoutQuote) -> list[dict[str, object]]:
+        """Every payment method with its commission and final amount for this order (default first)."""
+        priced = ((gateway, quote.with_gateway(gateway)) for gateway in checkout_gateways(user))
+        return [{**SelectableGatewaySerializer(gateway).data, "fee": option.gateway_fee, "total": option.total} for gateway, option in priced]
 
 
 class CheckoutView(APIView):

@@ -43,6 +43,13 @@ export const pickupSchema = z.object({
 });
 export type Pickup = z.infer<typeof pickupSchema>;
 
+const paymentGatewaySchema = z.object({ id: z.number(), kind: z.string(), title: z.string(), is_default: z.boolean(), icon: z.string().nullable(), fee_percent: z.string() });
+/** A payment method priced for the current order (`fee` and `total` in Toman). */
+export const paymentGatewayOptionSchema = paymentGatewaySchema.extend({
+  fee: z.number(), total: z.number(), description: z.string(), details: z.string(), fee_note: z.string(),
+});
+export type PaymentGatewayOption = z.infer<typeof paymentGatewayOptionSchema>;
+
 export const quoteSchema = z.object({
   items_total: z.number(),
   insurance_total: z.number(),
@@ -57,14 +64,10 @@ export const quoteSchema = z.object({
   pickup: pickupSchema.nullable(),
   discount_code: z.string(),
   discount_amount: z.number(),
-  gateway_fee: z.number(),
+  gateways: z.array(paymentGatewayOptionSchema),
   total: z.number(),
 });
 
 export const discountCheckSchema = z.object({ code: z.string(), discount_amount: z.number() });
 
 export const checkoutResultSchema = z.object({ order_number: z.string(), payment_url: z.string() });
-
-export const paymentGatewaySchema = z.object({ id: z.number(), kind: z.string(), title: z.string(), is_default: z.boolean(), icon: z.string().nullable(), fee_percent: z.string() });
-export const paymentGatewaysSchema = z.array(paymentGatewaySchema);
-export type PaymentGatewayOption = z.infer<typeof paymentGatewaySchema>;

@@ -38,3 +38,11 @@ def active_gateway(user: User | None = None, gateway_id: int | None = None) -> P
                 return gateway
     real = queryset.exclude(kind=GatewayKind.FAKE)
     return real.filter(is_default=True).first() or real.first()
+
+
+def checkout_gateways(user: User) -> list[PaymentGateway]:
+    """Gateways to choose from at checkout: the one used by default for this user (it may be the test gateway), then the other real ones."""
+    default = active_gateway(user)
+    if default is None:
+        return []
+    return [default, *(gateway for gateway in selectable_gateways() if gateway.pk != default.pk)]

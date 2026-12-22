@@ -1,0 +1,19 @@
+import { CreditCard } from "lucide-react";
+import Image from "next/image";
+
+import { cn } from "@/lib/cn";
+import { mediaUrl } from "@/lib/media";
+import type { PaymentGatewayOption } from "@/features/checkout/schemas";
+
+/** Bundled logos for gateways whose image was not uploaded in the admin. */
+const BUNDLED_LOGOS: Record<string, string> = { digipay: "/brand/digipay.svg" };
+
+/** Logo of a payment method on a small tile; a card glyph when there is no image at all. */
+export function GatewayLogo({ gateway, className }: { gateway: PaymentGatewayOption; className?: string }) {
+  const src = mediaUrl(gateway.icon) ?? BUNDLED_LOGOS[gateway.kind];
+  return (
+    <span className={cn("relative flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface", className)}>
+      {src ? <Image src={src} alt="" fill sizes="64px" unoptimized className="object-contain p-1.5" /> : <CreditCard aria-hidden className="size-6 text-fg-muted" strokeWidth={1.5} />}
+    </span>
+  );
+}

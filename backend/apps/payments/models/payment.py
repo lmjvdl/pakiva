@@ -23,6 +23,10 @@ class PaymentGateway(TimeStampedModel):
     icon = WebPImageField(upload_to="gateways/", blank=True)
     # Share of the goods price added to the order when the customer pays with this gateway (the gateway's commission).
     fee_percent = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    # Texts shown to the customer at checkout; `details` holds one point per line, `fee_note` explains the commission.
+    description = models.CharField(max_length=200, blank=True)
+    details = models.TextField(blank=True)
+    fee_note = models.TextField(blank=True)
     # Only meaningful for the fake gateway: mobiles (comma or line separated) allowed to "pay" with it in production.
     test_mobiles = models.TextField(blank=True)
 

@@ -282,6 +282,9 @@ export function GatewaysScreen() {
     { name: "is_default", label: "درگاه پیش‌فرض", kind: "checkbox" },
     { name: "icon", label: "تصویر درگاه", kind: "image", hint: "لوگوی درگاه که هنگام انتخاب درگاه به مشتری نمایش داده می‌شود (PNG، JPG یا WebP)." },
     { name: "fee_percent", label: "کارمزد درگاه (درصد)", kind: "number", ltr: true, hint: "درصدی از قیمت کالاها که هنگام پرداخت با این درگاه به مبلغ سفارش اضافه می‌شود؛ ۰ یعنی بدون کارمزد." },
+    { name: "description", label: "توضیح کوتاه", kind: "text", span: 2, hint: "یک جمله زیر عنوان درگاه که همیشه در صفحه‌ی پرداخت دیده می‌شود." },
+    { name: "details", label: "توضیحات کامل", kind: "textarea", span: 2, hint: "هر نکته در یک خط؛ وقتی مشتری این روش را انتخاب کند نمایش داده می‌شود." },
+    { name: "fee_note", label: "دلیل کارمزد", kind: "textarea", span: 2, hint: "به مشتری توضیح می‌دهد چرا کارمزد اضافه می‌شود؛ فقط وقتی کارمزد بیشتر از صفر باشد نمایش داده می‌شود." },
     { name: "test_mobiles", label: "شماره‌های مجاز درگاه آزمایشی", kind: "textarea", span: 2, ltr: true, hint: "فقط برای درگاه آزمایشی: هر شماره در یک خط یا با کاما جدا. فقط همین شماره‌ها می‌توانند با آن «پرداخت» کنند؛ بقیه‌ی مشتریان از درگاه واقعی استفاده می‌کنند." },
   ];
   const columns: Column[] = [
