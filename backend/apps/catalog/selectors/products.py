@@ -1,4 +1,4 @@
-from django.db.models import BigIntegerField, BooleanField, Case, ExpressionWrapper, F, Q, QuerySet, Value, When
+from django.db.models import BigIntegerField, BooleanField, Case, ExpressionWrapper, F, IntegerField, Q, QuerySet, Value, When
 from django.utils import timezone
 
 from apps.catalog.models import Product, ProductVariant
@@ -41,6 +41,11 @@ def variant_cost(product: Product, variant: "ProductVariant | None") -> int:
     return max(0, product.cost_price + (variant.cost_delta if variant else 0))
 
 
+def in_stock_first() -> Case:
+    """Leading `order_by` term of every storefront list: available products come before sold-out ones."""
+    return Case(When(stock__gt=0, then=Value(0)), default=Value(1), output_field=IntegerField())
+
+
 def public_products() -> QuerySet[Product]:
     """Active products of active brands, ready for storefront listing."""
     queryset = Product.objects.filter(is_active=True, brand__is_active=True, category__is_active=True)
@@ -53,5 +58,5 @@ def amazing_offers(limit: int) -> QuerySet[Product]:
 
 
 def best_sellers(limit: int) -> QuerySet[Product]:
-    """Top products by units sold."""
-    return public_products().filter(sold_count__gt=0).order_by("-sold_count")[:limit]
+    """Top products by units sold, available ones first."""
+    return public_products().filter(sold_count__gt=0).order_by(in_stock_first(), "-sold_count")[:limit]

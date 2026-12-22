@@ -2,10 +2,11 @@ from decimal import Decimal, InvalidOperation
 
 import django_filters
 from django.db.models import Q, QuerySet
-from rest_framework.filters import BaseFilterBackend, SearchFilter
+from rest_framework.filters import BaseFilterBackend, OrderingFilter, SearchFilter
 from rest_framework.request import Request
 
 from apps.catalog.models import AttributeDefinition, AttributeKind, Category, Product
+from apps.catalog.selectors.products import in_stock_first
 from apps.utils.helper_functions import normalize_persian
 
 ATTR_PREFIX = "attr."
@@ -45,6 +46,14 @@ class ProductFilterSet(django_filters.FilterSet):
 
     def filter_in_stock(self, queryset: QuerySet[Product], name: str, value: bool) -> QuerySet[Product]:
         return queryset.filter(stock__gt=0) if value else queryset.filter(stock=0)
+
+
+class InStockFirstOrderingFilter(OrderingFilter):
+    """Apply the chosen order inside two groups: available products, then sold-out ones."""
+
+    def filter_queryset(self, request: Request, queryset: QuerySet[Product], view) -> QuerySet[Product]:
+        # The id settles ties, so no product repeats or goes missing between pages.
+        return queryset.order_by(in_stock_first(), *(self.get_ordering(request, queryset, view) or ()), "-id")
 
 
 class NormalizedSearchFilter(SearchFilter):

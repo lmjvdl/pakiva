@@ -28,4 +28,11 @@ describe("getRelatedProducts", () => {
     const result = await getRelatedProducts(current);
     expect(result.map((p) => p.id)).toEqual([2, 3]);
   });
+
+  it("puts available same-brand products before sold-out same-category ones", async () => {
+    const soldOut = { id: 2, in_stock: false };
+    const available = { id: 3, in_stock: true };
+    apiGet.mockResolvedValueOnce({ results: [soldOut] }).mockResolvedValueOnce({ results: [available] });
+    expect((await getRelatedProducts(current)).map((p) => p.id)).toEqual([3, 2]);
+  });
 });

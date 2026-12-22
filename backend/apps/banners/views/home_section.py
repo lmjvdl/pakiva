@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from apps.banners.codenames import BANNER_MANAGE
 from apps.banners.models import HomeSection
 from apps.banners.serializers.home_section import HomeSectionAdminSerializer
-from apps.catalog.selectors.products import public_products
+from apps.catalog.selectors.products import in_stock_first, public_products
 from apps.catalog.serializers.product_public import ProductListSerializer
 from apps.common.responses import success_response
 from apps.rbac.permissions import has_permission
@@ -21,7 +21,7 @@ class HomeSectionListView(APIView):
     def get(self, request: Request) -> Response:
         rows = []
         for section in HomeSection.objects.filter(is_active=True, category__is_active=True).select_related("category"):
-            products = public_products().filter(category__path__startswith=section.category.path).order_by("-sold_count", "-created_at")[: section.limit]
+            products = public_products().filter(category__path__startswith=section.category.path).order_by(in_stock_first(), "-sold_count", "-created_at")[: section.limit]
             if not products:
                 continue
             rows.append({
