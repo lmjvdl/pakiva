@@ -140,6 +140,20 @@ def test_special_shipping_needs_a_freight_method_and_is_public(admin_client, cli
 
 
 @pytest.mark.django_db
+def test_tipax_modes_are_validated_and_public(admin_client, client) -> None:
+    from apps.shipping.models import ShippingProvider, ShippingProviderKind
+
+    product = ProductFactory()
+    url = f"/api/admin/catalog/products/{product.pk}/"
+    assert admin_client.patch(url, {"shipping_mode": "freight_tipax"}, format="json").status_code == 400
+    freight = ShippingProvider.objects.create(kind=ShippingProviderKind.FREIGHT, title="باربری")
+    assert admin_client.patch(url, {"shipping_mode": "freight_tipax", "special_shipping_provider": freight.pk}, format="json").status_code == 200
+    assert client.get(f"{URL}{product.slug}/").json()["data"]["special_shipping"]["title"] == "باربری یا تیپاکس"
+    assert admin_client.patch(url, {"shipping_mode": "tipax"}, format="json").json()["data"]["special_shipping_provider"] is None
+    assert client.get(f"{URL}{product.slug}/").json()["data"]["special_shipping"]["title"] == "تیپاکس"
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize(("ordering", "expected"), [
     ("final_price", ["in-cheap", "in-dear", "out-cheap", "out-dear"]),
     ("-final_price", ["in-dear", "in-cheap", "out-dear", "out-cheap"]),

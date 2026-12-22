@@ -8,7 +8,7 @@ from apps.cart.selectors.cart import build_cart_view, cart_pairs, priced_product
 from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.common.realtime import publish_event
-from apps.catalog.models import Product, ProductVariant, ShippingMode
+from apps.catalog.models import FREIGHT_MODES, Product, ProductVariant, ShippingMode
 from apps.catalog.selectors.products import variant_cost, variant_prices
 from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import change_stock
@@ -73,12 +73,44 @@ def _applied_discount(raw_code: str, user: User, cart: dict) -> tuple[DiscountCo
     return discounts.validate_code(raw_code, user, cart["items_total"])
 
 
-def _special_providers(cart: dict) -> list[ShippingProvider]:
-    """Freight methods required by the cart's products that cannot travel by the default methods (one per method)."""
+@dataclass(frozen=True)
+class _ShippingRule:
+    """What the cart's products allow: freight methods, and whether the regular methods are limited to Tipax or dropped."""
+
+    freight: list[ShippingProvider]
+    freight_only: bool = False
+    tipax_only: bool = False
+
+
+def _shipping_rule(cart: dict) -> _ShippingRule:
+    """The strictest product decides: freight only, then freight or Tipax, then Tipax only, then the default methods."""
     ids = [line["product_id"] for line in cart["items"]]
-    products = Product.objects.filter(pk__in=ids, shipping_mode=ShippingMode.SPECIAL).select_related("special_shipping_provider")
-    unique = {p.special_shipping_provider_id: p.special_shipping_provider for p in products if p.special_shipping_provider_id}
-    return list(unique.values())
+    products = Product.objects.filter(pk__in=ids).exclude(shipping_mode=ShippingMode.DEFAULT).select_related("special_shipping_provider")
+    limited = [p for p in products if p.shipping_mode == ShippingMode.TIPAX or p.special_shipping_provider_id]
+    freight = {p.special_shipping_provider_id: p.special_shipping_provider for p in limited if p.shipping_mode in FREIGHT_MODES}
+    return _ShippingRule(
+        freight=list(freight.values()),
+        freight_only=any(p.shipping_mode == ShippingMode.SPECIAL for p in limited),
+        tipax_only=bool(limited),
+    )
+
+
+def _shipping_options(rule: _ShippingRule, address: Address, cart: dict, user: User) -> list[ShippingQuote]:
+    freight = coordinated_quotes(rule.freight)
+    if rule.freight_only:
+        return freight
+    return [*quote_options(address, cart["items_total"], _parcel(cart), user, tipax_only=rule.tipax_only), *freight]
+
+
+def _chosen_shipping(rule: _ShippingRule, address: Address, cart: dict, provider_id: int | None, user: User) -> ShippingQuote:
+    """The method an order is placed with; a freight-only cart ignores a choice it cannot use."""
+    freight = coordinated_quotes(rule.freight)
+    chosen = next((option for option in freight if option.provider_id == provider_id), None)
+    if chosen or rule.freight_only:
+        return chosen or freight[0]
+    if freight and provider_id is None:
+        return _shipping_options(rule, address, cart, user)[0]
+    return quote_shipping(address, cart["items_total"], _parcel(cart), provider_id, user, tipax_only=rule.tipax_only)
 
 
 def quote_checkout(user: User, address_id: int, provider_id: int | None = None, raw_code: str = "", gateway: PaymentGateway | None = None) -> CheckoutQuote:
@@ -88,8 +120,7 @@ def quote_checkout(user: User, address_id: int, provider_id: int | None = None, 
     cart = _purchasable_cart(user)
     code, amount = _applied_discount(raw_code, user, cart)
     applied = {"discount_code": code.code if code else "", "discount_amount": amount, "gateway_fee": _goods_fee(gateway, cart, amount)}
-    special = _special_providers(cart)
-    options = coordinated_quotes(special) if special else quote_options(address, cart["items_total"], _parcel(cart), user)
+    options = _shipping_options(_shipping_rule(cart), address, cart, user)
     if not options:
         return CheckoutQuote(cart, None, [], **applied)
     chosen = next((option for option in options if option.provider_id == provider_id), options[0])
@@ -115,12 +146,7 @@ def create_order(user: User, address_id: int, provider_id: int | None = None, ra
     address = _user_address(user, address_id)
     cart = _purchasable_cart(user)
     code, discount_amount = _applied_discount(raw_code, user, cart)
-    special = _special_providers(cart)
-    if special:
-        coordinated = coordinated_quotes(special)
-        shipping = next((option for option in coordinated if option.provider_id == provider_id), coordinated[0])
-    else:
-        shipping = quote_shipping(address, cart["items_total"], _parcel(cart), provider_id, user)
+    shipping = _chosen_shipping(_shipping_rule(cart), address, cart, provider_id, user)
     fee = _goods_fee(gateway, cart, discount_amount)
     if shipping.is_pickup and not pickup_confirmed:
         raise DomainError(PICKUP_CONFIRM_REQUIRED)
