@@ -32,6 +32,7 @@ class VerifyResult:
     ref_id: str = ""
     card_pan: str = ""
     purchase_type: int | None = None
+    pending: bool = False  # not settled yet: neither paid nor failed
 
 
 class Gateway(Protocol):

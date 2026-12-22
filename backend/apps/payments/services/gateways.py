@@ -4,6 +4,7 @@ from django.conf import settings
 from apps.common.money import toman_to_rial
 from apps.payments.models import GatewayKind, Payment, PaymentGateway
 from apps.payments.services.digipay import DigipayGateway
+from apps.payments.services.salampay import SalampayGateway
 from apps.payments.services.types import Gateway, GatewayError, StartResult, VerifyResult
 
 
@@ -101,7 +102,7 @@ class FakeGateway:
 
 _GATEWAYS = {
     GatewayKind.ZARINPAL: ZarinpalGateway, GatewayKind.ZIBAL: ZibalGateway,
-    GatewayKind.DIGIPAY: DigipayGateway, GatewayKind.FAKE: FakeGateway,
+    GatewayKind.DIGIPAY: DigipayGateway, GatewayKind.SALAMPAY: SalampayGateway, GatewayKind.FAKE: FakeGateway,
 }
 
 

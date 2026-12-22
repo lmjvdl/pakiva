@@ -11,6 +11,7 @@ import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
 import { Button } from "@/components/ui/button";
 import { MediaImage } from "@/components/ui/media-image";
 import { ColorDot } from "@/components/ui/color-dot";
+import { GatewayLogo } from "@/features/checkout/components/gateway-logo";
 import { LocationSelect } from "@/features/geo/components/location-select";
 import { Card } from "@/features/admin/components/ui/card";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
@@ -30,7 +31,7 @@ const providerKinds = [
   { value: "ippanel", label: "آی‌پی‌پنل" },
 ];
 const gatewayKinds = [
-  { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "digipay", label: "دیجی‌پی (اعتباری و اقساطی)" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
+  { value: "zarinpal", label: "زرین‌پال" }, { value: "zibal", label: "زیبال" }, { value: "digipay", label: "دیجی‌پی (اعتباری و اقساطی)" }, { value: "salampay", label: "سلام‌پی" }, { value: "fake", label: "درگاه آزمایشی (فقط توسعه)" },
 ];
 const shippingKinds = [{ value: "fixed", label: "نرخ ثابت / وزنی" }, { value: "http_json", label: "وب‌سرویس (اداره پست و ...)" }, { value: "postex", label: "پستکس (پست، چاپار، دکاپست و ...)" }, { value: "pickup", label: "تحویل حضوری از فروشگاه" }, { value: "freight", label: "باربری (هماهنگی تلفنی، فقط کالاهای خاص)" }];
 const postexCollectionTypes = [
@@ -277,11 +278,11 @@ export function GatewaysScreen() {
   const fields: FieldDef[] = [
     { name: "title", label: "عنوان", kind: "text", required: true },
     { name: "kind", label: "درگاه", kind: "select", required: true, options: gatewayKinds },
-    { name: "merchant_id", label: "مرچنت‌کد", kind: "password", secret: true, ltr: true },
+    { name: "merchant_id", label: "مرچنت‌کد / کلید اتصال", kind: "password", secret: true, ltr: true, hint: "برای سلام‌پی، کلید اتصال (Client Secret) پنل سلام‌پی را وارد کنید. تا وقتی خالی باشد، سلام‌پی به مشتری نمایش داده نمی‌شود." },
     { name: "sandbox", label: "حالت آزمایشی (sandbox)", kind: "checkbox" },
     { name: "is_active", label: "فعال", kind: "checkbox" },
     { name: "is_default", label: "درگاه پیش‌فرض", kind: "checkbox" },
-    { name: "icon", label: "تصویر درگاه", kind: "image", hint: "لوگوی درگاه که هنگام انتخاب درگاه به مشتری نمایش داده می‌شود (PNG، JPG یا WebP)." },
+    { name: "icon", label: "تصویر درگاه", kind: "image", hint: "لوگوی درگاه که هنگام انتخاب درگاه به مشتری نمایش داده می‌شود (PNG، JPG یا WebP). اگر خالی باشد، لوگوی آماده‌ی همان درگاه نمایش داده می‌شود." },
     { name: "fee_percent", label: "کارمزد درگاه (درصد)", kind: "number", ltr: true, hint: "درصدی از قیمت کالاها که هنگام پرداخت با این درگاه به مبلغ سفارش اضافه می‌شود؛ ۰ یعنی بدون کارمزد." },
     { name: "description", label: "توضیح کوتاه", kind: "text", span: 2, hint: "یک جمله زیر عنوان درگاه که همیشه در صفحه‌ی پرداخت دیده می‌شود." },
     { name: "details", label: "توضیحات کامل", kind: "textarea", span: 2, hint: "هر نکته در یک خط؛ وقتی مشتری این روش را انتخاب کند نمایش داده می‌شود." },
@@ -289,7 +290,7 @@ export function GatewaysScreen() {
     { name: "test_mobiles", label: "شماره‌های مجاز درگاه آزمایشی", kind: "textarea", span: 2, ltr: true, hint: "فقط برای درگاه آزمایشی: هر شماره در یک خط یا با کاما جدا. فقط همین شماره‌ها می‌توانند با آن «پرداخت» کنند؛ بقیه‌ی مشتریان از درگاه واقعی استفاده می‌کنند." },
   ];
   const columns: Column[] = [
-    { key: "icon", label: "تصویر", render: (r) => <span className="relative block size-10 overflow-hidden rounded-lg border border-border bg-surface-sunken"><MediaImage src={str(r, "icon") || null} alt="" sizes="40px" fit="contain" /></span> },
+    { key: "icon", label: "تصویر", render: (r) => <GatewayLogo gateway={{ icon: str(r, "icon") || null, kind: str(r, "kind") }} /> },
     { key: "title", label: "عنوان" }, { key: "kind", label: "نوع" },
     { key: "fee_percent", label: "کارمزد", render: (r) => `${str(r, "fee_percent") || "0"}٪` },
     { key: "sandbox", label: "آزمایشی", render: (r) => (bool(r, "sandbox") ? "بله" : "خیر") },

@@ -24,3 +24,11 @@ def sync_pending_refunds() -> int:
     from apps.payments.services.refund import sync_pending_refunds as run
 
     return run()
+
+
+@shared_task(name="celery_tasks.payments.sync_pending_payments")
+def sync_pending_payments() -> int:
+    """Settle SalamPay payments whose customer did not return to the shop."""
+    from apps.payments.services.payment import sync_pending_payments as run
+
+    return run()

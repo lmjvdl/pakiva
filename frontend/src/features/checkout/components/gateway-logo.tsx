@@ -6,10 +6,16 @@ import { mediaUrl } from "@/lib/media";
 import type { PaymentGatewayOption } from "@/features/checkout/schemas";
 
 /** Bundled logos for gateways whose image was not uploaded in the admin. */
-const BUNDLED_LOGOS: Record<string, string> = { digipay: "/brand/digipay.svg" };
+const BUNDLED_LOGOS: Record<string, string> = {
+  digipay: "/brand/digipay.svg",
+  salampay: "/brand/salampay.svg",
+  zarinpal: "/brand/zarinpal.svg",
+  zibal: "/brand/zibal.svg",
+  sadad: "/brand/sadad.svg",
+};
 
 /** Logo of a payment method on a small tile; a card glyph when there is no image at all. */
-export function GatewayLogo({ gateway, className }: { gateway: PaymentGatewayOption; className?: string }) {
+export function GatewayLogo({ gateway, className }: { gateway: Pick<PaymentGatewayOption, "icon" | "kind">; className?: string }) {
   const src = mediaUrl(gateway.icon) ?? BUNDLED_LOGOS[gateway.kind];
   return (
     <span className={cn("relative flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-surface", className)}>
