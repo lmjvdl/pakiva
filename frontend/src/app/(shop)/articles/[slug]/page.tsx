@@ -15,6 +15,7 @@ import { getProducts } from "@/features/catalog/api";
 import { ProductGrid } from "@/features/catalog/components/product-grid";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
+import { routeSlug } from "@/lib/route-slug";
 import { absoluteUrl, articleJsonLd, faqJsonLd, pageAlternates } from "@/lib/seo";
 import { strings } from "@/lib/strings";
 
@@ -32,7 +33,7 @@ async function loadArticle(slug: string) {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = await routeSlug(params);
   const article = await loadArticle(slug);
   if (!article) return {};
   const title = article.meta_title || article.title;
@@ -56,7 +57,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function ArticlePage({ params }: PageProps) {
-  const { slug } = await params;
+  const slug = await routeSlug(params);
   const article = await loadArticle(slug);
   if (!article) notFound();
 

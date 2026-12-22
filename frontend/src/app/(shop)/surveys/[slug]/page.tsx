@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ApiError } from "@/lib/api/server";
 import { getSurvey } from "@/features/surveys/api";
 import { SurveyRunner } from "@/features/surveys/components/survey-runner";
+import { routeSlug } from "@/lib/route-slug";
 import { pageAlternates } from "@/lib/seo";
 import { strings } from "@/lib/strings";
 
@@ -22,14 +23,14 @@ async function loadSurvey(slug: string) {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = await routeSlug(params);
   const survey = await loadSurvey(slug);
   if (!survey) return {};
   return { title: survey.title, description: survey.description || strings.surveysIntro, alternates: pageAlternates(`/surveys/${slug}`) };
 }
 
 export default async function SurveyPage({ params }: PageProps) {
-  const { slug } = await params;
+  const slug = await routeSlug(params);
   const survey = await loadSurvey(slug);
   if (!survey) notFound();
   return (

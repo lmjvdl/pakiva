@@ -25,6 +25,7 @@ import { getRatingSummary, getReviews } from "@/features/reviews/api";
 import { ProductRatingLink } from "@/features/reviews/components/product-rating-link";
 import { ReviewsSection } from "@/features/reviews/components/reviews-section";
 import { ProductSpecs } from "@/features/catalog/components/product-specs";
+import { routeSlug } from "@/lib/route-slug";
 import { absoluteUrl, pageAlternates, productJsonLd } from "@/lib/seo";
 import { mediaUrl } from "@/lib/media";
 import { strings } from "@/lib/strings";
@@ -43,7 +44,7 @@ async function loadProduct(slug: string) {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = await routeSlug(params);
   const product = await loadProduct(slug);
   if (!product) return {};
   const title = product.meta_title || `خرید ${product.title}`;
@@ -64,7 +65,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function ProductPage({ params }: PageProps) {
-  const { slug } = await params;
+  const slug = await routeSlug(params);
   const product = await loadProduct(slug);
   if (!product) notFound();
 

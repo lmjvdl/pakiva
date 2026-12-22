@@ -145,8 +145,8 @@ REST_FRAMEWORK = {
     # client-controlled X-Forwarded-For chain, which would let an attacker reset limits per request.
     "NUM_PROXIES": 0,
     "DEFAULT_THROTTLE_CLASSES": [
-        "rest_framework.throttling.AnonRateThrottle",
-        "rest_framework.throttling.UserRateThrottle",
+        "apps.common.throttles.VisitorAnonThrottle",
+        "apps.common.throttles.VisitorUserThrottle",
     ],
     "DEFAULT_THROTTLE_RATES": {
         "anon": env("THROTTLE_ANON", default="120/min"),

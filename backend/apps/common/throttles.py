@@ -1,5 +1,31 @@
 from rest_framework.permissions import SAFE_METHODS
-from rest_framework.throttling import UserRateThrottle
+from rest_framework.permissions import SAFE_METHODS
+from rest_framework.request import Request
+from rest_framework.throttling import AnonRateThrottle, UserRateThrottle
+
+
+def is_page_render(request: Request) -> bool:
+    """Whether the storefront server itself is reading data to render a page.
+
+    Those reads come straight over the internal network. nginx sets X-Real-IP on everything from outside, so a
+    visitor who sends the marker header still counts as a visitor.
+    """
+    return request.method in SAFE_METHODS and "HTTP_X_PAGE_RENDER" in request.META and "HTTP_X_REAL_IP" not in request.META
+
+
+class PageRenderExemptMixin:
+    """All page renders share the storefront server's address, so one visitor's limit must not apply to them."""
+
+    def allow_request(self, request: Request, view) -> bool:
+        return is_page_render(request) or super().allow_request(request, view)
+
+
+class VisitorAnonThrottle(PageRenderExemptMixin, AnonRateThrottle):
+    pass
+
+
+class VisitorUserThrottle(PageRenderExemptMixin, UserRateThrottle):
+    pass
 
 
 class CommunityWriteThrottle(UserRateThrottle):

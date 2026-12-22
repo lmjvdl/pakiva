@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { serverEnv } from "@/lib/env/server";
 import { messageEnvelopeSchema } from "@/lib/api/envelope";
+import { PAGE_RENDER_HEADERS } from "@/lib/api/page-render";
 
 type Query = Record<string, string | number | undefined>;
 
@@ -37,7 +38,7 @@ export async function apiGet<T extends z.ZodType>(
   { query, revalidate = serverEnv.REVALIDATE_SECONDS, tags, token }: GetOptions = {},
 ): Promise<z.infer<T>> {
   const response = await fetch(buildUrl(path, query), {
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+    headers: { ...PAGE_RENDER_HEADERS, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     next: revalidate === false ? { tags } : { revalidate, tags },
   });
   const body = messageEnvelopeSchema.parse(await response.json());
