@@ -137,3 +137,25 @@ def test_special_shipping_needs_a_freight_method_and_is_public(admin_client, cli
     detail = client.get(f"{URL}{product.slug}/").json()["data"]
     assert detail["special_shipping"] == {"title": "باربری", "note": "تماس بگیرید"}
     assert admin_client.patch(url, {"shipping_mode": "default"}, format="json").json()["data"]["special_shipping_provider"] is None
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("ordering", "expected"), [
+    ("final_price", ["in-cheap", "in-dear", "out-cheap", "out-dear"]),
+    ("-final_price", ["in-dear", "in-cheap", "out-dear", "out-cheap"]),
+])
+def test_available_products_come_first_across_pages(client, ordering, expected) -> None:
+    ProductFactory(slug="out-cheap", price=1_000, stock=0)
+    ProductFactory(slug="in-cheap", price=2_000, stock=3)
+    ProductFactory(slug="out-dear", price=9_000, stock=0)
+    ProductFactory(slug="in-dear", price=8_000, stock=3)
+    pages = [results(client.get(URL, {"ordering": ordering, "page_size": 2, "page": page})) for page in (1, 2)]
+    assert [p["slug"] for page in pages for p in page] == expected
+
+
+@pytest.mark.django_db
+def test_default_order_and_best_sellers_put_available_products_first(client) -> None:
+    ProductFactory(slug="in", stock=3, sold_count=1)
+    ProductFactory(slug="out", stock=0, sold_count=90)
+    assert [p["slug"] for p in results(client.get(URL))] == ["in", "out"]
+    assert [p["slug"] for p in client.get(URL + "best-sellers/").json()["data"]] == ["in", "out"]
