@@ -12,6 +12,7 @@ import { Modal } from "@/features/admin/components/ui/modal";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge, type Tone } from "@/features/admin/components/ui/tone-badge";
 import type { Row } from "@/features/admin/lib/api";
+import { useListParam } from "@/features/admin/lib/list-url";
 import { num, str } from "@/features/admin/lib/row";
 import { Tour, TourHelpButton } from "@/features/onboarding/components/tour";
 import { useTour } from "@/features/onboarding/hooks/use-tour";
@@ -25,7 +26,7 @@ const statusTone: Record<string, Tone> = { active: "primary", settled: "success"
 
 /** Installment contracts: list, new contract, collection and early settlement. */
 export function ContractsScreen() {
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useListParam("status");
   const [dialog, setDialog] = useState<Dialog>(null);
   const [version, setVersion] = useState(0);
   const tour = useTour(contractsTour);
@@ -49,7 +50,7 @@ export function ContractsScreen() {
       <PageHeader title="قراردادهای اقساطی" description="فروش اقساطی با سود ثابت یا کاهشی؛ سود هر قسط هنگام وصول به درآمد منتقل می‌شود." actions={<><TourHelpButton tour={tour} /><Button data-tour="contract-new" onClick={() => setDialog({ type: "new" })}>قرارداد جدید</Button></>} />
       <div data-tour="contracts-table">
       <ResourceList
-        key={version} endpoint="installments/contracts/" columns={columns} searchable params={{ status: status || undefined }} resetKey={status}
+        key={version} endpoint="installments/contracts/" columns={columns} searchable params={{ status: status || undefined }}
         filters={<FilterSelect label="وضعیت" value={status} options={contractStatusOptions} onChange={setStatus} />}
       />
       </div>

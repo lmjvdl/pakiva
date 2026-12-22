@@ -2,6 +2,6 @@ import { ReturnsScreen } from "@/features/admin/resources/returns/return-list-sc
 
 export const metadata = { title: "مرجوعی‌ها" };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
-  return <ReturnsScreen initialStatus={(await searchParams).status ?? ""} />;
+export default function Page() {
+  return <ReturnsScreen />;
 }

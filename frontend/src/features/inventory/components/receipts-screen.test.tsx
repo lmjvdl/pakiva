@@ -8,6 +8,7 @@ import { ReceiptsScreen } from "./receipts-screen";
 const adminList = vi.fn();
 const adminGet = vi.fn();
 const adminAction = vi.fn();
+vi.mock("next/navigation", () => import("@/test/search-params"));
 vi.mock("@/features/admin/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/admin/lib/api")>()),
   adminList: (url: string) => adminList(url),

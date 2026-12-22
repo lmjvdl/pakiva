@@ -23,9 +23,9 @@ interface ProductLightboxProps {
 const controlClass =
   "transition-smooth flex size-11 items-center justify-center rounded-full bg-scrim text-on-scrim hover:opacity-80 focus-visible:outline-2 focus-visible:outline-primary";
 
-/** Full-screen swipeable gallery with thumbnails and keyboard support. */
+/** Full-screen swipeable gallery that stops at the first and last photo, with thumbnails and keyboard support. */
 export function ProductLightbox({ slides, title, startIndex, onClose }: ProductLightboxProps) {
-  const [emblaRef, embla] = useEmblaCarousel({ direction: "rtl", startIndex, loop: slides.length > 1 });
+  const [emblaRef, embla] = useEmblaCarousel({ direction: "rtl", startIndex });
   const [selected, setSelected] = useState(startIndex);
   const [thumbsRef, thumbs] = useEmblaCarousel({ direction: "rtl", containScroll: "keepSnaps", dragFree: true });
 
@@ -112,10 +112,10 @@ export function ProductLightbox({ slides, title, startIndex, onClose }: ProductL
         </div>
         {many && (
           <>
-            <button type="button" onClick={next} aria-label="تصویر بعدی" className={cn(controlClass, "absolute start-3 top-1/2 hidden -translate-y-1/2 sm:flex")}>
+            <button type="button" onClick={next} disabled={selected === slides.length - 1} aria-label="تصویر بعدی" className={cn(controlClass, "end-3 absolute top-1/2 hidden -translate-y-1/2 disabled:pointer-events-none disabled:opacity-30 sm:flex")}>
               <ChevronLeft className="size-6" />
             </button>
-            <button type="button" onClick={prev} aria-label="تصویر قبلی" className={cn(controlClass, "absolute end-3 top-1/2 hidden -translate-y-1/2 sm:flex")}>
+            <button type="button" onClick={prev} disabled={selected === 0} aria-label="تصویر قبلی" className={cn(controlClass, "start-3 absolute top-1/2 hidden -translate-y-1/2 disabled:pointer-events-none disabled:opacity-30 sm:flex")}>
               <ChevronRight className="size-6" />
             </button>
           </>
@@ -144,7 +144,7 @@ export function ProductLightbox({ slides, title, startIndex, onClose }: ProductL
                   index === selected ? "border-primary" : "border-transparent opacity-60 hover:opacity-100",
                 )}
               >
-                <MediaImage src={slide.src} alt="" sizes="64px" />
+                <MediaImage src={slide.src} alt="" sizes="64px" fit="contain" />
               </button>
             ))}
           </div>

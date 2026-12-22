@@ -13,6 +13,7 @@ import { Modal } from "@/features/admin/components/ui/modal";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
+import { useListParam } from "@/features/admin/lib/list-url";
 import { num, rows, str } from "@/features/admin/lib/row";
 import { ReceiptForm } from "@/features/inventory/components/receipt-form";
 import { receiptStatusOptions, receiptStatusTone } from "@/features/inventory/lib/labels";
@@ -72,7 +73,7 @@ function ReceiptView({ receipt, onEdit, onChanged }: { receipt: Row; onEdit: () 
 
 /** Goods-received receipts: draft, review and confirm into stock. */
 export function ReceiptsScreen() {
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useListParam("status");
   const [version, setVersion] = useState(0);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [ready, setReady] = useState(false);
@@ -100,7 +101,7 @@ export function ReceiptsScreen() {
       <div data-tour="receipts-table">
         <ResourceList
           endpoint="inventory/receipts/" columns={columns} searchable
-          params={{ status: status || undefined, v: String(version) }} resetKey={status}
+          params={{ status: status || undefined, v: String(version) }}
           onRowClick={(row) => void open(row)} onLoaded={() => setReady(true)}
           filters={<FilterSelect label="وضعیت" value={status} options={receiptStatusOptions} onChange={setStatus} />}
         />

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
@@ -12,11 +11,13 @@ import { ConfirmButton } from "@/features/admin/components/ui/confirm-button";
 import { DataTable, type Column } from "@/features/admin/components/ui/data-table";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
+import { ListLink } from "@/features/admin/components/ui/list-link";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { StatCard } from "@/features/admin/components/ui/stat-card";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
+import { useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 
@@ -55,9 +56,9 @@ function UsersSummary() {
 
 export function UsersScreen() {
   const router = useRouter();
-  const [isActive, setIsActive] = useState("");
-  const [hasOrders, setHasOrders] = useState("");
-  const [ordering, setOrdering] = useState("");
+  const [isActive, setIsActive] = useListParam("is_active");
+  const [hasOrders, setHasOrders] = useListParam("has_orders");
+  const [ordering, setOrdering] = useListParam("ordering");
   const columns: Column[] = [
     { key: "mobile", label: "موبایل", className: "font-mono text-left [direction:ltr]" },
     { key: "name", label: "نام", render: (r) => fullName(r) },
@@ -75,7 +76,6 @@ export function UsersScreen() {
         endpoint="users/"
         columns={columns}
         params={{ is_active: isActive || undefined, has_orders: hasOrders || undefined, ordering: ordering || undefined }}
-        resetKey={[isActive, hasOrders, ordering].join("|")}
         searchable
         onRowClick={(row) => router.push(`/admin/users/${str(row, "id")}`)}
         filters={
@@ -193,7 +193,7 @@ export function UserDetail({ id }: { id: string }) {
   ];
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={fullName(user) === "—" ? str(user, "mobile") : fullName(user)} description={str(user, "mobile")} actions={<Link href="/admin/users" className="text-sm text-primary-ink">بازگشت به لیست</Link>} />
+      <PageHeader title={fullName(user) === "—" ? str(user, "mobile") : fullName(user)} description={str(user, "mobile")} actions={<ListLink href="/admin/users" className="text-sm text-primary-ink">بازگشت به لیست</ListLink>} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <ProfileCard key={`${id}-${version}`} user={user} onSaved={reload} />
         <UserStats user={user} />

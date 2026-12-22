@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/features/admin/components/ui/card";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { DataTable } from "@/features/admin/components/ui/data-table";
+import { ListLink } from "@/features/admin/components/ui/list-link";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { adminAction } from "@/features/admin/lib/api";
@@ -52,7 +53,7 @@ export function ReturnDetailScreen({ id }: { id: string }) {
     <div className="flex flex-col gap-4">
       <PageHeader
         title={`مرجوعی ${str(request, "number")}`} description={formatDateTime(str(request, "created_at"))}
-        actions={<Link href="/admin/returns" className="text-sm text-primary-ink">بازگشت به لیست</Link>}
+        actions={<ListLink href="/admin/returns" className="text-sm text-primary-ink">بازگشت به لیست</ListLink>}
       />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-4 lg:col-span-2">

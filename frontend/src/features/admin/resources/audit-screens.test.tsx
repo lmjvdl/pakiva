@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { AuditLogScreen } from "./audit-screens";
 
 const adminList = vi.fn();
+vi.mock("next/navigation", () => import("@/test/search-params"));
 vi.mock("@/features/admin/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/admin/lib/api")>()),
   adminList: (url: string) => adminList(url),

@@ -2,6 +2,6 @@ import { MovementsScreen } from "@/features/inventory/components/movements-scree
 
 export const metadata = { title: "تاریخچه حرکات انبار" };
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ product?: string }> }) {
-  return <MovementsScreen initialProduct={(await searchParams).product ?? ""} />;
+export default function Page() {
+  return <MovementsScreen />;
 }

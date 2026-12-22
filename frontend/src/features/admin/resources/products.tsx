@@ -24,6 +24,7 @@ import { InlineStockCell } from "@/features/admin/components/ui/inline-stock-cel
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminSubmit, adminGet, adminList, withQuery, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
+import { listHref, useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { profitHint, type PriceField } from "@/features/admin/lib/product-price-hint";
 import { FieldError } from "@/features/admin/components/ui/field-error";
@@ -99,12 +100,12 @@ function StockCell({ row, onSaved }: { row: Row; onSaved: () => void }) {
   return <InlineStockCell value={num(row, "stock")} label={`موجودی ${str(row, "title")}`} onSave={save} lockedReason={hasColors ? "موجودی این محصول جمع موجودی رنگ‌هاست؛ از صفحه‌ی ویرایش، بخش رنگ‌ها تغییر دهید." : undefined} />;
 }
 
-export function ProductsScreen({ initialLow }: { initialLow: boolean }) {
+export function ProductsScreen() {
   const router = useRouter();
-  const [brand, setBrand] = useState("");
-  const [category, setCategory] = useState("");
-  const [active, setActive] = useState("");
-  const [low, setLow] = useState(initialLow);
+  const [brand, setBrand] = useListParam("brand");
+  const [category, setCategory] = useListParam("category");
+  const [active, setActive] = useListParam("active");
+  const [low, setLow] = useListParam("low");
   const brands = useOptions({ path: "catalog/brands/", labelKey: "name" });
   const categories = useOptions({ path: "catalog/categories/tree/", labelKey: "name", tree: true });
   const params = { brand: brand || undefined, category: category || undefined, is_active: active || undefined, stock__lte: low ? "5" : undefined };
@@ -117,7 +118,6 @@ export function ProductsScreen({ initialLow }: { initialLow: boolean }) {
     { key: "stock", label: "موجودی", render: (r) => <StockCell row={r} onSaved={reload} /> },
     { key: "is_active", label: "وضعیت", render: (r) => <ToneBadge tone={bool(r, "is_active") ? "success" : "neutral"}>{bool(r, "is_active") ? "فعال" : "غیرفعال"}</ToneBadge> },
   ];
-  const resetKey = [brand, category, active, low].join("|");
 
   return (
     <div>
@@ -127,14 +127,13 @@ export function ProductsScreen({ initialLow }: { initialLow: boolean }) {
         columns={columns}
         params={params}
         searchable
-        resetKey={resetKey}
         onRowClick={(row) => router.push(`/admin/products/${str(row, "id")}`)}
         filters={
           <>
             <FilterSelect label="برند" value={brand} options={brands} onChange={setBrand} />
             <FilterSelect label="دسته" value={category} options={categories} onChange={setCategory} />
             <FilterSelect label="وضعیت" value={active} options={[{ value: "true", label: "فعال" }, { value: "false", label: "غیرفعال" }]} onChange={setActive} />
-            <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={low} onChange={(e) => setLow(e.target.checked)} className="size-4 accent-primary" />کم‌موجود</label>
+            <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={low === "true"} onChange={(e) => setLow(e.target.checked ? "true" : "")} className="size-4 accent-primary" />کم‌موجود</label>
           </>
         }
       />
@@ -462,7 +461,7 @@ export function ProductEditor({ id }: { id: string | null }) {
           key={`${id}-${version}`}
           fields={hasVariants ? productFields.map((field) => (field.name === "stock" ? { ...field, readOnly: true } : field)) : productFields}
           row={row}
-          onSaved={(saved) => router.push(id ? "/admin/products" : `/admin/products/${str(saved, "id")}`)}
+          onSaved={(saved) => router.push(id ? listHref("/admin/products") : `/admin/products/${str(saved, "id")}`)}
           images={id && row ? <Card title="تصاویر"><ImagesManager productId={id} row={summary} onChanged={refresh} /></Card> : null}
           colors={id && row ? <Card title="رنگ‌ها و موجودی هر رنگ"><VariantsEditor key={version} productId={id} row={summary} onSaved={refresh} /></Card> : null}
           attributes={id && row ? <Card title="ویژگی‌ها (برای فیلتر و جدول مشخصات)"><AttributesEditor key={version} productId={id} row={summary} onSaved={refresh} /></Card> : null}

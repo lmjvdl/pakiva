@@ -14,6 +14,7 @@ import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { StatCard } from "@/features/admin/components/ui/stat-card";
 import { ToneBadge, type Tone } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
+import { useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, record, str } from "@/features/admin/lib/row";
 
 const sourceOptions = [{ value: "postex", label: "پستکس" }, { value: "payment", label: "درگاه پرداخت" }];
@@ -114,10 +115,10 @@ function ErrorDetail({ row, onClose, onChanged }: { row: Row; onClose: () => voi
 }
 
 export function ErrorsScreen() {
-  const [source, setSource] = useState("");
-  const [operation, setOperation] = useState("");
-  const [reason, setReason] = useState("");
-  const [resolved, setResolved] = useState("false");
+  const [source, setSource] = useListParam("source");
+  const [operation, setOperation] = useListParam("operation");
+  const [reason, setReason] = useListParam("reason");
+  const [resolved, setResolved] = useListParam("resolved", "false");
   const [version, setVersion] = useState(0);
   const [open, setOpen] = useState<Row | null>(null);
   const columns: Column[] = [
@@ -143,7 +144,6 @@ export function ErrorsScreen() {
         columns={columns}
         searchable
         params={{ source: source || undefined, operation: operation || undefined, reason: reason || undefined, is_resolved: resolved || undefined, v: String(version) }}
-        resetKey={[source, operation, reason, resolved].join("|")}
         onRowClick={setOpen}
         filters={
           <>

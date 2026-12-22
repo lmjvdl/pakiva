@@ -13,6 +13,7 @@ import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge, type Tone } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
+import { useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, record, rows, str } from "@/features/admin/lib/row";
 import { unitActions, unitStatusOptions } from "@/features/inventory/lib/unit-config";
 
@@ -63,7 +64,7 @@ const columns: Column[] = [
 
 /** Every serial/IMEI-tracked device: search by serial or buyer mobile, warranty, history and status changes. */
 export function UnitsScreen() {
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useListParam("status");
   const [viewing, setViewing] = useState<Row | null>(null);
   const [trading, setTrading] = useState(false);
   const [version, setVersion] = useState(0);
@@ -76,7 +77,7 @@ export function UnitsScreen() {
     <div>
       <PageHeader title="دستگاه‌های سریال‌دار" description="هر دستگاه با سریال/IMEI، قیمت خرید و گارانتی خودش. برای بررسی گارانتی، سریال یا موبایل خریدار را جستجو کنید." actions={<Button onClick={() => setTrading(true)}>خرید گوشی از مشتری</Button>} />
       <ResourceList
-        key={version} endpoint="inventory/units/" columns={columns} searchable onRowClick={setViewing} params={{ status: status || undefined }} resetKey={status}
+        key={version} endpoint="inventory/units/" columns={columns} searchable onRowClick={setViewing} params={{ status: status || undefined }}
         filters={<FilterSelect label="وضعیت" value={status} options={unitStatusOptions} onChange={setStatus} />}
       />
       <Modal open={viewing !== null} onClose={() => setViewing(null)} title={viewing ? `دستگاه ${str(viewing, "serial")}` : ""}>

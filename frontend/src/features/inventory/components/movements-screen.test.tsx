@@ -6,6 +6,7 @@ import { markTourSeen } from "@/features/onboarding/lib/tour-store";
 import { MovementsScreen } from "./movements-screen";
 
 const adminList = vi.fn();
+vi.mock("next/navigation", () => import("@/test/search-params"));
 vi.mock("@/features/admin/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/admin/lib/api")>()),
   adminList: (url: string) => adminList(url),
@@ -21,6 +22,7 @@ const rows = [
 describe("MovementsScreen", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    window.history.replaceState(null, "", "/");
     window.localStorage.clear();
     markTourSeen("inventory-movements");
     adminList.mockResolvedValue({ ok: true, data: { count: 2, results: rows } });
@@ -36,7 +38,8 @@ describe("MovementsScreen", () => {
   });
 
   it("narrows to a single product when opened from the stock list and can show everything again", async () => {
-    render(<MovementsScreen initialProduct="7" />);
+    window.history.replaceState(null, "", "/?product=7");
+    render(<MovementsScreen />);
     await screen.findByText("رزرو برای سفارش");
     expect(adminList.mock.calls.at(0)?.[0]).toContain("product=7");
     expect(screen.getByText("فقط یک کالا نمایش داده می‌شود")).toBeInTheDocument();

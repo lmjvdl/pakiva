@@ -6,6 +6,7 @@ import { markTourSeen } from "@/features/onboarding/lib/tour-store";
 import { SuppliersScreen } from "./suppliers-screen";
 
 const adminList = vi.fn();
+vi.mock("next/navigation", () => import("@/test/search-params"));
 vi.mock("@/features/admin/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/admin/lib/api")>()),
   adminList: (url: string) => adminList(url),

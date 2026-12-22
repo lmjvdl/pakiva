@@ -12,6 +12,7 @@ import { Modal } from "@/features/admin/components/ui/modal";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import type { Row } from "@/features/admin/lib/api";
+import { useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, str } from "@/features/admin/lib/row";
 import { Tour, TourHelpButton } from "@/features/onboarding/components/tour";
 import { useTour } from "@/features/onboarding/hooks/use-tour";
@@ -40,7 +41,7 @@ const columns = (onReverse: (row: Row) => void): Column[] => [
 /** Receipts, payments, transfers and POS settlements; a wrong voucher is reversed, not edited. */
 export function VouchersScreen() {
   const tour = useTour(vouchersTour);
-  const [kind, setKind] = useState("");
+  const [kind, setKind] = useListParam("kind");
   const [dialog, setDialog] = useState<Dialog>(null);
   const [version, setVersion] = useState(0);
   const close = () => setDialog(null);
@@ -65,7 +66,7 @@ export function VouchersScreen() {
       />
       <div data-tour="vouchers-table">
       <ResourceList
-        key={version} endpoint="treasury/vouchers/" searchable params={{ kind: kind || undefined }} resetKey={kind}
+        key={version} endpoint="treasury/vouchers/" searchable params={{ kind: kind || undefined }}
         columns={columns((voucher) => setDialog({ type: "reverse", voucher }))}
         filters={<FilterSelect label="نوع" value={kind} options={voucherKindOptions} onChange={setKind} />}
       />

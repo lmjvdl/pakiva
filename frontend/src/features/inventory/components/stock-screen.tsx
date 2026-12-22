@@ -12,6 +12,7 @@ import type { Column } from "@/features/admin/components/ui/data-table";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import type { Row } from "@/features/admin/lib/api";
+import { useListParam } from "@/features/admin/lib/list-url";
 import { num, rows, str } from "@/features/admin/lib/row";
 import { AdjustStockModal } from "@/features/inventory/components/adjust-stock-modal";
 import { AuditModal } from "@/features/inventory/components/audit-modal";
@@ -45,8 +46,8 @@ function ColorChips({ row }: { row: Row }) {
 const ACTION = "inline-flex size-8 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border text-xs font-medium transition-colors hover:bg-surface-sunken 2xl:size-auto 2xl:px-2.5 2xl:py-1.5";
 const LABEL = "sr-only 2xl:not-sr-only";
 
-export function StockScreen({ initialStatus = "" }: { initialStatus?: string }) {
-  const [status, setStatus] = useState(initialStatus);
+export function StockScreen() {
+  const [status, setStatus] = useListParam("status");
   const [version, setVersion] = useState(0);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [listReady, setListReady] = useState(false);
@@ -96,7 +97,6 @@ export function StockScreen({ initialStatus = "" }: { initialStatus?: string }) 
         columns={columns}
         searchable
         params={{ status: status || undefined, v: String(version) }}
-        resetKey={status}
         onLoaded={() => setListReady(true)}
         filters={<span data-tour="stock-filters" className="flex items-center"><FilterSelect label="وضعیت" value={status} options={statusOptions} onChange={setStatus} /></span>}
       />

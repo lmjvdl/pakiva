@@ -1,13 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
+import { useListParam } from "@/features/admin/lib/list-url";
 import { num, str } from "@/features/admin/lib/row";
 import { returnStatusOptions, returnStatusTone } from "@/features/admin/resources/returns/return-options";
 import { formatDateTime, formatToman } from "@/lib/format";
@@ -21,14 +21,14 @@ const columns: Column[] = [
   { key: "status", label: "وضعیت", render: (r) => <ToneBadge tone={returnStatusTone[str(r, "status")] ?? "neutral"}>{str(r, "status_label")}</ToneBadge> },
 ];
 
-export function ReturnsScreen({ initialStatus }: { initialStatus: string }) {
+export function ReturnsScreen() {
   const router = useRouter();
-  const [status, setStatus] = useState(initialStatus);
+  const [status, setStatus] = useListParam("status");
   return (
     <div>
       <PageHeader title="مرجوعی‌ها" description="درخواست‌های مرجوعی مشتریان؛ از بررسی تا بازپرداخت." />
       <ResourceList
-        endpoint="returns/requests/" columns={columns} params={{ status: status || undefined }} resetKey={status} searchable
+        endpoint="returns/requests/" columns={columns} params={{ status: status || undefined }} searchable
         onRowClick={(row) => router.push(`/admin/returns/${str(row, "id")}`)}
         filters={<FilterSelect label="وضعیت" value={status} options={returnStatusOptions} onChange={setStatus} />}
       />
