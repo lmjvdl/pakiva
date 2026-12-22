@@ -32,6 +32,7 @@ class ShippingProvider(TimeStampedModel):
     password = models.CharField(max_length=255, blank=True)
     fallback_cost = models.BigIntegerField(default=0, help_text="Used when the external API fails (0 = block checkout).")
     pay_on_delivery = models.BooleanField(default=False, help_text="Carrier fee is paid by the customer to the courier at delivery; no amount is charged online.")
+    is_tipax = models.BooleanField(default=False, db_default=False, help_text="A Tipax method (regular or pay on delivery); the only online methods of products limited to Tipax.")
     description = models.TextField(blank=True, help_text="Explanation shown to the customer next to this method.")
     courier_code = models.CharField(max_length=30, blank=True, help_text="Postex courier, e.g. IR_POST.")
     service_type = models.CharField(max_length=30, blank=True, help_text="Postex service of the courier, e.g. EXPRESS.")

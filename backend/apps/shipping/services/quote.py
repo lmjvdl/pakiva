@@ -41,8 +41,8 @@ def _offered(provider: ShippingProvider) -> bool:
     return provider.kind != ShippingProviderKind.PICKUP or pickup_info() is not None
 
 
-def _regular_providers() -> list[ShippingProvider]:
-    return [provider for provider in _active_providers() if _offered(provider)]
+def _regular_providers(tipax_only: bool = False) -> list[ShippingProvider]:
+    return [provider for provider in _active_providers() if _offered(provider) and (provider.is_tipax or not tipax_only)]
 
 
 def _fixed(provider: ShippingProvider, items_total: int, parcel: Parcel) -> int:
@@ -129,9 +129,9 @@ def _settle(provider: ShippingProvider, send: Callable[[], PricedQuote], request
     )
 
 
-def quote_shipping(address: Address, items_total: int, parcel: Parcel, provider_id: int | None = None, user: User | None = None) -> ShippingQuote:
+def quote_shipping(address: Address, items_total: int, parcel: Parcel, provider_id: int | None = None, user: User | None = None, tipax_only: bool = False) -> ShippingQuote:
     """Shipping cost (Toman) from the chosen provider, or from the default regular one when none is chosen."""
-    providers = _regular_providers() if provider_id is None else [p for p in _active_providers() if p.pk == provider_id and _offered(p)]
+    providers = [p for p in _regular_providers(tipax_only) if provider_id is None or p.pk == provider_id]
     if not providers:
         raise DomainError(SHIPPING_UNAVAILABLE, 503)
     provider = providers[0]
@@ -140,11 +140,11 @@ def quote_shipping(address: Address, items_total: int, parcel: Parcel, provider_
     return replace(quote, amount=0) if provider.pay_on_delivery else quote
 
 
-def quote_options(address: Address, items_total: int, parcel: Parcel, user: User | None = None) -> list[ShippingQuote]:
-    """Quotes of every regular provider, priced concurrently. Providers that fail are left out, so the list may be empty."""
+def quote_options(address: Address, items_total: int, parcel: Parcel, user: User | None = None, tipax_only: bool = False) -> list[ShippingQuote]:
+    """Quotes of every regular (or only every Tipax) provider, priced concurrently. Providers that fail are left out, so the list may be empty."""
     request = _Request(address, items_total, parcel, user)
     prepared: list[tuple[ShippingProvider, Callable[[], PricedQuote]]] = []
-    for provider in _regular_providers():
+    for provider in _regular_providers(tipax_only):
         try:
             prepared.append((provider, _prepare(provider, address, items_total, parcel)))
         except DomainError:

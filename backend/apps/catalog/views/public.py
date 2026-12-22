@@ -5,7 +5,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.catalog.filters import AttributeFilterBackend, NormalizedSearchFilter, ProductFilterSet
+from apps.catalog.filters import AttributeFilterBackend, InStockFirstOrderingFilter, NormalizedSearchFilter, ProductFilterSet
 from apps.catalog.models import Category
 from apps.catalog.selectors.categories import category_tree
 from apps.catalog.selectors.facets import build_facets
@@ -14,7 +14,6 @@ from apps.catalog.serializers.product_public import ProductDetailSerializer, Pro
 from apps.common.responses import success_response
 from django.conf import settings
 from django_filters.rest_framework import DjangoFilterBackend
-from rest_framework.filters import OrderingFilter
 
 
 class CategoryTreeView(APIView):
@@ -31,7 +30,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
 
     permission_classes = [AllowAny]
     lookup_field = "slug"
-    filter_backends = [DjangoFilterBackend, AttributeFilterBackend, NormalizedSearchFilter, OrderingFilter]
+    filter_backends = [DjangoFilterBackend, AttributeFilterBackend, NormalizedSearchFilter, InStockFirstOrderingFilter]
     filterset_class = ProductFilterSet
     search_fields = ("title", "sku", "brand__name", "brand__english_name", "category__name", "short_description")
     ordering_fields = ("final_price", "sold_count", "created_at", "discount_percent")

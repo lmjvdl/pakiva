@@ -4,6 +4,7 @@ from apps.catalog.models import Product, ProductImage, ShippingMode
 from apps.catalog.selectors.categories import breadcrumbs
 from apps.catalog.selectors.products import variant_prices
 from apps.catalog.serializers.color import ProductVariantPublicSerializer
+from apps.shipping.messages import FREIGHT_TIPAX_NOTE, FREIGHT_TIPAX_TITLE, TIPAX_NOTE, TIPAX_TITLE
 
 
 class ProductImageSerializer(serializers.ModelSerializer):
@@ -100,7 +101,11 @@ class ProductDetailSerializer(ProductListSerializer):
         )
 
     def get_special_shipping(self, obj: Product) -> dict[str, str] | None:
-        """The phone-arranged freight method of this product with its explanation, or None for the default methods."""
+        """The restricted shipping of this product with its explanation, or None for the default methods."""
+        if obj.shipping_mode == ShippingMode.TIPAX:
+            return {"title": TIPAX_TITLE, "note": TIPAX_NOTE}
+        if obj.shipping_mode == ShippingMode.FREIGHT_TIPAX:
+            return {"title": FREIGHT_TIPAX_TITLE, "note": FREIGHT_TIPAX_NOTE}
         provider = obj.special_shipping_provider if obj.shipping_mode == ShippingMode.SPECIAL else None
         return {"title": provider.title, "note": provider.description} if provider else None
 

@@ -10,6 +10,12 @@ from apps.common.rich_text import sanitize_rich_text
 class ShippingMode(models.TextChoices):
     DEFAULT = "default", "روش‌های پیش‌فرض فروشگاه"
     SPECIAL = "special", "روش خاص (باربری و هماهنگی)"
+    TIPAX = "tipax", "فقط تیپاکس (معمولی و پس‌کرایه)"
+    FREIGHT_TIPAX = "freight_tipax", "باربری یا تیپاکس"
+
+
+# Modes that offer a phone-arranged freight method, so the product must name one.
+FREIGHT_MODES = frozenset({ShippingMode.SPECIAL, ShippingMode.FREIGHT_TIPAX})
 
 
 class Product(SeoModel, TimeStampedModel):
@@ -44,10 +50,10 @@ class Product(SeoModel, TimeStampedModel):
     tracks_serials = models.BooleanField(default=False, help_text="Every unit has its own serial/IMEI, cost and warranty (phones and similar).")
     warranty_months = models.PositiveSmallIntegerField(default=0, help_text="Store warranty length counted from the sale; 0 means none.")
     warranty_info = models.CharField(max_length=300, blank=True, help_text="Warranty details shown to customers, e.g. the issuing company and length.")
-    shipping_mode = models.CharField(max_length=10, choices=ShippingMode.choices, default=ShippingMode.DEFAULT)
+    shipping_mode = models.CharField(max_length=20, choices=ShippingMode.choices, default=ShippingMode.DEFAULT)
     special_shipping_provider = models.ForeignKey(
         "shipping.ShippingProvider", null=True, blank=True, on_delete=models.PROTECT, related_name="+",
-        limit_choices_to={"kind": "freight"}, help_text="Required when the shipping mode is special.",
+        limit_choices_to={"kind": "freight"}, help_text="Required when the shipping mode includes freight.",
     )
 
     class Meta:

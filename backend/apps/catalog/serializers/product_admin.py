@@ -3,7 +3,7 @@ from typing import Any
 from rest_framework import serializers
 
 from apps.accounts.models import User
-from apps.catalog.models import AttributeDefinition, AttributeKind, AttributeOption, Product, ProductAttributeValue, ShippingMode
+from apps.catalog.models import FREIGHT_MODES, AttributeDefinition, AttributeKind, AttributeOption, Product, ProductAttributeValue, ShippingMode
 from apps.catalog.serializers.color import ProductVariantAdminSerializer
 from apps.catalog.serializers.product_public import ProductImageSerializer
 from apps.catalog.services.product import save_product
@@ -77,14 +77,14 @@ class ProductAdminSerializer(serializers.ModelSerializer):
         return attrs
 
     def _check_shipping(self, attrs: dict[str, Any]) -> None:
-        """A special shipping mode needs a freight method; the default mode keeps none."""
+        """A mode that includes freight needs a freight method; the other modes keep none."""
         if not {"shipping_mode", "special_shipping_provider"} & attrs.keys():
             return
         mode = attrs.get("shipping_mode", self.instance.shipping_mode if self.instance else ShippingMode.DEFAULT)
         provider = attrs["special_shipping_provider"] if "special_shipping_provider" in attrs else getattr(self.instance, "special_shipping_provider", None)
-        if mode == ShippingMode.SPECIAL and provider is None:
-            raise serializers.ValidationError({"special_shipping_provider": "برای روش ارسال خاص، باید یک روش باربری انتخاب کنید."})
-        if mode == ShippingMode.DEFAULT:
+        if mode in FREIGHT_MODES and provider is None:
+            raise serializers.ValidationError({"special_shipping_provider": "برای روش ارسال شامل باربری، باید یک روش باربری انتخاب کنید."})
+        if mode not in FREIGHT_MODES:
             attrs["special_shipping_provider"] = None
 
     def _check_color_amounts(self, attrs: dict[str, Any]) -> None:
