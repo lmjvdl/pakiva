@@ -10,15 +10,18 @@ vi.mock("@/lib/analytics/events", () => ({ ANALYTICS_CURRENCY: "IRR", track: vi.
 vi.mock("@/features/cart/components/cart-provider", () => ({
   useCart: () => ({ cart: { items_count: 1, items_total: 1000, insurance_total: 0, total: 1000, items: [] }, loading: false, reload: vi.fn() }),
 }));
-vi.mock("@/features/checkout/components/gateway-picker", () => ({ GatewayPicker: () => null }));
 vi.mock("@/features/checkout/components/address-form", () => ({ AddressForm: () => null }));
 
 const address = { id: 1, title: "خانه", receiver_name: "علی", receiver_mobile: "09120000000", province: 1, province_name: "تهران", city: 1, city_name: "تهران", postal_code: "1234567890", address_line: "خیابان ولیعصر پلاک یک", is_default: true, is_locked: false };
 const method = { pay_on_delivery: false, needs_coordination: false, note: "" };
 const tipax = { id: 9, title: "تیپاکس پس‌کرایه", amount: 0, pay_on_delivery: true, needs_coordination: false, note: "کرایه موقع تحویل به پیک پرداخت می‌شود." };
 
-const base = { items_total: 1000, insurance_total: 0, shipping_options: [], shipping_message: null, shipping_needs_coordination: false, shipping_unavailable: false, shipping_pay_on_delivery: false, shipping_cost: null, shipping_provider: null, shipping_provider_id: null, discount_code: "", discount_amount: 0, pickup: null, total: 1000 };
-const ready = { ...base, shipping_cost: 500, shipping_provider: "پست", shipping_provider_id: 1, shipping_options: [{ id: 1, title: "پست", amount: 500, ...method }], total: 1500 };
+const priced = (total: number) => [
+  { id: 3, kind: "zibal", title: "کارت بانکی", is_default: true, icon: null, fee_percent: "0.00", fee: 0, total, description: "", details: "", fee_note: "" },
+  { id: 2, kind: "digipay", title: "دیجی‌پی", is_default: false, icon: null, fee_percent: "9.00", fee: 90, total: total + 90, description: "", details: "", fee_note: "" },
+];
+const base = { items_total: 1000, insurance_total: 0, shipping_options: [], shipping_message: null, shipping_needs_coordination: false, shipping_unavailable: false, shipping_pay_on_delivery: false, shipping_cost: null, shipping_provider: null, shipping_provider_id: null, discount_code: "", discount_amount: 0, pickup: null, gateways: priced(1000), total: 1000 };
+const ready = { ...base, shipping_cost: 500, shipping_provider: "پست", shipping_provider_id: 1, shipping_options: [{ id: 1, title: "پست", amount: 500, ...method }], gateways: priced(1500), total: 1500 };
 const pickupInfo = { address: "تهران، خیابان ولیعصر", hours: [{ from: "09:00", to: "14:00" }], note: "بدون هزینه‌ی ارسال.", confirm_label: "مطمئنم که می‌توانم بیایم." };
 const pickupQuote = { ...base, shipping_cost: 0, shipping_provider: "تحویل حضوری", shipping_provider_id: 5, shipping_options: [{ id: 5, title: "تحویل حضوری", amount: 0, ...method }], pickup: pickupInfo, total: 1000 };
 const unavailable = { ...base, shipping_unavailable: true, shipping_message: "پست جواب نداد." };
@@ -34,7 +37,7 @@ const quoteBodies = () => requestJson.mock.calls.map(([options]) => options).fil
 describe("CheckoutView shipping flow", () => {
   beforeEach(() => {
     requestJson.mockReset();
-    Object.defineProperty(window, "location", { value: { assign: vi.fn() }, writable: true });
+    Object.defineProperty(window, "location", { value: { assign: vi.fn(), href: "http://localhost/checkout" }, writable: true });
   });
 
   it("waits with an explanation, then shows the methods and allows payment", async () => {
@@ -65,7 +68,7 @@ describe("CheckoutView shipping flow", () => {
     expect(quoteBodies()[1]).toEqual({ address_id: 1, shipping_provider_id: 9 });
     fireEvent.click(screen.getByRole("button", { name: strings.payNow }));
     await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith("https://pay.test"));
-    expect(requestJson.mock.calls.at(-1)?.[0].body).toEqual({ address_id: 1, shipping_provider_id: 9 });
+    expect(requestJson.mock.calls.at(-1)?.[0].body).toEqual({ address_id: 1, shipping_provider_id: 9, gateway_id: 3 });
   });
 
   it("shows a retry when the request itself fails", async () => {
@@ -84,6 +87,17 @@ describe("CheckoutView shipping flow", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: pickupInfo.confirm_label }));
     fireEvent.click(screen.getByRole("button", { name: strings.payNow }));
     await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith("https://pay.test"));
-    expect(requestJson.mock.calls.at(-1)?.[0].body).toEqual({ address_id: 1, shipping_provider_id: 5, pickup_confirmed: true });
+    expect(requestJson.mock.calls.at(-1)?.[0].body).toEqual({ address_id: 1, shipping_provider_id: 5, pickup_confirmed: true, gateway_id: 3 });
+  });
+
+  it("updates the total at once for the chosen payment method and pays with it", async () => {
+    answerQuotes(ready);
+    render(<CheckoutView initialAddresses={[address]} />);
+    fireEvent.click(await screen.findByRole("radio", { name: "دیجی‌پی" }));
+    expect(screen.getAllByText("۱٬۵۹۰ تومان").length).toBeGreaterThan(0);
+    expect(quoteBodies()).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: strings.payNow }));
+    await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith("https://pay.test"));
+    expect(requestJson.mock.calls.at(-1)?.[0].body).toEqual({ address_id: 1, shipping_provider_id: 1, gateway_id: 2 });
   });
 });

@@ -1,5 +1,5 @@
 import secrets
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from django.db import transaction
 
@@ -42,6 +42,10 @@ class CheckoutQuote:
     @property
     def total(self) -> int:
         return self.cart["total"] - self.discount_amount + self.gateway_fee + (self.shipping.amount if self.shipping else 0)
+
+    def with_gateway(self, gateway: PaymentGateway) -> "CheckoutQuote":
+        """The same quote priced for another payment gateway."""
+        return replace(self, gateway_fee=_goods_fee(gateway, self.cart, self.discount_amount))
 
 
 def _user_address(user: User, address_id: int) -> Address:

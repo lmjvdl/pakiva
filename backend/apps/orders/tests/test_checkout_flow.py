@@ -187,3 +187,35 @@ def test_gateway_fee_is_added_to_the_goods_price(api, address, product, shipping
     data = api.post("/api/shop/checkout/quote/", {"address_id": address.pk, "gateway_id": fee_gateway.pk}, format="json").json()["data"]
     goods = 160_000 + 4_000
     assert data["gateway_fee"] == 14_760 and data["total"] == goods + 14_760 + 40_000
+
+
+@pytest.mark.django_db
+def test_quote_prices_every_payment_method(api, address, product, shipping, settings) -> None:
+    from decimal import Decimal
+
+    from apps.payments.models import GatewayKind, PaymentGateway
+
+    settings.PAYMENTS_ALLOW_FAKE = False
+    settings.DIGIPAY_USERNAME = settings.DIGIPAY_PASSWORD = settings.DIGIPAY_CLIENT_ID = settings.DIGIPAY_CLIENT_SECRET = "x"
+    PaymentGateway.objects.all().delete()
+    PaymentGateway.objects.create(kind=GatewayKind.FAKE, title="f")
+    PaymentGateway.objects.create(kind=GatewayKind.DIGIPAY, title="dp", fee_percent=Decimal("9"), fee_note="why")
+    PaymentGateway.objects.create(kind=GatewayKind.ZIBAL, title="zb", merchant_id="SECRET", is_default=True)
+    fill_cart(api, product)
+    response = api.post("/api/shop/checkout/quote/", {"address_id": address.pk}, format="json")
+    base = 160_000 + 4_000 + 40_000
+    assert [(g["kind"], g["fee"], g["total"], g["fee_note"]) for g in response.json()["data"]["gateways"]] == [("zibal", 0, base, ""), ("digipay", 14_760, base + 14_760, "why")]
+    assert "SECRET" not in response.content.decode()
+
+
+@pytest.mark.django_db
+def test_test_gateway_stays_first_for_its_allowed_mobiles(api, address, product, shipping, settings) -> None:
+    from apps.payments.models import GatewayKind, PaymentGateway
+
+    settings.PAYMENTS_ALLOW_FAKE = False
+    PaymentGateway.objects.all().delete()
+    PaymentGateway.objects.create(kind=GatewayKind.FAKE, title="f", test_mobiles=address.user.mobile)
+    PaymentGateway.objects.create(kind=GatewayKind.ZIBAL, title="zb", merchant_id="m", is_default=True)
+    fill_cart(api, product)
+    data = api.post("/api/shop/checkout/quote/", {"address_id": address.pk}, format="json").json()["data"]
+    assert [g["kind"] for g in data["gateways"]] == ["fake", "zibal"]

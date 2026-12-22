@@ -41,7 +41,7 @@ const checkoutItems = (lines: Cart["items"]): AnalyticsItem[] =>
       : [],
   );
 
-/** Address selection → live shipping quote → payment redirect. */
+/** Address selection → live shipping quote → payment method → payment redirect. */
 export function CheckoutView({ initialAddresses }: { initialAddresses: Address[] }) {
   const { cart, loading, reload } = useCart();
   const [addresses, setAddresses] = useState(initialAddresses);
@@ -56,18 +56,18 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
   const [paying, setPaying] = useState(false);
   const [gatewayId, setGatewayId] = useState<number | null>(null);
 
-  const requestKey = selected === null || cart.items_count === 0 ? null : `${selected}:${providerId ?? "default"}:${discountCode}:${gatewayId ?? "default"}:${attempt}`;
+  const requestKey = selected === null || cart.items_count === 0 ? null : `${selected}:${providerId ?? "default"}:${discountCode}:${attempt}`;
   useEffect(() => {
     if (requestKey === null || selected === null) return;
     let active = true;
-    void requestJson({ method: "POST", path: "/shop/checkout/quote/", body: { address_id: selected, ...(providerId === null ? {} : { shipping_provider_id: providerId }), ...(discountCode ? { discount_code: discountCode } : {}), ...(gatewayId === null ? {} : { gateway_id: gatewayId }) }, schema: quoteSchema }).then((result) => {
+    void requestJson({ method: "POST", path: "/shop/checkout/quote/", body: { address_id: selected, ...(providerId === null ? {} : { shipping_provider_id: providerId }), ...(discountCode ? { discount_code: discountCode } : {}) }, schema: quoteSchema }).then((result) => {
       if (!active) return;
       setOutcome({ key: requestKey, data: result.ok ? result.data : null, message: result.ok ? "" : result.message });
     });
     return () => {
       active = false;
     };
-  }, [requestKey, selected, providerId, discountCode, gatewayId]);
+  }, [requestKey, selected, providerId, discountCode]);
 
   useEffect(() => {
     /** Coming back from the gateway via the browser's back button restores this page frozen mid-payment. */
@@ -83,16 +83,19 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
 
   const current = outcome?.key === requestKey ? outcome : null;
   const quote = current?.data ?? null;
+  /** The last known methods stay on screen while a new quote loads, so the list never jumps. */
+  const gateways = outcome?.data?.gateways ?? [];
+  const gateway = gateways.find((option) => option.id === gatewayId) ?? gateways[0];
   const slow = useDelayedFlag(requestKey !== null && current === null ? requestKey : null, SLOW_QUOTE_MS);
   const pickupConfirmed = quote !== null && pickupConfirmedFor === quote.shipping_provider_id;
-  const canPay = quote !== null && !quote.shipping_unavailable && !paying && (quote.pickup === null || pickupConfirmed);
+  const canPay = quote !== null && gateway !== undefined && !quote.shipping_unavailable && !paying && (quote.pickup === null || pickupConfirmed);
   const retry = () => setAttempt((count) => count + 1);
 
   const pay = async () => {
     if (selected === null || !quote || quote.shipping_provider_id === null) return;
     setPaying(true);
-    track({ name: "begin_checkout", params: { currency: ANALYTICS_CURRENCY, value: quote?.total ?? cart.total, items: checkoutItems(cart.items) } });
-    const result = await requestJson({ method: "POST", path: "/shop/checkout/", body: { address_id: selected, shipping_provider_id: quote.shipping_provider_id, ...(discountCode ? { discount_code: discountCode } : {}), ...(quote.pickup ? { pickup_confirmed: true } : {}), ...(gatewayId === null ? {} : { gateway_id: gatewayId }) }, schema: checkoutResultSchema });
+    track({ name: "begin_checkout", params: { currency: ANALYTICS_CURRENCY, value: gateway?.total ?? quote.total, items: checkoutItems(cart.items) } });
+    const result = await requestJson({ method: "POST", path: "/shop/checkout/", body: { address_id: selected, shipping_provider_id: quote.shipping_provider_id, ...(discountCode ? { discount_code: discountCode } : {}), ...(quote.pickup ? { pickup_confirmed: true } : {}), ...(gateway ? { gateway_id: gateway.id } : {}) }, schema: checkoutResultSchema });
     notify(result);
     if (result.ok) {
       window.location.assign(result.data.payment_url);
@@ -138,23 +141,29 @@ export function CheckoutView({ initialAddresses }: { initialAddresses: Address[]
         {requestKey !== null && (
           <ShippingSection state={shippingState(current, slow)} onSelect={setProviderId} onRetry={retry} pickupConfirmed={pickupConfirmed} onConfirmPickup={(confirmed) => setPickupConfirmedFor(confirmed ? (quote?.shipping_provider_id ?? null) : null)} />
         )}
-        <GatewayPicker selectedId={gatewayId} onSelect={setGatewayId} />
+        <GatewayPicker gateways={gateways} selectedId={gateway?.id ?? null} pending={quote === null} onSelect={setGatewayId} />
       </section>
       <div className="lg:sticky lg:top-24 lg:self-start">
         <CartSummary
           itemsTotal={quote?.items_total ?? cart.items_total}
           insuranceTotal={quote?.insurance_total ?? cart.insurance_total}
           discountAmount={quote?.discount_amount ?? 0}
-          gatewayFee={quote?.gateway_fee ?? 0}
+          gatewayFee={quote === null ? 0 : (gateway?.fee ?? 0)}
           shippingCost={quote?.shipping_cost}
           shippingPayOnDelivery={quote?.shipping_pay_on_delivery ?? false}
           shippingNeedsCoordination={quote?.shipping_needs_coordination ?? false}
-          total={quote?.total ?? cart.total}
+          total={quote === null ? cart.total : (gateway?.total ?? quote.total)}
           action={
             <>
               <DiscountCodeField itemsTotal={cart.items_total} code={discountCode} onChange={setDiscountCode} />
+              {gateway && (
+                <p className="flex items-center justify-between gap-3 text-sm">
+                  <span className="text-fg-muted">{strings.payingWith}</span>
+                  <b className="min-w-0 text-end">{gateway.title}</b>
+                </p>
+              )}
               <Button onClick={pay} disabled={!canPay} className="h-12">
-                {strings.payNow}
+                {paying ? strings.redirectingToGateway : strings.payNow}
               </Button>
               {!canPay && !paying && current !== null && <p className="text-center text-xs text-fg-muted">{quote?.pickup ? strings.pickupConfirmRequired : strings.shippingRequiredHint}</p>}
             </>
