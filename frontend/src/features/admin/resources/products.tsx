@@ -32,7 +32,7 @@ import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 import { listErrors, type ListErrors } from "@/features/admin/lib/server-errors";
 import { useOptions } from "@/features/admin/lib/use-options";
 
-const shippingModes = [{ value: "default", label: "پیش‌فرض (پست و تیپاکس)" }, { value: "special", label: "خاص (باربری، با هماهنگی)" }];
+const shippingModes = [{ value: "default", label: "پیش‌فرض (پست و تیپاکس)" }, { value: "tipax", label: "فقط تیپاکس (معمولی و پس‌کرایه)" }, { value: "freight_tipax", label: "باربری یا تیپاکس" }, { value: "special", label: "خاص (باربری، با هماهنگی)" }];
 
 const productFields: FieldDef[] = [
   { name: "title", label: "عنوان محصول", kind: "text", required: true, span: 2 },
@@ -52,7 +52,7 @@ const productFields: FieldDef[] = [
   { name: "warranty_info", label: "اطلاعات گارانتی", kind: "text", hint: "مثلاً «گارانتی ۲۴ ماهه شرکتی»" },
   { name: "is_returnable", label: "قابل مرجوع باشد", kind: "checkbox", hint: "فقط برای شکستگی یا خرابی هنگام باز کردن بسته." },
   { name: "shipping_mode", label: "روش ارسال محصول", kind: "select", required: true, options: shippingModes },
-  { name: "special_shipping_provider", label: "روش باربری (فقط برای روش خاص)", kind: "select", optionsFrom: { path: "shipping/providers/", labelKey: "title", query: { kind: "freight" } } },
+  { name: "special_shipping_provider", label: "روش باربری (برای روش‌های شامل باربری)", kind: "select", optionsFrom: { path: "shipping/providers/", labelKey: "title", query: { kind: "freight" } } },
   { name: "weight_grams", label: "وزن (گرم)", kind: "number", hint: "برای محاسبه‌ی هزینه‌ی ارسال" },
   { name: "length_cm", label: "طول بسته‌بندی (سانتی‌متر)", kind: "number", required: true, hint: "ابعاد کالا داخل کارتن؛ برای محاسبه‌ی هزینه‌ی ارسال" },
   { name: "width_cm", label: "عرض بسته‌بندی (سانتی‌متر)", kind: "number", required: true },

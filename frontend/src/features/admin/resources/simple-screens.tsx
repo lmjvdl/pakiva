@@ -382,6 +382,7 @@ export function ShippingProvidersScreen() {
     { name: "collection_type", label: "نحوه‌ی جمع‌آوری مرسوله", kind: "select", options: postexCollectionTypes, hint: "فقط پستکس؛ بسته را خودتان به شرکت پستی تحویل می‌دهید." },
     { name: "box_type_id", label: "شناسه‌ی جعبه‌ی پستکس", kind: "number", stepper: false, hint: "فقط پستکس؛ مثلاً ۹ برای جعبه‌ی سایز ۶، ۱۳ برای بزرگ‌تر از ۹" },
     { name: "origin_city_code", label: "کد شهر مبدأ پستکس", kind: "number", stepper: false, hint: "فقط پستکس؛ اگر شهر شما پشتیبانی نمی‌شود، کد نزدیک‌ترین شهر پشتیبانی‌شده (مثلاً شهرکرد ۲۳۶). خالی = شهر مبدأ ارسال" },
+    { name: "is_tipax", label: "این روش تیپاکس است", kind: "checkbox", span: 2, hint: "برای تیپاکس معمولی و پس‌کرایه؛ کالاهای «فقط تیپاکس» تنها با این روش‌ها ارسال می‌شوند." },
     { name: "pay_on_delivery", label: "کرایه را مشتری هنگام تحویل بپردازد", kind: "checkbox", span: 2, hint: "مثلاً «تیپاکس پس‌کرایه»؛ در فهرست روش‌ها می‌آید و مبلغی آنلاین از مشتری گرفته نمی‌شود." },
     { name: "description", label: "توضیح برای مشتری", kind: "textarea", span: 2, hint: "کنار این روش در پرداخت و در سفارش نمایش داده می‌شود؛ برای باربری دلیل نبودن قیمت و راه هماهنگی را بنویسید." },
     { name: "is_active", label: "فعال", kind: "checkbox" },
