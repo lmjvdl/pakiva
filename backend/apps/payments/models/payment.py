@@ -8,6 +8,7 @@ class GatewayKind(models.TextChoices):
     ZARINPAL = "zarinpal", "زرین‌پال"
     ZIBAL = "zibal", "زیبال"
     DIGIPAY = "digipay", "دیجی‌پی (اعتباری و اقساطی)"
+    SALAMPAY = "salampay", "سلام‌پی"
     FAKE = "fake", "درگاه آزمایشی"
 
 

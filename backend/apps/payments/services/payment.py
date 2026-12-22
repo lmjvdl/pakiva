@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
@@ -6,11 +8,13 @@ from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.errorlog.models import ErrorOperation, ErrorReason, ErrorSource
 from apps.errorlog.services.record import record_error
-from apps.orders.models import Order
+from apps.orders.models import Order, OrderStatus
 from apps.orders.services.status import cancel_pending_order, mark_order_paid
-from apps.payments.models import Payment, PaymentGateway, PaymentStatus
+from apps.payments.models import GatewayKind, Payment, PaymentGateway, PaymentStatus
 from apps.payments.services.gateways import build_gateway
 from apps.payments.services.types import GatewayError
+
+PAYMENT_SYNC_WINDOW = timedelta(hours=6)
 
 
 def callback_url(payment: Payment) -> str:
@@ -47,6 +51,18 @@ def start_payment(order: Order, gateway: PaymentGateway | None) -> str:
     return started.redirect_url
 
 
+def _settle_order(payment: Payment) -> Order:
+    """Mark the order paid; money that arrives after the order was closed is reported so staff can return it."""
+    order = mark_order_paid(payment.order_id)
+    if order.status == OrderStatus.CANCELLED:
+        record_error(
+            source=ErrorSource.PAYMENT, operation=ErrorOperation.PAYMENT_VERIFY, reason=ErrorReason.REJECTED,
+            detail=f"payment {payment.ref_id} was settled after the order was cancelled; refund the customer",
+            method_title=payment.gateway.title, user=order.user, order_number=order.number,
+        )
+    return order
+
+
 @transaction.atomic
 def handle_callback(payment_id: int, params: dict[str, str]) -> Order:
     """Verify with the gateway and settle the order (idempotent)."""
@@ -63,7 +79,19 @@ def handle_callback(payment_id: int, params: dict[str, str]) -> Order:
         payment.purchase_type = result.purchase_type
         payment.paid_at = timezone.now()
         payment.save()
-        return mark_order_paid(payment.order_id)
+        return _settle_order(payment)
+    if result.pending:
+        return payment.order
     payment.status = PaymentStatus.FAILED
     payment.save(update_fields=["status", "updated_at"])
     return cancel_pending_order(payment.order_id)
+
+
+def sync_pending_payments() -> int:
+    """Ask SalamPay about recent open payments, for customers who paid but never came back. Returns how many were settled."""
+    since = timezone.now() - PAYMENT_SYNC_WINDOW
+    open_payments = Payment.objects.filter(status=PaymentStatus.PENDING, gateway__kind=GatewayKind.SALAMPAY, created_at__gte=since).exclude(authority="")
+    payment_ids = list(open_payments.values_list("pk", flat=True))
+    for payment_id in payment_ids:
+        handle_callback(payment_id, {})
+    return Payment.objects.filter(pk__in=payment_ids, status=PaymentStatus.PAID).count()

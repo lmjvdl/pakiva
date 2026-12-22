@@ -213,6 +213,7 @@ BACKEND_PUBLIC_URL = env("BACKEND_PUBLIC_URL", default="http://localhost:8000")
 ORDER_PENDING_EXPIRE_MINUTES = env.int("ORDER_PENDING_EXPIRE_MINUTES", default=10)
 PAYMENTS_ALLOW_FAKE = env.bool("PAYMENTS_ALLOW_FAKE", default=False)
 EXTERNAL_HTTP_TIMEOUT = env.float("EXTERNAL_HTTP_TIMEOUT", default=10.0)
+SALAMPAY_API_URL = env("SALAMPAY_API_URL", default="https://salam-pay-api.basalam.com")
 DIGIPAY_API_URL = env("DIGIPAY_API_URL", default="https://api.mydigipay.com/digipay/api")
 DIGIPAY_USERNAME = env("DIGIPAY_USERNAME", default="")
 DIGIPAY_PASSWORD = env("DIGIPAY_PASSWORD", default="")
@@ -224,6 +225,7 @@ POSTEX_WEBHOOK_TOKEN = env("POSTEX_WEBHOOK_TOKEN", default="")
 
 CELERY_BEAT_SCHEDULE = {
     "expire-pending-orders": {"task": "celery_tasks.orders.expire_pending_orders", "schedule": 600.0},
+    "sync-pending-payments": {"task": "celery_tasks.payments.sync_pending_payments", "schedule": 300.0},
     "sync-pending-refunds": {"task": "celery_tasks.payments.sync_pending_refunds", "schedule": 600.0},
     "sync-postex-parcels": {"task": "celery_tasks.shipping.sync_parcels", "schedule": 1800.0},
     "enforce-torob-hold": {"task": "celery_tasks.marketplace.enforce_torob_hold", "schedule": 900.0},
