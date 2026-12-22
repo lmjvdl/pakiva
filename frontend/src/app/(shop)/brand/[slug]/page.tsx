@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { getBrands } from "@/features/catalog/api";
 import { ProductListing } from "@/features/catalog/components/product-listing";
 import { hasActiveFilters, pickListingParams, type RawSearchParams } from "@/features/catalog/lib/listing-params";
+import { routeSlug } from "@/lib/route-slug";
 import { listingMetadata, listingPage } from "@/lib/seo";
 import { strings } from "@/lib/strings";
 
@@ -18,7 +19,7 @@ async function findBrand(slug: string) {
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = await routeSlug(params);
   const brand = await findBrand(slug);
   if (!brand) return {};
   const listing = pickListingParams(await searchParams);
@@ -32,7 +33,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 }
 
 export default async function BrandPage({ params, searchParams }: PageProps) {
-  const { slug } = await params;
+  const slug = await routeSlug(params);
   const brand = await findBrand(slug);
   if (!brand) notFound();
   const header = (

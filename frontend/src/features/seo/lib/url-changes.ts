@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 
 import { envelopeSchema } from "@/lib/api/envelope";
+import { PAGE_RENDER_HEADERS } from "@/lib/api/page-render";
 
 const TTL_MS = 60_000;
 const TRACKED_PATH = /^\/(product|category|brand|articles)\/[^/]+$/;
@@ -21,7 +22,7 @@ let inflight: Promise<UrlChanges | null> | null = null;
 
 async function fetchUrlChanges(apiUrl: string): Promise<UrlChanges | null> {
   try {
-    const response = await fetch(`${apiUrl}/seo/url-changes/`, { cache: "no-store", signal: AbortSignal.timeout(2_000) });
+    const response = await fetch(`${apiUrl}/seo/url-changes/`, { headers: PAGE_RENDER_HEADERS, cache: "no-store", signal: AbortSignal.timeout(2_000) });
     if (!response.ok) return null;
     const parsed = responseSchema.safeParse(await response.json());
     if (!parsed.success || !parsed.data.data) return null;

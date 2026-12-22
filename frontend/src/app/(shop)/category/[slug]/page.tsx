@@ -8,6 +8,7 @@ import { ProductListing } from "@/features/catalog/components/product-listing";
 import { findCategoryPath } from "@/features/catalog/lib/category-path";
 import { hasActiveFilters, pickListingParams, type RawSearchParams } from "@/features/catalog/lib/listing-params";
 import { publicEnv } from "@/lib/env/public";
+import { routeSlug } from "@/lib/route-slug";
 import { listingMetadata, listingPage } from "@/lib/seo";
 import { strings } from "@/lib/strings";
 
@@ -17,7 +18,7 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = await routeSlug(params);
   const path = findCategoryPath(await getCategoryTree(), slug);
   const category = path?.at(-1);
   if (!category) return {};
@@ -32,7 +33,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
 }
 
 export default async function CategoryPage({ params, searchParams }: PageProps) {
-  const { slug } = await params;
+  const slug = await routeSlug(params);
   const trail = findCategoryPath(await getCategoryTree(), slug);
   const category = trail?.at(-1);
   if (!trail || !category) notFound();
