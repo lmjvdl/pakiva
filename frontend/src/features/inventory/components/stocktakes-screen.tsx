@@ -12,6 +12,7 @@ import { FilterSelect } from "@/features/admin/components/ui/filter-select";
 import { Modal } from "@/features/admin/components/ui/modal";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
+import { useListParam } from "@/features/admin/lib/list-url";
 import { num, str } from "@/features/admin/lib/row";
 import { StocktakeNewForm } from "@/features/inventory/components/stocktake-new-form";
 import { stocktakeStatusOptions, stocktakeStatusTone } from "@/features/inventory/lib/labels";
@@ -31,7 +32,7 @@ const columns: Column[] = [
 /** Counting sessions: start one, open it to count, then apply the differences. */
 export function StocktakesScreen() {
   const router = useRouter();
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useListParam("status");
   const [creating, setCreating] = useState(false);
   const [ready, setReady] = useState(false);
   const tour = useTour({ ...stocktakesTour, ready });
@@ -49,7 +50,7 @@ export function StocktakesScreen() {
       />
       <div data-tour="stocktakes-table">
         <ResourceList
-          endpoint="inventory/stocktakes/" columns={columns} searchable params={{ status: status || undefined }} resetKey={status}
+          endpoint="inventory/stocktakes/" columns={columns} searchable params={{ status: status || undefined }}
           onRowClick={(row) => router.push(`/admin/inventory/stocktakes/${str(row, "id")}`)} onLoaded={() => setReady(true)}
           filters={<FilterSelect label="وضعیت" value={status} options={stocktakeStatusOptions} onChange={setStatus} />}
         />

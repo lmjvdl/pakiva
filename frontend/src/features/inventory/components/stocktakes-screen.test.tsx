@@ -6,7 +6,7 @@ import { markTourSeen } from "@/features/onboarding/lib/tour-store";
 import { StocktakesScreen } from "./stocktakes-screen";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("next/navigation", async () => ({ ...(await import("@/test/search-params")), useRouter: () => ({ push }) }));
 const adminList = vi.fn();
 const adminAction = vi.fn();
 vi.mock("@/features/admin/lib/api", async (importOriginal) => ({

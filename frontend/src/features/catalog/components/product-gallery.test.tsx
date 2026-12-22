@@ -3,9 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 
-vi.mock("embla-carousel-react", () => ({
-  default: () => [() => undefined, undefined],
-}));
+const embla = vi.hoisted(() => vi.fn<(options: { loop?: boolean }) => unknown[]>(() => [() => undefined, undefined]));
+vi.mock("embla-carousel-react", () => ({ default: embla }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/product/kettle" }));
 vi.mock("@/features/buyer-photos/components/buyer-photo-upload", () => ({ BuyerPhotoUpload: () => null }));
 
@@ -47,5 +46,20 @@ describe("ProductGallery", () => {
     render(<ProductGallery slug="kettle" images={[...images, storeImage]} buyerPhotos={[buyerPhoto]} title="Kettle" />);
     openLightbox();
     expect(screen.getAllByRole("tab")).toHaveLength(3);
+  });
+
+  it("shows the whole photo inside a square frame", () => {
+    render(<ProductGallery slug="kettle" images={images} buyerPhotos={[]} title="Kettle" />);
+    const frame = screen.getByLabelText(/Kettle$/, { selector: "button.cursor-zoom-in" });
+    expect(frame).toHaveClass("aspect-square");
+    expect(frame.querySelector("img")).toHaveClass("object-contain");
+  });
+
+  it("stops at the first and last photo instead of looping", () => {
+    render(<ProductGallery slug="kettle" images={images} buyerPhotos={[]} title="Kettle" />);
+    openLightbox();
+    expect(embla.mock.calls.some(([options]) => options.loop)).toBe(false);
+    expect(screen.getByLabelText("تصویر قبلی")).toBeDisabled();
+    expect(screen.getByLabelText("تصویر بعدی")).toBeEnabled();
   });
 });

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
 import { cn } from "@/lib/cn";
@@ -8,8 +7,10 @@ import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
+import { ListLink } from "@/features/admin/components/ui/list-link";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
+import { useListParam } from "@/features/admin/lib/list-url";
 import { num, str } from "@/features/admin/lib/row";
 import { movementKindOptions } from "@/features/inventory/lib/labels";
 import { movementsTour } from "@/features/inventory/lib/tours";
@@ -35,9 +36,9 @@ const columns: Column[] = [
 ];
 
 /** Immutable history of every stock change, optionally narrowed to one product. */
-export function MovementsScreen({ initialProduct = "" }: { initialProduct?: string }) {
-  const [kind, setKind] = useState("");
-  const [product, setProduct] = useState(initialProduct);
+export function MovementsScreen() {
+  const [kind, setKind] = useListParam("kind");
+  const [product, setProduct] = useListParam("product");
   const [ready, setReady] = useState(false);
   const tour = useTour({ ...movementsTour, ready });
   return (
@@ -47,7 +48,7 @@ export function MovementsScreen({ initialProduct = "" }: { initialProduct?: stri
         <p className="mb-3 flex items-center gap-2 text-sm">
           <ToneBadge tone="primary">فقط یک کالا نمایش داده می‌شود</ToneBadge>
           <button type="button" onClick={() => setProduct("")} className="text-primary-ink underline">نمایش همه</button>
-          <Link href="/admin/inventory/stock" className="text-fg-muted underline">بازگشت به موجودی</Link>
+          <ListLink href="/admin/inventory/stock" className="text-fg-muted underline">بازگشت به موجودی</ListLink>
         </p>
       )}
       <div data-tour="movements-table">
@@ -56,7 +57,6 @@ export function MovementsScreen({ initialProduct = "" }: { initialProduct?: stri
           columns={columns}
           searchable
           params={{ kind: kind || undefined, product: product || undefined }}
-          resetKey={`${kind}|${product}`}
           onLoaded={() => setReady(true)}
           filters={<span data-tour="movements-filters" className="flex items-center"><FilterSelect label="نوع حرکت" value={kind} options={movementKindOptions} onChange={setKind} /></span>}
         />

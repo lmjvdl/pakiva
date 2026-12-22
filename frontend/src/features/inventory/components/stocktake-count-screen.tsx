@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -8,6 +7,7 @@ import { NumericInput } from "@/components/ui/numeric-input";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { ConfirmButton } from "@/features/admin/components/ui/confirm-button";
+import { ListLink } from "@/features/admin/components/ui/list-link";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { StatCard } from "@/features/admin/components/ui/stat-card";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
@@ -140,7 +140,7 @@ export function StocktakeCountScreen({ id }: { id: string }) {
         {visible.length === 0 && <li className="py-8 text-center text-sm text-fg-muted">ردیفی برای نمایش نیست.</li>}
       </ul>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <Link href="/admin/inventory/stocktakes" className="text-sm text-fg-muted underline">بازگشت به فهرست</Link>
+        <ListLink href="/admin/inventory/stocktakes" className="text-sm text-fg-muted underline">بازگشت به فهرست</ListLink>
         {open && (
           <div className="flex flex-wrap gap-2">
             <ConfirmButton label="لغو انبارگردانی" title="لغو انبارگردانی" message="این شمارش بدون هیچ تغییری در موجودی بسته می‌شود." onConfirm={cancel} />

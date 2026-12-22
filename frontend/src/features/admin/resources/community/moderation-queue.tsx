@@ -1,14 +1,15 @@
 "use client";
 
-import { Search } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { ChipGroup } from "@/features/community/components/chip-group";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { DataTable, type Column } from "@/features/admin/components/ui/data-table";
+import { ListSearch } from "@/features/admin/components/ui/list-search";
 import { Pager } from "@/features/admin/components/ui/pager";
 import { ToneBadge, type Tone } from "@/features/admin/components/ui/tone-badge";
 import { adminGet, type Row } from "@/features/admin/lib/api";
+import { useListPage, useListParam } from "@/features/admin/lib/list-url";
 import { num, str } from "@/features/admin/lib/row";
 import { useAdminList } from "@/features/admin/lib/use-admin-list";
 import { ModerationActions } from "@/features/admin/resources/community/moderation-actions";
@@ -17,6 +18,7 @@ import { formatNumber } from "@/lib/format";
 const PAGE_SIZE = 20;
 const STATUSES = ["pending", "approved", "rejected"] as const;
 type StatusFilter = (typeof STATUSES)[number];
+const DEFAULT_STATUS: StatusFilter = "pending";
 const LABELS: Record<StatusFilter, string> = { pending: "در انتظار بررسی", approved: "تأییدشده", rejected: "ردشده" };
 const TONES: Record<StatusFilter, Tone> = { pending: "warning", approved: "success", rejected: "danger" };
 
@@ -42,9 +44,10 @@ interface ModerationQueueProps {
 
 /** Moderation inbox shared by reviews, questions and comments: status tabs with live counts, search, paged table. */
 export function ModerationQueue({ title, description, endpoint, columns, rowActions, onRowClick, filters, params, refreshKey = 0 }: ModerationQueueProps) {
-  const [status, setStatus] = useState<StatusFilter>("pending");
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const [statusParam, setStatus] = useListParam("status", DEFAULT_STATUS);
+  const status = STATUSES.find((value) => value === statusParam) ?? DEFAULT_STATUS;
+  const [search, setSearch] = useListParam("search");
+  const [page, setPage] = useListPage();
   const [counts, setCounts] = useState<Row>({});
   const { rows, count, loading, reload } = useAdminList(endpoint, { status, search: search || undefined, page: page > 1 ? String(page) : undefined, ...params });
 
@@ -64,14 +67,10 @@ export function ModerationQueue({ title, description, endpoint, columns, rowActi
     <div>
       <PageHeader title={title} description={description} />
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <ChipGroup label="وضعیت" value={status} options={tabs} onChange={(value) => { setStatus(value); setPage(1); }} />
+        <ChipGroup label="وضعیت" value={status} options={tabs} onChange={setStatus} />
       </div>
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <div className="relative min-w-52 flex-1 sm:max-w-sm">
-          <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-fg-muted" />
-          <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} placeholder="جستجو..." aria-label="جستجو"
-            className="h-10 w-full rounded-xl border border-border bg-surface-raised ps-9 pe-3 text-sm outline-none transition-smooth focus:border-primary" />
-        </div>
+        <ListSearch value={search} onChange={setSearch} />
         {filters}
       </div>
       <DataTable

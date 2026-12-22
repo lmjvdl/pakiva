@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { notify } from "@/lib/api/client";
 import { formatDateTime, formatNumber } from "@/lib/format";
+import { ListLink } from "@/features/admin/components/ui/list-link";
 import { applyServerErrors } from "@/features/admin/lib/apply-server-errors";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { FieldRenderer } from "@/features/admin/components/forms/field-renderer";
@@ -20,6 +21,7 @@ import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
 import { buildSchema, toFormValues, toPayload, type FieldDef, type FormValues } from "@/features/admin/lib/fields";
+import { listHref } from "@/features/admin/lib/list-url";
 import { num, str } from "@/features/admin/lib/row";
 
 const fields: FieldDef[] = [
@@ -84,7 +86,7 @@ export function ArticleEditor({ id }: { id: string | null }) {
   }, [id, version]);
 
   if (id && !row) return <p className="text-sm text-fg-muted">در حال بارگذاری...</p>;
-  return <ArticleForm key={`${id}-${version}`} id={id} row={row} onChanged={() => setVersion((v) => v + 1)} onSaved={() => router.push("/admin/articles")} />;
+  return <ArticleForm key={`${id}-${version}`} id={id} row={row} onChanged={() => setVersion((v) => v + 1)} onSaved={() => router.push(listHref("/admin/articles"))} />;
 }
 
 function ArticleForm({ id, row, onChanged, onSaved }: { id: string | null; row: Row | null; onChanged: () => void; onSaved: () => void }) {
@@ -130,7 +132,7 @@ function ArticleForm({ id, row, onChanged, onSaved }: { id: string | null; row: 
         description={row ? `زمان مطالعه: ${formatNumber(num(row, "reading_minutes"))} دقیقه` : undefined}
         actions={
           <>
-            <Link href="/admin/articles" className="text-sm text-primary-ink">بازگشت</Link>
+            <ListLink href="/admin/articles" className="text-sm text-primary-ink">بازگشت</ListLink>
             {isEdit && <Button variant="soft" onClick={togglePublish}>{str(row ?? {}, "status") === "published" ? "لغو انتشار" : "انتشار مقاله"}</Button>}
             {isEdit && str(row ?? {}, "status") === "published" && <Link href={`/articles/${str(row ?? {}, "slug")}`} target="_blank" className="text-sm text-primary-ink">مشاهده در سایت</Link>}
           </>

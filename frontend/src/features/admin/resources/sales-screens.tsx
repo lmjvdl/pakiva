@@ -15,10 +15,12 @@ import { DataTable } from "@/features/admin/components/ui/data-table";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { Select } from "@/components/ui/select";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
+import { ListLink } from "@/features/admin/components/ui/list-link";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge, type Tone } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminGet, downloadUrl, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
+import { listHref, useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 
@@ -29,9 +31,9 @@ const statusOptions = [
 const PICKUP_STATUSES = new Set(["pending_payment", "paid", "delivered", "cancelled"]);
 const statusTone: Record<string, Tone> = { pending_payment: "warning", paid: "success", processing: "primary", packing: "primary", shipped: "primary", delivered: "success", cancelled: "danger" };
 
-export function OrdersScreen({ initialStatus }: { initialStatus: string }) {
+export function OrdersScreen() {
   const router = useRouter();
-  const [status, setStatus] = useState(initialStatus);
+  const [status, setStatus] = useListParam("status");
   const columns: Column[] = [
     { key: "number", label: "شماره سفارش", className: "font-mono" },
     { key: "customer_mobile", label: "مشتری", className: "font-mono text-xs" },
@@ -46,7 +48,6 @@ export function OrdersScreen({ initialStatus }: { initialStatus: string }) {
         endpoint="orders/orders/"
         columns={columns}
         params={{ status: status || undefined }}
-        resetKey={status}
         searchable
         onRowClick={(row) => router.push(`/admin/orders/${str(row, "id")}`)}
         filters={<FilterSelect label="وضعیت" value={status} options={statusOptions} onChange={setStatus} />}
@@ -83,7 +84,7 @@ export function OrderDetail({ id }: { id: string }) {
   const save = useCallback(async () => {
     const result = await adminAction("PATCH", `orders/orders/${id}/status/`, { status, ...(status === "shipped" ? { tracking_code: tracking } : {}) });
     capture(result);
-    if (result.ok) router.push("/admin/orders");
+    if (result.ok) router.push(listHref("/admin/orders"));
   }, [id, status, tracking, capture, router]);
 
   if (!order) return <p className="text-sm text-fg-muted">در حال بارگذاری...</p>;
@@ -101,7 +102,7 @@ export function OrderDetail({ id }: { id: string }) {
   const input = "h-11 rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary";
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={`سفارش ${str(order, "number")}`} description={formatDateTime(str(order, "created_at"))} actions={<Link href="/admin/orders" className="text-sm text-primary-ink">بازگشت به لیست</Link>} />
+      <PageHeader title={`سفارش ${str(order, "number")}`} description={formatDateTime(str(order, "created_at"))} actions={<ListLink href="/admin/orders" className="text-sm text-primary-ink">بازگشت به لیست</ListLink>} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="وضعیت سفارش" className="lg:col-span-1">
           <div className="flex flex-col gap-3">
@@ -168,11 +169,11 @@ const priorityOptions = [{ value: "low", label: "کم" }, { value: "normal", lab
 const ticketStatusOptions = [{ value: "open", label: "باز" }, { value: "answered", label: "پاسخ داده شد" }, { value: "customer_reply", label: "پاسخ مشتری" }, { value: "closed", label: "بسته" }];
 const ticketTone: Record<string, Tone> = { open: "warning", answered: "success", customer_reply: "primary", closed: "neutral" };
 
-export function TicketsScreen({ initialOverdue }: { initialOverdue: boolean }) {
+export function TicketsScreen() {
   const router = useRouter();
-  const [status, setStatus] = useState("");
-  const [priority, setPriority] = useState("");
-  const [overdue, setOverdue] = useState(initialOverdue);
+  const [status, setStatus] = useListParam("status");
+  const [priority, setPriority] = useListParam("priority");
+  const [overdue, setOverdue] = useListParam("overdue");
   const columns: Column[] = [
     { key: "number", label: "شماره", className: "font-mono text-xs" },
     { key: "subject", label: "موضوع", render: (r) => <span className="font-medium">{str(r, "subject")}</span> },
@@ -190,14 +191,13 @@ export function TicketsScreen({ initialOverdue }: { initialOverdue: boolean }) {
         endpoint="support/tickets/"
         columns={columns}
         params={{ status: status || undefined, priority: priority || undefined, overdue: overdue ? "true" : undefined }}
-        resetKey={[status, priority, overdue].join("|")}
         searchable
         onRowClick={(row) => router.push(`/admin/tickets/${str(row, "id")}`)}
         filters={
           <>
             <FilterSelect label="وضعیت" value={status} options={ticketStatusOptions} onChange={setStatus} />
             <FilterSelect label="اولویت" value={priority} options={priorityOptions} onChange={setPriority} />
-            <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={overdue} onChange={(e) => setOverdue(e.target.checked)} className="size-4 accent-primary" />فقط خارج از SLA</label>
+            <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={overdue === "true"} onChange={(e) => setOverdue(e.target.checked ? "true" : "")} className="size-4 accent-primary" />فقط خارج از SLA</label>
           </>
         }
       />
@@ -256,7 +256,7 @@ export function TicketDetail({ id }: { id: string }) {
   const closed = str(ticket, "status") === "closed";
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={str(ticket, "subject")} description={`${str(ticket, "number")} — ${str(ticket, "customer_mobile")} — ${str(ticket, "department")}`} actions={<Link href="/admin/tickets" className="text-sm text-primary-ink">بازگشت به لیست</Link>} />
+      <PageHeader title={str(ticket, "subject")} description={`${str(ticket, "number")} — ${str(ticket, "customer_mobile")} — ${str(ticket, "department")}`} actions={<ListLink href="/admin/tickets" className="text-sm text-primary-ink">بازگشت به لیست</ListLink>} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-3 lg:col-span-2">
           {messages.map((message) => {

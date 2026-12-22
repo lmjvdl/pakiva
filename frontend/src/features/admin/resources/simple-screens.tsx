@@ -3,6 +3,7 @@
 import { ResourceCrud } from "@/features/admin/components/forms/resource-crud";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import type { Column } from "@/features/admin/components/ui/data-table";
+import { useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, str } from "@/features/admin/lib/row";
 import type { FieldDef } from "@/features/admin/lib/fields";
 import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
@@ -254,7 +255,7 @@ function SmsLogDetail({ row, onClose }: { row: Row; onClose: () => void }) {
 
 export function SmsLogsScreen() {
   const [open, setOpen] = useState<Row | null>(null);
-  const [delivery, setDelivery] = useState("");
+  const [delivery, setDelivery] = useListParam("delivery");
   const columns: Column[] = [
     { key: "created_at", label: "زمان", render: dateCell("created_at") }, { key: "mobile", label: "موبایل", className: "font-mono text-left [direction:ltr]" },
     { key: "text", label: "متن", className: "max-w-sm truncate" }, { key: "provider", label: "ارائه‌دهنده" }, { key: "template_key", label: "قالب", className: "font-mono text-xs" },

@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowRight, Save } from "lucide-react";
-import Link from "next/link";
 import { useMemo, type KeyboardEvent, type ReactNode } from "react";
 import { useForm, useWatch, type Control } from "react-hook-form";
 
@@ -12,6 +11,7 @@ import { formatNumber, formatToman } from "@/lib/format";
 import { FieldRenderer } from "@/features/admin/components/forms/field-renderer";
 import { Card } from "@/features/admin/components/ui/card";
 import { FieldError } from "@/features/admin/components/ui/field-error";
+import { ListLink } from "@/features/admin/components/ui/list-link";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { adminSubmit, type Row } from "@/features/admin/lib/api";
 import { applyServerErrors } from "@/features/admin/lib/apply-server-errors";
@@ -85,7 +85,7 @@ export function ProductForm({ fields, row, onSaved, images, colors, attributes }
   return (
     <form onSubmit={onSubmit} onKeyDown={guardEnter} noValidate className="flex flex-col gap-4">
       <div className="sticky top-14 z-20 -mx-4 flex items-center gap-3 border-b border-border bg-glass px-4 py-2 backdrop-blur-xl sm:-mx-6 sm:px-6">
-        <Link href="/admin/products" aria-label="بازگشت به فهرست محصولات" className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-surface-sunken"><ArrowRight className="size-5" aria-hidden /></Link>
+        <ListLink href="/admin/products" aria-label="بازگشت به فهرست محصولات" className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-surface-sunken"><ArrowRight className="size-5" aria-hidden /></ListLink>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-base font-black sm:text-lg">{title}</h1>
           {row && <p className="truncate text-xs text-fg-muted" dir="ltr">{str(row, "sku")}</p>}

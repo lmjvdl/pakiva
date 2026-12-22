@@ -10,6 +10,7 @@ import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge, type Tone } from "@/features/admin/components/ui/tone-badge";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import { downloadUrl, type Row } from "@/features/admin/lib/api";
+import { useListParam } from "@/features/admin/lib/list-url";
 import { str } from "@/features/admin/lib/row";
 import { FeedbackDetailModal } from "@/features/admin/resources/community/feedback-detail-modal";
 import { feedbackKinds, feedbackTopics } from "@/features/feedback/schemas";
@@ -32,9 +33,9 @@ const columns: Column[] = [
 ];
 
 export function FeedbackAdminScreen() {
-  const [status, setStatus] = useState("");
-  const [kind, setKind] = useState("");
-  const [topic, setTopic] = useState("");
+  const [status, setStatus] = useListParam("status");
+  const [kind, setKind] = useListParam("kind");
+  const [topic, setTopic] = useListParam("topic");
   const [open, setOpen] = useState<Row | null>(null);
   const [version, setVersion] = useState(0);
   const params = { status: status || undefined, kind: kind || undefined, topic: topic || undefined, v: String(version) };
@@ -45,7 +46,7 @@ export function FeedbackAdminScreen() {
         actions={<a href={downloadUrl("community/feedback/export/", params)}><Button variant="soft"><Download className="size-4" aria-hidden />خروجی CSV</Button></a>}
       />
       <ResourceList
-        endpoint="community/feedback/" columns={columns} params={params} resetKey={[status, kind, topic, version].join("|")} searchable onRowClick={setOpen}
+        endpoint="community/feedback/" columns={columns} params={params} searchable onRowClick={setOpen}
         filters={<>
           <FilterSelect label="وضعیت" value={status} options={feedbackStatusOptions} onChange={setStatus} />
           <FilterSelect label="نوع" value={kind} options={[...feedbackKinds]} onChange={setKind} />

@@ -32,9 +32,11 @@ export function ProductGallery({ slug, images, buyerPhotos, title }: ProductGall
         type="button"
         onClick={() => current && setOpen(true)}
         aria-label={`مشاهده‌ی تصویر ${title}`}
-        className="relative mx-auto aspect-[4/3] w-full cursor-zoom-in sm:aspect-square overflow-hidden rounded-card border border-border bg-surface-raised"
+        className="relative mx-auto aspect-square w-full cursor-zoom-in overflow-hidden rounded-card border border-border bg-surface-raised"
       >
-        <MediaImage src={current?.src} alt={current?.alt || title} sizes="(min-width: 1024px) 480px, 100vw" priority />
+        <span className="absolute inset-3 sm:inset-5">
+          <MediaImage src={current?.src} alt={current?.alt || title} sizes="(min-width: 1024px) 480px, 100vw" fit="contain" priority />
+        </span>
       </button>
       {slides.length > 1 && (
         <div className="flex gap-2 overflow-x-auto">
@@ -49,7 +51,7 @@ export function ProductGallery({ slug, images, buyerPhotos, title }: ProductGall
                 index === active ? "border-primary" : "border-transparent opacity-70 hover:opacity-100",
               )}
             >
-              <MediaImage src={slide.src} alt="" sizes="48px" />
+              <MediaImage src={slide.src} alt="" sizes="48px" fit="contain" />
             </button>
           ))}
         </div>

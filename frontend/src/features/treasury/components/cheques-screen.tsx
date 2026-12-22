@@ -12,6 +12,7 @@ import { Modal } from "@/features/admin/components/ui/modal";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge, type Tone } from "@/features/admin/components/ui/tone-badge";
 import type { Row } from "@/features/admin/lib/api";
+import { useListParam } from "@/features/admin/lib/list-url";
 import { num, rows, str } from "@/features/admin/lib/row";
 import { Tour, TourHelpButton } from "@/features/onboarding/components/tour";
 import { useTour } from "@/features/onboarding/hooks/use-tour";
@@ -24,8 +25,8 @@ const statusTone: Record<string, Tone> = { in_hand: "primary", deposited: "warni
 
 /** Cheques and promissory notes, received and issued, with the next-step buttons of each status. */
 export function ChequesScreen() {
-  const [direction, setDirection] = useState("");
-  const [status, setStatus] = useState("");
+  const [direction, setDirection] = useListParam("direction");
+  const [status, setStatus] = useListParam("status");
   const [dialog, setDialog] = useState<Dialog>(null);
   const [version, setVersion] = useState(0);
   const tour = useTour(chequesTour);
@@ -59,7 +60,7 @@ export function ChequesScreen() {
       />
       <div data-tour="cheques-table">
       <ResourceList
-        key={version} endpoint="treasury/cheques/" columns={columns} searchable params={{ direction: direction || undefined, status: status || undefined }} resetKey={`${direction}|${status}`}
+        key={version} endpoint="treasury/cheques/" columns={columns} searchable params={{ direction: direction || undefined, status: status || undefined }}
         filters={<><FilterSelect label="نوع" value={direction} options={chequeDirectionOptions} onChange={setDirection} /><FilterSelect label="وضعیت" value={status} options={chequeStatusOptions} onChange={setStatus} /></>}
       />
       </div>

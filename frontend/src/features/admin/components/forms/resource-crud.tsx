@@ -1,17 +1,19 @@
 "use client";
 
-import { Plus, Search } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ConfirmButton } from "@/features/admin/components/ui/confirm-button";
 import { DataTable, type Column } from "@/features/admin/components/ui/data-table";
+import { ListSearch } from "@/features/admin/components/ui/list-search";
 import { Modal } from "@/features/admin/components/ui/modal";
 import { Pager } from "@/features/admin/components/ui/pager";
 import { ResourceForm } from "@/features/admin/components/forms/resource-form";
 import { adminAction, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
+import { useListPage, useListParam } from "@/features/admin/lib/list-url";
 import { useAdminList } from "@/features/admin/lib/use-admin-list";
 
 const PAGE_SIZE = 20;
@@ -45,8 +47,8 @@ export function ResourceCrud({
   title, description, endpoint, columns, fields, searchable, extraActions, readOnly, onRowOpen, canCreate = true, canDelete = true,
   filters, filterParams, wide, header, actionsBefore, addTourId,
 }: ResourceCrudProps) {
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
+  const [search, setSearch] = useListParam("search");
+  const [page, setPage] = useListPage();
   const [editing, setEditing] = useState<Row | "new" | null>(null);
   const { rows, count, loading, reload } = useAdminList(endpoint, {
     search: search || undefined, page: page > 1 ? String(page) : undefined, ...filterParams,
@@ -72,18 +74,7 @@ export function ResourceCrud({
       />
       {header}
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        {searchable && (
-          <div className="relative min-w-52 flex-1 sm:max-w-sm">
-            <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-fg-muted" />
-            <input
-              value={search}
-              onChange={(event) => { setSearch(event.target.value); setPage(1); }}
-              placeholder="جستجو..."
-              aria-label="جستجو"
-              className="h-10 w-full rounded-xl border border-border bg-surface-raised ps-9 pe-3 text-sm outline-none transition-smooth focus:border-primary"
-            />
-          </div>
-        )}
+        {searchable && <ListSearch value={search} onChange={setSearch} />}
         {filters}
       </div>
       <DataTable
