@@ -1,5 +1,6 @@
 import { ShieldCheck, Truck } from "lucide-react";
 
+import { FreightContact } from "@/components/ui/freight-contact";
 import type { ProductDetail } from "@/features/catalog/schemas";
 
 /** Warranty line and, for freight products, why no shipping price is shown and how to arrange delivery. */
@@ -23,6 +24,7 @@ export function ProductShippingNote({ product }: { product: Pick<ProductDetail, 
           </div>
         </div>
       )}
+      {special?.needs_coordination && <FreightContact stage="before" />}
     </div>
   );
 }

@@ -5,30 +5,26 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-import { Button } from "@/components/ui/button";
-import { NumericInput } from "@/components/ui/numeric-input";
 import { notify } from "@/lib/api/client";
 import { formatNumber, formatToman } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
-import { VariantsEditor } from "@/features/admin/components/variants/variants-editor";
 import { ProductForm } from "@/features/admin/components/product-form";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import { Card } from "@/features/admin/components/ui/card";
 import type { Column } from "@/features/admin/components/ui/data-table";
-import { Select } from "@/components/ui/select";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { InlinePriceCell } from "@/features/admin/components/ui/inline-price-cell";
-import { InlineStockCell } from "@/features/admin/components/ui/inline-stock-cell";
-import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
-import { adminAction, adminSubmit, adminGet, adminList, withQuery, type Row } from "@/features/admin/lib/api";
+import { StockCell, type StockChange, type StockUnit } from "@/features/admin/components/ui/stock-cell";
+import { ToggleCell } from "@/features/admin/components/ui/toggle-cell";
+import { ViewOnSiteLink } from "@/features/admin/components/view-on-site";
+import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
-import { listHref, useListParam } from "@/features/admin/lib/list-url";
+import { useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { profitHint, type PriceField } from "@/features/admin/lib/product-price-hint";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
-import { listErrors } from "@/features/admin/lib/server-errors";
 
 const shippingModes = [{ value: "default", label: "پیش‌فرض (پست و تیپاکس)" }, { value: "tipax", label: "فقط تیپاکس (معمولی و پس‌کرایه)" }, { value: "freight_tipax", label: "باربری یا تیپاکس" }, { value: "special", label: "خاص (باربری، با هماهنگی)" }];
 
@@ -37,7 +33,7 @@ const productFields: FieldDef[] = [
   { name: "slug", label: "نامک (slug)", kind: "text", required: true, ltr: true },
   { name: "sku", label: "کد کالا (SKU)", kind: "text", required: true, ltr: true },
   { name: "owner", label: "مالک", kind: "select", required: true, optionsFrom: { path: "catalog/owners/", labelKey: "name" } },
-  { name: "brand", label: "برند", kind: "select", required: true, optionsFrom: { path: "catalog/brands/", labelKey: "name" } },
+  { name: "brand", label: "برند", kind: "select", hint: "اختیاری؛ برای کالای بدون برند خالی بگذارید.", optionsFrom: { path: "catalog/brands/", labelKey: "name" } },
   { name: "category", label: "دسته‌بندی", kind: "select", required: true, optionsFrom: { path: "catalog/categories/tree/", labelKey: "name", tree: true } },
   { name: "price", label: "قیمت فروش (تومان)", kind: "price", required: true },
   { name: "discount_percent", label: "درصد تخفیف", kind: "number", hint: "۰ تا ۱۰۰" },
@@ -46,8 +42,8 @@ const productFields: FieldDef[] = [
   { name: "cost_price", label: "قیمت خرید (تومان) — محرمانه", kind: "price", required: true },
   { name: "insurance_cost", label: "هزینه‌ی بیمه (تومان)", kind: "price" },
   { name: "tracks_serials", label: "ردیابی سریال / IMEI هر دستگاه", kind: "checkbox", hint: "ورود و فروش حضوری با سریال انجام می‌شود." },
-  { name: "warranty_months", label: "گارانتی فروشگاه (ماه)", kind: "number", hint: "۰ یعنی بدون گارانتی؛ از تاریخ فروش حساب می‌شود." },
-  { name: "warranty_info", label: "اطلاعات گارانتی", kind: "text", hint: "مثلاً «گارانتی ۲۴ ماهه شرکتی»" },
+  { name: "warranty_months", label: "گارانتی فروشگاه (ماه)", kind: "number", hint: "از تاریخ فروش حساب می‌شود. اگر گارانتی ندارد ۰ بگذارید." },
+  { name: "warranty_info", label: "اطلاعات گارانتی", kind: "text", hint: "مثلاً «گارانتی ۲۴ ماهه شرکتی». اگر گارانتی ندارد خالی بگذارید؛ چیزی به مشتری نمایش داده نمی‌شود." },
   { name: "is_returnable", label: "قابل مرجوع باشد", kind: "checkbox", hint: "فقط برای شکستگی یا خرابی هنگام باز کردن بسته." },
   { name: "shipping_mode", label: "روش ارسال محصول", kind: "select", required: true, options: shippingModes },
   { name: "special_shipping_provider", label: "روش باربری (برای روش‌های شامل باربری)", kind: "select", optionsFrom: { path: "shipping/providers/", labelKey: "title", query: { kind: "freight" } } },
@@ -85,17 +81,29 @@ function PriceCell({ row, field, onSaved }: { row: Row; field: PriceField; onSav
   );
 }
 
-/** Quick stock edit of a product row; recorded as an inventory adjustment so the stock ledger stays complete. */
-function StockCell({ row, onSaved }: { row: Row; onSaved: () => void }) {
-  const hasVariants = rowsOf(row, "variants").length > 0;
-  const save = async (count: number): Promise<boolean> => {
-    const result = await adminAction("POST", "inventory/stock/adjust/", {
-      product: Number(str(row, "id")), variant: null, kind: "adjustment", delta: count - num(row, "stock"), note: "ویرایش سریع موجودی از فهرست محصولات",
+/** Quick stock edit of a product row, per variety and color; recorded as inventory adjustments so the ledger stays complete. */
+function ProductStockCell({ row, onSaved }: { row: Row; onSaved: () => void }) {
+  const variants = rowsOf(row, "variants");
+  const units: StockUnit[] = variants.length > 0
+    ? variants.map((variant) => ({ id: num(variant, "id"), label: str(variant, "variant_label"), colorHex: str(variant, "color_hex"), stock: num(variant, "stock") }))
+    : [{ id: null, label: str(row, "title"), stock: num(row, "stock") }];
+  const save = async (changes: StockChange[]): Promise<boolean> => {
+    const result = await adminAction("POST", "inventory/stock/adjust-units/", {
+      product: num(row, "id"), changes: changes.map(({ id, delta }) => ({ variant: id, delta })), note: "ویرایش سریع موجودی از فهرست محصولات",
     });
     if (result.ok) onSaved();
     return result.ok;
   };
-  return <InlineStockCell value={num(row, "stock")} label={`موجودی ${str(row, "title")}`} onSave={save} lockedReason={hasVariants ? "موجودی این محصول جمع موجودی تنوع‌ها و رنگ‌هاست؛ از صفحه‌ی ویرایش، بخش «تنوع، رنگ و موجودی» تغییر دهید." : undefined} />;
+  return <StockCell title={str(row, "title")} units={units} onSave={save} />;
+}
+
+function ActiveCell({ row, onSaved }: { row: Row; onSaved: () => void }) {
+  const save = async (next: boolean): Promise<boolean> => {
+    const result = await adminAction("PATCH", `catalog/products/${str(row, "id")}/`, { is_active: next });
+    if (result.ok) onSaved();
+    return result.ok;
+  };
+  return <ToggleCell value={bool(row, "is_active")} label={`نمایش ${str(row, "title")} در سایت`} onText="فعال" offText="غیرفعال" onSave={save} />;
 }
 
 export function ProductsScreen() {
@@ -111,8 +119,8 @@ export function ProductsScreen() {
     { key: "price", label: "قیمت فروش", render: (r) => <PriceCell row={r} field="price" onSaved={reload} /> },
     { key: "cost_price", label: "قیمت خرید", render: (r) => <PriceCell row={r} field="cost_price" onSaved={reload} /> },
     { key: "unit_profit", label: "سود واحد", render: (r) => <span className={num(r, "unit_profit") < 0 ? "text-danger" : "text-success"}>{formatToman(num(r, "unit_profit"))}</span> },
-    { key: "stock", label: "موجودی", render: (r) => <StockCell row={r} onSaved={reload} /> },
-    { key: "is_active", label: "وضعیت", render: (r) => <ToneBadge tone={bool(r, "is_active") ? "success" : "neutral"}>{bool(r, "is_active") ? "فعال" : "غیرفعال"}</ToneBadge> },
+    { key: "stock", label: "موجودی", render: (r) => <ProductStockCell row={r} onSaved={reload} /> },
+    { key: "is_active", label: "وضعیت", render: (r) => <ActiveCell row={r} onSaved={reload} /> },
   ];
 
   return (
@@ -124,6 +132,7 @@ export function ProductsScreen() {
         params={params}
         searchable
         onRowClick={(row) => router.push(`/admin/products/${str(row, "id")}`)}
+        actions={(row) => <ViewOnSiteLink row={row} />}
         filters={
           <>
             <FilterSelect label="برند" value={brand} source={{ path: "catalog/brands/", labelKey: "name" }} onChange={setBrand} />
@@ -133,87 +142,6 @@ export function ProductsScreen() {
           </>
         }
       />
-    </div>
-  );
-}
-
-interface AttributeDef {
-  id: number;
-  name: string;
-  kind: string;
-  unit: string;
-  options: { id: number; value: string }[];
-}
-
-function toAttributeDef(row: Row): AttributeDef {
-  return { id: num(row, "id"), name: str(row, "name"), kind: str(row, "kind"), unit: str(row, "unit"), options: rowsOf(row, "options").map((o) => ({ id: num(o, "id"), value: str(o, "value") })) };
-}
-
-function AttributesEditor({ productId, row, onSaved }: { productId: string; row: Row; onSaved: () => void }) {
-  const [defs, setDefs] = useState<AttributeDef[]>([]);
-  const [values, setValues] = useState<Record<number, string>>(() => {
-    const initial: Record<number, string> = {};
-    for (const v of rowsOf(row, "attribute_values")) {
-      const id = num(v, "attribute");
-      initial[id] = v.option ? String(v.option) : v.value_number !== null && v.value_number !== undefined && str(v, "value_number") !== "" ? String(Number(v.value_number)) : v.value_bool === true ? "true" : v.value_bool === false ? "false" : str(v, "value_text");
-    }
-    return initial;
-  });
-  const [errors, setErrors] = useState<Record<number, string>>({});
-  useEffect(() => {
-    let active = true;
-    void adminList(withQuery("catalog/attributes/", { page_size: "100" })).then((r) => active && r.ok && setDefs(r.data.results.map(toAttributeDef)));
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const save = async () => {
-    const filled = defs.filter((def) => (values[def.id] ?? "") !== "");
-    const attributes = filled.map((def): Record<string, number | string | boolean> => {
-      const value = values[def.id] ?? "";
-      if (def.kind === "choice") return { attribute: def.id, option: Number(value) };
-      if (def.kind === "number") return { attribute: def.id, value_number: Number(value) };
-      if (def.kind === "boolean") return { attribute: def.id, value_bool: value === "true" };
-      return { attribute: def.id, value_text: value };
-    });
-    const result = await adminSubmit("PATCH", `catalog/products/${productId}/`, { attributes });
-    if (result.ok) {
-      setErrors({});
-      onSaved();
-      return;
-    }
-    const { items } = listErrors(result.errors, "attributes");
-    const byDef: Record<number, string> = {};
-    filled.forEach((def, index) => {
-      const message = items[index];
-      if (message) byDef[def.id] = message;
-    });
-    setErrors(byDef);
-  };
-
-  if (defs.length === 0) return <p className="text-sm text-fg-muted">ویژگی‌ای تعریف نشده است. از بخش «ویژگی‌ها» اضافه کنید.</p>;
-  const input = "h-10 w-full rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary";
-  return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {defs.map((def) => (
-        <label key={def.id} className="text-xs text-fg-muted">
-          {def.name}{def.unit && ` (${def.unit})`}
-          {def.kind === "choice" ? (
-            <Select label={def.name} clearable value={values[def.id] ?? ""} onChange={(next) => setValues({ ...values, [def.id]: next })} options={def.options.map((o) => ({ value: String(o.id), label: o.value }))} placeholder="—" />
-          ) : def.kind === "boolean" ? (
-            <Select label={def.name} clearable value={values[def.id] ?? ""} onChange={(next) => setValues({ ...values, [def.id]: next })} options={[{ value: "true", label: "بله" }, { value: "false", label: "خیر" }]} placeholder="—" />
-          ) : (
-            def.kind === "number" ? (
-              <NumericInput decimal stepper={false} className={input} value={values[def.id] ?? ""} onValueChange={(value) => setValues({ ...values, [def.id]: value })} />
-            ) : (
-              <input className={input} value={values[def.id] ?? ""} onChange={(e) => setValues({ ...values, [def.id]: e.target.value })} />
-            )
-          )}
-          {errors[def.id] && <span role="alert" className="mt-1 block text-xs text-danger">{errors[def.id]}</span>}
-        </label>
-      ))}
-      <div className="sm:col-span-2"><Button onClick={save}>ذخیره‌ی ویژگی‌ها</Button></div>
     </div>
   );
 }
@@ -315,39 +243,40 @@ function ImagesManager({ productId, row, onChanged }: { productId: string; row: 
 export function ProductEditor({ id }: { id: string | null }) {
   const router = useRouter();
   const [row, setRow] = useState<Row | null>(null);
-  const [version, setVersion] = useState(0);
 
+  const load = useCallback(async (): Promise<Row | null> => {
+    const result = await adminGet(`catalog/products/${id}/`);
+    if (!result.ok) notify(result);
+    return result.ok ? result.data : null;
+  }, [id]);
   useEffect(() => {
     if (!id) return;
     let active = true;
-    void adminGet(`catalog/products/${id}/`).then((r) => {
-      if (!active) return;
-      if (r.ok) setRow(r.data);
-      else notify(r);
-    });
+    void load().then((loaded) => active && loaded && setRow(loaded));
     return () => {
       active = false;
     };
-  }, [id, version]);
+  }, [id, load]);
 
-  const refresh = useCallback(() => setVersion((v) => v + 1), []);
-  const loaded = id === null || row !== null;
-  const summary = row ?? {};
-  const hasVariants = rowsOf(summary, "variants").length > 0;
+  /** Only the gallery is refreshed after an upload; everything typed in the form stays. */
+  const refreshImages = async () => {
+    const fresh = await load();
+    if (fresh) setRow((current) => ({ ...current, images: fresh.images }));
+  };
+  const saved = (product: Row) => {
+    if (id) setRow(product);
+    else router.replace(`/admin/products/${str(product, "id")}`);
+  };
 
+  if (id && !row) return <p className="text-sm text-fg-muted">در حال بارگذاری...</p>;
+  const hasVariants = row !== null && rowsOf(row, "variants").length > 0;
   return (
-    <div className="flex flex-col gap-4">
-      {loaded && (
-        <ProductForm
-          key={`${id}-${version}`}
-          fields={hasVariants ? productFields.map((field) => (field.name === "stock" ? { ...field, readOnly: true } : field)) : productFields}
-          row={row}
-          onSaved={(saved) => router.push(id ? listHref("/admin/products") : `/admin/products/${str(saved, "id")}`)}
-          images={id && row ? <Card title="تصاویر"><ImagesManager productId={id} row={summary} onChanged={refresh} /></Card> : null}
-          variants={id && row ? <Card title="تنوع، رنگ و موجودی"><VariantsEditor key={version} productId={id} row={summary} onSaved={refresh} /></Card> : null}
-          attributes={id && row ? <Card title="ویژگی‌ها (برای فیلتر و جدول مشخصات)"><AttributesEditor key={version} productId={id} row={summary} onSaved={refresh} /></Card> : null}
-        />
-      )}
-    </div>
+    <ProductForm
+      key={id}
+      fields={hasVariants ? productFields.map((field) => (field.name === "stock" ? { ...field, readOnly: true } : field)) : productFields}
+      row={row}
+      onSaved={saved}
+      images={id && row ? <Card title="تصاویر"><ImagesManager productId={id} row={row} onChanged={() => void refreshImages()} /></Card> : null}
+    />
   );
 }

@@ -1,3 +1,4 @@
+import { FreightContact } from "@/components/ui/freight-contact";
 import { cn } from "@/lib/cn";
 import { formatToman } from "@/lib/format";
 import { strings } from "@/lib/strings";
@@ -30,6 +31,7 @@ export function ShippingOptions({ options, selectedId, onSelect }: ShippingOptio
             <span>{amountLabel(option)}</span>
           </label>
           {selectedId === option.id && option.note && <p className="text-fg-muted">{option.note}</p>}
+          {selectedId === option.id && (option.needs_coordination || option.pay_on_delivery) && <FreightContact stage={option.needs_coordination ? "before" : "on_delivery"} />}
         </div>
       ))}
     </fieldset>

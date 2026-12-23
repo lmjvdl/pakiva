@@ -3,7 +3,7 @@ export function tagsForAdminPath(path: string): string[] {
   if (path.startsWith("catalog/categories")) return ["categories", "products"];
   if (path.startsWith("catalog/brands")) return ["brands", "products"];
   if (path.startsWith("catalog/")) return ["products"];
-  if (path.startsWith("orders/")) return ["products"];
+  if (path.startsWith("orders/") || path.startsWith("inventory/") || path.startsWith("payments/gateways")) return ["products"];
   if (path.startsWith("returns/policy") || path.startsWith("returns/reasons")) return ["returns"];
   if (path.startsWith("content/articles")) return ["articles"];
   if (path.startsWith("content/banners")) return ["banners"];

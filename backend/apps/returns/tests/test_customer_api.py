@@ -7,14 +7,14 @@ from apps.accounts.models import User
 from apps.orders.models import Order
 from apps.returns import messages
 from apps.returns.models import ReturnRequest, ReturnStatus
-from apps.returns.tests.conftest import make_order, photo
+from apps.returns.tests.conftest import REFUND_ACCOUNT, make_order, photo
 
 IBAN = "IR062960000000100324200001"
 
 
 def body(order: Order, reason, *, quantity: int = 1, **extra) -> dict:
     item = order.items.get()
-    return {"order_number": order.number, "items": json.dumps([{"order_item": item.pk, "quantity": quantity, "reason": reason.pk, "note": "x"}]), **extra}
+    return {"order_number": order.number, "items": json.dumps([{"order_item": item.pk, "quantity": quantity, "reason": reason.pk, "note": "x"}]), **REFUND_ACCOUNT, **extra}
 
 
 def post(api: APIClient, data: dict, photos: list | None = None):
@@ -33,7 +33,7 @@ def test_policy_is_public_and_lists_active_reasons(store_reason, customer_reason
 
 @pytest.mark.django_db
 def test_create_request_snapshots_lines_and_logs_first_event(api, order, customer_reason, sms_templates) -> None:
-    response = post(api, body(order, customer_reason, quantity=2, refund_iban="ir06 2960 0000 0010 0324 2000 01", refund_holder="علی"))
+    response = post(api, body(order, customer_reason, quantity=2, refund_iban="ir06 2960 0000 0010 0324 2000 01", refund_holder="علی رضایی"))
     assert response.status_code == 201, response.json()
     data = response.json()["data"]
     assert data["status"] == "requested" and data["refund_iban"] == IBAN
@@ -114,7 +114,7 @@ def test_customer_only_sees_own_requests(api, order, customer_reason) -> None:
 @pytest.mark.django_db
 def test_customer_can_add_tracking_and_iban_until_refund(api, order, customer_reason) -> None:
     number = post(api, body(order, customer_reason)).json()["data"]["number"]
-    response = api.patch(f"/api/returns/requests/{number}/", {"return_tracking_code": "RR123", "refund_iban": IBAN}, format="json")
+    response = api.patch(f"/api/returns/requests/{number}/", {"return_tracking_code": "RR123", **REFUND_ACCOUNT}, format="json")
     assert response.status_code == 200 and response.json()["data"]["return_tracking_code"] == "RR123"
     ReturnRequest.objects.filter(number=number).update(status=ReturnStatus.REFUNDED)
     assert api.patch(f"/api/returns/requests/{number}/", {"return_tracking_code": "X"}, format="json").status_code == 400
@@ -129,3 +129,12 @@ def test_photo_download_is_private_to_the_owner(api, order, store_reason) -> Non
     stranger = APIClient()
     stranger.force_authenticate(User.objects.create(username="09150000001", mobile="09150000001"))
     assert stranger.get(url).status_code == 404
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(("change", "field"), [
+    ({"refund_iban": ""}, "refund_iban"), ({"refund_holder": ""}, "refund_holder"), ({"owner_confirmed": False}, "owner_confirmed"),
+])
+def test_refund_account_of_the_buyer_is_required(api, order, customer_reason, change: dict, field: str) -> None:
+    response = post(api, body(order, customer_reason) | change)
+    assert response.status_code == 400 and field in response.json()["errors"]

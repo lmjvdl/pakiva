@@ -1,7 +1,6 @@
 import { z } from "zod";
 
-import { adminGetAny, adminSend, withQuery } from "@/features/admin/lib/api";
-import { defaultRange, rangeParams } from "@/features/admin/lib/range";
+import { adminSend } from "@/features/admin/lib/api";
 import { publicEnv } from "@/lib/env/public";
 
 const ticketSchema = z.object({ ticket: z.string().min(1) });
@@ -20,19 +19,4 @@ export function realtimeSocketUrl(ticket: string): string {
   const site = new URL(publicEnv.NEXT_PUBLIC_SITE_URL);
   const protocol = site.protocol === "https:" ? "wss:" : "ws:";
   return `${protocol}//${site.host}/ws/admin/events/?ticket=${encodeURIComponent(ticket)}`;
-}
-
-export const liveCountersSchema = z.record(z.string(), z.number());
-
-/** One-off snapshot of the current counts, to seed the sidebar before any event arrives. */
-export async function fetchInitialCounts(): Promise<Record<
-  string,
-  number
-> | null> {
-  const path = withQuery("reports/overview/", rangeParams(defaultRange()));
-  const result = await adminGetAny(
-    path,
-    z.object({ live: liveCountersSchema }),
-  );
-  return result.ok ? result.data.live : null;
 }

@@ -1,11 +1,11 @@
 import pytest
 
-from apps.returns.validators.iban import is_valid_iban, normalize_iban
+from apps.common.iban import is_valid_iban, normalize_iban
 
 VALID = "IR062960000000100324200001"
 
 
-@pytest.mark.parametrize("value", [VALID, "ir06 2960 0000 0010 0324 2000 01", "IR06-2960-0000-0010-0324-2000-01"])
+@pytest.mark.parametrize("value", [VALID, "ir06 2960 0000 0010 0324 2000 01", "IR06-2960-0000-0010-0324-2000-01", "062960000000100324200001", "IR۰۶۲۹۶۰۰۰۰۰۰۰۱۰۰۳۲۴۲۰۰۰۰۱"])
 def test_accepts_valid_iban_in_any_spelling(value: str) -> None:
     assert is_valid_iban(value)
 

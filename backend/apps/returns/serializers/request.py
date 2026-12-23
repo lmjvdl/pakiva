@@ -3,9 +3,9 @@ from typing import Any
 
 from rest_framework import serializers
 
+from apps.common.iban import RefundAccountSerializer
 from apps.returns import messages
 from apps.returns.models import ReturnItem, ReturnPhoto, ReturnRequest
-from apps.returns.validators.iban import is_valid_iban, normalize_iban
 
 
 class ReturnItemSerializer(serializers.ModelSerializer):
@@ -81,27 +81,12 @@ class ReturnLineInputSerializer(serializers.Serializer):
     note = serializers.CharField(max_length=500, required=False, allow_blank=True, default="")
 
 
-class IbanField(serializers.CharField):
-    """Iranian IBAN, normalized (upper-case, no spaces); blank is allowed."""
-
-    def __init__(self, **kwargs: Any) -> None:
-        super().__init__(max_length=40, allow_blank=True, **kwargs)
-
-    def to_internal_value(self, data: Any) -> str:
-        iban = normalize_iban(super().to_internal_value(data))
-        if iban and not is_valid_iban(iban):
-            raise serializers.ValidationError(messages.IBAN_INVALID)
-        return iban
-
-
-class ReturnCreateSerializer(serializers.Serializer):
+class ReturnCreateSerializer(RefundAccountSerializer):
     """Multipart body: `items` is a JSON list, photos arrive as repeated `photos` files."""
 
     order_number = serializers.CharField(max_length=20)
     items = serializers.CharField()
     note = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
-    refund_iban = IbanField(required=False, default="")
-    refund_holder = serializers.CharField(max_length=100, required=False, allow_blank=True, default="")
 
     def validate_items(self, value: str) -> list[dict[str, Any]]:
         try:
@@ -116,10 +101,8 @@ class ReturnCreateSerializer(serializers.Serializer):
         return lines.validated_data
 
 
-class ReturnDetailsSerializer(serializers.Serializer):
+class ReturnDetailsSerializer(RefundAccountSerializer):
     return_tracking_code = serializers.CharField(max_length=60, required=False, allow_blank=True)
-    refund_iban = IbanField(required=False)
-    refund_holder = serializers.CharField(max_length=100, required=False, allow_blank=True)
 
 
 class ResponseSerializer(serializers.Serializer):

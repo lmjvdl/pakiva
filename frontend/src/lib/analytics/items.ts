@@ -10,7 +10,7 @@ export function productItem(
   return {
     item_id: String(product.id),
     item_name: product.title,
-    item_brand: product.brand.name,
+    item_brand: product.brand?.name,
     item_category: product.category.name,
     item_variant: options.variant,
     price: product.final_price,

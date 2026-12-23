@@ -15,6 +15,7 @@ import type { Column } from "@/features/admin/components/ui/data-table";
 import { DataTable } from "@/features/admin/components/ui/data-table";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { Select } from "@/components/ui/select";
+import { CancellationRefundCard } from "@/features/admin/resources/orders/cancellation-refund-card";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
 import { ListLink } from "@/features/admin/components/ui/list-link";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
@@ -23,18 +24,21 @@ import { adminAction, adminGet, downloadUrl, type Row } from "@/features/admin/l
 import type { FieldDef } from "@/features/admin/lib/fields";
 import { listHref, useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
+import { useLiveVersion } from "@/features/admin/lib/realtime/use-live-version";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 
 const statusOptions = [
   { value: "pending_payment", label: "در انتظار پرداخت" }, { value: "paid", label: "پرداخت‌شده" }, { value: "processing", label: "در حال پردازش" }, { value: "packing", label: "در حال بسته‌بندی" },
   { value: "shipped", label: "ارسال‌شده" }, { value: "delivered", label: "تحویل‌شده" }, { value: "cancelled", label: "لغو‌شده" },
 ];
+const refundOptions = [{ value: "pending", label: "در انتظار بازپرداخت" }, { value: "refunded", label: "بازپرداخت‌شده" }];
 const PICKUP_STATUSES = new Set(["pending_payment", "paid", "delivered", "cancelled"]);
 const statusTone: Record<string, Tone> = { pending_payment: "warning", paid: "success", processing: "primary", packing: "primary", shipped: "primary", delivered: "success", cancelled: "danger" };
 
 export function OrdersScreen() {
   const router = useRouter();
   const [status, setStatus] = useListParam("status");
+  const [refund, setRefund] = useListParam("refund");
   const columns: Column[] = [
     { key: "number", label: "شماره سفارش", className: "font-mono" },
     { key: "customer_mobile", label: "مشتری", className: "font-mono text-xs" },
@@ -48,10 +52,15 @@ export function OrdersScreen() {
       <ResourceList
         endpoint="orders/orders/"
         columns={columns}
-        params={{ status: status || undefined }}
+        params={{ status: status || undefined, cancellation__refund_status: refund || undefined }}
         searchable
         onRowClick={(row) => router.push(`/admin/orders/${str(row, "id")}`)}
-        filters={<FilterSelect label="وضعیت" value={status} options={statusOptions} onChange={setStatus} />}
+        filters={
+          <>
+            <FilterSelect label="وضعیت" value={status} options={statusOptions} onChange={setStatus} />
+            <FilterSelect label="بازپرداخت لغوی‌ها" value={refund} options={refundOptions} onChange={setRefund} />
+          </>
+        }
       />
     </div>
   );
@@ -135,6 +144,7 @@ export function OrderDetail({ id }: { id: string }) {
           </dl>
         </Card>
       </div>
+      {order.cancellation ? <CancellationRefundCard orderId={id} order={order} onChanged={setOrder} /> : null}
       <DataTable columns={columns} rows={items} />
       {returns.length > 0 && (
         <Card title="مرجوعی‌های این سفارش">
@@ -215,6 +225,7 @@ const manageFields: FieldDef[] = [
 export function TicketDetail({ id }: { id: string }) {
   const [ticket, setTicket] = useState<Row | null>(null);
   const [version, setVersion] = useState(0);
+  const live = useLiveVersion("/admin/tickets");
   const [body, setBody] = useState("");
   const [internal, setInternal] = useState(false);
   const [sending, setSending] = useState(false);
@@ -226,7 +237,7 @@ export function TicketDetail({ id }: { id: string }) {
     return () => {
       active = false;
     };
-  }, [id, version]);
+  }, [id, version, live]);
 
   const reload = () => setVersion((v) => v + 1);
   const send = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -298,7 +309,7 @@ export function TicketDetail({ id }: { id: string }) {
             </div>
           </Card>
           <Card title="مدیریت">
-            <ResourceForm key={version} fields={manageFields} endpoint="support/tickets/" row={null} defaults={{ ...ticket, department: ticket.department_id }} submit={{ method: "PATCH", path: `support/tickets/${id}/manage/` }} onSaved={reload} />
+            <ResourceForm key={`${str(ticket, "priority")}-${str(ticket, "department_id")}-${str(ticket, "assigned_to")}`} fields={manageFields} endpoint="support/tickets/" row={null} defaults={{ ...ticket, department: ticket.department_id }} submit={{ method: "PATCH", path: `support/tickets/${id}/manage/` }} onSaved={reload} />
           </Card>
         </div>
       </div>

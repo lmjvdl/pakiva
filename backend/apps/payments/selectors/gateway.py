@@ -52,3 +52,8 @@ def checkout_gateways(user: User) -> list[PaymentGateway]:
     if default is None:
         return []
     return [default, *(gateway for gateway in selectable_gateways() if gateway.pk != default.pk)]
+
+
+def installment_gateways() -> list[PaymentGateway]:
+    """Gateways that sell on installments and can take a payment now."""
+    return [gateway for gateway in selectable_gateways() if gateway.installment_months > 0]

@@ -13,7 +13,7 @@ const order = (items: Order["items"]): Order => ({
   number: "PK1", status: "paid", status_label: "پرداخت‌شده", status_message: "", receiver_name: "r", province: "p", city: "c", address_line: "a",
   items_total: 30, insurance_total: 0, discount_code: "", discount_amount: 0, shipping_is_pickup: false, pickup: null, shipping_cost: 0, shipping_provider: "", shipping_pay_on_delivery: false, shipping_needs_coordination: false, shipping_note: "", total: 30, tracking_code: "",
   paid_at: null, created_at: "2026-12-01T10:00:00Z", timeline: [], items,
-  return_info: { eligible: false, message: "", deadline: null, window_days: 0 }, returns: [],
+  return_info: { eligible: false, message: "", deadline: null, window_days: 0 }, returns: [], can_cancel: false, cancellation: null,
 });
 
 it("links to the order and summarises its products", () => {

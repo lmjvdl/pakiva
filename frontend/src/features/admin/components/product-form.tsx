@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Save } from "lucide-react";
+import { ArrowRight, ExternalLink, Save } from "lucide-react";
 import { useMemo, type KeyboardEvent, type ReactNode } from "react";
 import { useForm, useWatch, type Control } from "react-hook-form";
 
@@ -9,27 +9,37 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { formatNumber, formatToman } from "@/lib/format";
 import { FieldRenderer } from "@/features/admin/components/forms/field-renderer";
+import { SpecsEditor } from "@/features/admin/components/specs-editor";
 import { Card } from "@/features/admin/components/ui/card";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { ListLink } from "@/features/admin/components/ui/list-link";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
+import { VariantsEditor } from "@/features/admin/components/variants/variants-editor";
+import { productSiteHref } from "@/features/admin/components/view-on-site";
 import { adminSubmit, type Row } from "@/features/admin/lib/api";
 import { applyServerErrors } from "@/features/admin/lib/apply-server-errors";
 import { buildSchema, toFormValues, toPayload, type FieldDef, type FormValues } from "@/features/admin/lib/fields";
 import { bool, num, str } from "@/features/admin/lib/row";
+import { useAttributesDraft } from "@/features/admin/lib/use-attributes-draft";
+import { useUnsavedWarning } from "@/features/admin/lib/use-unsaved-warning";
+import { useVariantsDraft } from "@/features/admin/lib/use-variants-draft";
 
 interface ProductFormProps {
   fields: FieldDef[];
   row: Row | null;
   onSaved: (row: Row) => void;
-  /** Editors that save on their own (variants, images, attributes); shown in the page flow, only for an existing product. */
+  /** Gallery editor; its uploads are stored at once and never touch what is typed here. */
   images?: ReactNode;
-  variants?: ReactNode;
-  attributes?: ReactNode;
 }
 
 const ENDPOINT = "catalog/products/";
 const GRID = "grid gap-x-3 gap-y-3";
+
+/** Errors of the form's own fields; varieties and specs show theirs beside their rows. */
+function withoutSections(errors: unknown): unknown {
+  if (typeof errors !== "object" || errors === null || Array.isArray(errors)) return errors;
+  return Object.fromEntries(Object.entries(errors).filter(([key]) => key !== "variants" && key !== "attributes"));
+}
 
 /** Live unit profit and margin from the numbers being typed, so the effect of a price change is visible before saving. */
 function MarginChip({ control }: { control: Control<FormValues> }) {
@@ -48,19 +58,59 @@ function MarginChip({ control }: { control: Control<FormValues> }) {
   );
 }
 
-/** Product create/edit form: the fields that matter most come first, secondary ones follow, the save bar never scrolls away. */
-export function ProductForm({ fields, row, onSaved, images, variants, attributes }: ProductFormProps) {
+const NEW_PRODUCT: Row = {};
+
+/**
+ * Product create/edit form: the fields that matter most come first, secondary ones follow, the save bar never scrolls away.
+ * One button saves every section together (fields, varieties and stock, specs) and only what was changed is sent, so
+ * saving never drops something typed elsewhere on the page nor overwrites stock sold in the meantime.
+ */
+export function ProductForm({ fields, row, onSaved, images }: ProductFormProps) {
   const isEdit = row !== null;
   const schema = useMemo(() => buildSchema(fields, isEdit), [fields, isEdit]);
-  const { register, control, handleSubmit, setError, formState } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: toFormValues(fields, row) });
+  const { register, control, handleSubmit, setError, reset, formState } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: toFormValues(fields, row) });
   const byName = useMemo(() => new Map(fields.map((field) => [field.name, field])), [fields]);
 
-  const onSubmit = handleSubmit(async (values) => {
-    const payload = toPayload(fields, values, isEdit);
+  const variants = useVariantsDraft(row ?? NEW_PRODUCT);
+  const attributes = useAttributesDraft(row ?? NEW_PRODUCT);
+  const { dirtyFields, isSubmitting } = formState;
+  const dirty = Object.keys(dirtyFields).length > 0 || variants.dirty || attributes.dirty;
+  useUnsavedWarning(dirty && !isSubmitting);
+
+  /** Store the changes; resolves to the saved product, or null when something has to be corrected first. */
+  const save = async (values: FormValues): Promise<Row | null> => {
+    if (variants.problem) return null;
+    const changed = isEdit ? fields.filter((field) => dirtyFields[field.name] && !field.readOnly) : fields;
+    const payload = { ...toPayload(changed, values, isEdit), ...variants.payload(), ...attributes.payload() };
     const result = await adminSubmit(isEdit ? "PATCH" : "POST", isEdit ? `${ENDPOINT}${String(row.id)}/` : ENDPOINT, payload);
-    if (result.ok) return onSaved(result.data);
-    applyServerErrors(setError, result.errors, fields);
+    if (!result.ok) {
+      variants.showErrors(result.errors);
+      attributes.showErrors(result.errors);
+      applyServerErrors(setError, withoutSections(result.errors), fields);
+      return null;
+    }
+    reset(toFormValues(fields, result.data));
+    variants.reset(result.data);
+    attributes.reset(result.data);
+    onSaved(result.data);
+    return result.data;
+  };
+  const onSubmit = handleSubmit(async (values) => {
+    await save(values);
   });
+
+  /** Show the public page; unsaved changes are stored first, so what opens is the final result. */
+  const view = async () => {
+    if (!row) return;
+    if (!dirty) return void window.open(productSiteHref(row), "_blank", "noopener");
+    const tab = window.open("", "_blank"); // opened inside the click: browsers block windows opened after a request
+    let saved: Row | null = null;
+    await handleSubmit(async (values) => {
+      saved = await save(values);
+    })();
+    if (saved && bool(saved, "is_active")) tab?.location.replace(productSiteHref(saved));
+    else tab?.close();
+  };
 
   /** Enter inside a field must not save the whole product by accident; the save button and Ctrl/Cmd+Enter do. */
   const guardEnter = (event: KeyboardEvent<HTMLFormElement>) => {
@@ -80,6 +130,7 @@ export function ProductForm({ fields, row, onSaved, images, variants, attributes
   );
   const title = row ? str(row, "title") : "محصول جدید";
   const hasVariants = row !== null && Array.isArray(row.variants) && row.variants.length > 0;
+  const willBeActive = useWatch({ control, name: "is_active" }) === true;
   const serverError = formState.errors.root?.server?.message;
 
   return (
@@ -91,7 +142,14 @@ export function ProductForm({ fields, row, onSaved, images, variants, attributes
           {row && <p className="truncate text-xs text-fg-muted" dir="ltr">{str(row, "sku")}</p>}
         </div>
         {row && <ToneBadge tone={bool(row, "is_active") ? "success" : "neutral"}>{bool(row, "is_active") ? "فعال" : "غیرفعال"}</ToneBadge>}
-        <Button type="submit" disabled={formState.isSubmitting} className="h-10 px-5"><Save className="size-4" aria-hidden />ذخیره</Button>
+        {dirty && isEdit && <span className="hidden text-xs font-medium text-fg-muted sm:block">تغییرات ذخیره‌نشده</span>}
+        {row && (
+          <Button variant="soft" disabled={isSubmitting || !willBeActive} title={willBeActive ? undefined : "محصول غیرفعال در سایت نمایش داده نمی‌شود."} onClick={() => void view()} className="h-11 px-3 sm:px-4">
+            <ExternalLink className="size-4" aria-hidden />
+            <span className="sr-only sm:not-sr-only">{dirty ? "ذخیره و مشاهده در سایت" : "مشاهده در سایت"}</span>
+          </Button>
+        )}
+        <Button type="submit" disabled={isSubmitting || variants.problem !== null || (isEdit && !dirty)} className="h-11 px-5"><Save className="size-4" aria-hidden />ذخیره</Button>
       </div>
       <FieldError message={serverError} />
 
@@ -116,7 +174,7 @@ export function ProductForm({ fields, row, onSaved, images, variants, attributes
           </Card>
 
           {images}
-          {variants}
+          {row && <Card title="تنوع، رنگ و موجودی"><VariantsEditor row={row} draft={variants} /></Card>}
 
           <Card title="ارسال و بسته‌بندی">
             <div className="grid gap-3">
@@ -132,7 +190,7 @@ export function ProductForm({ fields, row, onSaved, images, variants, attributes
             </div>
           </Card>
 
-          {attributes}
+          {row && <Card title="جدول مشخصات (برای مشتری و فیلترها)"><SpecsEditor draft={attributes} /></Card>}
 
           <Card title="گارانتی و مرجوعی">
             <div className="grid gap-3">

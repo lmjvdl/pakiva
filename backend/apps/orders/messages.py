@@ -1,0 +1,11 @@
+"""Persian user-facing messages of the orders module."""
+
+ORDER_NOT_FOUND = "سفارش مورد نظر پیدا نشد."
+CANCEL_NOT_ALLOWED = "این سفارش ارسال شده یا پایان یافته است و دیگر قابل لغو نیست."
+CANCELLED_UNPAID = "سفارش لغو شد."
+CANCELLED_REFUND_PENDING = "سفارش لغو شد. مبلغ پرداختی به شماره شبای ثبت‌شده بازگردانده می‌شود."
+REFUND_ACCOUNT_SAVED = "شماره شبا ثبت شد. مبلغ به همین حساب بازگردانده می‌شود."
+REFUND_ACCOUNT_LOCKED = "بازپرداخت این سفارش انجام شده یا سفارش لغو نشده است؛ شماره شبا قابل تغییر نیست."
+REFUND_NOT_PENDING = "برای این سفارش بازپرداختی در انتظار نیست."
+REFUND_REFERENCE_REQUIRED = "کد پیگیری واریز را وارد کنید."
+REFUND_REGISTERED = "بازپرداخت ثبت شد و مشتری مطلع می‌شود."

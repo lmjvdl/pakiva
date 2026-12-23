@@ -28,6 +28,16 @@ export const orderReturnSchema = z.object({ number: z.string(), status: z.string
 
 export const returnInfoSchema = z.object({ eligible: z.boolean(), message: z.string(), deadline: z.string().nullable(), window_days: z.number() });
 
+export const cancellationSchema = z.object({
+  refund_amount: z.number(),
+  refund_iban: z.string(),
+  refund_holder: z.string(),
+  refund_status: z.enum(["pending", "refunded"]),
+  refund_status_label: z.string(),
+  refund_reference: z.string(),
+  refunded_at: z.string().nullable(),
+});
+
 export const orderSchema = z.object({
   number: z.string(),
   status: z.enum(["pending_payment", "paid", "processing", "packing", "shipped", "delivered", "cancelled"]),
@@ -56,6 +66,9 @@ export const orderSchema = z.object({
   items: z.array(orderItemSchema),
   return_info: returnInfoSchema,
   returns: z.array(orderReturnSchema),
+  can_cancel: z.boolean(),
+  /** Refund of a paid order that was cancelled before shipping. */
+  cancellation: cancellationSchema.nullable(),
 });
 
 export type Order = z.infer<typeof orderSchema>;

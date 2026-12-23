@@ -24,7 +24,7 @@ class Product(SeoModel, TimeStampedModel):
     title = models.CharField(max_length=200)
     slug = models.SlugField(max_length=220, unique=True, allow_unicode=True)
     sku = models.CharField(max_length=60, unique=True)
-    brand = models.ForeignKey("brands.Brand", on_delete=models.PROTECT, related_name="products")
+    brand = models.ForeignKey("brands.Brand", null=True, blank=True, on_delete=models.PROTECT, related_name="products")
     category = models.ForeignKey("catalog.Category", on_delete=models.PROTECT, related_name="products")
     owner = models.ForeignKey("owners.Owner", on_delete=models.PROTECT, related_name="products")
     short_description = models.CharField(max_length=300, blank=True)
@@ -71,6 +71,11 @@ class Product(SeoModel, TimeStampedModel):
 
     def __str__(self) -> str:
         return self.title
+
+    @property
+    def brand_name(self) -> str:
+        """Name of the brand, or an empty string for a product without one."""
+        return self.brand.name if self.brand else ""
 
     def save(self, *args, **kwargs) -> None:
         self.description = sanitize_rich_text(self.description)

@@ -10,6 +10,7 @@ import { strings } from "@/lib/strings";
 import { variantLabel } from "@/lib/variant-label";
 import { NotifyMe } from "@/features/alerts/components/notify-me";
 import { AddToCart } from "@/features/cart/components/add-to-cart";
+import { InstallmentNote } from "@/features/catalog/components/installment-note";
 import { ChoiceChips } from "@/features/catalog/components/choice-chips";
 import { optionNames, variantInOption } from "@/features/catalog/lib/variant-choice";
 import type { ProductDetail } from "@/features/catalog/schemas";
@@ -30,6 +31,7 @@ export function ProductPurchase({ product, children }: { product: ProductDetail;
   return (
     <div className="flex flex-col gap-3">
       <Price price={priced.price} finalPrice={priced.final_price} discountPercent={product.discount_percent} size="lg" />
+      {priced.in_stock && <InstallmentNote offers={priced.installments} />}
       {children}
       {options.length > 0 && (
         <ChoiceChips

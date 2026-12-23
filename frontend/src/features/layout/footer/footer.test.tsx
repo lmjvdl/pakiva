@@ -6,7 +6,7 @@ import { Footer } from "./footer";
 const categories = [{ id: 1, name: "یخچال", slug: "cups", icon: null, image: null, depth: 0, children: [] }];
 const bestSellers = [{
   id: 1, title: "یخچال آریا", slug: "arya-fridge", brand: { id: 1, name: "آریا", slug: "arya", icon: null }, category: { id: 1, name: "یخچال", slug: "cups" },
-  cover: null, price: 100000, final_price: 90000, discount_percent: 10, has_discount: true, discount_ends_at: null, in_stock: true, sold_count: 9, options: [], option_title: "", has_variants: false, colors: [], min_price: 100000, min_final_price: 90000, price_varies: false,
+  cover: null, price: 100000, final_price: 90000, discount_percent: 10, has_discount: true, discount_ends_at: null, in_stock: true, sold_count: 9, options: [], option_title: "", has_variants: false, colors: [], min_price: 100000, min_final_price: 90000, price_varies: false, installments: [],
 }];
 
 describe("Footer", () => {

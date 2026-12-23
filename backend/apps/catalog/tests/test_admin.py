@@ -101,3 +101,31 @@ def test_price_can_be_patched_alone_from_the_list(admin_client, field) -> None:
     assert (product.price, product.cost_price) == ((150_000, 120_000) if field == "price" else (200_000, 150_000))
     row = admin_client.get(f"{BASE}products/{product.pk}/").json()["data"]
     assert row["unit_profit"] == row["final_price"] - row["cost_price"]
+
+
+@pytest.mark.django_db
+def test_editing_an_attribute_keeps_the_options_products_use(admin_client) -> None:
+    from apps.catalog.models import AttributeDefinition, ProductAttributeValue
+    from apps.catalog.tests.factories import ProductFactory
+
+    created = admin_client.post(BASE + "attributes/", {"name": "رنگ", "slug": "rang", "kind": "choice", "options": [{"value": "آبی"}, {"value": "سبز"}]}, format="json")
+    attribute = AttributeDefinition.objects.get(pk=created.json()["data"]["id"])
+    blue = attribute.options.get(value="آبی")
+    ProductAttributeValue.objects.create(product=ProductFactory(), attribute=attribute, option=blue)
+    url = f"{BASE}attributes/{attribute.pk}/"
+    renamed = admin_client.patch(url, {"name": "رنگ بدنه", "options": [{"value": "آبی"}, {"value": "زرد"}]}, format="json")
+    assert renamed.status_code == 200 and attribute.options.get(value="آبی").pk == blue.pk
+    assert set(attribute.options.values_list("value", flat=True)) == {"آبی", "زرد"}
+    refused = admin_client.patch(url, {"options": [{"value": "زرد"}]}, format="json")
+    assert refused.status_code == 400 and "options" in refused.json()["errors"]
+
+
+@pytest.mark.django_db
+def test_single_field_edits_keep_everything_else(admin_client) -> None:
+    from apps.catalog.tests.factories import ProductFactory
+
+    product = ProductFactory(warranty_info="گارانتی ۱۲ ماهه")
+    url = f"{BASE}products/{product.pk}/"
+    assert admin_client.patch(url, {"is_active": False}, format="json").json()["data"]["is_active"] is False
+    data = admin_client.patch(url, {"brand": None, "warranty_info": "بدون گارانتی"}, format="json").json()["data"]
+    assert data["brand"] is None and data["warranty_info"] == "" and data["is_active"] is False and data["stock"] == 10

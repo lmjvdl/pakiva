@@ -8,13 +8,11 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { notify, requestJson } from "@/lib/api/client";
 import { fieldClass } from "@/features/community/lib/field-class";
-import { isValidIban } from "@/features/returns/lib/iban";
+import { RefundAccountForm } from "@/features/refund-account/components/refund-account-form";
 import { returnRequestSchema, type ReturnRequest } from "@/features/returns/schemas";
 
 const schema = z.object({
   return_tracking_code: z.string().trim().max(60),
-  refund_iban: z.string().trim().refine((value) => value === "" || isValidIban(value), "شماره شبا نامعتبر است."),
-  refund_holder: z.string().trim().max(100),
 });
 type Values = z.infer<typeof schema>;
 
@@ -26,7 +24,7 @@ export function ReturnDetailActions({ request }: { request: ReturnRequest }) {
   const router = useRouter();
   const { register, handleSubmit, formState } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { return_tracking_code: request.return_tracking_code, refund_iban: request.refund_iban, refund_holder: request.refund_holder },
+    defaultValues: { return_tracking_code: request.return_tracking_code },
   });
   const path = `/returns/requests/${request.number}/`;
 
@@ -42,29 +40,17 @@ export function ReturnDetailActions({ request }: { request: ReturnRequest }) {
   };
 
   if (!EDITABLE.has(request.status)) return null;
-  const showTracking = request.status === "approved";
   return (
-    <form onSubmit={save} noValidate className="flex flex-col gap-3 rounded-card border border-border bg-surface-raised p-4">
-      <h2 className="text-sm font-bold">تکمیل اطلاعات</h2>
-      {showTracking && (
-        <div>
-          <label htmlFor="tracking" className="mb-1 block text-xs text-fg-muted">کد رهگیری مرسوله‌ی ارسالی شما</label>
+    <section className="flex flex-col gap-5 rounded-card border border-border bg-surface-raised p-4">
+      {request.status === "approved" && (
+        <form onSubmit={save} noValidate className="flex flex-col gap-2">
+          <label htmlFor="tracking" className="text-sm font-bold">کد رهگیری مرسوله‌ی ارسالی شما</label>
           <input id="tracking" dir="ltr" {...register("return_tracking_code")} className={fieldClass} />
-        </div>
+          <Button type="submit" disabled={formState.isSubmitting} className="self-start">ثبت کد رهگیری</Button>
+        </form>
       )}
-      <div>
-        <label htmlFor="iban" className="mb-1 block text-xs text-fg-muted">شماره شبا برای بازپرداخت</label>
-        <input id="iban" dir="ltr" placeholder="IR000000000000000000000000" {...register("refund_iban")} className={fieldClass} />
-        {formState.errors.refund_iban && <p role="alert" className="mt-1 text-xs text-danger">{formState.errors.refund_iban.message}</p>}
-      </div>
-      <div>
-        <label htmlFor="holder" className="mb-1 block text-xs text-fg-muted">نام صاحب حساب</label>
-        <input id="holder" {...register("refund_holder")} className={fieldClass} />
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={formState.isSubmitting}>ذخیره</Button>
-        {CANCELLABLE.has(request.status) && <Button variant="ghost" onClick={cancel} className="text-danger">لغو درخواست</Button>}
-      </div>
-    </form>
+      <RefundAccountForm key={request.refund_iban} path={path} iban={request.refund_iban} holder={request.refund_holder} />
+      {CANCELLABLE.has(request.status) && <Button variant="danger-ghost" onClick={cancel} className="self-start">لغو درخواست</Button>}
+    </section>
   );
 }

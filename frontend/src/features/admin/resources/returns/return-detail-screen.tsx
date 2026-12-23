@@ -74,7 +74,7 @@ export function ReturnDetailScreen({ id }: { id: string }) {
               </ul>
             </Card>
           )}
-          <AdminNote key={`${id}-${version}`} id={id} initial={str(request, "admin_note")} onSaved={reload} />
+          <AdminNote key={id} id={id} initial={str(request, "admin_note")} onSaved={reload} />
         </div>
         <div className="flex flex-col gap-4">
           <Card title="وضعیت">

@@ -1,3 +1,4 @@
+from django.core.validators import MaxValueValidator
 from django.db import models
 
 from apps.common.fields import WebPImageField
@@ -28,6 +29,9 @@ class PaymentGateway(TimeStampedModel):
     description = models.CharField(max_length=200, blank=True)
     details = models.TextField(blank=True)
     fee_note = models.TextField(blank=True)
+    # Credit gateways: shown under product prices as "down payment + monthly installments"; 0 months hides it.
+    installment_months = models.PositiveSmallIntegerField(default=0, db_default=0, validators=[MaxValueValidator(60)], help_text="Monthly installments after the down payment; 0 means this gateway sells no installments.")
+    installment_down_percent = models.PositiveSmallIntegerField(default=0, db_default=0, validators=[MaxValueValidator(99)], help_text="Share of the total the customer pays when ordering.")
     # Only meaningful for the fake gateway: mobiles (comma or line separated) allowed to "pay" with it in production.
     test_mobiles = models.TextField(blank=True)
 

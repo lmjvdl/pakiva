@@ -1,39 +1,52 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { Row } from "@/features/admin/lib/api";
+import { useVariantsDraft, type VariantsDraft } from "@/features/admin/lib/use-variants-draft";
 
 import { VariantsEditor } from "./variants-editor";
 
-const { adminSubmit, adminList } = vi.hoisted(() => ({ adminSubmit: vi.fn(), adminList: vi.fn() }));
-vi.mock("@/features/admin/lib/api", async (original) => ({ ...(await original<object>()), adminSubmit, adminList }));
+const { adminList } = vi.hoisted(() => ({ adminList: vi.fn() }));
+vi.mock("@/features/admin/lib/api", async (original) => ({ ...(await original<object>()), adminList }));
 
 const product = { id: 5, stock: 30, price: 1000, cost_price: 500, option_title: "", variants: [] };
+let draft: VariantsDraft;
+
+function Harness({ row }: { row: Row }) {
+  const current = useVariantsDraft(row);
+  return (
+    <>
+      <VariantsEditor row={row} draft={current} />
+      <button type="button" onClick={() => { draft = current; }}>read</button>
+      <button type="button" onClick={() => current.showErrors({ variants: [{}, { stock: ["نامعتبر"] }] })}>fail</button>
+    </>
+  );
+}
 
 describe("VariantsEditor", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
     adminList.mockResolvedValue({ ok: true, data: { count: 1, results: [{ id: 10, name: "آبی", hex_code: "#0000FF" }] } });
-    adminSubmit.mockResolvedValue({ ok: true, data: {} });
   });
 
-  it("divides a plain product by variety", async () => {
-    const onSaved = vi.fn();
-    render(<VariantsEditor productId="5" row={product} onSaved={onSaved} />);
+  it("divides a plain product by variety and hands the rows to the form", () => {
+    render(<Harness row={product} />);
+    fireEvent.click(screen.getByText("read"));
+    expect(draft.dirty).toBe(false);
+    expect(draft.payload()).toEqual({});
     fireEvent.click(screen.getByRole("radio", { name: /^تنوعمدل/ }));
-    const save = screen.getByRole("button", { name: "ذخیره‌ی تنوع و موجودی" });
-    expect(save).toBeDisabled();
-    fireEvent.change(screen.getByLabelText(/این تنوع چیست/), { target: { value: "سایز" } });
-    fireEvent.change(screen.getByLabelText("نام تنوع"), { target: { value: "سایز ۱۶" } });
-    fireEvent.change(screen.getByLabelText("موجودی سایز ۱۶"), { target: { value: "30" } });
-    fireEvent.click(save);
-    await waitFor(() => expect(onSaved).toHaveBeenCalled());
-    expect(adminSubmit).toHaveBeenCalledWith("PATCH", "catalog/products/5/", { option_title: "سایز", variants: [{ option_name: "سایز ۱۶", color: null, stock: 30, price_delta: 0, cost_delta: 0 }] });
+    expect(screen.getByRole("status")).toHaveTextContent("نام همه‌ی تنوع‌ها را بنویسید.");
+    fireEvent.change(screen.getByLabelText(/این تنوع چیست/), { target: { value: "مدل" } });
+    fireEvent.change(screen.getByLabelText("نام تنوع"), { target: { value: "بزرگ" } });
+    fireEvent.change(screen.getByLabelText("موجودی بزرگ"), { target: { value: "30" } });
+    fireEvent.click(screen.getByText("read"));
+    expect(draft.problem).toBeNull();
+    expect(draft.payload()).toEqual({ option_title: "مدل", variants: [{ option_name: "بزرگ", color: null, stock: 30, price_delta: 0, cost_delta: 0 }] });
   });
 
-  it("shows the server error beside its row", async () => {
-    adminSubmit.mockResolvedValue({ ok: false, message: "", errors: { variants: [{}, { stock: ["نامعتبر"] }] } });
+  it("shows the server error beside its row", () => {
     const variants = [{ id: 1, option_name: "کوچک", color: null, stock: 1 }, { id: 2, option_name: "بزرگ", color: null, stock: 2 }];
-    render(<VariantsEditor productId="5" row={{ ...product, variants }} onSaved={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "ذخیره‌ی تنوع و موجودی" }));
-    expect(await screen.findByText("نامعتبر")).toBeInTheDocument();
+    render(<Harness row={{ ...product, variants }} />);
+    fireEvent.click(screen.getByText("fail"));
+    expect(screen.getByText("نامعتبر")).toBeInTheDocument();
   });
 });

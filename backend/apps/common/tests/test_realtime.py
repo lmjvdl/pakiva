@@ -81,9 +81,52 @@ async def test_consumer_accepts_a_valid_ticket_and_relays_events() -> None:
     connected, _ = await communicator.connect()
     assert connected is True
 
+    snapshot = await communicator.receive_json_from()
+    assert snapshot["type"] == "snapshot" and snapshot["online"] == 0 and snapshot["counts"]["open_tickets"] == 0
+
     await sync_to_async(publish_event)("open_tickets", "تیکت جدید")
     response = await communicator.receive_json_from()
+    assert response["type"] == "event"
     assert response["key"] == "open_tickets"
     assert response["message"] == "تیکت جدید"
 
     await communicator.disconnect()
+
+
+@pytest.mark.django_db
+@pytest.mark.asyncio
+async def test_numbers_are_pushed_regularly_and_on_request(monkeypatch) -> None:
+    from asgiref.sync import sync_to_async
+
+    from apps.common import consumers, presence
+
+    monkeypatch.setattr(consumers, "SNAPSHOT_SECONDS", 0.05)
+    monkeypatch.setattr(consumers, "REFRESH_MIN_SECONDS", 0)
+    presence.reset_local()
+    user = await sync_to_async(User.objects.create_superuser)(username="root3", password="pw-123456")
+    ticket = await sync_to_async(issue_ticket)(user)
+    communicator = WebsocketCommunicator(URLRouter(websocket_urlpatterns), f"/ws/admin/events/?ticket={ticket}")
+    assert (await communicator.connect())[0] is True
+    assert (await communicator.receive_json_from())["online"] == 0
+    presence.touch("visitor-aaaa-1111")
+    assert (await communicator.receive_json_from())["online"] == 1
+    monkeypatch.setattr(consumers, "SNAPSHOT_SECONDS", 60)
+    await communicator.receive_json_from()
+    await communicator.send_json_to({"action": "refresh"})
+    assert (await communicator.receive_json_from())["type"] == "snapshot"
+    await communicator.disconnect()
+
+
+@pytest.mark.django_db
+def test_snapshot_is_limited_to_what_the_staff_member_may_see() -> None:
+    from apps.common.live import live_snapshot
+
+    role = Role.objects.create(slug="ops", title="Operations")
+    role.permissions.add(Permission.objects.create(codename="orders.view", app_label="orders"))
+    staff = User.objects.create_user(username="staff", password="pw-123456")
+    assert live_snapshot(staff.pk) is None
+    UserRole.objects.create(user=staff, role=role)
+    snapshot = live_snapshot(staff.pk)
+    assert snapshot is not None and snapshot["online"] is None and snapshot["counts"] == {} and "unread" in snapshot["notifications"]
+    User.objects.filter(pk=staff.pk).update(is_active=False)
+    assert live_snapshot(staff.pk) is None

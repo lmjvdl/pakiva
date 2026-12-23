@@ -8,6 +8,7 @@ from apps.catalog.serializers.color import ProductVariantAdminSerializer
 from apps.catalog.serializers.product_public import ProductImageSerializer
 from apps.catalog.services.product import save_product
 from apps.catalog.services.variant import variant_key
+from apps.catalog.services.warranty import clean_warranty_info
 
 
 class ProductAttributeInputSerializer(serializers.Serializer):
@@ -61,6 +62,9 @@ class ProductAdminSerializer(serializers.ModelSerializer):
     def get_unit_profit(self, obj: Product) -> int:
         return getattr(obj, "final_price", obj.price) - obj.cost_price
 
+    def validate_warranty_info(self, value: str) -> str:
+        return clean_warranty_info(value)
+
     def validate_variants(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if len({variant_key(row) for row in rows}) != len(rows):
             raise serializers.ValidationError("یک تنوع یا رنگ تکراری ثبت شده است؛ هر ترکیب را فقط یک‌بار وارد کنید.")
@@ -71,7 +75,7 @@ class ProductAdminSerializer(serializers.ModelSerializer):
         return rows
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        starts, ends = attrs.get("discount_starts_at"), attrs.get("discount_ends_at")
+        starts, ends = (attrs[name] if name in attrs else getattr(self.instance, name, None) for name in ("discount_starts_at", "discount_ends_at"))
         if starts and ends and ends <= starts:
             raise serializers.ValidationError({"discount_ends_at": "پایان تخفیف باید بعد از شروع آن باشد."})
         if attrs.get("discount_percent", 0) > 100:

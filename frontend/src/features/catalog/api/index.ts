@@ -37,7 +37,7 @@ export async function getRelatedProducts(product: ProductDetail) {
   const sameCategory = exclude((await getProducts({ category: product.category.slug, page_size: RELATED_LIMIT + 1 })).results);
   if (sameCategory.length >= RELATED_LIMIT) return sameCategory.slice(0, RELATED_LIMIT);
   const taken = new Set(sameCategory.map((p) => p.id));
-  const sameBrand = exclude((await getProducts({ brand: product.brand.slug, page_size: RELATED_LIMIT + 1 })).results).filter((p) => !taken.has(p.id));
+  const sameBrand = !product.brand ? [] : exclude((await getProducts({ brand: product.brand.slug, page_size: RELATED_LIMIT + 1 })).results).filter((p) => !taken.has(p.id));
   const related = [...sameCategory, ...sameBrand];
   return [...related.filter((p) => p.in_stock), ...related.filter((p) => !p.in_stock)].slice(0, RELATED_LIMIT);
 }

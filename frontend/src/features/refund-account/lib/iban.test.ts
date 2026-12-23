@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isValidIban, normalizeIban } from "@/features/returns/lib/iban";
+import { bankOfIban, isValidIban, normalizeIban } from "@/features/refund-account/lib/iban";
 
 describe("iban", () => {
   it("accepts a valid IBAN in any spelling", () => {
@@ -14,5 +14,12 @@ describe("iban", () => {
   });
   it("normalizes separators and case", () => {
     expect(normalizeIban(" ir06-2960 ")).toBe("IR062960");
+  });
+  it("accepts Persian digits and a number typed without IR", () => {
+    expect(normalizeIban("۰۶۲۹۶۰۰۰۰۰۰۰۱۰۰۳۲۴۲۰۰۰۰۱")).toBe("IR062960000000100324200001");
+  });
+  it("names the bank of a valid IBAN only", () => {
+    expect(bankOfIban("IR820540102680020817909002")).toBe("پارسیان");
+    expect(bankOfIban("IR820540102680020817909003")).toBe("");
   });
 });

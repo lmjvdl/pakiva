@@ -15,7 +15,6 @@ from apps.payments.services.refund import refund_order_payment, refundable_payme
 from apps.returns import messages
 from apps.returns.models import ReturnFault, ReturnItem, ReturnPolicy, ReturnRequest, ReturnStatus
 from apps.returns.services.events import notify_customer, record_status
-from apps.returns.validators.iban import is_valid_iban, normalize_iban
 
 CUSTOMER_EDITABLE = (ReturnStatus.REQUESTED, ReturnStatus.APPROVED, ReturnStatus.RECEIVED)
 CUSTOMER_CANCELLABLE = (ReturnStatus.REQUESTED, ReturnStatus.APPROVED)
@@ -87,10 +86,7 @@ def update_customer_details(request: ReturnRequest, *, tracking_code: str | None
     if tracking_code is not None:
         request.return_tracking_code = tracking_code
     if refund_iban is not None:
-        iban = normalize_iban(refund_iban)
-        if iban and not is_valid_iban(iban):
-            raise DomainError(messages.IBAN_INVALID)
-        request.refund_iban = iban
+        request.refund_iban = refund_iban
     if refund_holder is not None:
         request.refund_holder = refund_holder
     request.save()

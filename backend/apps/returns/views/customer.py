@@ -67,7 +67,7 @@ class MyReturnViewSet(WriteThrottleMixin, mixins.ListModelMixin, mixins.Retrieve
         return self._detail(instance, messages.REQUEST_CREATED, status.HTTP_201_CREATED)
 
     def partial_update(self, request: Request, number: str | None = None) -> Response:
-        serializer = ReturnDetailsSerializer(data=request.data)
+        serializer = ReturnDetailsSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         instance = workflow.update_customer_details(

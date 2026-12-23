@@ -4,7 +4,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { useRealtime } from "@/features/admin/lib/realtime/context";
 import {
-  fetchSummary,
   markAllRead as apiMarkAllRead,
   markRead as apiMarkRead,
   markUnread as apiMarkUnread,
@@ -35,19 +34,15 @@ const NotificationsContext = createContext<NotificationsState>({
 
 /** Unread counter + read-state actions of the admin notification centre, kept live by the realtime socket. */
 export function NotificationsProvider({ children }: { children: ReactNode }) {
-  const { subscribe } = useRealtime();
+  const { subscribe, notifications } = useRealtime();
   const [summary, setSummary] = useState<NotificationSummary>(EMPTY);
+  const [pushed, setPushed] = useState(notifications);
   const [revision, setRevision] = useState(0);
 
-  useEffect(() => {
-    let active = true;
-    void fetchSummary().then((result) => {
-      if (active && result.ok) setSummary(result.data);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
+  if (notifications !== pushed) {
+    setPushed(notifications);
+    if (notifications) setSummary(notifications);
+  }
 
   useEffect(
     () =>

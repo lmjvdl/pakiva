@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from rest_framework.permissions import AllowAny, BasePermission
+from rest_framework.permissions import AllowAny
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -47,17 +47,3 @@ class PresencePingView(APIView):
         serializer.is_valid(raise_exception=True)
         presence.touch(serializer.validated_data["id"])
         return success_response(None)
-
-
-class IsSuperuser(BasePermission):
-    def has_permission(self, request: Request, view: APIView) -> bool:
-        return bool(request.user and request.user.is_authenticated and request.user.is_superuser)
-
-
-class OnlineVisitorsView(APIView):
-    """Number of visitors currently on the site (admin panel header)."""
-
-    permission_classes = [IsSuperuser]
-
-    def get(self, request: Request) -> Response:
-        return success_response({"online": presence.online_count()})

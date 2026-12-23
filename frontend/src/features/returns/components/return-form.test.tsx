@@ -40,7 +40,7 @@ describe("ReturnForm", () => {
     render(<ReturnForm order={order} policy={policy} />);
     await userEvent.type(screen.getByLabelText(/شماره شبا/), "IR12");
     await userEvent.click(screen.getByRole("button", { name: "ثبت درخواست مرجوعی" }));
-    expect(await screen.findByText("شماره شبا نامعتبر است.")).toBeInTheDocument();
+    expect(await screen.findByText(/شماره شبا نامعتبر است/)).toBeInTheDocument();
     await waitFor(() => expect(requestJson).not.toHaveBeenCalled());
   });
 });

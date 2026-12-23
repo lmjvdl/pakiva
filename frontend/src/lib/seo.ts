@@ -134,7 +134,7 @@ export function productJsonLd(
     sku: product.sku,
     description: product.short_description || product.description.slice(0, 300),
     image: product.images.map((i) => mediaUrl(i.image)).filter(Boolean),
-    brand: { "@type": "Brand", name: product.brand.name },
+    ...(product.brand ? { brand: { "@type": "Brand", name: product.brand.name } } : {}),
     offers: {
       "@type": "Offer",
       url: absoluteUrl(`/product/${product.slug}`),

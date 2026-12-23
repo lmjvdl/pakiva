@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { returnFormSchema } from "@/features/returns/schemas";
 
 const line = { order_item: 1, selected: true, quantity: "1", reason: "3", note: "" };
-const base = { lines: [line], note: "", refund_iban: "", refund_holder: "" };
+const base = { lines: [line], note: "", refund_iban: "IR062960000000100324200001", refund_holder: "علی رضایی", owner_confirmed: true };
 
 describe("returnFormSchema", () => {
   it("accepts a selected line with a reason", () => {
@@ -17,8 +17,7 @@ describe("returnFormSchema", () => {
     const result = returnFormSchema.safeParse({ ...base, lines: [{ ...line, reason: "" }] });
     expect(result.error?.issues[0]?.path).toEqual(["lines", 0, "reason"]);
   });
-  it("validates the IBAN only when given", () => {
-    expect(returnFormSchema.safeParse({ ...base, refund_iban: "IR12" }).success).toBe(false);
-    expect(returnFormSchema.safeParse({ ...base, refund_iban: "IR062960000000100324200001" }).success).toBe(true);
+  it.each([{ refund_iban: "IR12" }, { refund_iban: "" }, { refund_holder: "" }, { owner_confirmed: false }])("needs the buyer's own refund account: %o", (change) => {
+    expect(returnFormSchema.safeParse({ ...base, ...change }).success).toBe(false);
   });
 });

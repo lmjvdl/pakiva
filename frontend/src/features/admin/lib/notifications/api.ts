@@ -48,8 +48,6 @@ export const fetchNotifications = ({ category, unreadOnly, page }: NotificationQ
     pageSchema,
   );
 
-export const fetchSummary = () => adminGetAny(`${BASE}summary/`, summarySchema);
-
 const send = async (path: string, body: unknown): Promise<NotificationSummary | null> => {
   const result = await adminSend("POST", `${BASE}${path}/`, body);
   if (!result.ok) return null;

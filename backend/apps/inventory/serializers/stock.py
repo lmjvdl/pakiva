@@ -89,3 +89,16 @@ class AdjustInputSerializer(serializers.Serializer):
 class ReorderLevelInputSerializer(serializers.Serializer):
     product = serializers.PrimaryKeyRelatedField(queryset=Product.objects.all())
     reorder_level = serializers.IntegerField(min_value=0, max_value=1_000_000)
+
+
+class UnitChangeSerializer(serializers.Serializer):
+    variant = serializers.PrimaryKeyRelatedField(queryset=ProductVariant.objects.all(), allow_null=True)
+    delta = serializers.IntegerField()
+
+
+class AdjustUnitsInputSerializer(serializers.Serializer):
+    """Corrections of several units of one product, stored together."""
+
+    product = serializers.PrimaryKeyRelatedField(queryset=Product.objects.all())
+    changes = UnitChangeSerializer(many=True, allow_empty=False)
+    note = serializers.CharField(required=False, allow_blank=True, max_length=300, default="")

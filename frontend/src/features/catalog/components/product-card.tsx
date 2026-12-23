@@ -8,6 +8,7 @@ import { Price } from "@/components/ui/price";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { strings } from "@/lib/strings";
+import { InstallmentLine } from "@/features/catalog/components/installment-note";
 import type { ProductListItem } from "@/features/catalog/schemas";
 
 const MAX_SWATCHES = 4;
@@ -51,7 +52,7 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-3">
-        <span className="text-xs text-fg-muted">{product.brand.name}</span>
+        {product.brand && <span className="text-xs text-fg-muted">{product.brand.name}</span>}
         <h3 className="line-clamp-2 min-h-10 text-sm leading-5 font-medium">
           <Link href={productHref} className="after:absolute after:inset-0">
             {product.title}
@@ -74,6 +75,7 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
         )}
         <div className="mt-auto">
           <Price price={product.min_price} finalPrice={product.min_final_price} discountPercent={product.discount_percent} from={product.price_varies} />
+          {product.in_stock && <InstallmentLine offers={product.installments} />}
         </div>
       </div>
     </div>

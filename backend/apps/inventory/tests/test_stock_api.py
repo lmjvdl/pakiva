@@ -259,3 +259,30 @@ def test_stock_list_can_be_ordered_by_best_sellers_for_the_counter(admin) -> Non
 def test_stock_rows_carry_the_current_selling_price_for_the_counter(admin) -> None:
     stocked_product(5, price=1_000_000, discount_percent=10)
     assert rows(admin.get(f"{BASE}stock/"))[0]["final_price"] == 900_000
+
+
+@pytest.mark.django_db
+def test_adjust_units_stores_every_color_or_none(admin) -> None:
+    product, variants = stocked_variants(سفید=4, مشکی=2)
+    white, black = variants["سفید"], variants["مشکی"]
+
+    def adjust(*deltas: int):
+        changes = [{"variant": unit.pk, "delta": delta} for unit, delta in zip((white, black), deltas, strict=True)]
+        return admin.post(f"{BASE}stock/adjust-units/", {"product": product.pk, "changes": changes, "note": "x"}, format="json")
+
+    assert adjust(3, -1).status_code == 200
+    product.refresh_from_db()
+    assert product.stock == 8 and StockMovement.objects.filter(product=product, kind="adjustment").count() == 2
+    assert adjust(5, -99).status_code == 400
+    product.refresh_from_db()
+    white.refresh_from_db()
+    assert product.stock == 8 and white.stock == 7
+
+
+@pytest.mark.django_db
+def test_adjust_units_of_an_undivided_product(admin) -> None:
+    product = stocked_product(5)
+    body = {"product": product.pk, "changes": [{"variant": None, "delta": -2}]}
+    assert admin.post(f"{BASE}stock/adjust-units/", body, format="json").status_code == 200
+    product.refresh_from_db()
+    assert product.stock == 3

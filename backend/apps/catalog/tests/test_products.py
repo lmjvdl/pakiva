@@ -135,7 +135,7 @@ def test_special_shipping_needs_a_freight_method_and_is_public(admin_client, cli
     freight = ShippingProvider.objects.create(kind=ShippingProviderKind.FREIGHT, title="باربری", description="تماس بگیرید")
     assert admin_client.patch(url, {"shipping_mode": "special", "special_shipping_provider": freight.pk}, format="json").status_code == 200
     detail = client.get(f"{URL}{product.slug}/").json()["data"]
-    assert detail["special_shipping"] == {"title": "باربری", "note": "تماس بگیرید"}
+    assert detail["special_shipping"] == {"title": "باربری", "note": "تماس بگیرید", "needs_coordination": True}
     assert admin_client.patch(url, {"shipping_mode": "default"}, format="json").json()["data"]["special_shipping_provider"] is None
 
 
@@ -148,9 +148,10 @@ def test_tipax_modes_are_validated_and_public(admin_client, client) -> None:
     assert admin_client.patch(url, {"shipping_mode": "freight_tipax"}, format="json").status_code == 400
     freight = ShippingProvider.objects.create(kind=ShippingProviderKind.FREIGHT, title="باربری")
     assert admin_client.patch(url, {"shipping_mode": "freight_tipax", "special_shipping_provider": freight.pk}, format="json").status_code == 200
-    assert client.get(f"{URL}{product.slug}/").json()["data"]["special_shipping"]["title"] == "باربری یا تیپاکس"
+    assert client.get(f"{URL}{product.slug}/").json()["data"]["special_shipping"]["needs_coordination"] is True
     assert admin_client.patch(url, {"shipping_mode": "tipax"}, format="json").json()["data"]["special_shipping_provider"] is None
-    assert client.get(f"{URL}{product.slug}/").json()["data"]["special_shipping"]["title"] == "تیپاکس"
+    tipax_only = client.get(f"{URL}{product.slug}/").json()["data"]["special_shipping"]
+    assert tipax_only["title"] == "تیپاکس" and tipax_only["needs_coordination"] is False
 
 
 @pytest.mark.django_db
@@ -173,3 +174,22 @@ def test_default_order_and_best_sellers_put_available_products_first(client) -> 
     ProductFactory(slug="out", stock=0, sold_count=90)
     assert [p["slug"] for p in results(client.get(URL))] == ["in", "out"]
     assert [p["slug"] for p in client.get(URL + "best-sellers/").json()["data"]] == ["in", "out"]
+
+
+@pytest.mark.django_db
+def test_product_without_a_brand_is_sold_like_any_other(client) -> None:
+    product = ProductFactory(brand=None, slug="no-brand")
+    listed = client.get("/api/catalog/products/").json()["data"]["results"]
+    assert [item["slug"] for item in listed] == ["no-brand"] and listed[0]["brand"] is None
+    assert client.get("/api/catalog/products/no-brand/").status_code == 200
+    product.is_active = False
+    product.save()
+    assert client.get("/api/catalog/products/no-brand/").status_code == 404
+
+
+@pytest.mark.django_db
+def test_product_of_a_hidden_brand_stays_hidden(client) -> None:
+    product = ProductFactory()
+    product.brand.is_active = False
+    product.brand.save()
+    assert client.get("/api/catalog/products/").json()["data"]["results"] == []

@@ -10,7 +10,7 @@ import { notify, requestJson } from "@/lib/api/client";
 import { attachedFiles } from "@/lib/form-files";
 import { fieldClass } from "@/features/community/lib/field-class";
 import type { Order } from "@/features/orders/schemas";
-import { RefundAccountFields } from "@/features/returns/components/refund-account-fields";
+import { RefundAccountFields } from "@/features/refund-account/components/refund-account-fields";
 import { ReturnLineCard } from "@/features/returns/components/return-line-card";
 import { ReturnPhotoInput } from "@/features/returns/components/return-photo-input";
 import { buildReturnBody, needsPhoto } from "@/features/returns/lib/build-body";
@@ -33,10 +33,11 @@ export function ReturnForm({ order, policy }: ReturnFormProps) {
     resolver: zodResolver(returnFormSchema),
     defaultValues: {
       lines: lines.map((item) => ({ order_item: item.id, selected: lines.length === 1, quantity: "1", reason: "", note: "" })),
-      note: "", refund_iban: "", refund_holder: order.receiver_name,
+      note: "", refund_iban: "", refund_holder: "", owner_confirmed: false,
     },
   });
   const watched = useWatch({ control, name: "lines" });
+  const iban = useWatch({ control, name: "refund_iban" });
   const photoRequired = needsPhoto({ lines: watched }, photoReasons);
 
   const onSubmit = handleSubmit(async (values, event) => {
@@ -65,7 +66,7 @@ export function ReturnForm({ order, policy }: ReturnFormProps) {
         <label htmlFor="note" className="mb-1 block text-xs text-fg-muted">توضیحات تکمیلی (اختیاری)</label>
         <textarea id="note" rows={3} {...register("note")} className={fieldClass} />
       </div>
-      <RefundAccountFields register={register} ibanError={formState.errors.refund_iban?.message} />
+      <RefundAccountFields register={register} iban={iban} errors={formState.errors} />
       <Button type="submit" disabled={formState.isSubmitting}>ثبت درخواست مرجوعی</Button>
     </form>
   );
