@@ -116,14 +116,17 @@ class ProductDetailSerializer(ProductListSerializer):
             "is_returnable", "warranty_months", "warranty_info", "special_shipping", "stock", "images", "variants", "attributes", "breadcrumbs", "meta_title", "meta_description",
         )
 
-    def get_special_shipping(self, obj: Product) -> dict[str, str] | None:
-        """The restricted shipping of this product with its explanation, or None for the default methods."""
+    def get_special_shipping(self, obj: Product) -> dict[str, str | bool] | None:
+        """The restricted shipping of this product with its explanation, or None for the default methods.
+
+        `needs_coordination` means the cost is not shown on the site and is agreed on by phone.
+        """
         if obj.shipping_mode == ShippingMode.TIPAX:
-            return {"title": TIPAX_TITLE, "note": TIPAX_NOTE}
+            return {"title": TIPAX_TITLE, "note": TIPAX_NOTE, "needs_coordination": False}
         if obj.shipping_mode == ShippingMode.FREIGHT_TIPAX:
-            return {"title": FREIGHT_TIPAX_TITLE, "note": FREIGHT_TIPAX_NOTE}
+            return {"title": FREIGHT_TIPAX_TITLE, "note": FREIGHT_TIPAX_NOTE, "needs_coordination": True}
         provider = obj.special_shipping_provider if obj.shipping_mode == ShippingMode.SPECIAL else None
-        return {"title": provider.title, "note": provider.description} if provider else None
+        return {"title": provider.title, "note": provider.description, "needs_coordination": True} if provider else None
 
     def get_variants(self, obj: Product) -> list[dict]:
         return ProductVariantPublicSerializer(obj.variants.all(), many=True, context={**self.context, "product": obj}).data

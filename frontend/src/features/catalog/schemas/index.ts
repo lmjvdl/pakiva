@@ -97,7 +97,7 @@ export const productDetailSchema = productListItemSchema.extend({
   is_returnable: z.boolean(),
   warranty_months: z.number(),
   warranty_info: z.string(),
-  special_shipping: z.object({ title: z.string(), note: z.string() }).nullable(),
+  special_shipping: z.object({ title: z.string(), note: z.string(), needs_coordination: z.boolean() }).nullable(),
   stock: z.number(),
   variants: z.array(productVariantSchema),
   images: z.array(z.object({ id: z.number(), image: z.string(), kind: productImageKindSchema, alt: z.string(), sort_order: z.number() })),
