@@ -23,9 +23,17 @@ function flatten(nodes: TreeNode[], depth = 0): Option[] {
   return nodes.flatMap((node) => [{ value: String(node.id), label: `${"— ".repeat(depth)}${node.name}` }, ...flatten(node.children, depth + 1)]);
 }
 
-/** Load select options from an admin endpoint (flat list or category tree). */
-export function useOptions(source: OptionsSource | undefined, search = ""): Option[] {
-  const [options, setOptions] = useState<Option[]>([]);
+interface OptionPage {
+  options: Option[];
+  /** False when the server holds more matches than the loaded page. */
+  complete: boolean;
+}
+
+const EMPTY_PAGE: OptionPage = { options: [], complete: true };
+
+/** Load select options from an admin endpoint (flat list or category tree) and tell whether they are all of them. */
+export function useOptionPage(source: OptionsSource | undefined, search = ""): OptionPage {
+  const [page, setPage] = useState<OptionPage>(EMPTY_PAGE);
   const path = source?.path;
   const tree = source?.tree ?? false;
   const valueKey = source?.valueKey ?? "id";
@@ -36,16 +44,23 @@ export function useOptions(source: OptionsSource | undefined, search = ""): Opti
     if (!path) return;
     let active = true;
     const load = tree
-      ? adminGetAny(path, treeSchema).then((r) => (r.ok ? flatten(r.data) : []))
+      ? adminGetAny(path, treeSchema).then((r) => (r.ok ? { options: flatten(r.data), complete: true } : EMPTY_PAGE))
       : adminList(withQuery(path, { page_size: "30", search: search || undefined, ...(JSON.parse(queryKey) as Record<string, string>) })).then((r) =>
-          r.ok ? r.data.results.map((row) => ({ value: String(row[valueKey]), label: String(row[labelKey]) })) : [],
+          r.ok
+            ? { options: r.data.results.map((row) => ({ value: String(row[valueKey]), label: String(row[labelKey]) })), complete: r.data.count <= r.data.results.length }
+            : EMPTY_PAGE,
         );
-    void load.then((items) => active && setOptions(items));
+    void load.then((next) => active && setPage(next));
     return () => {
       active = false;
     };
   }, [path, tree, valueKey, labelKey, queryKey, search]);
-  return options;
+  return page;
+}
+
+/** The loaded options alone, for callers whose lists are short. */
+export function useOptions(source: OptionsSource | undefined, search = ""): Option[] {
+  return useOptionPage(source, search).options;
 }
 
 /** Resolve display labels for selected ids that are not part of the currently loaded options. */
@@ -53,11 +68,13 @@ export function useOptionLabels(source: OptionsSource | undefined, ids: string[]
   const [fetched, setFetched] = useState<Record<string, string>>({});
   const path = source?.path;
   const labelKey = source?.labelKey;
+  // A detail page can only be looked up by its id.
+  const byId = (source?.valueKey ?? "id") === "id";
   const knownIds = new Set(known.map((option) => option.value));
   const missing = ids.filter((id) => !knownIds.has(id) && !(id in fetched));
   const missingKey = missing.join(",");
   useEffect(() => {
-    if (!path || !labelKey || !missingKey || source?.tree) return;
+    if (!path || !labelKey || !missingKey || !byId || source?.tree) return;
     let active = true;
     void Promise.all(
       missingKey.split(",").map((id) => adminGet(`${path}${id}/`).then((r) => [id, r.ok ? String(r.data[labelKey]) : id] as const)),
@@ -65,6 +82,6 @@ export function useOptionLabels(source: OptionsSource | undefined, ids: string[]
     return () => {
       active = false;
     };
-  }, [path, labelKey, missingKey, source?.tree]);
+  }, [path, labelKey, missingKey, byId, source?.tree]);
   return { ...fetched, ...Object.fromEntries(known.map((option) => [option.value, option.label])) };
 }

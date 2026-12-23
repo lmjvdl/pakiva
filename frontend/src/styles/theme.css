@@ -19,7 +19,7 @@
   --surface-sunken: oklch(0.935 0.014 var(--neutral-hue));
   --border: oklch(0.885 0.016 var(--neutral-hue));
   --fg: oklch(0.26 0.03 var(--ink-hue));
-  --fg-muted: oklch(0.5 0.025 var(--ink-hue));
+  --fg-muted: oklch(0.4 0.028 var(--ink-hue));
   --primary: oklch(0.78 0.155 var(--brand-hue));
   --primary-fg: oklch(0.22 0.045 var(--brand-hue));
   --primary-ink: oklch(0.48 0.11 var(--brand-hue));
@@ -48,7 +48,7 @@
   --surface-sunken: oklch(0.22 0.014 var(--dark-hue));
   --border: oklch(0.39 0.02 var(--dark-hue));
   --fg: oklch(0.93 0.008 var(--dark-hue));
-  --fg-muted: oklch(0.76 0.016 var(--dark-hue));
+  --fg-muted: oklch(0.82 0.014 var(--dark-hue));
   --primary: oklch(0.8 0.135 var(--brand-hue));
   --primary-ink: oklch(0.84 0.12 var(--brand-hue));
   --primary-fg: oklch(0.2 0.04 var(--brand-hue));
@@ -110,7 +110,7 @@
   --color-on-scrim: var(--on-scrim);
 
   --font-sans: var(--font-pelak), ui-sans-serif, system-ui, sans-serif;
-  --container-page: 108rem;
+  --container-page: 96rem;
   --radius-card: 1.25rem;
   --shadow-card: 0 6px 24px -8px var(--shadow-color);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);

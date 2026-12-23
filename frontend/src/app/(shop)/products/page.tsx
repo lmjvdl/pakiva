@@ -41,7 +41,6 @@ export default async function ProductsPage({ searchParams }: PageProps) {
       fixedParams={{}}
       params={params}
       header={header}
-      gridClassName="xl:grid-cols-4"
     />
   );
 }

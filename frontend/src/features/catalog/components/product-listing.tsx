@@ -18,12 +18,10 @@ interface ProductListingProps {
   params: Record<string, string>;
   header?: ReactNode;
   hideDiscountToggle?: boolean;
-  /** Tailwind classes for the grid columns at large widths (use fewer columns when a side drawer is present). */
-  gridClassName?: string;
 }
 
 /** SSR listing: filters, sorting, grid and pagination driven entirely by the URL. */
-export async function ProductListing({ basePath, fixedParams, params, header, hideDiscountToggle, gridClassName }: ProductListingProps) {
+export async function ProductListing({ basePath, fixedParams, params, header, hideDiscountToggle }: ProductListingProps) {
   const query = { ...params, ...fixedParams };
   const facetQuery = { category: query.category };
   const [products, facets] = await Promise.all([orNotFound(getProducts(query)), getFacets(facetQuery)]);
@@ -36,7 +34,7 @@ export async function ProductListing({ basePath, fixedParams, params, header, hi
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[17rem_1fr]">
+    <div className="grid gap-6 lg:grid-cols-[15rem_1fr]">
       <aside className="hidden lg:block">
         <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-card border border-border bg-surface-raised p-4">
           {panel}
@@ -49,7 +47,7 @@ export async function ProductListing({ basePath, fixedParams, params, header, hi
           <p className="text-sm text-fg-muted">{formatNumber(products.count)} کالا</p>
         </div>
         <SortTabs basePath={basePath} params={params} />
-        <ProductGrid products={products.results} className={gridClassName} />
+        <ProductGrid products={products.results} />
         <Pagination page={page} totalPages={totalPages} basePath={basePath} params={params} />
       </div>
     </div>

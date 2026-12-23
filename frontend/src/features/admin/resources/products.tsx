@@ -29,7 +29,6 @@ import { profitHint, type PriceField } from "@/features/admin/lib/product-price-
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 import { listErrors } from "@/features/admin/lib/server-errors";
-import { useOptions } from "@/features/admin/lib/use-options";
 
 const shippingModes = [{ value: "default", label: "پیش‌فرض (پست و تیپاکس)" }, { value: "tipax", label: "فقط تیپاکس (معمولی و پس‌کرایه)" }, { value: "freight_tipax", label: "باربری یا تیپاکس" }, { value: "special", label: "خاص (باربری، با هماهنگی)" }];
 
@@ -105,8 +104,6 @@ export function ProductsScreen() {
   const [category, setCategory] = useListParam("category");
   const [active, setActive] = useListParam("active");
   const [low, setLow] = useListParam("low");
-  const brands = useOptions({ path: "catalog/brands/", labelKey: "name" });
-  const categories = useOptions({ path: "catalog/categories/tree/", labelKey: "name", tree: true });
   const params = { brand: brand || undefined, category: category || undefined, is_active: active || undefined, stock__lte: low ? "5" : undefined };
 
   const columns = (reload: () => void): Column[] => [
@@ -129,8 +126,8 @@ export function ProductsScreen() {
         onRowClick={(row) => router.push(`/admin/products/${str(row, "id")}`)}
         filters={
           <>
-            <FilterSelect label="برند" value={brand} options={brands} onChange={setBrand} />
-            <FilterSelect label="دسته" value={category} options={categories} onChange={setCategory} />
+            <FilterSelect label="برند" value={brand} source={{ path: "catalog/brands/", labelKey: "name" }} onChange={setBrand} />
+            <FilterSelect label="دسته" value={category} source={{ path: "catalog/categories/tree/", labelKey: "name", tree: true }} onChange={setCategory} />
             <FilterSelect label="وضعیت" value={active} options={[{ value: "true", label: "فعال" }, { value: "false", label: "غیرفعال" }]} onChange={setActive} />
             <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={low === "true"} onChange={(e) => setLow(e.target.checked ? "true" : "")} className="size-4 accent-primary" />کم‌موجود</label>
           </>

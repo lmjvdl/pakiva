@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   const [categories, banners] = await Promise.all([getCategoryTree(), getBanners()]);
   return (
-    <div className="flex flex-col gap-10">
+    <div className="flex flex-col gap-8">
       {siteJsonLd().map((data, index) => (
         <JsonLd key={index} data={data} />
       ))}

@@ -14,9 +14,9 @@ export function FooterTrust() {
       {items.map(({ icon: Icon, title, text }, index) => (
         <li
           key={title}
-          className={`flex flex-col items-center gap-2 p-5 text-center lg:flex-row lg:gap-3.5 lg:text-start ${index % 2 === 1 ? "border-s border-border" : ""} ${index > 1 ? "border-t border-border lg:border-t-0" : ""} ${index > 0 ? "lg:border-s" : ""}`}
+          className={`flex flex-col items-center gap-2 p-4 text-center lg:flex-row lg:gap-3 lg:py-3 lg:text-start ${index % 2 === 1 ? "border-s border-border" : ""} ${index > 1 ? "border-t border-border lg:border-t-0" : ""} ${index > 0 ? "lg:border-s" : ""}`}
         >
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-primary-ink">
             <Icon className="size-5" />
           </span>
           <span className="min-w-0">

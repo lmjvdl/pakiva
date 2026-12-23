@@ -3,7 +3,7 @@ import { ProductCard } from "@/features/catalog/components/product-card";
 import type { ProductListItem } from "@/features/catalog/schemas";
 
 /** Responsive product grid with an empty state. */
-export function ProductGrid({ products, className = "xl:grid-cols-4 2xl:grid-cols-5" }: { products: ProductListItem[]; className?: string }) {
+export function ProductGrid({ products, className = "lg:grid-cols-3 xl:grid-cols-5" }: { products: ProductListItem[]; className?: string }) {
   if (products.length === 0) {
     return <p className="rounded-card border border-dashed border-border p-10 text-center text-fg-muted">{strings.noResults}</p>;
   }

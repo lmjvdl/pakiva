@@ -13,5 +13,5 @@ export function toDescriptionHtml(value: string): string {
 
 /** Storefront description. The HTML is sanitized by the backend (allow-list) before it is stored. */
 export function ProductDescription({ html }: { html: string }) {
-  return <div className="rich-content max-w-4xl" dangerouslySetInnerHTML={{ __html: toDescriptionHtml(html) }} />;
+  return <div className="rich-content" dangerouslySetInnerHTML={{ __html: toDescriptionHtml(html) }} />;
 }

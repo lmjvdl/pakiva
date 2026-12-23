@@ -19,7 +19,7 @@ export function HeroSlideCard({ slide, priority }: { slide: HeroSlide; priority:
     <Link
       href={slide.href}
       className={cn(
-        "group relative flex min-h-72 min-w-0 shrink-0 grow-0 basis-full items-center overflow-hidden p-6 pb-16 sm:min-h-80 sm:p-12 sm:pb-16 lg:min-h-[26rem]",
+        "group relative flex min-h-72 min-w-0 shrink-0 grow-0 basis-full items-center overflow-hidden p-6 pb-16 sm:min-h-80 sm:p-12 sm:px-20 sm:pb-16 lg:min-h-[22rem]",
         slide.image ? "text-on-scrim" : tones[slide.tone],
       )}
     >
@@ -42,8 +42,8 @@ export function HeroSlideCard({ slide, priority }: { slide: HeroSlide; priority:
             {slide.eyebrow}
           </span>
         )}
-        <h2 className="text-3xl font-black leading-tight sm:text-5xl sm:leading-tight">{slide.title}</h2>
-        {slide.subtitle && <p className="text-sm leading-7 opacity-90 sm:text-lg sm:leading-8">{slide.subtitle}</p>}
+        <h2 className="text-3xl font-black leading-tight sm:text-4xl sm:leading-tight">{slide.title}</h2>
+        {slide.subtitle && <p className="text-sm leading-7 opacity-90 sm:text-base">{slide.subtitle}</p>}
         {slide.cta && (
           <span className="transition-smooth mt-1 inline-flex min-h-12 items-center gap-2 rounded-full bg-surface-raised ps-6 pe-4 text-sm font-black text-fg shadow-card group-hover:-translate-y-0.5">
             {slide.cta}

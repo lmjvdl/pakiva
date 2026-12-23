@@ -37,8 +37,8 @@
 }
 
 .rich-content p {
-  color: var(--color-fg-muted);
-  text-align: justify;
+  color: var(--color-fg);
+  text-align: start;
 }
 
 .rich-content strong {
@@ -57,7 +57,7 @@
   display: grid;
   gap: 0.375rem;
   padding-inline-start: 1.5rem;
-  color: var(--color-fg-muted);
+  color: var(--color-fg);
 }
 
 .rich-content ul {
@@ -112,6 +112,14 @@
   border-spacing: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
+}
+
+/* Wide screens have room for every column: let the cells share the full width instead of scrolling. */
+@media (min-width: 64rem) {
+  .rich-content table {
+    display: table;
+    overflow: hidden;
+  }
 }
 
 .rich-content th,
