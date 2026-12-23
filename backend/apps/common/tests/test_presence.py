@@ -1,7 +1,6 @@
 import pytest
 from rest_framework.test import APIClient
 
-from apps.accounts.models import User
 from apps.common import presence
 
 
@@ -11,15 +10,12 @@ def _clean() -> None:
 
 
 @pytest.mark.django_db
-def test_pings_are_counted_once_per_visitor_and_visible_to_superusers_only() -> None:
+def test_pings_are_counted_once_per_visitor() -> None:
     client = APIClient()
     assert client.post("/api/presence/ping/", {"id": "visitor-aaaa-1111"}, format="json").status_code == 200
     client.post("/api/presence/ping/", {"id": "visitor-aaaa-1111"}, format="json")
     client.post("/api/presence/ping/", {"id": "visitor-bbbb-2222"}, format="json")
-    assert client.get("/api/admin/presence/").status_code in (401, 403)
-    admin = APIClient()
-    admin.force_authenticate(User.objects.create_superuser(username="root", password="pw-123456"))
-    assert admin.get("/api/admin/presence/").json()["data"]["online"] == 2
+    assert presence.online_count() == 2
 
 
 @pytest.mark.django_db

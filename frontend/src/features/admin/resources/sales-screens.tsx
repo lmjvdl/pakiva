@@ -24,6 +24,7 @@ import { adminAction, adminGet, downloadUrl, type Row } from "@/features/admin/l
 import type { FieldDef } from "@/features/admin/lib/fields";
 import { listHref, useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
+import { useLiveVersion } from "@/features/admin/lib/realtime/use-live-version";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 
 const statusOptions = [
@@ -224,6 +225,7 @@ const manageFields: FieldDef[] = [
 export function TicketDetail({ id }: { id: string }) {
   const [ticket, setTicket] = useState<Row | null>(null);
   const [version, setVersion] = useState(0);
+  const live = useLiveVersion("/admin/tickets");
   const [body, setBody] = useState("");
   const [internal, setInternal] = useState(false);
   const [sending, setSending] = useState(false);
@@ -235,7 +237,7 @@ export function TicketDetail({ id }: { id: string }) {
     return () => {
       active = false;
     };
-  }, [id, version]);
+  }, [id, version, live]);
 
   const reload = () => setVersion((v) => v + 1);
   const send = async (event: React.FormEvent<HTMLFormElement>) => {

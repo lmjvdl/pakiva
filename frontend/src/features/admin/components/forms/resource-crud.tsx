@@ -14,6 +14,7 @@ import { ResourceForm } from "@/features/admin/components/forms/resource-form";
 import { adminAction, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
 import { useListPage, useListParam } from "@/features/admin/lib/list-url";
+import { useLiveReload } from "@/features/admin/lib/realtime/use-live-version";
 import { useAdminList } from "@/features/admin/lib/use-admin-list";
 
 const PAGE_SIZE = 20;
@@ -53,6 +54,8 @@ export function ResourceCrud({
   const { rows, count, loading, reload } = useAdminList(endpoint, {
     search: search || undefined, page: page > 1 ? String(page) : undefined, ...filterParams,
   });
+
+  useLiveReload(reload);
 
   const close = () => setEditing(null);
   const saved = () => {

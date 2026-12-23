@@ -13,6 +13,8 @@ import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { StatCard } from "@/features/admin/components/ui/stat-card";
 import { defaultRange, rangeParams } from "@/features/admin/lib/range";
 import { record, rows as rowsOf, str, num } from "@/features/admin/lib/row";
+import { useRealtime } from "@/features/admin/lib/realtime/context";
+import { useLiveVersion } from "@/features/admin/lib/realtime/use-live-version";
 import { useAdminRow } from "@/features/admin/lib/use-admin-row";
 import { cn } from "@/lib/cn";
 import { formatNumber, formatToman } from "@/lib/format";
@@ -40,12 +42,14 @@ const communityAttention = [
 export function DashboardView() {
   const [range, setRange] = useState(() => defaultRange("30", "day"));
   const params = rangeParams(range);
-  const { data, loading } = useAdminRow("reports/overview/", params);
-  const top = useAdminRow("reports/products/", params);
+  const { snapshot } = useRealtime();
+  const orders = useLiveVersion("/admin/orders");
+  const { data, loading } = useAdminRow("reports/overview/", params, orders);
+  const top = useAdminRow("reports/products/", params, orders);
 
   const summary = data ? record(data, "summary") : {};
   const deltas = data ? record(data, "deltas") : {};
-  const live = data ? record(data, "live") : {};
+  const live = snapshot ?? (data ? record(data, "live") : {});
   const series = data ? rowsOf(data, "series") : [];
   const byStatus = data ? rowsOf(record(data, "orders"), "by_status") : [];
   const topRows = top.data ? rowsOf(record(top.data, "table"), "rows").slice(0, 6) : [];

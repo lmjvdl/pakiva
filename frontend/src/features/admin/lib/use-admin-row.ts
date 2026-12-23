@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { notify } from "@/lib/api/client";
 import { adminGet, withQuery, type Row } from "@/features/admin/lib/api";
 
-/** Fetch a single admin JSON object (e.g. a report) and refetch when the URL changes. */
-export function useAdminRow(path: string, params: Record<string, string | undefined> = {}) {
+/** Fetch a single admin JSON object (e.g. a report) and refetch when the URL or `version` changes. */
+export function useAdminRow(path: string, params: Record<string, string | undefined> = {}, version = 0) {
   const url = withQuery(path, params);
   const [state, setState] = useState<{ url: string; data: Row | null }>({ url: "", data: null });
   useEffect(() => {
@@ -19,6 +19,6 @@ export function useAdminRow(path: string, params: Record<string, string | undefi
     return () => {
       active = false;
     };
-  }, [url]);
+  }, [url, version]);
   return { data: state.data, loading: state.url !== url };
 }

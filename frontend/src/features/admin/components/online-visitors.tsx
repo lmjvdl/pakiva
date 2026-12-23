@@ -1,28 +1,13 @@
 "use client";
 
 import { Users } from "lucide-react";
-import { useEffect, useState } from "react";
-import { z } from "zod";
 
+import { useRealtime } from "@/features/admin/lib/realtime/context";
 import { formatNumber } from "@/lib/format";
-import { adminGetAny } from "@/features/admin/lib/api";
 
-const REFRESH_MS = 30_000;
-const schema = z.object({ online: z.number() });
-
-/** Live count of visitors currently on the storefront (refreshes every 30 seconds). */
+/** Live count of visitors currently on the storefront, pushed by the server. */
 export function OnlineVisitors() {
-  const [online, setOnline] = useState<number | null>(null);
-  useEffect(() => {
-    let active = true;
-    const load = () => void adminGetAny("presence/", schema).then((result) => active && result.ok && setOnline(result.data.online));
-    load();
-    const timer = setInterval(load, REFRESH_MS);
-    return () => {
-      active = false;
-      clearInterval(timer);
-    };
-  }, []);
+  const { online } = useRealtime();
   if (online === null) return null;
   return (
     <span title="کاربران آنلاین سایت" className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-medium text-primary-ink">
