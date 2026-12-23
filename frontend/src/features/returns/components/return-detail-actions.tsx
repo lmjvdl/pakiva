@@ -50,7 +50,7 @@ export function ReturnDetailActions({ request }: { request: ReturnRequest }) {
         </form>
       )}
       <RefundAccountForm key={request.refund_iban} path={path} iban={request.refund_iban} holder={request.refund_holder} />
-      {CANCELLABLE.has(request.status) && <Button variant="ghost" onClick={cancel} className="self-start text-danger">لغو درخواست</Button>}
+      {CANCELLABLE.has(request.status) && <Button variant="danger-ghost" onClick={cancel} className="self-start">لغو درخواست</Button>}
     </section>
   );
 }

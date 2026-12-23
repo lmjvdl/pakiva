@@ -2,12 +2,14 @@ import type { ButtonHTMLAttributes } from "react";
 
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "soft" | "ghost";
+type Variant = "primary" | "soft" | "ghost" | "danger" | "danger-ghost";
 
 const variants: Record<Variant, string> = {
   primary: "bg-primary text-primary-fg hover:bg-primary-strong",
   soft: "bg-primary-soft text-primary-ink hover:bg-surface-sunken",
   ghost: "text-fg hover:bg-surface-sunken",
+  danger: "bg-danger text-danger-fg hover:opacity-90",
+  "danger-ghost": "text-danger hover:bg-danger/10",
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

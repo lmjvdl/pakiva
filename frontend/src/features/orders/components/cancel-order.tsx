@@ -19,8 +19,6 @@ const cancelSchema = z.object({ ...refundAccountShape, reason: z.string().trim()
 type CancelInput = z.input<typeof cancelSchema>;
 type CancelValues = z.output<typeof cancelSchema>;
 
-const DANGER = "bg-danger text-danger-fg hover:bg-danger hover:text-danger-fg hover:opacity-90";
-
 async function requestCancel(number: string, body: object): Promise<boolean> {
   const result = await requestJson({ method: "POST", path: `/shop/orders/${number}/cancel/`, body, schema: orderSchema });
   notify(result);
@@ -45,7 +43,7 @@ function PaidCancelForm({ order, onClose }: { order: Order; onClose: () => void 
       </div>
       <RefundAccountFields register={register} iban={iban} errors={formState.errors} />
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={formState.isSubmitting} className={DANGER}>لغو سفارش و بازگشت وجه</Button>
+        <Button type="submit" variant="danger" disabled={formState.isSubmitting}>لغو سفارش و بازگشت وجه</Button>
         <Button variant="soft" onClick={onClose}>انصراف</Button>
       </div>
     </form>
@@ -65,7 +63,7 @@ function UnpaidCancelForm({ order, onClose }: { order: Order; onClose: () => voi
     <div className="flex flex-col gap-4">
       <p className="text-sm leading-7 text-fg-muted">سفارش هنوز ثبت نهایی نشده است. با لغو آن، کالاها دیگر برای شما نگه داشته نمی‌شوند.</p>
       <div className="flex flex-wrap gap-2">
-        <Button disabled={busy} onClick={() => void submit()} className={DANGER}>لغو سفارش</Button>
+        <Button variant="danger" disabled={busy} onClick={() => void submit()}>لغو سفارش</Button>
         <Button variant="soft" onClick={onClose}>انصراف</Button>
       </div>
     </div>
@@ -78,7 +76,7 @@ export function CancelOrder({ order }: { order: Order }) {
   if (!order.can_cancel) return null;
   if (!open) {
     return (
-      <Button variant="ghost" onClick={() => setOpen(true)} className="self-start px-3 text-danger">
+      <Button variant="danger-ghost" onClick={() => setOpen(true)} className="self-start px-3">
         <CircleX aria-hidden className="size-4" />درخواست لغو سفارش
       </Button>
     );

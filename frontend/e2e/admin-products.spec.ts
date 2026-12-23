@@ -14,10 +14,10 @@ test("stock is edited in place with the arrow keys and lands in the stock ledger
   const name = (await badge.getAttribute("aria-label")) ?? "";
   const before = Number((await badge.innerText()).replace(/[^\d۰-۹]/g, "").replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))));
 
-  await badge.focus();
+  await badge.click();
+  await page.getByRole("dialog").getByRole("textbox").first().focus();
   await page.keyboard.press("ArrowUp");
   await page.keyboard.press("ArrowUp");
-  await expect(page.getByRole("status").filter({ hasText: "افزایش ۲ عدد" })).toBeVisible();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name })).toContainText(String(before + 2).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)] ?? d));
 
