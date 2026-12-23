@@ -12,15 +12,15 @@ import { NotifyMe } from "@/features/alerts/components/notify-me";
 import { AddToCart } from "@/features/cart/components/add-to-cart";
 import { InstallmentNote } from "@/features/catalog/components/installment-note";
 import { ChoiceChips } from "@/features/catalog/components/choice-chips";
-import { optionNames, variantInOption } from "@/features/catalog/lib/variant-choice";
+import { initialVariant, optionNames, variantInOption } from "@/features/catalog/lib/variant-choice";
 import type { ProductDetail } from "@/features/catalog/schemas";
 
 const LOW_STOCK_HINT_AT = 5;
 
 /** Variety and color pickers (for products that have them) plus the add-to-cart control for the chosen unit. */
-export function ProductPurchase({ product, children }: { product: ProductDetail; children?: ReactNode }) {
+export function ProductPurchase({ product, requestedVariantId, children }: { product: ProductDetail; requestedVariantId?: number; children?: ReactNode }) {
   const { variants } = product;
-  const [selectedId, setSelectedId] = useState<number | null>(() => variants.find((variant) => variant.in_stock)?.id ?? null);
+  const [selectedId, setSelectedId] = useState<number | null>(() => initialVariant(variants, requestedVariantId)?.id ?? null);
   const selected = variants.find((variant) => variant.id === selectedId) ?? null;
 
   const options = optionNames(variants);

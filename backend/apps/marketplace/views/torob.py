@@ -1,5 +1,5 @@
 from typing import Any
-from urllib.parse import unquote, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 from django.http import JsonResponse
 from rest_framework.permissions import AllowAny
@@ -7,13 +7,13 @@ from rest_framework.request import Request
 from rest_framework.views import APIView
 
 from apps.marketplace.models import Marketplace, MarketplaceKind
-from apps.marketplace.selectors.feed import feed_products
+from apps.marketplace.selectors.torob import parse_unit_id, torob_units, unit_id, units_after, units_by_id, units_by_page
 from apps.marketplace.services.torob_auth import is_valid_torob_token
-from apps.marketplace.services.torob_items import build_torob_item
+from apps.marketplace.services.torob_items import VARIANT_PARAM, build_torob_item
 
 API_VERSION = "torob_api_v3"
 PAGE_SIZE = 100
-SORTS = {"date_added_desc": ("-created_at", "-id"), "date_updated_desc": ("-updated_at", "-id"), "product_id_desc": ("-id",)}
+SORTS = {"date_added_desc": ("-created_at", "-id"), "date_updated_desc": ("-updated_at", "-id"), "product_id_desc": ("-id",)}  # variants of one product follow each other
 
 
 class BadRequest(Exception):
@@ -27,9 +27,10 @@ def _result(items: list[dict[str, Any]], *, page: int | None, total: int | None,
     )
 
 
-def _slug_from_url(url: str) -> str:
-    path = urlparse(url).path.rstrip("/")
-    return unquote(path.rsplit("/", 1)[-1])
+def _page_from_url(url: str) -> tuple[str, str | None]:
+    """(slug, variant id or None) of a product page address."""
+    parts = urlparse(url)
+    return unquote(parts.path.rstrip("/").rsplit("/", 1)[-1]), parse_qs(parts.query).get(VARIANT_PARAM, [None])[0]
 
 
 def _string_list(value: Any) -> list[str]:
@@ -61,16 +62,16 @@ class TorobProductsView(APIView):
         if not body or set(body) - {"page_urls", "page_uniques", "page", "cursor", "sort"}:
             raise BadRequest("invalid request body")
         # While publishing is off the partner sees an empty catalog, so nothing is listed.
-        queryset = feed_products(marketplace) if marketplace.publishing_enabled else feed_products(marketplace).none()
+        units = torob_units(marketplace)
+        queryset = units if marketplace.publishing_enabled else units.none()
         if "page_urls" in body or "page_uniques" in body:
             if len(set(body) & {"page_urls", "page_uniques"}) != 1 or len(body) != 1:
                 raise BadRequest("send exactly one lookup field")
             if "page_urls" in body:
-                queryset = queryset.filter(slug__in=[_slug_from_url(u) for u in _string_list(body["page_urls"])])
+                found = units_by_page(queryset, [_page_from_url(u) for u in _string_list(body["page_urls"])])
             else:
-                ids = [v for v in _string_list(body["page_uniques"]) if v.isdigit()]
-                queryset = queryset.filter(pk__in=ids)
-            items = [build_torob_item(p, marketplace) for p in queryset]
+                found = units_by_id(queryset, _string_list(body["page_uniques"]))
+            items = [build_torob_item(p, marketplace) for p in found]
             return _result(items, page=1, total=len(items), max_pages=1)
         sort = body.get("sort")
         if sort not in SORTS:
@@ -85,7 +86,7 @@ class TorobProductsView(APIView):
         if not isinstance(page, int) or isinstance(page, bool) or page < 1:
             raise BadRequest("page must be a positive integer")
         total = queryset.count()
-        rows = queryset.order_by(*SORTS[sort])[(page - 1) * PAGE_SIZE : page * PAGE_SIZE]
+        rows = queryset.order_by(*SORTS[sort], "-unit_variant")[(page - 1) * PAGE_SIZE : page * PAGE_SIZE]
         return _result([build_torob_item(p, marketplace) for p in rows], page=page, total=total, max_pages=max(1, -(-total // PAGE_SIZE)))
 
     @staticmethod
@@ -94,10 +95,11 @@ class TorobProductsView(APIView):
             raise BadRequest("cursor requires sort product_id_desc only")
         cursor = body.get("cursor")
         if cursor is not None:
-            if not isinstance(cursor, str) or not cursor.isdigit():
+            position = parse_unit_id(cursor) if isinstance(cursor, str) else None
+            if position is None:
                 raise BadRequest("invalid cursor")
-            queryset = queryset.filter(pk__lt=int(cursor))
-        rows = list(queryset.order_by("-id")[: PAGE_SIZE + 1])
+            queryset = units_after(queryset, position)
+        rows = list(queryset[: PAGE_SIZE + 1])
         has_more = len(rows) > PAGE_SIZE
         rows = rows[:PAGE_SIZE]
-        return _result([build_torob_item(p, marketplace) for p in rows], page=None, total=None, max_pages=None, next_cursor=str(rows[-1].pk) if has_more else None)
+        return _result([build_torob_item(p, marketplace) for p in rows], page=None, total=None, max_pages=None, next_cursor=unit_id(rows[-1].pk, rows[-1].unit_variant) if has_more else None)

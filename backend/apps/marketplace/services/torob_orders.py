@@ -1,9 +1,9 @@
 from datetime import UTC, datetime
 from typing import Any
 
-from django.conf import settings
 from django.db.models import Q, QuerySet
 
+from apps.marketplace.services.torob_items import torob_page_url
 from apps.orders.models import Order, OrderStatus
 from apps.payments.models import PaymentStatus
 
@@ -32,9 +32,8 @@ def _psp(order: Order) -> str | None:
 
 def build_torob_order(order: Order) -> dict[str, Any]:
     """One order in Torob Order Tracking API v1 shape (Toman integers, UTC timestamps)."""
-    base = settings.FRONTEND_URL.rstrip("/")
     products = [
-        {"product_url": f"{base}/product/{item.product.slug}", "product_price": item.unit_price, "quantity": item.quantity}
+        {"product_url": torob_page_url(item.product.slug, item.variant_id), "product_price": item.unit_price, "quantity": item.quantity}
         for item in order.items.all()
         if item.product is not None
     ]

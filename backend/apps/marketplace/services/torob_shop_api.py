@@ -4,6 +4,7 @@ import httpx
 from django.conf import settings
 
 from apps.marketplace.models import Marketplace
+from apps.marketplace.selectors.torob import all_unit_ids
 
 BASE_URL = "https://api.torob.com/shop-api/v1"
 MAX_IDS_PER_REQUEST = 5000
@@ -45,9 +46,7 @@ def enforce_hold(marketplace: Marketplace) -> int:
 
     Returns how many products Torob knew about; 0 when there is nothing to enforce.
     """
-    from apps.catalog.models import Product
-
     if marketplace.products_visible or not marketplace.shop_api_token or not marketplace.publishing_enabled:
         return 0
-    ids = [str(pk) for pk in Product.objects.values_list("pk", flat=True)]
+    ids = all_unit_ids()
     return set_products_active(marketplace, ids, active=False) if ids else 0
