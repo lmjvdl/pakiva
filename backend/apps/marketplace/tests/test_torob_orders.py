@@ -6,7 +6,6 @@ from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.catalog.tests.factories import ProductFactory
-from apps.marketplace.tests.test_torob import HOST, post, signer  # noqa: F401
 from apps.orders.models import Order, OrderItem, OrderStatus
 from apps.orders.services.torob_clid import clean_torob_clid
 from apps.payments.models import GatewayKind, Payment, PaymentGateway, PaymentStatus

@@ -33,6 +33,7 @@ import { strings } from "@/lib/strings";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ variant?: string | string[] }>;
 }
 
 async function loadProduct(slug: string) {
@@ -44,7 +45,7 @@ async function loadProduct(slug: string) {
   }
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: Pick<PageProps, "params">): Promise<Metadata> {
   const slug = await routeSlug(params);
   const product = await loadProduct(slug);
   if (!product) return {};
@@ -65,7 +66,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function ProductPage({ params }: PageProps) {
+export default async function ProductPage({ params, searchParams }: PageProps) {
+  const { variant } = await searchParams;
   const slug = await routeSlug(params);
   const product = await loadProduct(slug);
   if (!product) notFound();
@@ -105,7 +107,7 @@ export default async function ProductPage({ params }: PageProps) {
           <ProductAssurances inStock={product.in_stock} />
         </div>
         <div className="md:col-span-2 lg:col-span-1 lg:row-span-2">
-          <ProductBuyBox product={product} returnNote={returnPolicy && <ProductReturnNote enabled={returnPolicy.is_enabled} returnable={product.is_returnable} windowDays={returnPolicy.window_days} />} />
+          <ProductBuyBox product={product} requestedVariantId={Number(variant)} returnNote={returnPolicy && <ProductReturnNote enabled={returnPolicy.is_enabled} returnable={product.is_returnable} windowDays={returnPolicy.window_days} />} />
         </div>
         <div className="flex min-w-0 flex-col gap-5 md:col-span-2 lg:col-span-1 lg:col-start-2 lg:row-start-2">
           <ProductSectionNav hasSpecs={product.attributes.length > 0} hasDescription={Boolean(product.description)} reviewCount={summary?.count ?? null} questionCount={questions ? questions.count : null} />

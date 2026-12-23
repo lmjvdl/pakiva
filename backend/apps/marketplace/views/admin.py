@@ -9,10 +9,10 @@ from apps.common.responses import success_response
 from apps.marketplace.codenames import MARKETPLACE_LOG_VIEW, MARKETPLACE_MANAGE
 from apps.marketplace.models import FeedLog, Marketplace, PushLog
 from apps.marketplace.selectors.feed import feed_products
+from apps.marketplace.selectors.torob import all_unit_ids
 from apps.marketplace.serializers.marketplace import FeedLogSerializer, MarketplaceSerializer, PushLogSerializer
 from apps.marketplace.services.items import build_item
 from apps.marketplace.services.torob_shop_api import TorobApiError, set_products_active, shop_status
-from apps.catalog.models import Product
 from apps.rbac.permissions import has_permission
 
 
@@ -54,7 +54,7 @@ class MarketplaceViewSet(viewsets.ModelViewSet):
         marketplace = self.get_object()
         if not marketplace.shop_api_token:
             raise DomainError(messages.TOROB_NOT_CONFIGURED)
-        ids = [str(pk_) for pk_ in Product.objects.values_list("pk", flat=True)]
+        ids = all_unit_ids()
         try:
             known = set_products_active(marketplace, ids, active=marketplace.products_visible)
         except TorobApiError:

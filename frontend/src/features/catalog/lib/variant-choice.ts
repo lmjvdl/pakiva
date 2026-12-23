@@ -8,3 +8,7 @@ export function variantInOption(variants: ProductVariant[], option: string, colo
   const units = variants.filter((variant) => variant.option_name === option);
   return units.find((unit) => unit.in_stock && unit.name === color) ?? units.find((unit) => unit.in_stock) ?? units[0] ?? null;
 }
+
+/** The unit a product page opens with: the one its address asks for (`?variant=`) when available, else the first one in stock. */
+export const initialVariant = (variants: ProductVariant[], requestedId?: number): ProductVariant | null =>
+  variants.find((variant) => variant.id === requestedId && variant.in_stock) ?? variants.find((variant) => variant.in_stock) ?? null;

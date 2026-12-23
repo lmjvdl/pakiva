@@ -1,33 +1,14 @@
-import time
 from datetime import timedelta
 from unittest.mock import patch
 
-import jwt
 import pytest
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from cryptography.hazmat.primitives import serialization
 from rest_framework.test import APIClient
 
 from apps.catalog.tests.factories import ProductFactory
 from apps.catalog.models import Product
-from apps.marketplace.services import torob_auth
 from apps.marketplace.services.torob_shop_api import TorobApiError
 
 URL = "/api/marketplace/torob/v3/products"
-HOST = "testserver"
-
-
-@pytest.fixture
-def signer(monkeypatch):
-    key = Ed25519PrivateKey.generate()
-    public = key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo).decode()
-    monkeypatch.setattr(torob_auth, "TOROB_PUBLIC_KEY", public)
-
-    def make(aud: str = HOST, exp_in: int = 300) -> str:
-        now = int(time.time())
-        return jwt.encode({"aud": aud, "exp": now + exp_in, "nbf": now - 10}, key, algorithm="EdDSA", headers={"v": 1})
-
-    return make
 
 
 def post(token: str | None, body: dict, version: str = "1"):

@@ -30,6 +30,16 @@ describe("ProductPurchase", () => {
     fireEvent.click(screen.getByText("add"));
     expect(addToCart).toHaveBeenLastCalledWith(11, 3);
   });
+  it("opens with the variant the address asks for, unless it is sold out or unknown", () => {
+    const { unmount } = render(<ProductPurchase product={base} requestedVariantId={12} />);
+    expect(screen.getByRole("radio", { name: "سبز" })).toBeChecked();
+    unmount();
+    for (const requested of [10, 999, NaN]) {
+      const view = render(<ProductPurchase product={base} requestedVariantId={requested} />);
+      expect(screen.getByRole("radio", { name: "آبی" })).toBeChecked();
+      view.unmount();
+    }
+  });
   it("switches the purchased variant when another color is chosen", () => {
     render(<ProductPurchase product={base} />);
     fireEvent.click(screen.getByRole("radio", { name: "سبز" }));
