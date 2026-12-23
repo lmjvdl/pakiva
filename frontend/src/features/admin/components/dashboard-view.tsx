@@ -24,6 +24,7 @@ const attention = [
   { key: "overdue_tickets", label: "تیکت خارج از SLA", href: "/admin/tickets?overdue=true", icon: AlertTriangle },
   { key: "low_stock", label: "کالای کم‌موجود", href: "/admin/inventory/stock?status=low", icon: PackageX },
   { key: "pending_returns", label: "درخواست مرجوعی جدید", href: "/admin/returns?status=requested", icon: Undo2 },
+  { key: "cancellations_to_refund", label: "سفارش لغو‌شده در انتظار بازپرداخت", href: "/admin/orders?refund=pending", icon: Undo2 },
   { key: "returns_to_refund", label: "مرجوعی در انتظار بازپرداخت", href: "/admin/returns?status=received", icon: Undo2 },
 ] as const;
 

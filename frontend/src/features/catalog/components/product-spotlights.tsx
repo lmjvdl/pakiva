@@ -23,7 +23,7 @@ export function ProductSpotlights({ products }: { products: ProductListItem[] })
             <MediaImage src={product.cover} alt={product.title} sizes="144px" fit="contain" />
           </span>
           <span className="flex min-w-0 flex-1 flex-col items-start gap-1.5">
-            <span className="text-xs text-fg-muted">{product.brand.name}</span>
+            {product.brand && <span className="text-xs text-fg-muted">{product.brand.name}</span>}
             <h3 className="line-clamp-2 text-sm leading-6 font-bold">
               <Link href={`/product/${product.slug}`} className="transition-smooth after:absolute after:inset-0 group-hover:text-primary-ink">{product.title}</Link>
             </h3>

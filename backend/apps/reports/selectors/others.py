@@ -9,8 +9,8 @@ from django.utils import timezone
 from apps.accounts.models import User
 from apps.catalog.models import Product, ProductVariant
 from apps.inventory.selectors.stock import with_low_level
-from apps.orders.models import Order, OrderStatus
-from apps.payments.models import Payment
+from apps.orders.models import CancellationRefundStatus, Order, OrderCancellation, OrderStatus
+from apps.payments.models import Payment, PaymentStatus
 from apps.reports.selectors.sales import REVENUE_STATUSES, paid_items
 from apps.reports.services.periods import DateRange
 from apps.buyerphotos.models import PhotoSubmission
@@ -83,8 +83,10 @@ def inventory_report(limit: int = 100) -> dict[str, Any]:
 
 
 def payments_report(date_range: DateRange) -> list[dict[str, Any]]:
+    """Payments by gateway and outcome; money of orders that were cancelled later goes back, so it is not counted."""
     rows = (
         Payment.objects.filter(created_at__date__gte=date_range.start, created_at__date__lte=date_range.end)
+        .exclude(status=PaymentStatus.PAID, order__status=OrderStatus.CANCELLED)
         .values("gateway__title", "status")
         .annotate(count=Count("id"), amount=Sum("amount"))
         .order_by("gateway__title", "status")
@@ -148,6 +150,7 @@ def live_counters() -> dict[str, int]:
         "pending_comments": ArticleComment.objects.filter(status=ModerationStatus.PENDING).count(),
         "new_feedback": Feedback.objects.filter(status=FeedbackStatus.NEW, responded_at__isnull=True).count(),
         "pending_returns": ReturnRequest.objects.filter(status=ReturnStatus.REQUESTED).count(),
+        "cancellations_to_refund": OrderCancellation.objects.filter(refund_status=CancellationRefundStatus.PENDING).count(),
         "returns_to_refund": ReturnRequest.objects.filter(status=ReturnStatus.RECEIVED).count(),
     }
 

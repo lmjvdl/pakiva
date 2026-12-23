@@ -86,7 +86,7 @@ export function ArticleEditor({ id }: { id: string | null }) {
   }, [id, version]);
 
   if (id && !row) return <p className="text-sm text-fg-muted">در حال بارگذاری...</p>;
-  return <ArticleForm key={`${id}-${version}`} id={id} row={row} onChanged={() => setVersion((v) => v + 1)} onSaved={() => router.push(listHref("/admin/articles"))} />;
+  return <ArticleForm key={id} id={id} row={row} onChanged={() => setVersion((v) => v + 1)} onSaved={() => router.push(listHref("/admin/articles"))} />;
 }
 
 function ArticleForm({ id, row, onChanged, onSaved }: { id: string | null; row: Row | null; onChanged: () => void; onSaved: () => void }) {

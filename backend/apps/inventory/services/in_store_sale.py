@@ -48,7 +48,7 @@ def record_in_store_sale(
     original_price, listed_price = variant_prices(product, movement.variant)
     price = listed_price if unit_price is None else unit_price
     sale = InStoreSale.objects.create(
-        product=product, variant=movement.variant, title=product.title, sku=product.sku, option_name=movement.option_name, color_name=movement.color_name, brand_name=product.brand.name,
+        product=product, variant=movement.variant, title=product.title, sku=product.sku, option_name=movement.option_name, color_name=movement.color_name, brand_name=product.brand_name,
         owner_name=product.owner.name, quantity=quantity, original_price=original_price, discount_percent=_discount_percent(original_price, price),
         unit_price=price, cost_price=cost, actor=actor, movement=movement, payment_account=payment_account,
     )

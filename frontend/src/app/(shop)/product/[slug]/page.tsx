@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!product) return {};
   const title = product.meta_title || `خرید ${product.title}`;
   const description =
-    product.meta_description || product.short_description || `خرید ${product.title} از برند ${product.brand.name} با بهترین قیمت.`;
+    product.meta_description || product.short_description || `خرید ${product.title}${product.brand ? ` از برند ${product.brand.name}` : ""} با بهترین قیمت.`;
   const image = mediaUrl(product.images[0]?.image ?? product.cover);
   return {
     title,
@@ -95,9 +95,9 @@ export default async function ProductPage({ params }: PageProps) {
         </div>
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
-            <Link href={`/brand/${product.brand.slug}`} className="w-fit rounded-full bg-primary-soft px-3 py-1 text-xs font-medium text-primary-ink">
+            {product.brand && <Link href={`/brand/${product.brand.slug}`} className="w-fit rounded-full bg-primary-soft px-3 py-1 text-xs font-medium text-primary-ink">
               {product.brand.name}
-            </Link>
+            </Link>}
             <h1 className="text-lg leading-8 font-black lg:text-[1.375rem] lg:leading-9">{product.title}</h1>
             {summary && <ProductRatingLink summary={summary} />}
           </div>

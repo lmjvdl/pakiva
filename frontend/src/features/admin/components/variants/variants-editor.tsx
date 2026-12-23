@@ -8,10 +8,11 @@ import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { VariantGroupCard } from "@/features/admin/components/variants/variant-group-card";
 import { variantInput, type PaletteColor } from "@/features/admin/components/variants/variant-unit-row";
-import { adminList, adminSubmit, withQuery, type Row } from "@/features/admin/lib/api";
+import type { Row } from "@/features/admin/lib/api";
+import { adminListAll } from "@/features/admin/lib/api-all";
 import { num, str } from "@/features/admin/lib/row";
-import { listErrors, type ListErrors } from "@/features/admin/lib/server-errors";
-import { changeMode, copyGroup, draftProblem, groupsFrom, modeOf, newGroup, totalStock, variantsPayload, type GroupDraft, type VariantMode } from "@/features/admin/lib/variant-drafts";
+import type { VariantsDraft } from "@/features/admin/lib/use-variants-draft";
+import { copyGroup, newGroup, totalStock, type VariantMode } from "@/features/admin/lib/variant-drafts";
 
 const modes: { value: VariantMode; label: string; hint: string }[] = [
   { value: "color", label: "رنگ", hint: "مثلاً آبی، قرمز" },
@@ -23,8 +24,8 @@ function usePalette(): PaletteColor[] {
   const [palette, setPalette] = useState<PaletteColor[]>([]);
   useEffect(() => {
     let active = true;
-    void adminList(withQuery("catalog/colors/", { page_size: "100", is_active: "true" })).then((r) => {
-      if (active && r.ok) setPalette(r.data.results.map((c) => ({ id: num(c, "id"), name: str(c, "name"), hex: str(c, "hex_code") })));
+    void adminListAll("catalog/colors/", { is_active: "true" }).then((colors) => {
+      if (active && colors) setPalette(colors.map((c) => ({ id: num(c, "id"), name: str(c, "name"), hex: str(c, "hex_code") })));
     });
     return () => {
       active = false;
@@ -34,35 +35,14 @@ function usePalette(): PaletteColor[] {
 }
 
 /** Divide a product's stock by color, by variety (size, capacity, ...), or by the colors of each variety. */
-export function VariantsEditor({ productId, row, onSaved }: { productId: string; row: Row; onSaved: () => void }) {
+export function VariantsEditor({ row, draft }: { row: Row; draft: VariantsDraft }) {
   const palette = usePalette();
-  const [groups, setGroups] = useState<GroupDraft[]>(() => groupsFrom(row));
-  const [mode, setMode] = useState<VariantMode | null>(() => modeOf(groups));
-  const [title, setTitle] = useState(str(row, "option_title"));
-  const [errors, setErrors] = useState<ListErrors>({ items: [] });
-  const [busy, setBusy] = useState(false);
-
+  const { groups, mode, title, errors, problem } = draft;
   const current = num(row, "stock");
   const total = totalStock(groups);
   const order = groups.flatMap((group) => group.units.map((unit) => unit.key));
-  const problem = mode && draftProblem(groups, mode);
-  const update = (next: GroupDraft[]) => {
-    setGroups(next);
-    setErrors({ items: [] });
-  };
-  const choose = (next: VariantMode) => {
-    update(changeMode(groups, mode, next, (id) => palette.find((color) => color.id === id)?.name ?? ""));
-    setMode(next);
-  };
-
-  const save = async () => {
-    if (!mode) return;
-    setBusy(true);
-    const result = await adminSubmit("PATCH", `catalog/products/${productId}/`, { option_title: mode === "color" ? "" : title.trim(), variants: variantsPayload(groups, mode) });
-    setBusy(false);
-    if (result.ok) onSaved();
-    else setErrors(listErrors(result.errors, "variants"));
-  };
+  const update = draft.setGroups;
+  const choose = (next: VariantMode) => draft.setMode(next, (id) => palette.find((color) => color.id === id)?.name ?? "");
 
   return (
     <div className="flex flex-col gap-4">
@@ -81,7 +61,7 @@ export function VariantsEditor({ productId, row, onSaved }: { productId: string;
       {mode !== null && mode !== "color" && (
         <label className="flex flex-wrap items-center gap-2 text-sm">
           <span>این تنوع چیست؟</span>
-          <input value={title} maxLength={40} onChange={(event) => setTitle(event.target.value)} placeholder="مثلاً: مدل، سایز، ظرفیت" className={`${variantInput} min-w-44 flex-1 sm:max-w-64`} />
+          <input value={title} maxLength={40} onChange={(event) => draft.setTitle(event.target.value)} placeholder="مثلاً: مدل، سایز، ظرفیت" className={`${variantInput} min-w-44 flex-1 sm:max-w-64`} />
           <span className="w-full text-xs text-fg-muted">همین عنوان بالای گزینه‌ها به مشتری نشان داده می‌شود.</span>
         </label>
       )}
@@ -102,12 +82,7 @@ export function VariantsEditor({ productId, row, onSaved }: { productId: string;
           {total !== current && <span className="text-xs text-fg-muted">(موجودی ثبت‌شده‌ی فعلی: {formatNumber(current)})</span>}
         </div>
       )}
-      {mode !== null && (
-        <div className="flex flex-wrap items-center gap-3">
-          <Button disabled={busy || problem !== null} onClick={save}>ذخیره‌ی تنوع و موجودی</Button>
-          {problem && <span className="text-xs text-fg-muted">{problem}</span>}
-        </div>
-      )}
+      {problem && <p role="status" className="text-xs text-danger">{problem}</p>}
     </div>
   );
 }

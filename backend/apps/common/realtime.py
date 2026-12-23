@@ -28,6 +28,7 @@ EVENT_DEFS: dict[str, dict[str, str]] = {
     "low_stock": {"title": "کمبود موجودی", "url": "/admin/inventory/stock?status=low", "sound": "stock", "category": "inventory", "severity": "warning"},
     "new_feedback": {"title": "انتقاد یا پیشنهاد جدید", "url": "/admin/feedback", "sound": "feedback", "category": "community", "severity": "info"},
     "pending_returns": {"title": "درخواست مرجوعی", "url": "/admin/returns?status=requested", "sound": "ticket", "category": "orders", "severity": "warning"},
+    "cancellations_to_refund": {"title": "لغو سفارش و بازپرداخت", "url": "/admin/orders?refund=pending", "sound": "ticket", "category": "orders", "severity": "warning"},
     "service_error": {"title": "خطای سرویس خارجی", "url": "/admin/errors", "sound": "stock", "category": "system", "severity": "danger"},
     "admin_login_locked": {"title": "تلاش مشکوک برای ورود", "url": "/admin", "sound": "stock", "category": "system", "severity": "danger"},
 }

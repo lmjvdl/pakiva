@@ -4,6 +4,7 @@ from apps.catalog.models import Product, ProductImage, ShippingMode
 from apps.catalog.selectors.categories import breadcrumbs
 from apps.catalog.selectors.products import variant_prices
 from apps.catalog.serializers.color import ProductVariantPublicSerializer
+from apps.catalog.serializers.installments import InstallmentsMixin
 from apps.shipping.messages import FREIGHT_TIPAX_NOTE, FREIGHT_TIPAX_TITLE, TIPAX_NOTE, TIPAX_TITLE
 
 
@@ -26,10 +27,10 @@ class _CategoryMiniSerializer(serializers.Serializer):
     slug = serializers.CharField()
 
 
-class ProductListSerializer(serializers.ModelSerializer):
+class ProductListSerializer(InstallmentsMixin, serializers.ModelSerializer):
     """Storefront card data. Never includes cost_price."""
 
-    brand = _BrandMiniSerializer()
+    brand = _BrandMiniSerializer(allow_null=True)
     category = _CategoryMiniSerializer()
     cover = serializers.SerializerMethodField()
     final_price = serializers.IntegerField()
@@ -43,12 +44,13 @@ class ProductListSerializer(serializers.ModelSerializer):
     min_price = serializers.SerializerMethodField()
     min_final_price = serializers.SerializerMethodField()
     price_varies = serializers.SerializerMethodField()
+    installments = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
         fields = (
             "id", "title", "slug", "brand", "category", "cover", "price", "final_price",
-            "discount_percent", "has_discount", "discount_ends_at", "in_stock", "sold_count", "colors", "options", "option_title", "has_variants", "min_price", "min_final_price", "price_varies",
+            "discount_percent", "has_discount", "discount_ends_at", "in_stock", "sold_count", "colors", "options", "option_title", "has_variants", "min_price", "min_final_price", "price_varies", "installments",
         )
 
     def _price_pairs(self, obj: Product) -> list[tuple[int, int]]:
@@ -65,6 +67,10 @@ class ProductListSerializer(serializers.ModelSerializer):
 
     def get_price_varies(self, obj: Product) -> bool:
         return len({final for _, final in self._price_pairs(obj)}) > 1
+
+    def get_installments(self, obj: Product) -> list[dict[str, object]]:
+        """Credit offers for the cheapest unit of the product."""
+        return self.installment_offers(self.get_min_final_price(obj))
 
     def get_colors(self, obj: Product) -> list[dict[str, str]]:
         """Swatches of the colors currently in stock, each once (empty for products without colors)."""

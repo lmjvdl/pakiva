@@ -8,8 +8,9 @@ const values = {
     { order_item: 2, selected: false, quantity: "1", reason: "", note: "" },
   ],
   note: "سلام",
-  refund_iban: "ir06 2960 0000 0010 0324 2000 01",
+  refund_iban: "IR062960000000100324200001",
   refund_holder: "علی",
+  owner_confirmed: true,
 };
 
 describe("buildReturnBody", () => {

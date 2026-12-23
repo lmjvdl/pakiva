@@ -1,3 +1,4 @@
+from django.db import transaction
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -12,9 +13,9 @@ from apps.common.responses import success_response
 from apps.inventory import messages
 from apps.inventory.codenames import INVENTORY_MANAGE, INVENTORY_VIEW
 from apps.inventory.filters.stock import MovementFilter, StockFilter
-from apps.inventory.models import StockMovement
+from apps.inventory.models import MovementKind, StockMovement
 from apps.inventory.selectors.stock import stock_overview, stock_queryset
-from apps.inventory.serializers.stock import AdjustInputSerializer, ReorderLevelInputSerializer, StockMovementSerializer, StockUnitSerializer
+from apps.inventory.serializers.stock import AdjustInputSerializer, AdjustUnitsInputSerializer, ReorderLevelInputSerializer, StockMovementSerializer, StockUnitSerializer
 from apps.inventory.services.audit import find_mismatches, fix_mismatches
 from apps.inventory.services.stock import change_stock
 from apps.rbac.mixins import PermissionByActionMixin
@@ -33,7 +34,7 @@ class StockViewSet(PermissionByActionMixin, mixins.ListModelMixin, mixins.Retrie
     search_fields = ("title", "sku", "variants__option_name")
     ordering_fields = ("stock", "title", "created_at", "sold_count")
     permission_classes = VIEW
-    permission_map = {"adjust": MANAGE, "reorder_level": MANAGE, "audit_fix": MANAGE}
+    permission_map = {"adjust": MANAGE, "adjust_units": MANAGE, "reorder_level": MANAGE, "audit_fix": MANAGE}
 
     def get_queryset(self):
         return stock_queryset()
@@ -55,6 +56,20 @@ class StockViewSet(PermissionByActionMixin, mixins.ListModelMixin, mixins.Retrie
             actor=request.user, note=data.get("note", ""),
         )
         return success_response(StockMovementSerializer(movement, context={"request": request}).data, message=messages.STOCK_ADJUSTED, http_status=status.HTTP_201_CREATED)
+
+    @action(detail=False, methods=["post"], url_path="adjust-units")
+    def adjust_units(self, request: Request) -> Response:
+        """Correct the stock of several varieties/colors of a product at once (all or nothing)."""
+        serializer = AdjustUnitsInputSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        with transaction.atomic():
+            for change in data["changes"]:
+                change_stock(
+                    product_id=data["product"].pk, variant_id=change["variant"].pk if change["variant"] else None, delta=change["delta"],
+                    kind=MovementKind.ADJUSTMENT, actor=request.user, note=data["note"],
+                )
+        return success_response(message=messages.STOCK_ADJUSTED)
 
     @action(detail=False, methods=["post"], url_path="reorder-level")
     def reorder_level(self, request: Request) -> Response:

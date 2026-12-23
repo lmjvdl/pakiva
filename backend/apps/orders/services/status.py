@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.db import transaction
 from django.db.models import F
+from django.db.models.functions import Greatest
 from django.utils import timezone
 
 from apps.accounting.posting.sales import post_order_cancelled, post_order_paid
@@ -15,7 +16,7 @@ from apps.inventory.models import MovementKind
 from apps.inventory.services.stock import change_stock, is_existing_unit, sms_admins_after_sale
 from apps.inventory.services.units import release_order_units
 from apps.marketing.services.discount import release as release_discount
-from apps.orders.models import Order, OrderStatus, OrderStatusEvent
+from apps.orders.models import Order, OrderCancellation, OrderStatus, OrderStatusEvent
 from apps.shipping.services.dispatch import schedule_parcel_registration
 from apps.sms.services.send import send_admin_template, send_template
 
@@ -29,6 +30,10 @@ ALLOWED_TRANSITIONS: dict[str, set[str]] = {
     OrderStatus.PACKING: {OrderStatus.SHIPPED, OrderStatus.CANCELLED},
     OrderStatus.SHIPPED: {OrderStatus.DELIVERED},
 }
+
+
+# A paid order can be called off until it is handed to the carrier.
+CANCELLABLE_STATUSES = frozenset(status for status, targets in ALLOWED_TRANSITIONS.items() if OrderStatus.CANCELLED in targets)
 
 
 def record_status(order: Order) -> None:
@@ -48,6 +53,21 @@ def _restock(order: Order) -> None:
     for item in order.items.all():
         if is_existing_unit(item.product_id, item.variant_id, item.variant_label):
             change_stock(product_id=item.product_id, variant_id=item.variant_id, delta=item.quantity, kind=MovementKind.ORDER_RELEASE, reference=order.number)
+
+
+def _reduce_sold_counts(order: Order) -> None:
+    """A cancelled paid order never reached the customer, so its units stop counting as sold (never below zero)."""
+    for item in order.items.all():
+        if item.product_id:
+            Product.objects.filter(pk=item.product_id).update(sold_count=Greatest(F("sold_count") - item.quantity, 0))
+
+
+def _undo_paid_order(order: Order) -> None:
+    """Take a cancelled paid order out of stock, sales counters and the books, and open the refund owed to its customer."""
+    _release_reservations(order)
+    _reduce_sold_counts(order)
+    post_order_cancelled(order.pk)
+    OrderCancellation.objects.create(order=order, refund_amount=order.total)
 
 
 @transaction.atomic
@@ -119,8 +139,7 @@ def change_status(order: Order, new_status: str, tracking_code: str | None = Non
         if new_status not in transitions.get(order.status, set()):
             raise DomainError(messages.INVALID_TRANSITION)
         if new_status == OrderStatus.CANCELLED:
-            _release_reservations(order)
-            post_order_cancelled(order.pk)
+            _undo_paid_order(order)
         order.status = new_status
         status_changed = True
     if tracking_code is not None and tracking_code != order.tracking_code:

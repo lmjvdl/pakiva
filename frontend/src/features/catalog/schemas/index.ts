@@ -40,6 +40,12 @@ export const categoryNodeSchema: z.ZodType<CategoryNode> = z.lazy(() =>
 
 export const colorSwatchSchema = z.object({ name: z.string(), hex_code: z.string() });
 
+/** Buying on credit through one gateway: what is paid now and every month (Toman). */
+export const installmentOfferSchema = z.object({
+  gateway: z.string(), kind: z.string(), down_payment: z.number(), monthly: z.number(), months: z.number(), total: z.number(),
+});
+export type InstallmentOffer = z.infer<typeof installmentOfferSchema>;
+
 export const productVariantSchema = z.object({
   id: z.number(),
   option_name: z.string().default(""),
@@ -50,13 +56,15 @@ export const productVariantSchema = z.object({
   in_stock: z.boolean(),
   price: z.number(),
   final_price: z.number(),
+  installments: z.array(installmentOfferSchema).default([]),
 });
 
 export const productListItemSchema = z.object({
   id: z.number(),
   title: z.string(),
   slug: z.string(),
-  brand: brandMiniSchema,
+  /** Null for a product without a brand. */
+  brand: brandMiniSchema.nullable(),
   category: categoryMiniSchema,
   cover: z.string().nullable(),
   price: z.number(),
@@ -74,6 +82,7 @@ export const productListItemSchema = z.object({
   min_price: z.number(),
   min_final_price: z.number(),
   price_varies: z.boolean(),
+  installments: z.array(installmentOfferSchema).default([]),
 });
 
 /** Gallery image groups managed by staff (buyer photos are a separate, moderated source). */

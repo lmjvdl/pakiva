@@ -48,7 +48,7 @@ def build_item(product: Product, marketplace: Marketplace) -> dict[str, Any]:
         "currency": "IRT" if marketplace.price_unit == PriceUnit.TOMAN else "IRR",
         "availability": "instock" if product.stock > 0 else "outofstock",
         "stock": product.stock,
-        "brand": product.brand.name,
+        "brand": product.brand_name,
         "category_name": product.category.name,
         "category_path": " > ".join(categories_for(product)),
         "image_link": images[0] if images else "",

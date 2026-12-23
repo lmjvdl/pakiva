@@ -15,10 +15,10 @@ vi.mock("@/features/cart/components/add-to-cart", () => ({
 
 const base = {
   id: 1, title: "یخچال", final_price: 1000, brand: { id: 1, name: "برند", slug: "b" }, category: { id: 1, name: "دسته", slug: "c" },
-  in_stock: true, stock: 7, variants: [
-    { id: 10, option_name: "", name: "قرمز", hex_code: "#FF0000", stock: 0, in_stock: false, price: 1000, final_price: 1000 },
-    { id: 11, option_name: "", name: "آبی", hex_code: "#0000FF", stock: 3, in_stock: true, price: 1000, final_price: 1000 },
-    { id: 12, option_name: "", name: "سبز", hex_code: "#00FF00", stock: 4, in_stock: true, price: 1500, final_price: 1500 },
+  in_stock: true, stock: 7, installments: [], variants: [
+    { id: 10, option_name: "", name: "قرمز", hex_code: "#FF0000", stock: 0, in_stock: false, price: 1000, final_price: 1000, installments: [] },
+    { id: 11, option_name: "", name: "آبی", hex_code: "#0000FF", stock: 3, in_stock: true, price: 1000, final_price: 1000, installments: [] },
+    { id: 12, option_name: "", name: "سبز", hex_code: "#00FF00", stock: 4, in_stock: true, price: 1500, final_price: 1500, installments: [] },
   ],
 } as unknown as ProductDetail;
 
@@ -52,7 +52,7 @@ describe("ProductPurchase", () => {
     expect(screen.getByText("add")).toBeDisabled();
   });
   it("asks for the variety first, then offers only its colors, keeping the chosen color when it can", () => {
-    const unit = (id: number, option_name: string, name: string, stock: number) => ({ id, option_name, name, hex_code: "#0000FF", stock, in_stock: stock > 0, price: 1000, final_price: 1000 });
+    const unit = (id: number, option_name: string, name: string, stock: number) => ({ id, option_name, name, hex_code: "#0000FF", stock, in_stock: stock > 0, price: 1000, final_price: 1000, installments: [] });
     const variants = [unit(1, "سایز ۱۶", "آبی", 3), unit(2, "سایز ۱۶", "قرمز", 4), unit(3, "سایز ۱۷", "آبی", 5), unit(4, "سایز ۱۷", "قرمز", 5), unit(5, "سایز ۱۸", "آبی", 0)];
     render(<ProductPurchase product={{ ...base, option_title: "سایز", variants } as ProductDetail} />);
     expect(screen.getByRole("radiogroup", { name: "سایز" })).toBeInTheDocument();

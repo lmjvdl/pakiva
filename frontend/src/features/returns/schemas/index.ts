@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { isValidIban } from "@/features/returns/lib/iban";
+import { refundAccountShape } from "@/features/refund-account/schemas";
 
 export const returnStatusSchema = z.enum(["requested", "approved", "received", "refunded", "rejected", "cancelled"]);
 export type ReturnStatus = z.infer<typeof returnStatusSchema>;
@@ -61,8 +61,6 @@ export const returnRequestSchema = z.object({
 });
 export type ReturnRequest = z.infer<typeof returnRequestSchema>;
 
-const ibanField = z.string().trim().refine((value) => value === "" || isValidIban(value), "شماره شبا نامعتبر است.");
-
 export const returnLineSchema = z.object({
   order_item: z.number(),
   selected: z.boolean(),
@@ -71,20 +69,14 @@ export const returnLineSchema = z.object({
   note: z.string().trim().max(500),
 });
 
-export const returnFormSchema = z
-  .object({
-    lines: z.array(returnLineSchema),
-    note: z.string().trim().max(1000),
-    refund_iban: ibanField,
-    refund_holder: z.string().trim().max(100),
-  })
-  .superRefine((values, context) => {
-    if (!values.lines.some((line) => line.selected)) {
-      context.addIssue({ code: "custom", path: ["lines"], message: "حداقل یک کالا را انتخاب کنید." });
-    }
-    values.lines.forEach((line, index) => {
-      if (line.selected && !line.reason) context.addIssue({ code: "custom", path: ["lines", index, "reason"], message: "دلیل مرجوعی را انتخاب کنید." });
-    });
+/** Checked on the list itself, so its messages show together with those of the other fields. */
+const returnLinesSchema = z.array(returnLineSchema).superRefine((lines, context) => {
+  if (!lines.some((line) => line.selected)) context.addIssue({ code: "custom", message: "حداقل یک کالا را انتخاب کنید." });
+  lines.forEach((line, index) => {
+    if (line.selected && !line.reason) context.addIssue({ code: "custom", path: [index, "reason"], message: "دلیل مرجوعی را انتخاب کنید." });
   });
+});
+
+export const returnFormSchema = z.object({ lines: returnLinesSchema, note: z.string().trim().max(1000), ...refundAccountShape });
 export type ReturnFormInput = z.input<typeof returnFormSchema>;
 export type ReturnFormValues = z.output<typeof returnFormSchema>;

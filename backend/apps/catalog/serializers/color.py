@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from apps.catalog.models import Color, ProductVariant
 from apps.catalog.selectors.products import variant_prices
+from apps.catalog.serializers.installments import InstallmentsMixin
 
 
 class ColorAdminSerializer(serializers.ModelSerializer):
@@ -40,7 +41,7 @@ class ProductVariantAdminSerializer(serializers.ModelSerializer):
         return attrs
 
 
-class ProductVariantPublicSerializer(serializers.ModelSerializer):
+class ProductVariantPublicSerializer(InstallmentsMixin, serializers.ModelSerializer):
     """Storefront choice: `name`/`hex_code` are the color (empty without one); `stock` lets the UI cap the quantity picker."""
 
     name = serializers.CharField(source="color_name")
@@ -48,10 +49,11 @@ class ProductVariantPublicSerializer(serializers.ModelSerializer):
     in_stock = serializers.SerializerMethodField()
     price = serializers.SerializerMethodField()
     final_price = serializers.SerializerMethodField()
+    installments = serializers.SerializerMethodField()
 
     class Meta:
         model = ProductVariant
-        fields = ("id", "option_name", "name", "hex_code", "stock", "in_stock", "price", "final_price")
+        fields = ("id", "option_name", "name", "hex_code", "stock", "in_stock", "price", "final_price", "installments")
 
     def _prices(self, obj: ProductVariant) -> tuple[int, int]:
         return variant_prices(self.context["product"], obj)
@@ -61,6 +63,9 @@ class ProductVariantPublicSerializer(serializers.ModelSerializer):
 
     def get_final_price(self, obj: ProductVariant) -> int:
         return self._prices(obj)[1]
+
+    def get_installments(self, obj: ProductVariant) -> list[dict[str, object]]:
+        return self.installment_offers(self._prices(obj)[1])
 
     def get_in_stock(self, obj: ProductVariant) -> bool:
         return obj.stock > 0

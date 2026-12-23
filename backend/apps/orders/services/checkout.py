@@ -175,7 +175,7 @@ def create_order(user: User, address_id: int, provider_id: int | None = None, ra
         original_price, unit_price = variant_prices(priced, variant)
         OrderItem.objects.create(
             order=order, product=stored, variant=variant, option_name=variant.option_name if variant else "",
-            color_name=variant.color_name if variant else "", color_hex=variant.color_hex if variant else "", title=stored.title, sku=stored.sku, brand_name=stored.brand.name, owner_name=stored.owner.name,
+            color_name=variant.color_name if variant else "", color_hex=variant.color_hex if variant else "", title=stored.title, sku=stored.sku, brand_name=stored.brand_name, owner_name=stored.owner.name,
             quantity=quantity, original_price=original_price,
             discount_percent=stored.discount_percent if priced.is_discounted else 0,
             unit_price=unit_price, cost_price=variant_cost(stored, variant), insurance_cost=stored.insurance_cost, is_returnable=stored.is_returnable,

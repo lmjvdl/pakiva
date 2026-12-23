@@ -16,6 +16,7 @@ from apps.orders.models import Order, OrderItem, OrderStatus, OrderStatusEvent
 from apps.returns.models import ReturnReason, ReturnRequest
 from apps.sms.models import SmsTemplate
 
+REFUND_ACCOUNT = {"refund_iban": "IR062960000000100324200001", "refund_holder": "علی رضایی", "owner_confirmed": True}
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 32
 
 
@@ -97,7 +98,7 @@ def order(user) -> Order:
 def open_request(api: APIClient, order, reason, quantity: int = 3, **extra) -> ReturnRequest:
     item = order.items.get()
     items = json.dumps([{"order_item": item.pk, "quantity": quantity, "reason": reason.pk}])
-    response = api.post("/api/returns/requests/", {"order_number": order.number, "items": items, "photos": extra.pop("photos", [])}, format="multipart")
+    response = api.post("/api/returns/requests/", {"order_number": order.number, "items": items, **REFUND_ACCOUNT, "photos": extra.pop("photos", [])}, format="multipart")
     assert response.status_code == 201, response.json()
     return ReturnRequest.objects.get(number=response.json()["data"]["number"])
 

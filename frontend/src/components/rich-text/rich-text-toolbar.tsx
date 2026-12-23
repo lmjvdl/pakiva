@@ -25,6 +25,15 @@ const BUTTONS: ToolButton[] = [
   { label: "بازگردانی", title: "بازگردانی", active: () => false, run: (e) => e.chain().focus().undo().run() },
 ];
 
+/** Only useful with the cursor inside a table, so they appear there. */
+const TABLE_BUTTONS: ToolButton[] = [
+  { label: "+ ردیف", title: "افزودن ردیف زیر این ردیف", active: () => false, run: (e) => e.chain().focus().addRowAfter().run() },
+  { label: "حذف ردیف", title: "حذف همین ردیف", active: () => false, run: (e) => e.chain().focus().deleteRow().run() },
+  { label: "+ ستون", title: "افزودن ستون بعد از این ستون", active: () => false, run: (e) => e.chain().focus().addColumnAfter().run() },
+  { label: "حذف ستون", title: "حذف همین ستون", active: () => false, run: (e) => e.chain().focus().deleteColumn().run() },
+  { label: "حذف جدول", title: "حذف کل جدول", active: () => false, run: (e) => e.chain().focus().deleteTable().run() },
+];
+
 function toggleLink(editor: Editor): void {
   if (editor.isActive("link")) {
     editor.chain().focus().unsetLink().run();
@@ -39,7 +48,7 @@ export function RichTextToolbar({ editor }: { editor: Editor }) {
   useEditorState({ editor, selector: (state) => state.transactionNumber });
   return (
     <div role="toolbar" aria-label="قالب‌بندی متن" className="flex flex-wrap gap-1 border-b border-border bg-surface-sunken p-1.5">
-      {BUTTONS.map((button) => (
+      {(editor.isActive("table") ? [...BUTTONS.filter((button) => button.label !== "جدول"), ...TABLE_BUTTONS] : BUTTONS).map((button) => (
         <button
           key={button.label}
           type="button"

@@ -9,7 +9,7 @@ const product: ProductListItem = {
   category: { id: 1, name: "یخچال", slug: "cups" }, cover: null, price: 100000, final_price: 90000,
   discount_percent: 10, has_discount: true, discount_ends_at: null, in_stock: false, sold_count: 3,
   options: [], option_title: "", has_variants: false, colors: [{ name: "سفید", hex_code: "#FFFFFF" }, { name: "مشکی", hex_code: "#000000" }],
-  min_price: 100000, min_final_price: 90000, price_varies: false,
+  min_price: 100000, min_final_price: 90000, price_varies: false, installments: [],
 };
 
 describe("ProductCard", () => {

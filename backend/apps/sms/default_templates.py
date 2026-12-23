@@ -8,6 +8,7 @@ DEFAULT_TEMPLATES: dict[str, tuple[str, str, str]] = {
     # The last line `@<host> #<code>` lets Android Chrome fill the code through the Web OTP API.
     "otp_login": ("کد ورود", CUSTOMER, "کد ورود شما به هوم‌پلاس: {code}\n\n@homeplusb.ir #{code}"),
     "order_paid": ("پرداخت موفق", CUSTOMER, "سفارش {order_number} با مبلغ {total} تومان ثبت شد. از خرید شما سپاسگزاریم."),
+    "order_refunded": ("بازپرداخت سفارش لغو‌شده", CUSTOMER, "مبلغ {amount} تومان بابت لغو سفارش {order_number} به حساب شما بازگردانده شد."),
     "order_shipped": ("ارسال سفارش", CUSTOMER, "سفارش {order_number} شما تحویل پست داده شد. کد رهگیری: {tracking_code}\nپیگیری مرسوله: {link}"),
     "ticket_reply": ("پاسخ تیکت", CUSTOMER, "پشتیبانان به تیکت {ticket_number} شما پاسخ دادند. برای مشاهده وارد حساب خود شوید."),
     # The reference is alphanumeric (FB12345678), so it must not use the name `code`, which ippanel types as a number.

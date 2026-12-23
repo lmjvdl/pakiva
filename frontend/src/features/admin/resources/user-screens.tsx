@@ -195,7 +195,7 @@ export function UserDetail({ id }: { id: string }) {
     <div className="flex flex-col gap-4">
       <PageHeader title={fullName(user) === "—" ? str(user, "mobile") : fullName(user)} description={str(user, "mobile")} actions={<ListLink href="/admin/users" className="text-sm text-primary-ink">بازگشت به لیست</ListLink>} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <ProfileCard key={`${id}-${version}`} user={user} onSaved={reload} />
+        <ProfileCard key={id} user={user} onSaved={reload} />
         <UserStats user={user} />
       </div>
       <h2 className="font-bold">آخرین سفارش‌ها</h2>

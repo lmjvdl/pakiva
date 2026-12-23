@@ -46,9 +46,14 @@ def in_stock_first() -> Case:
     return Case(When(stock__gt=0, then=Value(0)), default=Value(1), output_field=IntegerField())
 
 
+def visible_q() -> Q:
+    """Q matching products the storefront shows: active, in an active category, and of no brand or an active one."""
+    return Q(is_active=True, category__is_active=True) & (Q(brand__isnull=True) | Q(brand__is_active=True))
+
+
 def public_products() -> QuerySet[Product]:
-    """Active products of active brands, ready for storefront listing."""
-    queryset = Product.objects.filter(is_active=True, brand__is_active=True, category__is_active=True)
+    """Visible products, ready for storefront listing."""
+    queryset = Product.objects.filter(visible_q())
     return with_pricing(queryset.select_related("brand", "category", "special_shipping_provider").prefetch_related("images", "variants__color"))
 
 
