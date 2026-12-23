@@ -68,7 +68,7 @@ def inventory_report(limit: int = 100) -> dict[str, Any]:
         cost=Sum(ExpressionWrapper(F("stock") * F("cost_delta"), output_field=BigIntegerField())),
         retail=Sum(ExpressionWrapper(F("stock") * F("price_delta"), output_field=BigIntegerField())),
     )
-    low = products.filter(stock__lte=F("low_level")).order_by("stock").values("id", "title", "sku", "stock")[:limit]
+    low = products.filter(stock__lte=F("low_level")).order_by("stock").prefetch_related("variants__color")[:limit]
     return {
         "summary": {
             "threshold": threshold,
@@ -78,7 +78,7 @@ def inventory_report(limit: int = 100) -> dict[str, Any]:
             "out_of_stock": products.filter(stock=0).count(),
             "low_stock": products.filter(stock__gt=0, stock__lte=F("low_level")).count(),
         },
-        "rows": list(low),
+        "rows": [{"id": p.pk, "title": p.title, "sku": p.sku, "stock": p.stock, "variants": "، ".join(f"{v.label}: {v.stock}" for v in p.variants.all())} for p in low],
     }
 
 

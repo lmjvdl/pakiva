@@ -25,7 +25,7 @@ class StockUnitViewSet(PermissionByActionMixin, mixins.ListModelMixin, mixins.Re
     permission_map = {"list": [has_permission(INVENTORY_VIEW)], "retrieve": [has_permission(INVENTORY_VIEW)], "lookup": [has_permission(INVENTORY_VIEW)]}
 
     def get_queryset(self) -> QuerySet[StockUnit]:
-        return StockUnit.objects.select_related("product").prefetch_related("events")
+        return StockUnit.objects.select_related("product", "variant__color").prefetch_related("events")
 
     def _respond(self, unit: StockUnit, message: str = messages.UNIT_UPDATED, http_status: int = 200) -> Response:
         return success_response(self.get_serializer(self.get_queryset().get(pk=unit.pk)).data, message=message, http_status=http_status)
@@ -64,7 +64,7 @@ class StockUnitViewSet(PermissionByActionMixin, mixins.ListModelMixin, mixins.Re
         data.is_valid(raise_exception=True)
         v = data.validated_data
         unit = service.trade_in(
-            product=v["product"], variant_id=None, serial=v["serial"], cost=v["cost"], seller_name=v["seller_name"], payment_account=v["payment_account"],
+            product=v["product"], variant_id=v["variant"].pk if v["variant"] else None, serial=v["serial"], cost=v["cost"], seller_name=v["seller_name"], payment_account=v["payment_account"],
             entry_date=v["date"], actor=request.user, note=v["note"],
         )
         return self._respond(unit, messages.UNIT_TRADED_IN, 201)

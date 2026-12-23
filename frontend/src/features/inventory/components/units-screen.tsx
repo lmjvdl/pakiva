@@ -15,12 +15,14 @@ import { adminAction, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
 import { useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, record, rows, str } from "@/features/admin/lib/row";
+import { lineTitle } from "@/features/inventory/lib/variant-options";
 import { unitActions, unitStatusOptions } from "@/features/inventory/lib/unit-config";
 
 const statusTone: Record<string, Tone> = { in_stock: "success", sold: "primary", defective: "warning", written_off: "neutral" };
 
 const tradeInFields: FieldDef[] = [
   { name: "product", label: "کالا (سریال‌دار)", kind: "select", required: true, optionsFrom: { path: "catalog/products/", labelKey: "title", query: { tracks_serials: "true" } } },
+  { name: "variant", label: "تنوع / رنگ", kind: "variant", variantOf: "product" },
   { name: "serial", label: "سریال / IMEI", kind: "text", required: true, ltr: true },
   { name: "cost", label: "مبلغ خرید از مشتری (تومان)", kind: "price", required: true },
   { name: "seller_name", label: "نام فروشنده (مشتری)", kind: "text", required: true },
@@ -38,7 +40,7 @@ function UnitDetail({ unit, onChanged }: { unit: Row; onChanged: () => void }) {
   return (
     <div className="grid gap-4 text-sm">
       <dl className="grid grid-cols-2 gap-2">
-        <dt className="text-fg-muted">کالا</dt><dd>{str(unit, "product_title")}</dd>
+        <dt className="text-fg-muted">کالا</dt><dd>{lineTitle(unit, "product_title")}</dd>
         <dt className="text-fg-muted">قیمت خرید این دستگاه</dt><dd>{formatToman(num(unit, "cost"))}</dd>
         {str(unit, "sold_at") && (<><dt className="text-fg-muted">فروش</dt><dd>{formatDateTime(str(unit, "sold_at"))} — {formatToman(num(unit, "sold_price"))}</dd></>)}
         {str(unit, "buyer_name") && (<><dt className="text-fg-muted">خریدار</dt><dd>{str(unit, "buyer_name")} {str(unit, "buyer_mobile")}</dd></>)}
@@ -56,7 +58,7 @@ function UnitDetail({ unit, onChanged }: { unit: Row; onChanged: () => void }) {
 
 const columns: Column[] = [
   { key: "serial", label: "سریال / IMEI", primary: true, className: "font-mono text-xs", render: (row) => <span dir="ltr">{str(row, "serial")}</span> },
-  { key: "product_title", label: "کالا" },
+  { key: "product_title", label: "کالا", render: (row) => lineTitle(row, "product_title") },
   { key: "status", label: "وضعیت", render: (row) => <ToneBadge tone={statusTone[str(row, "status")] ?? "neutral"}>{str(row, "status_label")}</ToneBadge> },
   { key: "cost", label: "قیمت خرید", hideOnMobile: true, render: (row) => formatToman(num(row, "cost")) },
   { key: "warranty_ends_on", label: "گارانتی تا", hideOnMobile: true, render: (row) => (str(row, "warranty_ends_on") ? formatDay(str(row, "warranty_ends_on")) : "—") },

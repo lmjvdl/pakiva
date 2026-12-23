@@ -1,11 +1,14 @@
 from django.shortcuts import get_object_or_404
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.filters import OrderingFilter
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.catalog.codenames import ATTRIBUTE_MANAGE, CATEGORY_MANAGE, PRODUCT_MANAGE, PRODUCT_VIEW
+from apps.catalog.filters import NormalizedSearchFilter
 from apps.catalog.models import AttributeDefinition, Category, Color, Product, ProductImage, ProductImageKind
 from apps.catalog.selectors.categories import category_tree
 from apps.catalog.selectors.products import with_pricing
@@ -86,7 +89,8 @@ class ProductAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
     serializer_class = ProductAdminSerializer
     parser_classes = [JSONParser, MultiPartParser, FormParser]
     filterset_fields = {"brand": ["exact"], "category": ["exact"], "is_active": ["exact"], "is_featured": ["exact"], "tracks_serials": ["exact"], "stock": ["lte", "gte"]}
-    search_fields = ("title", "sku", "slug")
+    filter_backends = [DjangoFilterBackend, NormalizedSearchFilter, OrderingFilter]
+    search_fields = ("title", "sku", "slug", "variants__option_name")
     ordering_fields = ("created_at", "price", "stock", "sold_count")
     permission_classes = [has_permission(PRODUCT_MANAGE)]
     permission_map = {"list": [has_permission(PRODUCT_VIEW)], "retrieve": [has_permission(PRODUCT_VIEW)]}

@@ -17,7 +17,7 @@ class OrderItemSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = OrderItem
-        fields = ("id", "slug", "title", "image", "sku", "brand_name", "color_name", "color_hex", "quantity", "original_price", "discount_percent", "unit_price", "insurance_cost", "line_total", "is_returnable", "returnable_quantity")
+        fields = ("id", "slug", "title", "image", "sku", "brand_name", "option_name", "color_name", "color_hex", "quantity", "original_price", "discount_percent", "unit_price", "insurance_cost", "line_total", "is_returnable", "returnable_quantity")
 
     def get_returnable_quantity(self, obj: OrderItem) -> int:
         return returnable_quantity(obj)

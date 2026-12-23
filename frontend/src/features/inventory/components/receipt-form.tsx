@@ -9,14 +9,15 @@ import { Button } from "@/components/ui/button";
 import { NumericInput } from "@/components/ui/numeric-input";
 import { PriceInput } from "@/components/ui/price-input";
 import { Select } from "@/components/ui/select";
-import { formatNumber, formatToman } from "@/lib/format";
+import { formatToman } from "@/lib/format";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { adminAction, type Row } from "@/features/admin/lib/api";
-import { num, rows, str } from "@/features/admin/lib/row";
+import { rows, str } from "@/features/admin/lib/row";
 import { useOptions } from "@/features/admin/lib/use-options";
 import { ProductPicker } from "@/features/inventory/components/product-picker";
 import { receiptLineTotal, receiptPayload, receiptSchema, splitSerials, type ReceiptLineValues, type ReceiptValues } from "@/features/inventory/lib/schemas";
 import { serverErrorText } from "@/features/inventory/lib/server-message";
+import { VARIANT_FIELD, variantOptions } from "@/features/inventory/lib/variant-options";
 
 const inputClass = "w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none transition-smooth focus:border-primary";
 const emptyLine: ReceiptLineValues = { product: "", variant: "", quantity: "", unit_cost: "", serials: "" };
@@ -33,7 +34,7 @@ const initialValues = (receipt: Row | null): ReceiptValues => ({
 
 /** Products already chosen on an existing receipt, keyed by id, so edit mode shows their names and colors. */
 const knownProducts = (receipt: Row | null): Record<string, Row> =>
-  Object.fromEntries(rows(receipt ?? {}, "lines").map((line) => [str(line, "product"), { id: line.product, title: line.product_title, sku: line.sku, stock: 0, variants: [], tracks_serials: line.tracks_serials === true } satisfies Row]));
+  Object.fromEntries(rows(receipt ?? {}, "lines").map((line) => [str(line, "product"), { id: line.product, title: line.product_title, sku: line.sku, stock: 0, variants: line.variant ? [{ id: line.variant, variant_label: line.variant_label }] : [], tracks_serials: line.tracks_serials === true } satisfies Row]));
 
 interface ReceiptFormProps {
   /** Draft being edited, or null to record a new receipt. */
@@ -96,8 +97,8 @@ export function ReceiptForm({ receipt, onSaved }: ReceiptFormProps) {
                 {variants.length > 0 && (
                   <div className="mt-2">
                     <Controller control={control} name={`lines.${index}.variant`} render={({ field: variantField }) => (
-                      <Select label="رنگ" value={variantField.value} onChange={variantField.onChange} placeholder="انتخاب رنگ"
-                        options={variants.map((item) => ({ value: str(item, "id"), label: str(item, "color_name"), description: `موجودی ${formatNumber(num(item, "stock"))}` }))} />
+                      <Select label={VARIANT_FIELD} value={variantField.value} onChange={variantField.onChange} placeholder="انتخاب تنوع / رنگ"
+                        options={variantOptions(variants)} />
                     )} />
                   </div>
                 )}

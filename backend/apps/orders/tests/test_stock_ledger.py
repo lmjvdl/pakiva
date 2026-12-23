@@ -1,6 +1,7 @@
 import pytest
 from django.db.models import Sum
 
+from apps.catalog.services.variant import sync_variants
 from apps.inventory.models import MovementKind, StockMovement
 from apps.inventory.services.stock import change_stock
 from apps.orders.models import Order
@@ -99,3 +100,27 @@ def test_cart_still_shows_units_held_by_the_users_own_unpaid_order(api, address,
     assert product.stock == 0
     line = api.get("/api/cart/").json()["data"]["items"][0]
     assert line["available"] is True and line["quantity"] == 10
+
+
+@pytest.mark.django_db
+def test_order_line_keeps_the_variety_and_cancelling_returns_it(api, address, product, shipping, gateway) -> None:
+    sync_variants(product, [{"option_name": "الف", "stock": 6}, {"option_name": "ب", "stock": 4}])
+    variant = product.variants.get(option_name="ب")
+    api.post("/api/cart/items/", {"product_id": product.pk, "variant_id": variant.pk, "quantity": 3}, format="json")
+    order = Order.objects.get(number=api.post("/api/shop/checkout/", {"address_id": address.pk}, format="json").json()["data"]["order_number"])
+    variant.refresh_from_db()
+    assert order.items.get().variant_label == "ب" and variant.stock == 1
+    cancel_pending_order(order.pk)
+    variant.refresh_from_db()
+    assert variant.stock == 4
+
+
+@pytest.mark.django_db
+def test_order_from_before_a_split_can_still_expire(api, address, product, shipping, gateway, settings) -> None:
+    settings.ORDER_PENDING_EXPIRE_MINUTES = 0
+    checkout(api, address, product, 4)
+    product.refresh_from_db()
+    sync_variants(product, [{"option_name": "الف", "stock": 6}])
+    assert expire_pending_orders() == 1
+    product.refresh_from_db()
+    assert product.stock == 6

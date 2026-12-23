@@ -69,7 +69,7 @@ def test_color_stock_edits_go_through_the_ledger(admin) -> None:
     product.refresh_from_db()
     assert product.stock == 3
     assert sorted(m.delta for m in StockMovement.objects.filter(product=product, kind="manual_edit")) == [-2, -2]
-    assert StockMovement.objects.filter(product=product, note="حذف رنگ").exists()
+    assert StockMovement.objects.filter(product=product, note="حذف تنوع یا رنگ").exists()
 
 
 @pytest.mark.django_db

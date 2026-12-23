@@ -24,7 +24,7 @@ export function RecentSales({ sales, onUndo }: RecentSalesProps) {
           return (
             <li key={str(sale, "id")} className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-surface-raised p-3 text-sm">
               <span className="min-w-0 flex-1 basis-40">
-                <span className={voided ? "text-fg-muted line-through" : "font-medium"}>{str(sale, "title")}{str(sale, "color_name") && ` — ${str(sale, "color_name")}`}</span>
+                <span className={voided ? "text-fg-muted line-through" : "font-medium"}>{str(sale, "title")}{str(sale, "variant_label") && ` — ${str(sale, "variant_label")}`}</span>
                 <span className="block text-xs text-fg-muted">{formatDateTime(str(sale, "sold_at"))} · {str(sale, "actor_name")}</span>
               </span>
               <span className="text-xs">{formatNumber(num(sale, "quantity"))} عدد · {formatToman(num(sale, "total"))}</span>

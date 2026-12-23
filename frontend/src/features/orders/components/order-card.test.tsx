@@ -5,7 +5,7 @@ import { OrderCard } from "./order-card";
 import type { Order } from "@/features/orders/schemas";
 
 const line = (id: number, title: string, quantity = 1): Order["items"][number] => ({
-  id, slug: `p${id}`, title, image: null, sku: "s", brand_name: "b", color_name: "", color_hex: "", quantity,
+  id, slug: `p${id}`, title, image: null, sku: "s", brand_name: "b", option_name: "", color_name: "", color_hex: "", quantity,
   original_price: 10, discount_percent: 0, unit_price: 10, insurance_cost: 0, line_total: 10 * quantity, is_returnable: true, returnable_quantity: 0,
 });
 

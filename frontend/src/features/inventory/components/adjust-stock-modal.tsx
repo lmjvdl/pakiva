@@ -14,6 +14,7 @@ import { num, rows, str } from "@/features/admin/lib/row";
 import { adjustKinds, defaultAdjustKind, type Direction } from "@/features/inventory/lib/labels";
 import { adjustSchema, signedDelta, type AdjustValues } from "@/features/inventory/lib/schemas";
 import { serverErrorText } from "@/features/inventory/lib/server-message";
+import { VARIANT_FIELD, variantOptions } from "@/features/inventory/lib/variant-options";
 
 const inputClass = "w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none transition-smooth focus:border-primary";
 
@@ -23,7 +24,7 @@ interface AdjustStockModalProps {
   onSaved: () => void;
 }
 
-/** Add or remove units of one product (or one of its colors) with a recorded reason. */
+/** Add or remove units of one product (or one of its units) with a recorded reason. */
 export function AdjustStockModal({ product, onClose, onSaved }: AdjustStockModalProps) {
   const variants = rows(product, "variants");
   const { register, control, handleSubmit, setError, setValue, formState } = useForm<AdjustValues>({
@@ -38,7 +39,7 @@ export function AdjustStockModal({ product, onClose, onSaved }: AdjustStockModal
 
   const onSubmit = handleSubmit(async (values) => {
     if (variants.length > 0 && !values.variant) {
-      setError("variant", { type: "required", message: "رنگ کالا را انتخاب کنید." });
+      setError("variant", { type: "required", message: "تنوع یا رنگ کالا را انتخاب کنید." });
       return;
     }
     const result = await adminAction("POST", "inventory/stock/adjust/", {
@@ -60,11 +61,11 @@ export function AdjustStockModal({ product, onClose, onSaved }: AdjustStockModal
       <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-4">
         {variants.length > 0 && (
           <div>
-            <label className="mb-1 block text-sm font-medium">رنگ</label>
+            <label className="mb-1 block text-sm font-medium">{VARIANT_FIELD}</label>
             <Controller control={control} name="variant" render={({ field }) => (
               <Select
-                label="رنگ" value={field.value} onChange={field.onChange} invalid={Boolean(formState.errors.variant)} placeholder="انتخاب رنگ"
-                options={variants.map((item) => ({ value: str(item, "id"), label: str(item, "color_name"), description: `موجودی ${formatNumber(num(item, "stock"))}` }))}
+                label={VARIANT_FIELD} value={field.value} onChange={field.onChange} invalid={Boolean(formState.errors.variant)} placeholder="انتخاب کنید"
+                options={variantOptions(variants)}
               />
             )} />
             <FieldError message={formState.errors.variant?.message} />

@@ -6,12 +6,11 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ColorDot } from "@/components/ui/color-dot";
 import { NumericInput } from "@/components/ui/numeric-input";
 import { notify } from "@/lib/api/client";
-import { PriceInput } from "@/components/ui/price-input";
 import { formatNumber, formatToman } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
+import { VariantsEditor } from "@/features/admin/components/variants/variants-editor";
 import { ProductForm } from "@/features/admin/components/product-form";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import { Card } from "@/features/admin/components/ui/card";
@@ -29,7 +28,7 @@ import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { profitHint, type PriceField } from "@/features/admin/lib/product-price-hint";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
-import { listErrors, type ListErrors } from "@/features/admin/lib/server-errors";
+import { listErrors } from "@/features/admin/lib/server-errors";
 import { useOptions } from "@/features/admin/lib/use-options";
 
 const shippingModes = [{ value: "default", label: "پیش‌فرض (پست و تیپاکس)" }, { value: "tipax", label: "فقط تیپاکس (معمولی و پس‌کرایه)" }, { value: "freight_tipax", label: "باربری یا تیپاکس" }, { value: "special", label: "خاص (باربری، با هماهنگی)" }];
@@ -89,7 +88,7 @@ function PriceCell({ row, field, onSaved }: { row: Row; field: PriceField; onSav
 
 /** Quick stock edit of a product row; recorded as an inventory adjustment so the stock ledger stays complete. */
 function StockCell({ row, onSaved }: { row: Row; onSaved: () => void }) {
-  const hasColors = rowsOf(row, "variants").length > 0;
+  const hasVariants = rowsOf(row, "variants").length > 0;
   const save = async (count: number): Promise<boolean> => {
     const result = await adminAction("POST", "inventory/stock/adjust/", {
       product: Number(str(row, "id")), variant: null, kind: "adjustment", delta: count - num(row, "stock"), note: "ویرایش سریع موجودی از فهرست محصولات",
@@ -97,7 +96,7 @@ function StockCell({ row, onSaved }: { row: Row; onSaved: () => void }) {
     if (result.ok) onSaved();
     return result.ok;
   };
-  return <InlineStockCell value={num(row, "stock")} label={`موجودی ${str(row, "title")}`} onSave={save} lockedReason={hasColors ? "موجودی این محصول جمع موجودی رنگ‌هاست؛ از صفحه‌ی ویرایش، بخش رنگ‌ها تغییر دهید." : undefined} />;
+  return <InlineStockCell value={num(row, "stock")} label={`موجودی ${str(row, "title")}`} onSave={save} lockedReason={hasVariants ? "موجودی این محصول جمع موجودی تنوع‌ها و رنگ‌هاست؛ از صفحه‌ی ویرایش، بخش «تنوع، رنگ و موجودی» تغییر دهید." : undefined} />;
 }
 
 export function ProductsScreen() {
@@ -218,121 +217,6 @@ function AttributesEditor({ productId, row, onSaved }: { productId: string; row:
         </label>
       ))}
       <div className="sm:col-span-2"><Button onClick={save}>ذخیره‌ی ویژگی‌ها</Button></div>
-    </div>
-  );
-}
-
-interface PaletteColor {
-  id: number;
-  name: string;
-  hex: string;
-}
-
-/** A signed difference from the product's own amount, edited as direction + absolute Toman amount. */
-interface DeltaDraft {
-  open: boolean;
-  /** -1 when this color is cheaper than the product. */
-  sign: 1 | -1;
-  /** Digits of the absolute difference; empty means no difference. */
-  amount: string;
-}
-
-interface VariantDraft {
-  color: number;
-  stock: string;
-  price: DeltaDraft;
-  cost: DeltaDraft;
-}
-
-const noDelta: DeltaDraft = { open: false, sign: 1, amount: "" };
-const deltaFrom = (value: number): DeltaDraft => ({ open: value !== 0, sign: value < 0 ? -1 : 1, amount: String(Math.abs(value)) });
-const deltaValue = (delta: DeltaDraft): number => (delta.open ? delta.sign * Number(delta.amount || 0) : 0);
-
-const variantInput = "h-10 rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary";
-
-interface DeltaFieldsProps {
-  /** Noun of the amount, e.g. "قیمت" or "بهای خرید". */
-  noun: string;
-  base: number;
-  delta: DeltaDraft;
-  onChange: (next: DeltaDraft) => void;
-}
-
-/** Optional per-color amount: "more / less than the product by X", with the resulting amount shown. */
-function DeltaFields({ noun, base, delta, onChange }: DeltaFieldsProps) {
-  const result = Math.max(0, base + delta.sign * (Number(delta.amount) || 0));
-  return (
-    <div className="flex flex-wrap items-center gap-2 rounded-xl bg-surface-sunken p-2 ps-9 text-sm">
-      <span className="text-fg-muted">{noun} این رنگ از {noun} محصول</span>
-      <Select label="جهت تفاوت" className="min-w-28" value={String(delta.sign)} onChange={(next) => onChange({ ...delta, sign: next === "-1" ? -1 : 1 })} options={[{ value: "1", label: "بیشتر" }, { value: "-1", label: "کمتر" }]} />
-      <PriceInput aria-label={`مبلغ تفاوت ${noun} (تومان)`} placeholder="مبلغ (تومان)" className={`${variantInput} w-40`} value={delta.amount} onValueChange={(amount) => onChange({ ...delta, amount })} />
-      <span className="text-fg-muted">{noun} رنگ: <b className="text-fg">{formatToman(result)}</b></span>
-      <button type="button" onClick={() => onChange(noDelta)} className="rounded-lg px-2 py-1 text-xs text-danger hover:bg-surface-raised">{`برگشت به ${noun} محصول`}</button>
-    </div>
-  );
-}
-
-/** Color variants of a product: pick colors from the shared palette and set each one's stock. */
-function VariantsEditor({ productId, row, onSaved }: { productId: string; row: Row; onSaved: () => void }) {
-  const [palette, setPalette] = useState<PaletteColor[]>([]);
-  const [errors, setErrors] = useState<ListErrors>({ items: [] });
-  const [drafts, setDrafts] = useState<VariantDraft[]>(() => rowsOf(row, "variants").map((v) => ({ color: num(v, "color"), stock: String(num(v, "stock")), price: deltaFrom(num(v, "price_delta")), cost: deltaFrom(num(v, "cost_delta")) })));
-  useEffect(() => {
-    let active = true;
-    void adminList(withQuery("catalog/colors/", { page_size: "100", is_active: "true" })).then((r) => {
-      if (active && r.ok) setPalette(r.data.results.map((c) => ({ id: num(c, "id"), name: str(c, "name"), hex: str(c, "hex_code") })));
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const used = new Set(drafts.map((d) => d.color));
-  const nextColor = palette.find((c) => !used.has(c.id));
-  const total = drafts.reduce((sum, d) => sum + (Number(d.stock) || 0), 0);
-  const valid = drafts.every((d) => /^\d+$/.test(d.stock));
-  const update = (index: number, patch: Partial<VariantDraft>) => setDrafts(drafts.map((d, i) => (i === index ? { ...d, ...patch } : d)));
-
-  const save = async () => {
-    const variants = drafts.map((d) => ({ color: d.color, stock: Number(d.stock), price_delta: deltaValue(d.price), cost_delta: deltaValue(d.cost) }));
-    const result = await adminSubmit("PATCH", `catalog/products/${productId}/`, { variants });
-    if (result.ok) {
-      setErrors({ items: [] });
-      onSaved();
-      return;
-    }
-    setErrors(listErrors(result.errors, "variants"));
-  };
-
-  return (
-    <div className="flex flex-col gap-3">
-      <p className="text-xs text-fg-muted">
-        با تعریف رنگ، موجودی هر رنگ جدا مدیریت می‌شود و موجودی کل محصول، جمع آن‌هاست.
-      </p>
-      {drafts.map((draft, index) => {
-        const color = palette.find((c) => c.id === draft.color);
-        return (
-          <div key={draft.color} className="flex flex-col gap-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <ColorDot hex={color?.hex ?? ""} className="size-6" />
-            <Select label="رنگ" className="min-w-44" value={String(draft.color)} onChange={(next) => update(index, { color: Number(next) })} options={palette.filter((c) => c.id === draft.color || !used.has(c.id)).map((c) => ({ value: String(c.id), label: c.name, icon: <ColorDot hex={c.hex} className="size-4" /> }))} />
-            <NumericInput aria-label="موجودی این رنگ" className={`${variantInput} w-28`} value={draft.stock} onValueChange={(stock) => update(index, { stock })} />
-            {!draft.price.open && <button type="button" onClick={() => update(index, { price: { ...noDelta, open: true } })} className="rounded-lg px-2 py-1 text-xs text-primary-ink hover:bg-surface-sunken">قیمت متفاوت برای این رنگ</button>}
-            {!draft.cost.open && <button type="button" onClick={() => update(index, { cost: { ...noDelta, open: true } })} className="rounded-lg px-2 py-1 text-xs text-primary-ink hover:bg-surface-sunken">بهای خرید متفاوت</button>}
-            <button type="button" aria-label="حذف رنگ" onClick={() => setDrafts(drafts.filter((_, i) => i !== index))} className="rounded-lg p-2 text-danger"><Trash2 className="size-4" /></button>
-          </div>
-          {draft.price.open && <DeltaFields noun="قیمت" base={num(row, "price")} delta={draft.price} onChange={(price) => update(index, { price })} />}
-          {draft.cost.open && <DeltaFields noun="بهای خرید" base={num(row, "cost_price")} delta={draft.cost} onChange={(cost) => update(index, { cost })} />}
-          {errors.items[index] && <p role="alert" className="text-xs text-danger">{errors.items[index]}</p>}
-          </div>
-        );
-      })}
-      {errors.general && <p role="alert" className="text-xs text-danger">{errors.general}</p>}
-      <div className="flex flex-wrap items-center gap-3">
-        <Button variant="soft" disabled={!nextColor} onClick={() => nextColor && setDrafts([...drafts, { color: nextColor.id, stock: "0", price: noDelta, cost: noDelta }])}><Plus className="size-4" />افزودن رنگ</Button>
-        {drafts.length > 0 && <span className="text-sm text-fg-muted">مجموع موجودی: <b>{formatNumber(total)}</b></span>}
-      </div>
-      <div><Button disabled={!valid} onClick={save}>ذخیره‌ی رنگ‌ها و موجودی</Button></div>
     </div>
   );
 }
@@ -463,7 +347,7 @@ export function ProductEditor({ id }: { id: string | null }) {
           row={row}
           onSaved={(saved) => router.push(id ? listHref("/admin/products") : `/admin/products/${str(saved, "id")}`)}
           images={id && row ? <Card title="تصاویر"><ImagesManager productId={id} row={summary} onChanged={refresh} /></Card> : null}
-          colors={id && row ? <Card title="رنگ‌ها و موجودی هر رنگ"><VariantsEditor key={version} productId={id} row={summary} onSaved={refresh} /></Card> : null}
+          variants={id && row ? <Card title="تنوع، رنگ و موجودی"><VariantsEditor key={version} productId={id} row={summary} onSaved={refresh} /></Card> : null}
           attributes={id && row ? <Card title="ویژگی‌ها (برای فیلتر و جدول مشخصات)"><AttributesEditor key={version} productId={id} row={summary} onSaved={refresh} /></Card> : null}
         />
       )}

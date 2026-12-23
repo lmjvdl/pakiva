@@ -21,7 +21,7 @@ vi.mock("next/link", () => ({ default: ({ href, children, ...rest }: { href: str
 const plain = { id: 1, title: "یخچال ساید", sku: "FR-1", category_name: "یخچال", stock: 12, reorder_level: 0, low_level: 5, status: "ok", variants: [], is_active: true };
 const colored = {
   id: 2, title: "ماشین لباسشویی", sku: "WM-1", category_name: "لباسشویی", stock: 2, reorder_level: 4, low_level: 4, status: "low", is_active: true,
-  variants: [{ id: 10, color_name: "سفید", color_hex: "#ffffff", stock: 1 }, { id: 11, color_name: "مشکی", color_hex: "#000000", stock: 1 }],
+  variants: [{ id: 10, color_name: "سفید", variant_label: "سفید", color_hex: "#ffffff", stock: 1 }, { id: 11, color_name: "مشکی", variant_label: "مشکی", color_hex: "#000000", stock: 1 }],
 };
 const overview = { products: 2, units: 14, cost_value: 1000, retail_value: 2000, out_of_stock: 0, low_stock: 1, open_stocktakes: 0, draft_receipts: 0 };
 
@@ -83,7 +83,7 @@ describe("StockScreen", () => {
     const dialog = await screen.findByRole("dialog", { name: /تعدیل موجودی/ });
     fireEvent.change(within(dialog).getByLabelText("تعداد"), { target: { value: "2" } });
     fireEvent.click(within(dialog).getByRole("button", { name: "ثبت تغییر" }));
-    expect(await within(dialog).findByText("رنگ کالا را انتخاب کنید.")).toBeInTheDocument();
+    expect(await within(dialog).findByText("تنوع یا رنگ کالا را انتخاب کنید.")).toBeInTheDocument();
     expect(adminAction).not.toHaveBeenCalled();
   });
 
@@ -123,7 +123,7 @@ describe("StockScreen", () => {
     adminGet.mockImplementation((path: string) =>
       Promise.resolve(path.includes("overview")
         ? { ok: true, data: overview, message: "" }
-        : { ok: true, message: "", data: { count: 1, results: [{ product: 1, variant: null, title: "یخچال ساید", color_name: "", stock: 9, ledger: 5, difference: 4 }] } }),
+        : { ok: true, message: "", data: { count: 1, results: [{ product: 1, variant: null, title: "یخچال ساید", color_name: "", variant_label: "", stock: 9, ledger: 5, difference: 4 }] } }),
     );
     render(<StockScreen />);
     fireEvent.click(await screen.findByRole("button", { name: "بررسی همخوانی" }));

@@ -26,7 +26,7 @@ import { useTour } from "@/features/onboarding/hooks/use-tour";
 
 type Dialog = { kind: "adjust" | "reorder"; product: Row } | { kind: "audit" } | null;
 
-function ColorChips({ row }: { row: Row }) {
+function VariantChips({ row }: { row: Row }) {
   const variants = rows(row, "variants");
   if (variants.length === 0) return null;
   return (
@@ -34,7 +34,7 @@ function ColorChips({ row }: { row: Row }) {
       {variants.map((variant) => (
         <span key={str(variant, "id")} className="inline-flex items-center gap-1 rounded-full bg-surface-sunken px-2 py-0.5 text-xs">
           <ColorDot hex={str(variant, "color_hex")} className="size-3" />
-          {str(variant, "color_name")}
+          {str(variant, "variant_label")}
           <b>{formatNumber(num(variant, "stock"))}</b>
         </span>
       ))}
@@ -61,7 +61,7 @@ export function StockScreen() {
   const columns: Column[] = [
     {
       key: "title", label: "کالا", primary: true,
-      render: (row) => <span className="block"><span className="font-medium">{str(row, "title")}</span><span className="block text-xs text-fg-muted" dir="ltr">{str(row, "sku")}</span><ColorChips row={row} /></span>,
+      render: (row) => <span className="block"><span className="font-medium">{str(row, "title")}</span><span className="block text-xs text-fg-muted" dir="ltr">{str(row, "sku")}</span><VariantChips row={row} /></span>,
     },
     { key: "category_name", label: "دسته", hideOnMobile: true },
     { key: "stock", label: "موجودی", render: (row) => <span className="font-bold">{formatNumber(num(row, "stock"))}</span> },
@@ -83,7 +83,7 @@ export function StockScreen() {
     <div>
       <PageHeader
         title="موجودی کالاها"
-        description="موجودی همه‌ی کالاها و رنگ‌ها. هر تغییر در تاریخچه‌ی حرکات ثبت می‌شود."
+        description="موجودی همه‌ی کالاها، تنوع‌ها و رنگ‌ها. هر تغییر در تاریخچه‌ی حرکات ثبت می‌شود."
         actions={
           <>
             <TourHelpButton tour={tour} />

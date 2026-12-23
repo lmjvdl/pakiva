@@ -84,7 +84,7 @@ def create_return(
     record_status(request)
     ReturnItem.objects.bulk_create([
         ReturnItem(
-            request=request, order_item=item, title=item.title, sku=item.sku, color_name=item.color_name, quantity=line.quantity,
+            request=request, order_item=item, title=item.title, sku=item.sku, option_name=item.option_name, color_name=item.color_name, quantity=line.quantity,
             unit_price=item.unit_price, insurance_cost=item.insurance_cost, reason=reason, reason_title=reason.title, reason_fault=reason.fault, note=line.note,
         )
         for item, line, reason in resolved

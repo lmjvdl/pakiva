@@ -7,6 +7,7 @@ from apps.catalog.models import FREIGHT_MODES, AttributeDefinition, AttributeKin
 from apps.catalog.serializers.color import ProductVariantAdminSerializer
 from apps.catalog.serializers.product_public import ProductImageSerializer
 from apps.catalog.services.product import save_product
+from apps.catalog.services.variant import variant_key
 
 
 class ProductAttributeInputSerializer(serializers.Serializer):
@@ -52,7 +53,7 @@ class ProductAdminSerializer(serializers.ModelSerializer):
         fields = (
             "id", "title", "slug", "sku", "brand", "category", "owner", "short_description", "description",
             "price", "discount_percent", "discount_starts_at", "discount_ends_at", "cost_price",
-            "insurance_cost", "weight_grams", "length_cm", "width_cm", "height_cm", "stock", "sold_count", "is_active", "is_featured", "is_returnable", "tracks_serials", "warranty_months", "warranty_info", "shipping_mode", "special_shipping_provider", "meta_title",
+            "insurance_cost", "weight_grams", "length_cm", "width_cm", "height_cm", "option_title", "stock", "sold_count", "is_active", "is_featured", "is_returnable", "tracks_serials", "warranty_months", "warranty_info", "shipping_mode", "special_shipping_provider", "meta_title",
             "meta_description", "final_price", "unit_profit", "attributes", "attribute_values", "images", "variants",
         )
         read_only_fields = ("sold_count",)
@@ -61,9 +62,12 @@ class ProductAdminSerializer(serializers.ModelSerializer):
         return getattr(obj, "final_price", obj.price) - obj.cost_price
 
     def validate_variants(self, rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        colors = [row["color"].pk for row in rows]
-        if len(colors) != len(set(colors)):
-            raise serializers.ValidationError("هر رنگ را فقط یک‌بار می‌توانید برای یک محصول ثبت کنید.")
+        if len({variant_key(row) for row in rows}) != len(rows):
+            raise serializers.ValidationError("یک تنوع یا رنگ تکراری ثبت شده است؛ هر ترکیب را فقط یک‌بار وارد کنید.")
+        if len({bool(row["option_name"]) for row in rows}) > 1:
+            raise serializers.ValidationError("نام تنوع را برای همه‌ی ردیف‌ها وارد کنید.")
+        if len({row["color"] is None for row in rows}) > 1:
+            raise serializers.ValidationError("رنگ را برای همه‌ی ردیف‌ها انتخاب کنید یا برای هیچ‌کدام انتخاب نکنید.")
         return rows
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
@@ -88,7 +92,7 @@ class ProductAdminSerializer(serializers.ModelSerializer):
             attrs["special_shipping_provider"] = None
 
     def _check_color_amounts(self, attrs: dict[str, Any]) -> None:
-        """A color's price and purchase price are the product's plus its difference; neither may end up negative."""
+        """A variant's price and purchase price are the product's plus its difference; neither may end up negative."""
         if not {"price", "cost_price", "variants"} & attrs.keys():
             return
         variants = attrs["variants"] if "variants" in attrs else list(self.instance.variants.all()) if self.instance else []
@@ -96,9 +100,9 @@ class ProductAdminSerializer(serializers.ModelSerializer):
         cost = attrs.get("cost_price", self.instance.cost_price if self.instance else 0)
         rows = [(row.get("price_delta", 0), row.get("cost_delta", 0)) if isinstance(row, dict) else (row.price_delta, row.cost_delta) for row in variants]
         if attrs.keys() & {"price", "variants"} and any(price + price_delta < 0 for price_delta, _ in rows):
-            raise serializers.ValidationError({"price": "با این قیمت، قیمت یکی از رنگ‌ها منفی می‌شود. تفاوت قیمت رنگ‌ها را اصلاح کنید یا قیمت بالاتری وارد کنید."})
+            raise serializers.ValidationError({"price": "با این قیمت، قیمت یکی از تنوع‌ها یا رنگ‌ها منفی می‌شود. تفاوت قیمت آن‌ها را اصلاح کنید یا قیمت بالاتری وارد کنید."})
         if attrs.keys() & {"cost_price", "variants"} and any(cost + cost_delta < 0 for _, cost_delta in rows):
-            raise serializers.ValidationError({"cost_price": "با این قیمت خرید، بهای خرید یکی از رنگ‌ها منفی می‌شود. تفاوت بهای رنگ‌ها را اصلاح کنید یا مبلغ بالاتری وارد کنید."})
+            raise serializers.ValidationError({"cost_price": "با این قیمت خرید، بهای خرید یکی از تنوع‌ها یا رنگ‌ها منفی می‌شود. تفاوت بهای آن‌ها را اصلاح کنید یا مبلغ بالاتری وارد کنید."})
 
     def _actor(self) -> User | None:
         user = getattr(self.context.get("request"), "user", None)

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { variantLabel } from "@/lib/variant-label";
 import { notify } from "@/lib/api/client";
 import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
 import { ResourceForm } from "@/features/admin/components/forms/resource-form";
@@ -94,7 +95,7 @@ export function OrderDetail({ id }: { id: string }) {
   const lineProfit = (row: Row) => (num(row, "unit_price") - num(row, "cost_price")) * num(row, "quantity");
   const totalProfit = items.reduce((sum, row) => sum + lineProfit(row), 0);
   const columns: Column[] = [
-    { key: "title", label: "محصول" }, { key: "quantity", label: "تعداد", render: (r) => formatNumber(num(r, "quantity")) },
+    { key: "title", label: "محصول", render: (r) => [str(r, "title"), variantLabel(str(r, "option_name"), str(r, "color_name"))].filter(Boolean).join(" — ") }, { key: "quantity", label: "تعداد", render: (r) => formatNumber(num(r, "quantity")) },
     { key: "unit_price", label: "قیمت واحد", render: (r) => formatToman(num(r, "unit_price")) },
     { key: "cost_price", label: "قیمت خرید", render: (r) => formatToman(num(r, "cost_price")) },
     { key: "profit", label: "سود", render: (r) => formatToman(lineProfit(r)) },

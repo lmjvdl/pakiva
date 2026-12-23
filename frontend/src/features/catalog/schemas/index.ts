@@ -42,6 +42,8 @@ export const colorSwatchSchema = z.object({ name: z.string(), hex_code: z.string
 
 export const productVariantSchema = z.object({
   id: z.number(),
+  option_name: z.string().default(""),
+  /** Color name and code; both empty for a unit without a color. */
   name: z.string(),
   hex_code: z.string(),
   stock: z.number(),
@@ -65,6 +67,10 @@ export const productListItemSchema = z.object({
   in_stock: z.boolean(),
   sold_count: z.number(),
   colors: z.array(colorSwatchSchema),
+  /** Names of the varieties in stock and what they are called (size, capacity, ...). */
+  options: z.array(z.string()).default([]),
+  option_title: z.string().default(""),
+  has_variants: z.boolean().default(false),
   min_price: z.number(),
   min_final_price: z.number(),
   price_varies: z.boolean(),
@@ -127,6 +133,7 @@ export const facetsSchema = z.object({
 export type BrandMini = z.infer<typeof brandMiniSchema>;
 export type Brand = z.infer<typeof brandSchema>;
 export type ProductListItem = z.infer<typeof productListItemSchema>;
+export type ProductVariant = z.infer<typeof productVariantSchema>;
 export type ProductDetail = z.infer<typeof productDetailSchema>;
 export type Facets = z.infer<typeof facetsSchema>;
 export type Paginated<T> = { count: number; next: string | null; previous: string | null; results: T[] };

@@ -8,7 +8,7 @@ import { PriceInput } from "@/components/ui/price-input";
 import { formatNumber, formatToman } from "@/lib/format";
 
 interface CounterUnitRowProps {
-  /** Color name with its swatch, or the product itself when it has no colors. */
+  /** Variety/color name with its swatch, or the product itself when it is not divided. */
   label: ReactNode;
   stock: number;
   /** Current storefront price; it is used unless the seller types another one. */

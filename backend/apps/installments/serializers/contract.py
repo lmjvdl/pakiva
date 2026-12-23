@@ -59,7 +59,7 @@ class ContractSerializer(serializers.ModelSerializer):
         return sum(i.paid_amount for i in obj.installments.all())
 
     def get_items(self, obj: InstallmentContract) -> list[dict[str, object]]:
-        return [{"product": i.sale.product_id, "name": i.sale.product.title, "quantity": i.sale.quantity, "unit_price": i.sale.unit_price} for i in obj.items.all()]
+        return [{"product": i.sale.product_id, "name": i.sale.product.title, "variant_label": i.sale.variant_label, "quantity": i.sale.quantity, "unit_price": i.sale.unit_price} for i in obj.items.all()]
 
 
 class ItemSerializer(serializers.Serializer):

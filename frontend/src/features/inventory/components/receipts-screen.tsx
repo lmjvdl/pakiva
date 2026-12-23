@@ -51,7 +51,7 @@ function ReceiptView({ receipt, onEdit, onChanged }: { receipt: Row; onEdit: () 
       <ul className="grid grid-cols-1 gap-2">
         {rows(receipt, "lines").map((line) => (
           <li key={str(line, "id")} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3 text-sm">
-            <span>{str(line, "product_title")}{str(line, "color_name") && <span className="text-fg-muted"> — {str(line, "color_name")}</span>}</span>
+            <span>{str(line, "product_title")}{str(line, "variant_label") && <span className="text-fg-muted"> — {str(line, "variant_label")}</span>}</span>
             <span className="text-xs text-fg-muted">{formatNumber(num(line, "quantity"))} عدد × {formatToman(num(line, "unit_cost"))} = <b className="text-fg">{formatToman(num(line, "line_total"))}</b></span>
           </li>
         ))}

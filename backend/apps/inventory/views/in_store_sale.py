@@ -19,7 +19,7 @@ class InStoreSaleViewSet(PermissionByActionMixin, mixins.ListModelMixin, viewset
     queryset = InStoreSale.objects.select_related("actor")
     serializer_class = InStoreSaleSerializer
     filterset_fields = ("product",)
-    search_fields = ("title", "sku")
+    search_fields = ("title", "option_name", "sku")
     permission_classes = [has_permission(INVENTORY_MANAGE)]
     permission_map = {"list": [has_permission(INVENTORY_VIEW)]}
 

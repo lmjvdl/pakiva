@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.db import models
 
+from apps.catalog.models.color import variant_label
+
 
 class InStoreSale(models.Model):
     """One over-the-counter sale, with the price and cost frozen at the time so profit reports stay correct.
@@ -13,6 +15,7 @@ class InStoreSale(models.Model):
     variant = models.ForeignKey("catalog.ProductVariant", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     title = models.CharField(max_length=200)
     sku = models.CharField(max_length=60)
+    option_name = models.CharField(max_length=60, blank=True, default="", db_default="")
     color_name = models.CharField(max_length=40, blank=True)
     brand_name = models.CharField(max_length=100)
     owner_name = models.CharField(max_length=100, blank=True)
@@ -31,6 +34,10 @@ class InStoreSale(models.Model):
     class Meta:
         ordering = ("-sold_at", "-id")
         constraints = [models.CheckConstraint(condition=models.Q(quantity__gt=0), name="in_store_sale_quantity_positive")]
+
+    @property
+    def variant_label(self) -> str:
+        return variant_label(self.option_name, self.color_name)
 
     def __str__(self) -> str:
         return f"{self.title} x{self.quantity}"

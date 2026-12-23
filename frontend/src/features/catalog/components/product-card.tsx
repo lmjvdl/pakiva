@@ -42,7 +42,7 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
           <CardAddButton
             productId={product.id}
             productHref={productHref}
-            needsChoice={product.colors.length > 0}
+            needsChoice={product.has_variants || product.colors.length > 0}
             className="absolute bottom-2 end-2 z-10"
           />
         )}
@@ -57,6 +57,9 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
             {product.title}
           </Link>
         </h3>
+        {(product.options.length > 1 || product.colors.length > 0) && (
+        <div className="flex flex-wrap items-center gap-2">
+        {product.options.length > 1 && <span className="text-xs text-fg-muted">{formatNumber(product.options.length)} {product.option_title || strings.variety}</span>}
         {product.colors.length > 0 && (
           <ul className="flex items-center gap-1" aria-label={strings.color}>
             {product.colors.slice(0, MAX_SWATCHES).map((color) => (
@@ -66,6 +69,8 @@ export function ProductCard({ product, priority, className }: ProductCardProps) 
             ))}
             {product.colors.length > MAX_SWATCHES && <li className="text-xs text-fg-muted">{`+${formatNumber(product.colors.length - MAX_SWATCHES)}`}</li>}
           </ul>
+        )}
+        </div>
         )}
         <div className="mt-auto">
           <Price price={product.min_price} finalPrice={product.min_final_price} discountPercent={product.discount_percent} from={product.price_varies} />

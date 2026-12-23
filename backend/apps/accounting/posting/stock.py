@@ -29,7 +29,7 @@ def post_stock_movement(movement_id: int) -> JournalEntry | None:
             return None
         expense, inventory = Account.objects.get(code=expense_code), Account.objects.get(code=INVENTORY)
         lines = [LineInput(expense, debit=value), LineInput(inventory, credit=value)] if movement.delta < 0 else [LineInput(inventory, debit=value), LineInput(expense, credit=value)]
-        return post_entry(entry_date=timezone.localdate(movement.created_at), description=f"{movement.get_kind_display()} {movement.product_title}", lines=lines, source=source)
+        return post_entry(entry_date=timezone.localdate(movement.created_at), description=f"{movement.get_kind_display()} {movement.product_title} {movement.variant_label}".strip(), lines=lines, source=source)
 
     return try_post(source, build)
 

@@ -21,7 +21,7 @@ class ReceiptLineSerializer(serializers.ModelSerializer):
     variant = serializers.PrimaryKeyRelatedField(queryset=ProductVariant.objects.all(), required=False, allow_null=True)
     product_title = serializers.CharField(source="product.title", read_only=True)
     sku = serializers.CharField(source="product.sku", read_only=True)
-    color_name = serializers.SerializerMethodField()
+    variant_label = serializers.CharField(source="variant.label", read_only=True, default="")
     quantity = serializers.IntegerField(min_value=1, max_value=1_000_000)
     unit_cost = serializers.IntegerField(min_value=0)
     line_total = serializers.SerializerMethodField()
@@ -30,10 +30,7 @@ class ReceiptLineSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = StockReceiptLine
-        fields = ("id", "product", "variant", "product_title", "sku", "color_name", "quantity", "unit_cost", "line_total", "serials", "tracks_serials")
-
-    def get_color_name(self, obj: StockReceiptLine) -> str:
-        return obj.variant.color.name if obj.variant else ""
+        fields = ("id", "product", "variant", "product_title", "sku", "variant_label", "quantity", "unit_cost", "line_total", "serials", "tracks_serials")
 
     def get_line_total(self, obj: StockReceiptLine) -> int:
         return obj.quantity * obj.unit_cost

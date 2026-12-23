@@ -12,7 +12,7 @@ class Cart(TimeStampedModel):
 
 
 class CartItem(TimeStampedModel):
-    """One product line in a cart; products sold in colors also carry the chosen variant."""
+    """One product line in a cart; products sold in variants also carry the chosen variant."""
 
     cart = models.ForeignKey(Cart, on_delete=models.CASCADE, related_name="items")
     product = models.ForeignKey("catalog.Product", on_delete=models.CASCADE, related_name="+")

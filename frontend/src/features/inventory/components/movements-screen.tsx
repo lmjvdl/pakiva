@@ -21,7 +21,7 @@ const columns: Column[] = [
   { key: "created_at", label: "زمان", render: (row) => formatDateTime(str(row, "created_at")) },
   {
     key: "product_title", label: "کالا", primary: true,
-    render: (row) => <span className="block"><span className="font-medium">{str(row, "product_title")}</span>{str(row, "color_name") && <span className="text-fg-muted"> — {str(row, "color_name")}</span>}<span className="block text-xs text-fg-muted" dir="ltr">{str(row, "sku")}</span></span>,
+    render: (row) => <span className="block"><span className="font-medium">{str(row, "product_title")}</span>{str(row, "variant_label") && <span className="text-fg-muted"> — {str(row, "variant_label")}</span>}<span className="block text-xs text-fg-muted" dir="ltr">{str(row, "sku")}</span></span>,
   },
   { key: "kind_label", label: "نوع", render: (row) => <ToneBadge tone={num(row, "delta") > 0 ? "success" : "warning"}>{str(row, "kind_label")}</ToneBadge> },
   {

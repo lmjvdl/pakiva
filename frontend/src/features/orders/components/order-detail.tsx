@@ -10,6 +10,7 @@ import { OrderTimeline } from "@/features/orders/components/order-timeline";
 import type { Order } from "@/features/orders/schemas";
 import { formatNumber, formatToman } from "@/lib/format";
 import { strings } from "@/lib/strings";
+import { variantLabel } from "@/lib/variant-label";
 
 /** Read-only order summary used by the result page and order history. */
 export function OrderDetail({ order }: { order: Order }) {
@@ -34,10 +35,10 @@ export function OrderDetail({ order }: { order: Order }) {
               ) : (
                 <span className="block truncate font-medium">{item.title}</span>
               )}
-              {item.color_name && (
+              {(item.option_name || item.color_name) && (
                 <span className="flex items-center gap-1.5 text-xs text-fg-muted">
                   <ColorDot hex={item.color_hex} />
-                  {item.color_name}
+                  {variantLabel(item.option_name, item.color_name)}
                 </span>
               )}
               <span className="text-xs text-fg-muted">{formatNumber(item.quantity)} × {formatToman(item.unit_price)}</span>

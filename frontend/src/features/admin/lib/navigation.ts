@@ -104,6 +104,7 @@ export const adminNavigation: NavGroup[] = [
     items: [
       { href: "/admin/reports/sales", label: "فروش و سود" },
       { href: "/admin/reports/products", label: "سود به تفکیک محصول" },
+      { href: "/admin/reports/variants", label: "سود به تفکیک تنوع و رنگ" },
       { href: "/admin/reports/categories", label: "سود به تفکیک دسته" },
       { href: "/admin/reports/brands", label: "سود به تفکیک برند" },
       { href: "/admin/reports/owners", label: "سود به تفکیک مالک" },

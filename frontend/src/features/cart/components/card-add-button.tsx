@@ -11,7 +11,7 @@ import { useCart } from "@/features/cart/components/cart-provider";
 interface CardAddButtonProps {
   productId: number;
   productHref: string;
-  /** Colored products need a variant choice, so the button leads to the product page instead. */
+  /** Products with varieties or colors need a choice, so the button leads to the product page instead. */
   needsChoice: boolean;
   className?: string;
 }

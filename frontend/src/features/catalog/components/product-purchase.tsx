@@ -5,77 +5,56 @@ import { useState, type ReactNode } from "react";
 import { ColorDot } from "@/components/ui/color-dot";
 import { Price } from "@/components/ui/price";
 import { productItem } from "@/lib/analytics/items";
-import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { strings } from "@/lib/strings";
+import { variantLabel } from "@/lib/variant-label";
 import { NotifyMe } from "@/features/alerts/components/notify-me";
 import { AddToCart } from "@/features/cart/components/add-to-cart";
+import { ChoiceChips } from "@/features/catalog/components/choice-chips";
+import { optionNames, variantInOption } from "@/features/catalog/lib/variant-choice";
 import type { ProductDetail } from "@/features/catalog/schemas";
 
 const LOW_STOCK_HINT_AT = 5;
 
-/** Color picker (when the product is sold in colors) plus the add-to-cart control for the chosen color. */
+/** Variety and color pickers (for products that have them) plus the add-to-cart control for the chosen unit. */
 export function ProductPurchase({ product, children }: { product: ProductDetail; children?: ReactNode }) {
   const { variants } = product;
-  const firstAvailable = variants.find((variant) => variant.in_stock) ?? null;
-  const [selectedId, setSelectedId] = useState<number | null>(firstAvailable?.id ?? null);
+  const [selectedId, setSelectedId] = useState<number | null>(() => variants.find((variant) => variant.in_stock)?.id ?? null);
   const selected = variants.find((variant) => variant.id === selectedId) ?? null;
 
-  const price = selected
-    ? <Price price={selected.price} finalPrice={selected.final_price} discountPercent={product.discount_percent} size="lg" />
-    : <Price price={product.price} finalPrice={product.final_price} discountPercent={product.discount_percent} size="lg" />;
+  const options = optionNames(variants);
+  const option = selected?.option_name ?? null;
+  const colored = variants.filter((variant) => variant.name && (options.length === 0 || variant.option_name === (option ?? options[0])));
+  const priced = selected ?? product;
 
-  if (variants.length === 0) {
-    return (
-      <div className="flex flex-col gap-3">
-        {price}
-        {children}
-        <AddToCart productId={product.id} variantId={null} inStock={product.in_stock} maxQuantity={product.stock} analyticsItem={productItem(product)} />
-        <NotifyMe productId={product.id} inStock={product.in_stock} />
-      </div>
-    );
-  }
   return (
     <div className="flex flex-col gap-3">
-      {price}
+      <Price price={priced.price} finalPrice={priced.final_price} discountPercent={product.discount_percent} size="lg" />
       {children}
-      <div role="radiogroup" aria-label={strings.selectColor} className="flex flex-col gap-2">
-        <p className="flex items-center gap-2 text-sm">
-          <span className="text-fg-muted">{strings.color}:</span>
-          <span className="font-bold">{selected?.name ?? strings.chooseColorFirst}</span>
-        </p>
-        <ul className="flex flex-wrap gap-2">
-          {variants.map((variant) => {
-            const active = variant.id === selectedId;
-            return (
-              <li key={variant.id}>
-                <button
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  disabled={!variant.in_stock}
-                  onClick={() => setSelectedId(variant.id)}
-                  className={cn(
-                    "transition-smooth flex min-h-10 items-center gap-1.5 rounded-xl border px-2.5 text-xs",
-                    active ? "border-primary bg-primary-soft font-bold ring-2 ring-primary" : "border-border bg-surface hover:border-primary",
-                    !variant.in_stock && "cursor-not-allowed opacity-50",
-                  )}
-                >
-                  <ColorDot hex={variant.hex_code} className="size-5" />
-                  <span className={cn(!variant.in_stock && "line-through")}>{variant.name}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        {selected && selected.stock > 0 && selected.stock <= LOW_STOCK_HINT_AT && (
-          <p className="text-xs font-medium text-danger">{`تنها ${formatNumber(selected.stock)} عدد در انبار باقی مانده`}</p>
-        )}
-      </div>
-      {selected ? (
-        <AddToCart key={selected.id} productId={product.id} variantId={selected.id} inStock={selected.in_stock} maxQuantity={selected.stock} analyticsItem={productItem(product, { variant: selected.name })} />
+      {options.length > 0 && (
+        <ChoiceChips
+          title={product.option_title || strings.variety} placeholder={strings.chooseFirst} value={option}
+          choices={options.map((name) => ({ value: name, label: name, available: variants.some((variant) => variant.option_name === name && variant.in_stock) }))}
+          onChange={(name) => setSelectedId(variantInOption(variants, name, selected?.name ?? "")?.id ?? null)}
+        />
+      )}
+      {colored.length > 0 && (
+        <ChoiceChips
+          title={strings.color} placeholder={strings.chooseFirst} value={selected ? String(selected.id) : null}
+          choices={colored.map((variant) => ({ value: String(variant.id), label: variant.name, available: variant.in_stock, icon: <ColorDot hex={variant.hex_code} className="size-5" /> }))}
+          onChange={(id) => setSelectedId(Number(id))}
+        />
+      )}
+      {selected && selected.stock > 0 && selected.stock <= LOW_STOCK_HINT_AT && (
+        <p className="text-xs font-medium text-danger">{`تنها ${formatNumber(selected.stock)} عدد در انبار باقی مانده`}</p>
+      )}
+      {variants.length === 0 ? (
+        <AddToCart productId={product.id} variantId={null} inStock={product.in_stock} maxQuantity={product.stock} analyticsItem={productItem(product)} />
       ) : (
-        <AddToCart productId={product.id} variantId={null} inStock={false} maxQuantity={0} analyticsItem={productItem(product)} />
+        <AddToCart
+          key={selected?.id ?? 0} productId={product.id} variantId={selected?.id ?? null} inStock={selected?.in_stock ?? false} maxQuantity={selected?.stock ?? 0}
+          analyticsItem={productItem(product, selected ? { variant: variantLabel(selected.option_name, selected.name) } : undefined)}
+        />
       )}
       <NotifyMe productId={product.id} inStock={product.in_stock} />
     </div>

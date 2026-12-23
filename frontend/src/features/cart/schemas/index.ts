@@ -5,7 +5,7 @@ import { productListItemSchema } from "@/features/catalog/schemas";
 export const cartLineSchema = z.object({
   product_id: z.number(),
   variant_id: z.number().nullable(),
-  variant: z.object({ id: z.number(), name: z.string(), hex_code: z.string() }).nullable(),
+  variant: z.object({ id: z.number(), option_name: z.string().default(""), name: z.string(), hex_code: z.string() }).nullable(),
   available: z.boolean(),
   product: productListItemSchema.optional(),
   quantity: z.number().optional(),

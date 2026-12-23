@@ -10,7 +10,7 @@ from apps.catalog.models import Category, Product, ProductVariant
 from apps.common.exceptions import DomainError
 from apps.inventory import messages
 from apps.inventory.models import MovementKind, Stocktake, StocktakeLine, StocktakeStatus
-from apps.inventory.services.stock import change_stock
+from apps.inventory.services.stock import change_stock, is_existing_unit
 
 
 def _new_number() -> str:
@@ -21,7 +21,7 @@ def _new_number() -> str:
 
 
 def _countable_lines(category: Category | None, brand: Brand | None) -> list[dict[str, Any]]:
-    """One row per sellable unit: a plain product, or each color of a multi-color product."""
+    """One row per sellable unit: a plain product, or each variant of a product that has them."""
     products = Product.objects.prefetch_related("variants__color").order_by("title")
     if category:
         products = products.filter(category__path__startswith=category.path)
@@ -31,9 +31,9 @@ def _countable_lines(category: Category | None, brand: Brand | None) -> list[dic
     for product in products:
         variants = list(product.variants.all())
         if not variants:
-            rows.append({"product": product, "variant": None, "product_title": product.title, "sku": product.sku, "color_name": "", "expected": product.stock})
+            rows.append({"product": product, "variant": None, "product_title": product.title, "sku": product.sku, "expected": product.stock})
         rows.extend(
-            {"product": product, "variant": v, "product_title": product.title, "sku": product.sku, "color_name": v.color.name, "expected": v.stock}
+            {"product": product, "variant": v, "product_title": product.title, "sku": product.sku, "option_name": v.option_name, "color_name": v.color_name, "expected": v.stock}
             for v in variants
         )
     return rows
@@ -81,7 +81,7 @@ def apply_stocktake(stocktake: Stocktake, user: User | None) -> Stocktake:
     """
     stocktake = _open_locked(stocktake)
     for line in stocktake.lines.exclude(counted=None).select_related("product", "variant"):
-        if line.product is None or (line.color_name and line.variant is None):
+        if not is_existing_unit(line.product_id, line.variant_id, line.variant_label):
             continue
         current = ProductVariant.objects.get(pk=line.variant_id).stock if line.variant_id else Product.objects.get(pk=line.product_id).stock
         delta = max(line.counted - line.expected, -current)

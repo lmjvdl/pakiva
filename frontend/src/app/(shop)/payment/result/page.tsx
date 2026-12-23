@@ -1,6 +1,7 @@
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { variantLabel } from "@/lib/variant-label";
 import { redirect } from "next/navigation";
 
 import { TrackEvent } from "@/features/analytics/components/track-event";
@@ -34,7 +35,7 @@ export default async function PaymentResultPage({ searchParams }: PageProps) {
     item_id: String(line.id),
     item_name: line.title,
     item_brand: line.brand_name,
-    item_variant: line.color_name || undefined,
+    item_variant: variantLabel(line.option_name, line.color_name) || undefined,
     price: line.unit_price,
     quantity: line.quantity,
   }));

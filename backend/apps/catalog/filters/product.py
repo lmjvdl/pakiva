@@ -7,7 +7,7 @@ from rest_framework.request import Request
 
 from apps.catalog.models import AttributeDefinition, AttributeKind, Category, Product
 from apps.catalog.selectors.products import in_stock_first
-from apps.utils.helper_functions import normalize_persian
+from apps.utils.helper_functions import normalize_persian, persian_digits
 
 ATTR_PREFIX = "attr."
 
@@ -57,10 +57,18 @@ class InStockFirstOrderingFilter(OrderingFilter):
 
 
 class NormalizedSearchFilter(SearchFilter):
-    """Search that normalizes Persian/Arabic letter and digit variants."""
+    """Search that normalizes Persian/Arabic letters and finds a number however its digits were typed ("16" or "۱۶")."""
 
-    def get_search_terms(self, request: Request) -> list[str]:
-        return [normalize_persian(term) for term in super().get_search_terms(request)]
+    def filter_queryset(self, request: Request, queryset: QuerySet[Product], view) -> QuerySet[Product]:
+        lookups = [self.construct_search(str(field), queryset) for field in self.get_search_fields(view, request) or ()]
+        terms = [normalize_persian(term) for term in self.get_search_terms(request)]
+        if not lookups or not terms:
+            return queryset
+        condition = Q()
+        for term in terms:
+            condition &= Q.create([(lookup, text) for lookup in lookups for text in {term, persian_digits(term)}], connector=Q.OR)
+        # Matching ids first keeps one row per product even when several of its variants match.
+        return queryset.filter(pk__in=queryset.model.objects.filter(condition).values("pk"))
 
 
 class AttributeFilterBackend(BaseFilterBackend):

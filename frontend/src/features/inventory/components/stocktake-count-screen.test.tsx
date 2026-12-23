@@ -15,7 +15,7 @@ vi.mock("@/features/admin/lib/api", async (importOriginal) => ({
 vi.mock("@/lib/api/client", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/api/client")>()), notify: vi.fn() }));
 vi.mock("next/link", () => ({ default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a> }));
 
-const line = (id: number, title: string, expected: number, counted: number | null, color = "") => ({ id, product: id, variant: null, product_title: title, sku: `S${id}`, color_name: color, expected, counted, difference: counted === null ? null : counted - expected });
+const line = (id: number, title: string, expected: number, counted: number | null, color = "") => ({ id, product: id, variant: null, product_title: title, sku: `S${id}`, color_name: color, variant_label: color, expected, counted, difference: counted === null ? null : counted - expected });
 const open = {
   id: 5, number: "ST0000005", title: "پایان سال", status: "open", status_label: "در حال شمارش", lines_total: 3, lines_counted: 1, lines_different: 0,
   lines: [line(1, "یخچال", 10, 10), line(2, "جاروبرقی", 5, null), line(3, "لباسشویی", 7, null, "سفید")],

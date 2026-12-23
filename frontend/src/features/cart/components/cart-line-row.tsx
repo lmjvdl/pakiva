@@ -8,6 +8,7 @@ import { MediaImage } from "@/components/ui/media-image";
 import { Price } from "@/components/ui/price";
 import { formatNumber, formatToman } from "@/lib/format";
 import { strings } from "@/lib/strings";
+import { variantLabel } from "@/lib/variant-label";
 import { useCart } from "@/features/cart/components/cart-provider";
 import type { CartLine } from "@/features/cart/schemas";
 
@@ -27,7 +28,7 @@ export function CartLineRow({ line }: { line: CartLine }) {
         {line.variant && (
           <p className="flex items-center gap-1.5 text-xs text-fg-muted">
             <ColorDot hex={line.variant.hex_code} />
-            {strings.color}: {line.variant.name}
+            {variantLabel(line.variant.option_name, line.variant.name)}
           </p>
         )}
         {!line.available && <p className="text-xs font-medium text-danger">{strings.outOfStock}</p>}
