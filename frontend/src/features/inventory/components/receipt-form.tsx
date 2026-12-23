@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { RemoteSelect } from "@/features/admin/components/forms/remote-select";
 import { NumericInput } from "@/components/ui/numeric-input";
 import { PriceInput } from "@/components/ui/price-input";
 import { Select } from "@/components/ui/select";
@@ -13,7 +14,6 @@ import { formatToman } from "@/lib/format";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { adminAction, type Row } from "@/features/admin/lib/api";
 import { rows, str } from "@/features/admin/lib/row";
-import { useOptions } from "@/features/admin/lib/use-options";
 import { ProductPicker } from "@/features/inventory/components/product-picker";
 import { receiptLineTotal, receiptPayload, receiptSchema, splitSerials, type ReceiptLineValues, type ReceiptValues } from "@/features/inventory/lib/schemas";
 import { serverErrorText } from "@/features/inventory/lib/server-message";
@@ -44,7 +44,6 @@ interface ReceiptFormProps {
 
 /** Create or edit a draft goods-received receipt: supplier, invoice number and the product lines. */
 export function ReceiptForm({ receipt, onSaved }: ReceiptFormProps) {
-  const suppliers = useOptions(supplierSource);
   const [products, setProducts] = useState<Record<string, Row>>(() => knownProducts(receipt));
   const { register, control, handleSubmit, setError, setValue, formState } = useForm<ReceiptValues>({ resolver: zodResolver(receiptSchema), defaultValues: initialValues(receipt) });
   const { fields, append, remove } = useFieldArray({ control, name: "lines" });
@@ -67,7 +66,7 @@ export function ReceiptForm({ receipt, onSaved }: ReceiptFormProps) {
         <div>
           <label className="mb-1 block text-sm font-medium">تأمین‌کننده</label>
           <Controller control={control} name="supplier" render={({ field }) => (
-            <Select label="تأمین‌کننده" value={field.value} onChange={field.onChange} options={suppliers} clearable placeholder="انتخاب (اختیاری)" />
+            <RemoteSelect label="تأمین‌کننده" value={field.value} onChange={field.onChange} source={supplierSource} clearable placeholder="انتخاب (اختیاری)" />
           )} />
         </div>
         <div>

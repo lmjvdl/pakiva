@@ -9,10 +9,10 @@ import { PriceInput } from "@/components/ui/price-input";
 import { cn } from "@/lib/cn";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { MultiSelectField } from "@/features/admin/components/forms/multi-select-field";
+import { RemoteSelect } from "@/features/admin/components/forms/remote-select";
 import { VariantField } from "@/features/admin/components/forms/variant-field";
 import { Select } from "@/components/ui/select";
 import type { FieldDef, FormValues } from "@/features/admin/lib/fields";
-import { useOptions } from "@/features/admin/lib/use-options";
 
 const defaultInputClass =
   "w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none transition-smooth focus:border-primary disabled:opacity-50";
@@ -34,8 +34,6 @@ export function FieldRenderer({ field, register, control, errors, currentImage, 
   const inputClass = compact ? compactInputClass : defaultInputClass;
   const error = errors[field.name]?.message;
   const id = `f-${field.name}`;
-  const fetched = useOptions(field.optionsFrom);
-  const options = field.options ?? fetched;
 
   if (field.kind === "variant") return <VariantField field={field} control={control} />;
 
@@ -67,9 +65,10 @@ export function FieldRenderer({ field, register, control, errors, currentImage, 
         <Controller
           control={control}
           name={field.name}
-          render={({ field: { value, onChange } }) => (
-            <Select id={id} label={field.label} value={value === null || value === undefined ? "" : String(value)} onChange={onChange} options={options} clearable={!field.required} placeholder={field.required ? "انتخاب کنید" : "—"} invalid={Boolean(error)} />
-          )}
+          render={({ field: { value, onChange } }) => {
+            const shared = { id, label: field.label, value: value === null || value === undefined ? "" : String(value), onChange, clearable: !field.required, placeholder: field.required ? "انتخاب کنید" : "—", invalid: Boolean(error) };
+            return field.optionsFrom && !field.options ? <RemoteSelect {...shared} source={field.optionsFrom} /> : <Select {...shared} options={field.options ?? []} />;
+          }}
         />
       );
       break;

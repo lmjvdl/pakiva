@@ -20,7 +20,7 @@ export function FooterColumn({ column }: { column: FooterColumnData }) {
           aria-expanded={open}
           aria-controls={panelId}
           onClick={() => setOpen((value) => !value)}
-          className="flex w-full items-center justify-between py-4 text-sm font-bold md:pointer-events-none md:py-0 md:pb-5 md:text-base"
+          className="flex w-full items-center justify-between py-4 text-sm font-bold md:pointer-events-none md:py-0 md:pb-2 md:text-base"
         >
           {column.title}
           <ChevronDown className={cn("transition-smooth size-4 text-fg-muted md:hidden", open && "rotate-180")} />
@@ -30,7 +30,7 @@ export function FooterColumn({ column }: { column: FooterColumnData }) {
         id={panelId}
         className={cn("transition-smooth grid md:grid-rows-[1fr] md:opacity-100", open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0")}
       >
-        <ul className="flex min-h-0 flex-col gap-2.5 overflow-hidden pb-3 text-sm md:pb-0">
+        <ul className="flex min-h-0 flex-col gap-2.5 overflow-hidden pb-3 text-sm md:gap-1 md:pt-3 md:pb-0">
           {column.links.map((link) => (
             <li key={link.href}>
               {link.caption === undefined ? (

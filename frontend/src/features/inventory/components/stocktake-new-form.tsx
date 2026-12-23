@@ -4,10 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
-import { Select } from "@/components/ui/select";
+import { RemoteSelect } from "@/features/admin/components/forms/remote-select";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { adminAction, type Row } from "@/features/admin/lib/api";
-import { useOptions } from "@/features/admin/lib/use-options";
 import { stocktakePayload, stocktakeSchema, type StocktakeValues } from "@/features/inventory/lib/schemas";
 import { serverErrorText } from "@/features/inventory/lib/server-message";
 
@@ -17,8 +16,6 @@ const brandSource = { path: "catalog/brands/", labelKey: "name" };
 
 /** Start a counting session, optionally limited to one category (with its subcategories) and/or brand. */
 export function StocktakeNewForm({ onCreated }: { onCreated: (stocktake: Row) => void }) {
-  const categories = useOptions(categorySource);
-  const brands = useOptions(brandSource);
   const { register, control, handleSubmit, setError, formState } = useForm<StocktakeValues>({
     resolver: zodResolver(stocktakeSchema),
     defaultValues: { title: "", note: "", category: "", brand: "" },
@@ -41,11 +38,11 @@ export function StocktakeNewForm({ onCreated }: { onCreated: (stocktake: Row) =>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-sm font-medium">فقط این دسته</label>
-          <Controller control={control} name="category" render={({ field }) => <Select label="دسته" value={field.value} onChange={field.onChange} options={categories} clearable placeholder="همه‌ی دسته‌ها" />} />
+          <Controller control={control} name="category" render={({ field }) => <RemoteSelect label="دسته" value={field.value} onChange={field.onChange} source={categorySource} clearable placeholder="همه‌ی دسته‌ها" />} />
         </div>
         <div>
           <label className="mb-1 block text-sm font-medium">فقط این برند</label>
-          <Controller control={control} name="brand" render={({ field }) => <Select label="برند" value={field.value} onChange={field.onChange} options={brands} clearable placeholder="همه‌ی برندها" />} />
+          <Controller control={control} name="brand" render={({ field }) => <RemoteSelect label="برند" value={field.value} onChange={field.onChange} source={brandSource} clearable placeholder="همه‌ی برندها" />} />
         </div>
       </div>
       <div>

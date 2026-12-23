@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { MultiSelect } from "@/components/ui/select";
 import type { OptionsSource } from "@/features/admin/lib/fields";
 import { useOptionLabels, useOptions, type Option } from "@/features/admin/lib/use-options";
+import { useDebounced } from "@/lib/hooks/use-debounced";
 
 interface MultiSelectFieldProps {
   id: string;
@@ -13,17 +14,6 @@ interface MultiSelectFieldProps {
   onChange: (value: string[]) => void;
   source?: OptionsSource;
   staticOptions?: Option[];
-}
-
-const DEBOUNCE_MS = 300;
-
-function useDebounced(value: string): string {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [value]);
-  return debounced;
 }
 
 /** Admin multi-select bound to a remote (debounced search) or static options source. */

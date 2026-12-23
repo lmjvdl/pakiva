@@ -27,7 +27,7 @@ export function FooterBrand() {
   const row = "flex items-center gap-3 rounded-2xl border border-border bg-surface px-3.5 py-2.5 text-fg-muted";
   const iconBox = "flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-ink";
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       <Link href="/" className="flex items-center gap-2.5" aria-label={name}>
         <Image src="/brand/logo.png" alt="" width={48} height={48} className="dark:hidden" />
         <Image src="/brand/logo-on-dark.png" alt="" width={48} height={48} className="hidden dark:block" />

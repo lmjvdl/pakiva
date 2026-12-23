@@ -11,8 +11,8 @@ import { productItem } from "@/lib/analytics/items";
 import { ApiError } from "@/lib/api/server";
 import { tomanToRial } from "@/lib/format";
 import { getProduct, getRelatedProducts } from "@/features/catalog/api";
+import { ProductAssurances } from "@/features/catalog/components/product-assurances";
 import { ProductBuyBox } from "@/features/catalog/components/product-buy-box";
-import { ProductHighlights } from "@/features/catalog/components/product-highlights";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { ProductGrid } from "@/features/catalog/components/product-grid";
 import { ProductSectionNav } from "@/features/catalog/components/product-section-nav";
@@ -24,6 +24,7 @@ import { QuestionsSection } from "@/features/qa/components/questions-section";
 import { getRatingSummary, getReviews } from "@/features/reviews/api";
 import { ProductRatingLink } from "@/features/reviews/components/product-rating-link";
 import { ReviewsSection } from "@/features/reviews/components/reviews-section";
+import { ProductSpotlights, isShortRow } from "@/features/catalog/components/product-spotlights";
 import { ProductSpecs } from "@/features/catalog/components/product-specs";
 import { routeSlug } from "@/lib/route-slug";
 import { absoluteUrl, pageAlternates, productJsonLd } from "@/lib/seo";
@@ -88,43 +89,45 @@ export default async function ProductPage({ params }: PageProps) {
       <JsonLd data={productJsonLd(product, ratingData, returnPolicy)} />
       <TrackEvent event={{ name: "view_item", params: { currency: ANALYTICS_CURRENCY, value: product.final_price, items: [productItem(product)] } }} />
       <Breadcrumbs items={[{ name: strings.categories, href: "/categories" }, ...crumbs]} structuredData />
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-12 lg:items-start lg:gap-6">
-        <div className="md:sticky md:top-24 md:self-start lg:col-span-5">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)_18rem] xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)_19rem] lg:grid-rows-[auto_1fr] lg:gap-x-6 lg:gap-y-5">
+        <div className="md:self-start lg:sticky lg:top-24 lg:row-span-2">
           <ProductGallery slug={slug} images={product.images} buyerPhotos={buyerPhotos?.results ?? []} title={product.title} />
         </div>
-        <div className="flex flex-col gap-3 lg:col-span-4">
+        <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
             <Link href={`/brand/${product.brand.slug}`} className="w-fit rounded-full bg-primary-soft px-3 py-1 text-xs font-medium text-primary-ink">
               {product.brand.name}
             </Link>
-            <h1 className="text-lg leading-8 font-black lg:text-xl lg:leading-9">{product.title}</h1>
+            <h1 className="text-lg leading-8 font-black lg:text-[1.375rem] lg:leading-9">{product.title}</h1>
             {summary && <ProductRatingLink summary={summary} />}
           </div>
-          {product.short_description && <p className="line-clamp-3 text-sm leading-6 text-fg-muted">{product.short_description}</p>}
-          <ProductHighlights attributes={product.attributes} />
+          {product.short_description && <p className="text-sm leading-7 text-fg-muted">{product.short_description}</p>}
+          <ProductAssurances inStock={product.in_stock} />
         </div>
-        <div className="md:col-span-2 lg:col-span-3">
+        <div className="md:col-span-2 lg:col-span-1 lg:row-span-2">
           <ProductBuyBox product={product} returnNote={returnPolicy && <ProductReturnNote enabled={returnPolicy.is_enabled} returnable={product.is_returnable} windowDays={returnPolicy.window_days} />} />
         </div>
+        <div className="flex min-w-0 flex-col gap-5 md:col-span-2 lg:col-span-1 lg:col-start-2 lg:row-start-2">
+          <ProductSectionNav hasSpecs={product.attributes.length > 0} hasDescription={Boolean(product.description)} reviewCount={summary?.count ?? null} questionCount={questions ? questions.count : null} />
+          <ProductSpecs attributes={product.attributes} />
+          {product.description && (
+            <section id="description" className="scroll-mt-32">
+              <h2 className="mb-3 text-lg font-bold">{strings.description}</h2>
+              <div className="rounded-card border border-border bg-surface-raised p-4 lg:px-6 lg:py-5">
+                <ProductDescription html={product.description} />
+              </div>
+            </section>
+          )}
+        </div>
       </div>
-      <ProductSectionNav hasDescription={Boolean(product.description)} reviewCount={summary?.count ?? null} questionCount={questions ? questions.count : null} />
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)] lg:gap-8">
-        <ProductSpecs attributes={product.attributes} />
-        {product.description && (
-          <section id="description" className="scroll-mt-32">
-            <h2 className="mb-2 text-base font-bold">{strings.description}</h2>
-            <ProductDescription html={product.description} />
-          </section>
-        )}
-      </div>
-      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+      <div className="grid gap-5 lg:grid-cols-2 lg:items-start lg:gap-6">
         {summary && reviews && <ReviewsSection slug={slug} summary={summary} initial={reviews} />}
         {questions && <QuestionsSection slug={slug} initial={questions} />}
       </div>
       {related.length > 0 && (
         <section>
-          <h2 className="mb-2 text-base font-bold">{strings.related}</h2>
-          <ProductGrid products={related} />
+          <h2 className="mb-3 text-lg font-bold">{strings.related}</h2>
+          {isShortRow(related) ? <ProductSpotlights products={related} /> : <ProductGrid products={related} className="lg:grid-cols-5 xl:grid-cols-6" />}
         </section>
       )}
     </article>

@@ -152,7 +152,6 @@ export const strings = {
   dayUnit: "روز",
   noResults: "محصولی با این مشخصات پیدا نشد.",
   specs: "مشخصات",
-  keySpecs: "ویژگی‌های کلیدی",
   inStockNow: "موجود در انبار",
   guaranteeOriginal: "ضمانت اصالت و سلامت کالا",
   shipNationwide: "ارسال به سراسر کشور",
