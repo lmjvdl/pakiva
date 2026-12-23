@@ -45,7 +45,7 @@ export function AuditModal({ onClose, onFixed }: AuditModalProps) {
           <ul className="grid grid-cols-1 gap-2">
             {result.rows.map((row) => (
               <li key={`${str(row, "product")}-${str(row, "variant")}`} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3 text-sm">
-                <span>{str(row, "title")}{str(row, "color_name") && <span className="text-fg-muted"> — {str(row, "color_name")}</span>}</span>
+                <span>{str(row, "title")}{str(row, "variant_label") && <span className="text-fg-muted"> — {str(row, "variant_label")}</span>}</span>
                 <span className="text-xs text-fg-muted">موجودی {formatNumber(num(row, "stock"))} · طبق تاریخچه {formatNumber(num(row, "ledger"))}</span>
               </li>
             ))}

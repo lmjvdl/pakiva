@@ -28,6 +28,7 @@ export const contractFields: FieldDef[] = [
   { name: "party", label: "مشتری", kind: "select", required: true, optionsFrom: { path: "accounting/parties/", labelKey: "name", query: { kind: "customer" } } },
   { name: "plan", label: "طرح اقساطی", kind: "select", required: true, optionsFrom: { path: "installments/plans/", labelKey: "name", query: { is_active: "true" } } },
   { name: "product", label: "کالا", kind: "select", required: true, optionsFrom: { path: "catalog/products/", labelKey: "title" } },
+  { name: "variant", label: "تنوع / رنگ", kind: "variant", variantOf: "product" },
   { name: "quantity", label: "تعداد", kind: "number", required: true, ltr: true, stepper: false },
   { name: "unit_price", label: "قیمت نقدی هر واحد (تومان)", kind: "price", required: true, ltr: true },
   { name: "serial", label: "سریال / IMEI (اختیاری)", kind: "text", ltr: true },
@@ -43,9 +44,9 @@ export const contractFields: FieldDef[] = [
 
 /** Nest the flat form values into the item and guarantor lists the API expects. */
 export function contractPayload(flat: Record<string, unknown>): Record<string, unknown> {
-  const { product, quantity, unit_price, serial, guarantor_name, guarantor_mobile, ...rest } = flat;
+  const { product, variant, quantity, unit_price, serial, guarantor_name, guarantor_mobile, ...rest } = flat;
   const guarantors = typeof guarantor_name === "string" && guarantor_name !== "" ? [{ name: guarantor_name, mobile: guarantor_mobile ?? "" }] : [];
-  return { ...rest, items: [{ product, quantity, unit_price, serial }], guarantors };
+  return { ...rest, items: [{ product, variant: variant ?? null, quantity, unit_price, serial }], guarantors };
 }
 
 export const collectFields: FieldDef[] = [

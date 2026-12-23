@@ -152,7 +152,7 @@ def create_order(user: User, address_id: int, provider_id: int | None = None, ra
         raise DomainError(PICKUP_CONFIRM_REQUIRED)
     ids = [line["product_id"] for line in cart["items"]]
     locked = {p.pk: p for p in Product.objects.select_for_update().filter(pk__in=ids)}
-    variants = {v.pk: v for v in ProductVariant.objects.select_for_update().select_related("color").filter(pk__in=[ln["variant_id"] for ln in cart["items"] if ln["variant_id"]])}
+    variants = {v.pk: v for v in ProductVariant.objects.select_for_update(of=("self",)).select_related("color").filter(pk__in=[ln["variant_id"] for ln in cart["items"] if ln["variant_id"]])}
     products = priced_products(ids)
     order = Order.objects.create(
         number=_new_number(), user=user, address=address, receiver_name=address.receiver_name, receiver_mobile=address.receiver_mobile,
@@ -174,8 +174,8 @@ def create_order(user: User, address_id: int, provider_id: int | None = None, ra
         change_stock(product_id=stored.pk, variant_id=variant.pk if variant else None, delta=-quantity, kind=MovementKind.ORDER_RESERVE, reference=order.number)
         original_price, unit_price = variant_prices(priced, variant)
         OrderItem.objects.create(
-            order=order, product=stored, variant=variant, color_name=variant.color.name if variant else "",
-            color_hex=variant.color.hex_code if variant else "", title=stored.title, sku=stored.sku, brand_name=stored.brand.name, owner_name=stored.owner.name,
+            order=order, product=stored, variant=variant, option_name=variant.option_name if variant else "",
+            color_name=variant.color_name if variant else "", color_hex=variant.color_hex if variant else "", title=stored.title, sku=stored.sku, brand_name=stored.brand.name, owner_name=stored.owner.name,
             quantity=quantity, original_price=original_price,
             discount_percent=stored.discount_percent if priced.is_discounted else 0,
             unit_price=unit_price, cost_price=variant_cost(stored, variant), insurance_cost=stored.insurance_cost, is_returnable=stored.is_returnable,

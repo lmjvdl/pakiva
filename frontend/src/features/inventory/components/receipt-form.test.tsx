@@ -16,7 +16,7 @@ vi.mock("@/lib/api/client", async (importOriginal) => ({ ...(await importOrigina
 
 const draft = {
   id: 9, number: "RC0000009", supplier: 3, supplier_name: "الف", invoice_number: "INV-1", note: "", status: "draft",
-  lines: [{ id: 1, product: 5, variant: null, product_title: "یخچال", sku: "FR-1", color_name: "", quantity: 4, unit_cost: 1000, line_total: 4000 }],
+  lines: [{ id: 1, product: 5, variant: null, product_title: "یخچال", sku: "FR-1", color_name: "", variant_label: "", quantity: 4, unit_cost: 1000, line_total: 4000 }],
 };
 
 describe("ReceiptForm", () => {

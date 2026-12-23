@@ -12,7 +12,7 @@ class StocktakeLineSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = StocktakeLine
-        fields = ("id", "product", "variant", "product_title", "sku", "color_name", "expected", "counted", "difference")
+        fields = ("id", "product", "variant", "product_title", "sku", "option_name", "color_name", "variant_label", "expected", "counted", "difference")
 
     def get_difference(self, obj: StocktakeLine) -> int | None:
         return None if obj.counted is None else obj.counted - obj.expected

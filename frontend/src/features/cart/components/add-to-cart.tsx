@@ -11,7 +11,7 @@ import { useCart } from "@/features/cart/components/cart-provider";
 
 interface AddToCartProps {
   productId: number;
-  /** Chosen color variant; null for products sold without colors. */
+  /** Chosen variety/color; null for products without any. */
   variantId: number | null;
   inStock: boolean;
   maxQuantity: number;

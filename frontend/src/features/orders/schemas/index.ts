@@ -9,6 +9,7 @@ export const orderItemSchema = z.object({
   image: z.string().nullable(),
   sku: z.string(),
   brand_name: z.string(),
+  option_name: z.string().default(""),
   color_name: z.string(),
   color_hex: z.string(),
   quantity: z.number(),

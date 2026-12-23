@@ -32,7 +32,7 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
     lookup_field = "slug"
     filter_backends = [DjangoFilterBackend, AttributeFilterBackend, NormalizedSearchFilter, InStockFirstOrderingFilter]
     filterset_class = ProductFilterSet
-    search_fields = ("title", "sku", "brand__name", "brand__english_name", "category__name", "short_description")
+    search_fields = ("title", "sku", "brand__name", "brand__english_name", "category__name", "short_description", "variants__option_name")
     ordering_fields = ("final_price", "sold_count", "created_at", "discount_percent")
     ordering = ("-created_at",)
 

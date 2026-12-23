@@ -12,7 +12,7 @@ from apps.catalog.models import Product
 from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.inventory.models import MovementKind
-from apps.inventory.services.stock import change_stock, sms_admins_after_sale
+from apps.inventory.services.stock import change_stock, is_existing_unit, sms_admins_after_sale
 from apps.inventory.services.units import release_order_units
 from apps.marketing.services.discount import release as release_discount
 from apps.orders.models import Order, OrderStatus, OrderStatusEvent
@@ -44,9 +44,9 @@ def _release_reservations(order: Order) -> None:
 
 
 def _restock(order: Order) -> None:
-    """Return reserved units; lines whose color variant was deleted are skipped (the product total is derived)."""
+    """Return reserved units; lines whose unit no longer exists are skipped (the product total is derived)."""
     for item in order.items.all():
-        if item.variant_id or (item.product_id and not item.color_name):
+        if is_existing_unit(item.product_id, item.variant_id, item.variant_label):
             change_stock(product_id=item.product_id, variant_id=item.variant_id, delta=item.quantity, kind=MovementKind.ORDER_RELEASE, reference=order.number)
 
 

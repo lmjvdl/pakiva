@@ -14,7 +14,7 @@ def get_cart(user: User) -> Cart:
 
 
 CartLine = tuple[int, int | None, int]
-"""(product_id, variant_id, quantity); variant_id is None for products sold without colors."""
+"""(product_id, variant_id, quantity); variant_id is None for products sold without variants."""
 
 
 def cart_pairs(user: User) -> list[CartLine]:
@@ -39,7 +39,7 @@ def priced_products(product_ids: list[int]) -> dict[int, Product]:
 def resolve_variant(product: Product, variant_id: int | None):
     """The variant a line refers to, or None when the line is valid without one.
 
-    Raises LookupError when the product needs a color that was not chosen or does not belong to it.
+    Raises LookupError when the product needs a variant that was not chosen or does not belong to it.
     """
     variants = {v.pk: v for v in product.variants.all()}
     if not variants:
@@ -75,7 +75,7 @@ def build_cart_view(pairs: list[CartLine], context: dict[str, Any] | None = None
         lines.append({
             "product_id": product_id,
             "variant_id": variant.pk if variant else None,
-            "variant": {"id": variant.pk, "name": variant.color.name, "hex_code": variant.color.hex_code} if variant else None,
+            "variant": {"id": variant.pk, "option_name": variant.option_name, "name": variant.color_name, "hex_code": variant.color_hex} if variant else None,
             "product": ProductListSerializer(product, context=context or {}).data,
             "quantity": quantity,
             "unit_price": unit_price,

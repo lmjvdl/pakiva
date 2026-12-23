@@ -17,10 +17,10 @@ vi.mock("@/lib/api/client", async (importOriginal) => ({ ...(await importOrigina
 
 const grinder = {
   id: 1, title: "خردکن کاخلر", sku: "KH-1", stock: 5, status: "ok", low_level: 2, final_price: 1_200_000,
-  variants: [{ id: 10, color_name: "سفید", color_hex: "#ffffff", stock: 3, final_price: 1_200_000 }, { id: 11, color_name: "مشکی", color_hex: "#000000", stock: 2, final_price: 1_700_000 }],
+  variants: [{ id: 10, color_name: "سفید", variant_label: "سفید", color_hex: "#ffffff", stock: 3, final_price: 1_200_000 }, { id: 11, color_name: "مشکی", variant_label: "مشکی", color_hex: "#000000", stock: 2, final_price: 1_700_000 }],
 };
 const kettle = { id: 2, title: "کتری برقی", sku: "KT-1", stock: 4, status: "ok", low_level: 2, final_price: 500_000, variants: [] };
-const sale = { id: 7, title: "خردکن کاخلر", color_name: "مشکی", quantity: 1, total: 1_200_000, sold_at: "2026-12-10T10:00:00Z", actor_name: "علی", is_voided: false };
+const sale = { id: 7, title: "خردکن کاخلر", color_name: "مشکی", variant_label: "مشکی", quantity: 1, total: 1_200_000, sold_at: "2026-12-10T10:00:00Z", actor_name: "علی", is_voided: false };
 
 const unitRow = (name: string) => screen.getByText(name).closest("li") as HTMLElement;
 
@@ -104,7 +104,7 @@ describe("CounterScreen", () => {
 
   it("lists recent sales and undoes an older one", async () => {
     adminList.mockImplementation((url: string) =>
-      Promise.resolve({ ok: true, data: url.startsWith("inventory/in-store-sales") ? { count: 2, results: [sale, { ...sale, id: 6, title: "کتری برقی", color_name: "", is_voided: true }] } : { count: 1, results: [kettle] } }),
+      Promise.resolve({ ok: true, data: url.startsWith("inventory/in-store-sales") ? { count: 2, results: [sale, { ...sale, id: 6, title: "کتری برقی", color_name: "", variant_label: "", is_voided: true }] } : { count: 1, results: [kettle] } }),
     );
     render(<CounterScreen />);
     expect(await screen.findByText("آخرین فروش‌های حضوری")).toBeInTheDocument();
@@ -125,7 +125,7 @@ describe("CounterScreen", () => {
 
   it("blocks selling a color that is out of stock", async () => {
     adminList.mockImplementation((url: string) =>
-      Promise.resolve({ ok: true, data: url.startsWith("inventory/in-store-sales") ? { count: 0, results: [] } : { count: 1, results: [{ ...grinder, variants: [{ id: 10, color_name: "سفید", color_hex: "#ffffff", stock: 0 }] }] } }),
+      Promise.resolve({ ok: true, data: url.startsWith("inventory/in-store-sales") ? { count: 0, results: [] } : { count: 1, results: [{ ...grinder, variants: [{ id: 10, color_name: "سفید", variant_label: "سفید", color_hex: "#ffffff", stock: 0 }] }] } }),
     );
     render(<CounterScreen />);
     expect(await screen.findByRole("button", { name: "ناموجود" })).toBeDisabled();

@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Row } from "@/features/admin/lib/api";
 
 export type FieldKind =
-  | "text" | "textarea" | "richtext" | "number" | "price" | "checkbox" | "select" | "multiselect" | "image" | "file" | "datetime" | "date" | "color" | "tags" | "lines" | "password";
+  | "text" | "textarea" | "richtext" | "number" | "price" | "checkbox" | "select" | "multiselect" | "image" | "file" | "datetime" | "date" | "color" | "tags" | "lines" | "password" | "variant";
 
 export interface OptionsSource {
   path: string;
@@ -23,6 +23,8 @@ export interface FieldDef {
   optionsFrom?: OptionsSource;
   hint?: string;
   ltr?: boolean;
+  /** For kind "variant": name of the field holding the product whose varieties and colors are offered. */
+  variantOf?: string;
   /** Write-only secret: blank on edit means "keep current". */
   secret?: boolean;
   /** Payload key when it differs from `name` (e.g. option lists). */
@@ -115,6 +117,7 @@ export function toPayload(fields: FieldDef[], values: FormValues, isEdit: boolea
         if (file) files[key] = file;
         break;
       }
+      case "variant": data[key] = value ? Number(value) : null; break;
       case "price":
       case "number": {
         const text = String(value ?? "");

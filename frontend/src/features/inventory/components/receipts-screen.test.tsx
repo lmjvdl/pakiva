@@ -17,7 +17,7 @@ vi.mock("@/features/admin/lib/api", async (importOriginal) => ({
 }));
 vi.mock("@/lib/api/client", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/api/client")>()), notify: vi.fn() }));
 
-const line = { id: 1, product: 5, variant: null, product_title: "یخچال", sku: "FR-1", color_name: "", quantity: 4, unit_cost: 1000, line_total: 4000 };
+const line = { id: 1, product: 5, variant: null, product_title: "یخچال", sku: "FR-1", color_name: "", variant_label: "", quantity: 4, unit_cost: 1000, line_total: 4000 };
 const draft = { id: 9, number: "RC0000009", supplier: 3, supplier_name: "الف", invoice_number: "INV-1", note: "", status: "draft", status_label: "پیش‌نویس", units: 4, total: 4000, created_by_name: "علی", created_at: "2026-12-06T10:00:00Z", confirmed_at: null, lines: [line] };
 const confirmed = { ...draft, id: 8, number: "RC0000008", status: "confirmed", status_label: "تأییدشده", confirmed_at: "2026-12-06T12:00:00Z" };
 

@@ -9,7 +9,7 @@ from apps.accounts.models import User
 from apps.catalog.models import Product
 from apps.common.exceptions import DomainError
 from apps.inventory.models import MovementKind
-from apps.inventory.services.stock import change_stock
+from apps.inventory.services.stock import change_stock, is_existing_unit
 from apps.orders.models import Order, OrderItem
 from apps.payments.services.refund import refund_order_payment, refundable_payment
 from apps.returns import messages
@@ -98,9 +98,9 @@ def update_customer_details(request: ReturnRequest, *, tracking_code: str | None
 
 
 def _restock(item: ReturnItem, quantity: int, request: ReturnRequest, actor: User | None) -> int:
-    """Put units back into stock; a line whose product or color no longer exists cannot be restocked."""
+    """Put units back into stock; a line whose product or variant no longer exists cannot be restocked."""
     order_item = item.order_item
-    if not quantity or order_item is None or order_item.product_id is None or (order_item.color_name and order_item.variant_id is None):
+    if not quantity or order_item is None or not is_existing_unit(order_item.product_id, order_item.variant_id, order_item.variant_label):
         return 0
     change_stock(
         product_id=order_item.product_id, variant_id=order_item.variant_id, delta=quantity, kind=MovementKind.RETURN, actor=actor,

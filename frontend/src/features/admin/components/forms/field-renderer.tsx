@@ -9,6 +9,7 @@ import { PriceInput } from "@/components/ui/price-input";
 import { cn } from "@/lib/cn";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { MultiSelectField } from "@/features/admin/components/forms/multi-select-field";
+import { VariantField } from "@/features/admin/components/forms/variant-field";
 import { Select } from "@/components/ui/select";
 import type { FieldDef, FormValues } from "@/features/admin/lib/fields";
 import { useOptions } from "@/features/admin/lib/use-options";
@@ -35,6 +36,8 @@ export function FieldRenderer({ field, register, control, errors, currentImage, 
   const id = `f-${field.name}`;
   const fetched = useOptions(field.optionsFrom);
   const options = field.options ?? fetched;
+
+  if (field.kind === "variant") return <VariantField field={field} control={control} />;
 
   let control_: React.ReactNode;
   switch (field.kind) {

@@ -1,4 +1,5 @@
 import { ReturnDetailActions } from "@/features/returns/components/return-detail-actions";
+import { variantLabel } from "@/lib/variant-label";
 import { ReturnStatusBadge } from "@/features/returns/components/return-status-badge";
 import { ReturnTimeline } from "@/features/returns/components/return-timeline";
 import { photoHref } from "@/features/returns/lib/photo";
@@ -43,7 +44,7 @@ export function ReturnDetail({ request }: { request: ReturnRequest }) {
         {request.items.map((item) => (
           <li key={item.id} className="flex flex-col gap-1 p-3 text-sm">
             <span className="flex items-center justify-between gap-3">
-              <span className="truncate font-medium">{item.title}{item.color_name && ` — ${item.color_name}`}</span>
+              <span className="truncate font-medium">{[item.title, variantLabel(item.option_name, item.color_name)].filter(Boolean).join(" — ")}</span>
               <span className="shrink-0 text-fg-muted">{formatNumber(item.quantity)} عدد</span>
             </span>
             <span className="text-xs text-fg-muted">دلیل: {item.reason_title}{item.note && ` — ${item.note}`}</span>

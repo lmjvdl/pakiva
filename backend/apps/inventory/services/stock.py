@@ -19,16 +19,28 @@ def low_stock_level(product: Product) -> int:
 
 
 def _lock_unit(product_id: int, variant_id: int | None) -> tuple[Product, ProductVariant | None]:
-    """Lock the product (always first) and its variant; a product with colors must be addressed by color."""
+    """Lock the product (always first) and its variant; a product with variants must be addressed by variant."""
     product = Product.objects.select_for_update().get(pk=product_id)
     if variant_id is None:
         if product.variants.exists():
             raise DomainError(messages.STOCK_VARIANT_REQUIRED)
         return product, None
-    variant = ProductVariant.objects.select_for_update().select_related("color").filter(pk=variant_id, product_id=product_id).first()
+    variant = ProductVariant.objects.select_for_update(of=("self",)).select_related("color").filter(pk=variant_id, product_id=product_id).first()
     if variant is None:
         raise DomainError(messages.STOCK_VARIANT_INVALID)
     return product, variant
+
+
+def is_existing_unit(product_id: int | None, variant_id: int | None, variant_label: str) -> bool:
+    """Whether a past line still points at something that can hold stock.
+
+    False when its product or variant was deleted, or when the product was split into variants after the line was recorded.
+    """
+    if product_id is None:
+        return False
+    if variant_id is not None:
+        return True
+    return not variant_label and not ProductVariant.objects.filter(product_id=product_id).exists()
 
 
 def _check_direction(kind: str, delta: int) -> None:
@@ -76,11 +88,13 @@ def _apply(
     Product.objects.filter(pk=product.pk).update(stock=F("stock") + delta)
     before_total = product.stock
     movement = StockMovement.objects.create(
-        product=product, variant=variant, product_title=product.title, sku=product.sku, color_name=variant.color.name if variant else "",
+        product=product, variant=variant, product_title=product.title, sku=product.sku, option_name=variant.option_name if variant else "", color_name=variant.color_name if variant else "",
         kind=kind, delta=delta, balance_after=current + delta, unit_cost=unit_cost, reference=reference, note=note, actor=actor,
     )
     if is_postable_kind(kind):
         post_stock_movement(movement.pk)
+    if kind == MovementKind.RECLASSIFY:
+        return movement  # the units only change place inside the product, so nobody is told about a low or refilled stock
     if delta < 0:
         _notify_if_running_low(product, before_total, before_total + delta, sms=kind != MovementKind.ORDER_RESERVE)
     if delta > 0 and before_total == 0:
@@ -96,7 +110,7 @@ def change_stock(
     """Add `delta` units (negative to remove) to one sellable unit and record it in the ledger.
 
     The only supported way to change Product.stock / ProductVariant.stock; the product total of a
-    multi-color product stays the sum of its colors.
+    product with variants stays the sum of its variants.
     """
     _check_direction(kind, delta)
     product, variant = _lock_unit(product_id, variant_id)

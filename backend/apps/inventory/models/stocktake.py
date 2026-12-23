@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 
+from apps.catalog.models.color import variant_label
 from apps.common.models import TimeStampedModel
 
 
@@ -35,9 +36,14 @@ class StocktakeLine(models.Model):
     variant = models.ForeignKey("catalog.ProductVariant", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     product_title = models.CharField(max_length=200)
     sku = models.CharField(max_length=60, blank=True)
+    option_name = models.CharField(max_length=60, blank=True, default="", db_default="")
     color_name = models.CharField(max_length=40, blank=True)
     expected = models.PositiveIntegerField()
     counted = models.PositiveIntegerField(null=True, blank=True)
 
     class Meta:
-        ordering = ("product_title", "color_name", "id")
+        ordering = ("product_title", "option_name", "color_name", "id")
+
+    @property
+    def variant_label(self) -> str:
+        return variant_label(self.option_name, self.color_name)

@@ -22,9 +22,9 @@ interface ProductFormProps {
   fields: FieldDef[];
   row: Row | null;
   onSaved: (row: Row) => void;
-  /** Editors that save on their own (colors, images, attributes); shown in the page flow, only for an existing product. */
+  /** Editors that save on their own (variants, images, attributes); shown in the page flow, only for an existing product. */
   images?: ReactNode;
-  colors?: ReactNode;
+  variants?: ReactNode;
   attributes?: ReactNode;
 }
 
@@ -49,7 +49,7 @@ function MarginChip({ control }: { control: Control<FormValues> }) {
 }
 
 /** Product create/edit form: the fields that matter most come first, secondary ones follow, the save bar never scrolls away. */
-export function ProductForm({ fields, row, onSaved, images, colors, attributes }: ProductFormProps) {
+export function ProductForm({ fields, row, onSaved, images, variants, attributes }: ProductFormProps) {
   const isEdit = row !== null;
   const schema = useMemo(() => buildSchema(fields, isEdit), [fields, isEdit]);
   const { register, control, handleSubmit, setError, formState } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: toFormValues(fields, row) });
@@ -79,7 +79,7 @@ export function ProductForm({ fields, row, onSaved, images, colors, attributes }
     </div>
   );
   const title = row ? str(row, "title") : "محصول جدید";
-  const hasColors = row !== null && Array.isArray(row.variants) && row.variants.length > 0;
+  const hasVariants = row !== null && Array.isArray(row.variants) && row.variants.length > 0;
   const serverError = formState.errors.root?.server?.message;
 
   return (
@@ -110,13 +110,13 @@ export function ProductForm({ fields, row, onSaved, images, colors, attributes }
               {group(["price", "discount_percent", "cost_price"], "sm:grid-cols-3")}
               <MarginChip control={control} />
               {group(["stock", "insurance_cost", "tracks_serials"], "sm:grid-cols-3")}
-              {hasColors && <p className="text-xs text-fg-muted">موجودی این محصول جمع موجودی رنگ‌هاست؛ از بخش «رنگ‌ها و موجودی» تغییر دهید.</p>}
+              {hasVariants && <p className="text-xs text-fg-muted">موجودی این محصول جمع موجودی تنوع‌ها و رنگ‌هاست؛ از بخش «تنوع، رنگ و موجودی» تغییر دهید.</p>}
               {group(["discount_starts_at", "discount_ends_at"])}
             </div>
           </Card>
 
           {images}
-          {colors}
+          {variants}
 
           <Card title="ارسال و بسته‌بندی">
             <div className="grid gap-3">

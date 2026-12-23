@@ -46,6 +46,7 @@ export const movementKindOptions = [
   { value: "return", label: "مرجوعی مشتری" },
   { value: "stocktake", label: "انبارگردانی" },
   { value: "reconciliation", label: "اصلاح ناهمخوانی" },
+  { value: "reclassify", label: "جابه‌جایی بین تنوع‌ها" },
 ];
 
 export const receiptStatusTone: Record<string, Tone> = { draft: "warning", confirmed: "success" };

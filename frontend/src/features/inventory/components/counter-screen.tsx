@@ -4,7 +4,6 @@ import { ChevronDown, Search, Undo2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ColorDot } from "@/components/ui/color-dot";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { Select } from "@/components/ui/select";
@@ -13,6 +12,7 @@ import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { adminAction, adminList, type Row } from "@/features/admin/lib/api";
 import { num, rows, str } from "@/features/admin/lib/row";
 import { CounterUnitRow } from "@/features/inventory/components/counter-unit-row";
+import { CounterVariants } from "@/features/inventory/components/counter-variants";
 import { RecentSales } from "@/features/inventory/components/recent-sales";
 import { StockBadge } from "@/features/inventory/components/stock-badge";
 import { useStockSearch } from "@/features/inventory/hooks/use-stock-search";
@@ -28,7 +28,7 @@ interface Sale {
   label: string;
 }
 
-/** The counter: find a product, tap "sold" on its color. Always-open screen for in-store sales. */
+/** The counter: find a product, tap "sold" on its variety or color. Always-open screen for in-store sales. */
 export function CounterScreen() {
   const [query, setQuery] = useState("");
   const [version, setVersion] = useState(0);
@@ -55,7 +55,7 @@ export function CounterScreen() {
       product: Number(str(product, "id")), variant: variant ? Number(str(variant, "id")) : null, quantity, ...(unitPrice === null ? {} : { unit_price: unitPrice }), ...(payTo ? { payment_account: Number(payTo) } : {}), ...(serial ? { serial } : {}),
     });
     if (!result.ok) return false;
-    setLastSale({ id: num(result.data, "id"), quantity, label: variant ? `${str(product, "title")} — ${str(variant, "color_name")}` : str(product, "title") });
+    setLastSale({ id: num(result.data, "id"), quantity, label: variant ? `${str(product, "title")} — ${str(variant, "variant_label")}` : str(product, "title") });
     setVersion((v) => v + 1);
     return true;
   };
@@ -109,12 +109,7 @@ export function CounterScreen() {
               {open && (
                 <ul className="grid gap-2 border-t border-border p-3">
                   {variants.length === 0 && <CounterUnitRow label={str(product, "title")} stock={num(product, "stock")} price={price} onSell={(quantity, unitPrice, serial) => sell(null, quantity, unitPrice, serial)} tracked={product.tracks_serials === true} />}
-                  {variants.map((variant) => (
-                    <CounterUnitRow
-                      key={str(variant, "id")} stock={num(variant, "stock")} price={num(variant, "final_price") || price} onSell={(quantity, unitPrice, serial) => sell(variant, quantity, unitPrice, serial)} tracked={product.tracks_serials === true}
-                      label={<><ColorDot hex={str(variant, "color_hex")} className="size-6" />{str(variant, "color_name")}</>}
-                    />
-                  ))}
+                  {variants.length > 0 && <CounterVariants product={product} query={query} onSell={sell} />}
                 </ul>
               )}
             </li>

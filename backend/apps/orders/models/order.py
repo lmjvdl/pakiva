@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.db import models
 
+from apps.catalog.models.color import variant_label
 from apps.common.models import TimeStampedModel
 
 
@@ -62,6 +63,7 @@ class OrderItem(models.Model):
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
     product = models.ForeignKey("catalog.Product", on_delete=models.SET_NULL, null=True, related_name="+")
     variant = models.ForeignKey("catalog.ProductVariant", on_delete=models.SET_NULL, null=True, blank=True, related_name="+")
+    option_name = models.CharField(max_length=60, blank=True, default="", db_default="")
     color_name = models.CharField(max_length=40, blank=True)
     color_hex = models.CharField(max_length=7, blank=True)
     title = models.CharField(max_length=200)
@@ -77,6 +79,10 @@ class OrderItem(models.Model):
     is_returnable = models.BooleanField(default=True, help_text="Snapshot of the product's returnable flag at purchase time.")
     returned_quantity = models.PositiveIntegerField(default=0, help_text="Units refunded through a return; reports count the line net of these.")
     restocked_quantity = models.PositiveIntegerField(default=0, help_text="Returned units that went back to stock (the rest are a loss at cost price).")
+
+    @property
+    def variant_label(self) -> str:
+        return variant_label(self.option_name, self.color_name)
 
 
 class OrderStatusEvent(models.Model):

@@ -41,6 +41,7 @@ class Product(SeoModel, TimeStampedModel):
     width_cm = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
     height_cm = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
 
+    option_title = models.CharField(max_length=40, blank=True, default="", db_default="", help_text="What the varieties of this product are called, e.g. the size or the capacity.")
     stock = models.PositiveIntegerField(default=0)
     reorder_level = models.PositiveIntegerField(default=0, help_text="Low-stock alert level for this product; 0 means use the global default.")
     sold_count = models.PositiveIntegerField(default=0, db_index=True)

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { profitHint } from "./product-price-hint";
 
 const plain = { price: 1000, final_price: 1000, discount_percent: 0, cost_price: 600, variants: [] };
-const colored = { ...plain, variants: [{ color_name: "سفید", price_delta: 0, cost_delta: 0 }, { color_name: "مشکی", price_delta: 200, cost_delta: 100 }] };
+const colored = { ...plain, variants: [{ variant_label: "سفید", price_delta: 0, cost_delta: 0 }, { variant_label: "مشکی", price_delta: 200, cost_delta: 100 }] };
 
 describe("profitHint", () => {
   it("reports the profit of a product without colors", () => {
@@ -29,6 +29,6 @@ describe("profitHint", () => {
   });
 
   it("only says the change applies to all colors when none has its own difference", () => {
-    expect(profitHint({ ...plain, variants: [{ color_name: "سفید", price_delta: 0, cost_delta: 0 }] }, "price", 1500).notes).toEqual(["این تغییر برای هر ۱ رنگ محصول اعمال می‌شود."]);
+    expect(profitHint({ ...plain, variants: [{ variant_label: "سفید", price_delta: 0, cost_delta: 0 }] }, "price", 1500).notes).toEqual(["این تغییر برای هر ۱ تنوع و رنگ محصول اعمال می‌شود."]);
   });
 });

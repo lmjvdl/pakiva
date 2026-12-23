@@ -1,8 +1,11 @@
+from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.filters import OrderingFilter
 from rest_framework.request import Request
 from rest_framework.response import Response
 
+from apps.catalog.filters import NormalizedSearchFilter
 from apps.catalog.models import Product
 from apps.common import messages as common_messages
 from apps.common.responses import success_response
@@ -26,7 +29,8 @@ class StockViewSet(PermissionByActionMixin, mixins.ListModelMixin, mixins.Retrie
 
     serializer_class = StockUnitSerializer
     filterset_class = StockFilter
-    search_fields = ("title", "sku")
+    filter_backends = [DjangoFilterBackend, NormalizedSearchFilter, OrderingFilter]
+    search_fields = ("title", "sku", "variants__option_name")
     ordering_fields = ("stock", "title", "created_at", "sold_count")
     permission_classes = VIEW
     permission_map = {"adjust": MANAGE, "reorder_level": MANAGE, "audit_fix": MANAGE}
@@ -80,6 +84,6 @@ class MovementViewSet(PermissionByActionMixin, mixins.ListModelMixin, mixins.Ret
     queryset = StockMovement.objects.select_related("actor")
     serializer_class = StockMovementSerializer
     filterset_class = MovementFilter
-    search_fields = ("product_title", "sku", "reference", "note")
+    search_fields = ("product_title", "option_name", "sku", "reference", "note")
     ordering_fields = ("created_at", "delta")
     permission_classes = VIEW

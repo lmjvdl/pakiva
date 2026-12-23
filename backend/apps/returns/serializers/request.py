@@ -11,7 +11,7 @@ from apps.returns.validators.iban import is_valid_iban, normalize_iban
 class ReturnItemSerializer(serializers.ModelSerializer):
     class Meta:
         model = ReturnItem
-        fields = ("id", "title", "sku", "color_name", "quantity", "unit_price", "reason_title", "note", "accepted_quantity", "inspection_note")
+        fields = ("id", "title", "sku", "option_name", "color_name", "quantity", "unit_price", "reason_title", "note", "accepted_quantity", "inspection_note")
 
 
 class ReturnItemAdminSerializer(ReturnItemSerializer):

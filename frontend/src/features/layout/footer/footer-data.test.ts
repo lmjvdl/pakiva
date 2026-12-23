@@ -6,7 +6,7 @@ import { buildFooterColumns, buildSocialLinks, legalLinks, parseEnamadUrl, telHr
 const category = (n: number): CategoryNode => ({ id: n, name: `دسته ${n}`, slug: `c${n}`, icon: null, image: null, depth: 0, children: [] });
 const product = (n: number): ProductListItem => ({
   id: n, title: `کالا ${n}`, slug: `p${n}`, brand: { id: 1, name: "برند", slug: "b", icon: null }, category: { id: 1, name: "دسته", slug: "c" },
-  cover: `/media/p${n}.webp`, price: 2000, final_price: 1500, discount_percent: 25, has_discount: true, discount_ends_at: null, in_stock: true, sold_count: n, colors: [], min_price: 2000, min_final_price: 1500, price_varies: false,
+  cover: `/media/p${n}.webp`, price: 2000, final_price: 1500, discount_percent: 25, has_discount: true, discount_ends_at: null, in_stock: true, sold_count: n, options: [], option_title: "", has_variants: false, colors: [], min_price: 2000, min_final_price: 1500, price_varies: false,
 });
 
 describe("footer data", () => {

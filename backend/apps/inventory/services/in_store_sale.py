@@ -9,7 +9,7 @@ from apps.catalog.selectors.products import variant_cost, variant_prices, with_p
 from apps.common.exceptions import DomainError
 from apps.inventory import messages
 from apps.inventory.models import InStoreSale, MovementKind, StockUnit
-from apps.inventory.services.stock import change_stock
+from apps.inventory.services.stock import change_stock, is_existing_unit
 from apps.inventory.services.units import lock_in_stock_unit, mark_sold, release_sale_unit
 
 
@@ -48,7 +48,7 @@ def record_in_store_sale(
     original_price, listed_price = variant_prices(product, movement.variant)
     price = listed_price if unit_price is None else unit_price
     sale = InStoreSale.objects.create(
-        product=product, variant=movement.variant, title=product.title, sku=product.sku, color_name=movement.color_name, brand_name=product.brand.name,
+        product=product, variant=movement.variant, title=product.title, sku=product.sku, option_name=movement.option_name, color_name=movement.color_name, brand_name=product.brand.name,
         owner_name=product.owner.name, quantity=quantity, original_price=original_price, discount_percent=_discount_percent(original_price, price),
         unit_price=price, cost_price=cost, actor=actor, movement=movement, payment_account=payment_account,
     )
@@ -67,7 +67,7 @@ def undo_in_store_sale(sale: InStoreSale, actor: User | None) -> InStoreSale:
         raise DomainError(messages.SALE_IN_CONTRACT)
     if sale.voided_at is not None:
         raise DomainError(messages.IN_STORE_SALE_ALREADY_UNDONE)
-    if sale.product_id is None or (sale.color_name and sale.variant_id is None):
+    if not is_existing_unit(sale.product_id, sale.variant_id, sale.variant_label):
         raise DomainError(messages.IN_STORE_SALE_CANNOT_RESTORE)
     sale.undo_movement = change_stock(
         product_id=sale.product_id, variant_id=sale.variant_id, delta=sale.quantity, kind=MovementKind.IN_STORE_SALE_UNDO, actor=actor,

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { variantLabel } from "@/lib/variant-label";
 import { Card } from "@/features/admin/components/ui/card";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { DataTable } from "@/features/admin/components/ui/data-table";
@@ -21,7 +22,7 @@ import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
 const faultLabel: Record<string, string> = { store: "کوتاهی فروشگاه", customer: "انتخاب مشتری" };
 
 const columns: Column[] = [
-  { key: "title", label: "کالا", render: (r) => <span>{str(r, "title")}{str(r, "color_name") && ` — ${str(r, "color_name")}`}</span> },
+  { key: "title", label: "کالا", render: (r) => <span>{str(r, "title")}{variantLabel(str(r, "option_name"), str(r, "color_name")) && ` — ${variantLabel(str(r, "option_name"), str(r, "color_name"))}`}</span> },
   { key: "quantity", label: "تعداد", render: (r) => formatNumber(num(r, "quantity")) },
   { key: "unit_price", label: "قیمت واحد", render: (r) => formatToman(num(r, "unit_price")) },
   { key: "reason_title", label: "دلیل", render: (r) => <span className="text-xs">{str(r, "reason_title")} <span className="text-fg-muted">({faultLabel[str(r, "reason_fault")] ?? ""})</span>{str(r, "note") && <span className="block text-fg-muted">{str(r, "note")}</span>}</span> },

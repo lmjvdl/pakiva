@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.db import models
 
+from apps.catalog.models.color import variant_label
+
 
 class MovementKind(models.TextChoices):
     INITIAL = "initial", "موجودی اولیه"
@@ -16,6 +18,7 @@ class MovementKind(models.TextChoices):
     RETURN = "return", "مرجوعی مشتری"
     STOCKTAKE = "stocktake", "انبارگردانی"
     RECONCILIATION = "reconciliation", "اصلاح ناهمخوانی"
+    RECLASSIFY = "reclassify", "جابه‌جایی بین تنوع‌ها"
 
 
 INCREASE_ONLY_KINDS = frozenset({MovementKind.INITIAL, MovementKind.IN_STORE_SALE_UNDO, MovementKind.RECEIPT, MovementKind.ORDER_RELEASE, MovementKind.RETURN})
@@ -23,16 +26,17 @@ DECREASE_ONLY_KINDS = frozenset({MovementKind.ORDER_RESERVE, MovementKind.IN_STO
 
 
 class StockMovement(models.Model):
-    """One immutable change of a sellable unit's stock (a product, or one color of it).
+    """One immutable change of a sellable unit's stock (a product, or one variant of it).
 
     Product.stock / ProductVariant.stock always equal the sum of `delta` over the unit's movements.
-    Titles are snapshotted so history stays readable after a product or color is deleted.
+    Titles are snapshotted so history stays readable after a product or variant is deleted.
     """
 
     product = models.ForeignKey("catalog.Product", null=True, on_delete=models.SET_NULL, related_name="stock_movements")
     variant = models.ForeignKey("catalog.ProductVariant", null=True, blank=True, on_delete=models.SET_NULL, related_name="stock_movements")
     product_title = models.CharField(max_length=200)
     sku = models.CharField(max_length=60, blank=True, db_index=True)
+    option_name = models.CharField(max_length=60, blank=True, default="", db_default="")
     color_name = models.CharField(max_length=40, blank=True)
     kind = models.CharField(max_length=20, choices=MovementKind.choices, db_index=True)
     delta = models.IntegerField()
@@ -51,6 +55,10 @@ class StockMovement(models.Model):
         if self.pk is not None:
             raise ValueError("Stock movements are immutable.")
         super().save(*args, **kwargs)
+
+    @property
+    def variant_label(self) -> str:
+        return variant_label(self.option_name, self.color_name)
 
     def __str__(self) -> str:
         return f"{self.kind} {self.delta:+d} {self.product_title}"

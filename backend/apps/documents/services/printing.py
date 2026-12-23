@@ -45,7 +45,7 @@ def _terms(profile: StoreProfile) -> list[str]:
 
 def contract_document(contract: InstallmentContract) -> dict[str, object]:
     """Everything the printed installment sheet needs: parties, goods, schedule, payment accounts and terms."""
-    items = [{"title": i.sale.title, "color": i.sale.color_name, "quantity": i.sale.quantity, "unit_price": i.sale.unit_price} for i in contract.items.select_related("sale")]
+    items = [{"title": i.sale.title, "color": i.sale.variant_label, "quantity": i.sale.quantity, "unit_price": i.sale.unit_price} for i in contract.items.select_related("sale")]
     schedule = [{"number": i.number, "due_date": i.due_date, "amount": i.amount, "paid_amount": i.paid_amount, "status": i.status} for i in contract.installments.order_by("number")]
     guarantors = [{"name": g.name, "mobile": g.mobile, "national_id": g.national_id, "address": g.address} for g in contract.guarantors.all()]
     return {
@@ -70,7 +70,7 @@ def _invoice(number: str, issued_at, buyer: dict[str, str], lines: list[dict[str
 
 def order_document(order: Order) -> dict[str, object]:
     lines = [
-        {"title": i.title, "color": i.color_name, "quantity": i.quantity, "unit_price": i.unit_price, "total": i.quantity * i.unit_price + i.insurance_cost, "insurance": i.insurance_cost}
+        {"title": i.title, "color": i.variant_label, "quantity": i.quantity, "unit_price": i.unit_price, "total": i.quantity * i.unit_price + i.insurance_cost, "insurance": i.insurance_cost}
         for i in order.items.all()
     ]
     buyer = {"name": order.receiver_name, "mobile": order.receiver_mobile, "address": f"{order.province}، {order.city}، {order.address_line}", "postal_code": order.postal_code}
@@ -79,6 +79,6 @@ def order_document(order: Order) -> dict[str, object]:
 
 def in_store_sale_document(sale: InStoreSale) -> dict[str, object]:
     total = sale.quantity * sale.unit_price
-    line = {"title": sale.title, "color": sale.color_name, "quantity": sale.quantity, "unit_price": sale.unit_price, "total": total, "insurance": 0}
+    line = {"title": sale.title, "color": sale.variant_label, "quantity": sale.quantity, "unit_price": sale.unit_price, "total": total, "insurance": 0}
     return _invoice(f"S{sale.pk:07d}", sale.sold_at or timezone.now(), {"name": "", "mobile": "", "address": "", "postal_code": ""}, [line], total=total)
 

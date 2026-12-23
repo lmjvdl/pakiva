@@ -17,6 +17,7 @@ import { StocktakeEditModal } from "@/features/inventory/components/stocktake-ed
 import { stocktakeStatusTone } from "@/features/inventory/lib/labels";
 import { stocktakeCountTour } from "@/features/inventory/lib/tours";
 import { Tour, TourHelpButton } from "@/features/onboarding/components/tour";
+import { lineTitle } from "@/features/inventory/lib/variant-options";
 import { useTour } from "@/features/onboarding/hooks/use-tour";
 
 type Filter = "all" | "uncounted" | "different";
@@ -25,7 +26,7 @@ const filters: { value: Filter; label: string }[] = [
   { value: "all", label: "همه" }, { value: "uncounted", label: "شمارش‌نشده" }, { value: "different", label: "دارای اختلاف" },
 ];
 
-const lineName = (line: Row) => (str(line, "color_name") ? `${str(line, "product_title")} — ${str(line, "color_name")}` : str(line, "product_title"));
+const lineName = (line: Row) => lineTitle(line, "product_title");
 
 /** Count sheet of one stocktake: type the real quantity per line, save, then apply the differences. */
 export function StocktakeCountScreen({ id }: { id: string }) {

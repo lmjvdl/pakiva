@@ -97,6 +97,21 @@ class ProductsReportView(_BreakdownView):
     label_columns = [{"key": "sku", "label": "کد کالا"}, {"key": "title", "label": "محصول"}]
 
 
+class VariantsReportView(_BreakdownView):
+    """Sales of each variety and color, for the products that have them."""
+
+    filename = "variants"
+    fields = ("sku", "title", "option_name", "color_name")
+    label_columns = [{"key": "sku", "label": "کد کالا"}, {"key": "title", "label": "محصول"}, {"key": "option_name", "label": "تنوع"}, {"key": "color_name", "label": "رنگ"}]
+
+    def build(self, date_range: DateRange, granularity: str) -> dict[str, Any]:
+        sold = [source.exclude(option_name="", color_name="") for source in sales.sources(date_range)]
+        rows = sales.with_profit_rows(sold, *self.fields, limit=500)
+        for row in rows:
+            row["option_name"], row["color_name"] = row["option_name"] or "—", row["color_name"] or "—"
+        return {"summary": sales.aggregate(sold), "table": {"columns": [*self.label_columns, *MONEY_COLUMNS], "rows": rows}}
+
+
 class CategoriesReportView(_BreakdownView):
     filename = "categories"
     fields = ("product__category__name",)
@@ -146,7 +161,7 @@ class InventoryReportView(ProfitReportView):
 
     def build(self, date_range: DateRange, granularity: str) -> dict[str, Any]:
         data = others.inventory_report()
-        columns = [{"key": "sku", "label": "کد کالا"}, {"key": "title", "label": "محصول"}, {"key": "stock", "label": "موجودی"}]
+        columns = [{"key": "sku", "label": "کد کالا"}, {"key": "title", "label": "محصول"}, {"key": "stock", "label": "موجودی"}, {"key": "variants", "label": "موجودی هر تنوع و رنگ"}]
         return {"summary": data["summary"], "table": {"columns": columns, "rows": data["rows"]}}
 
 

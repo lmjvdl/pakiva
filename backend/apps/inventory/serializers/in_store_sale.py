@@ -21,7 +21,7 @@ class InStoreSaleSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = InStoreSale
-        fields = ("id", "product", "variant", "title", "sku", "color_name", "quantity", "unit_price", "total", "sold_at", "voided_at", "is_voided", "actor_name")
+        fields = ("id", "product", "variant", "title", "sku", "option_name", "color_name", "variant_label", "quantity", "unit_price", "total", "sold_at", "voided_at", "is_voided", "actor_name")
 
     def get_total(self, obj: InStoreSale) -> int:
         return obj.quantity * obj.unit_price

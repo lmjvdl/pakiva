@@ -59,6 +59,7 @@ class ReturnItem(models.Model):
     order_item = models.ForeignKey("orders.OrderItem", on_delete=models.SET_NULL, null=True, related_name="return_items")
     title = models.CharField(max_length=200)
     sku = models.CharField(max_length=60)
+    option_name = models.CharField(max_length=60, blank=True, default="", db_default="")
     color_name = models.CharField(max_length=40, blank=True)
     quantity = models.PositiveIntegerField()
     unit_price = models.BigIntegerField()

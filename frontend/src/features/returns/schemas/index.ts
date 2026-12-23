@@ -22,6 +22,7 @@ export const returnItemSchema = z.object({
   id: z.number(),
   title: z.string(),
   sku: z.string(),
+  option_name: z.string().default(""),
   color_name: z.string(),
   quantity: z.number(),
   unit_price: z.number(),

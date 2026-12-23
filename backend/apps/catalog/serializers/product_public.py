@@ -38,6 +38,8 @@ class ProductListSerializer(serializers.ModelSerializer):
     discount_ends_at = serializers.SerializerMethodField()
     in_stock = serializers.SerializerMethodField()
     colors = serializers.SerializerMethodField()
+    options = serializers.SerializerMethodField()
+    has_variants = serializers.SerializerMethodField()
     min_price = serializers.SerializerMethodField()
     min_final_price = serializers.SerializerMethodField()
     price_varies = serializers.SerializerMethodField()
@@ -46,11 +48,11 @@ class ProductListSerializer(serializers.ModelSerializer):
         model = Product
         fields = (
             "id", "title", "slug", "brand", "category", "cover", "price", "final_price",
-            "discount_percent", "has_discount", "discount_ends_at", "in_stock", "sold_count", "colors", "min_price", "min_final_price", "price_varies",
+            "discount_percent", "has_discount", "discount_ends_at", "in_stock", "sold_count", "colors", "options", "option_title", "has_variants", "min_price", "min_final_price", "price_varies",
         )
 
     def _price_pairs(self, obj: Product) -> list[tuple[int, int]]:
-        """(original, final) per color currently in stock, or per color when all are sold out; the product price without colors."""
+        """(original, final) per variant currently in stock, or per variant when all are sold out; the product price without variants."""
         variants = list(obj.variants.all())
         options = [v for v in variants if v.stock > 0] or variants
         return [variant_prices(obj, v) for v in options] or [(obj.price, obj.final_price)]
@@ -65,8 +67,16 @@ class ProductListSerializer(serializers.ModelSerializer):
         return len({final for _, final in self._price_pairs(obj)}) > 1
 
     def get_colors(self, obj: Product) -> list[dict[str, str]]:
-        """Swatches of the colors currently in stock (empty for products without colors)."""
-        return [{"name": v.color.name, "hex_code": v.color.hex_code} for v in obj.variants.all() if v.stock > 0]
+        """Swatches of the colors currently in stock, each once (empty for products without colors)."""
+        swatches = {v.color_id: {"name": v.color.name, "hex_code": v.color.hex_code} for v in obj.variants.all() if v.color and v.stock > 0}
+        return list(swatches.values())
+
+    def get_options(self, obj: Product) -> list[str]:
+        """Names of the varieties currently in stock, each once (empty for products without varieties)."""
+        return list(dict.fromkeys(v.option_name for v in obj.variants.all() if v.option_name and v.stock > 0))
+
+    def get_has_variants(self, obj: Product) -> bool:
+        return bool(obj.variants.all())
 
     def get_cover(self, obj: Product) -> str | None:
         image = next(iter(obj.images.all()), None)

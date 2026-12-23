@@ -1,3 +1,5 @@
+from typing import Any
+
 from rest_framework import serializers
 
 from apps.catalog.models import Color, ProductVariant
@@ -11,30 +13,45 @@ class ColorAdminSerializer(serializers.ModelSerializer):
 
 
 class ProductVariantAdminSerializer(serializers.ModelSerializer):
-    """Admin view/input of one color variant: pick a color and set its stock."""
+    """Admin view/input of one variant: a variety name and/or a color, with its stock.
 
-    color = serializers.PrimaryKeyRelatedField(queryset=Color.objects.filter(is_active=True))
-    color_name = serializers.CharField(source="color.name", read_only=True)
-    color_hex = serializers.CharField(source="color.hex_code", read_only=True)
+    A sent `id` keeps an existing variant (and the carts and orders pointing at it) when its name or color changes.
+    """
+
+    id = serializers.IntegerField(required=False)
+    option_name = serializers.CharField(max_length=60, required=False, allow_blank=True, default="")
+    color = serializers.PrimaryKeyRelatedField(queryset=Color.objects.filter(is_active=True), required=False, allow_null=True, default=None)
+    color_name = serializers.CharField(read_only=True)
+    color_hex = serializers.CharField(read_only=True)
+    variant_label = serializers.CharField(source="label", read_only=True)
 
     class Meta:
         model = ProductVariant
-        fields = ("id", "color", "color_name", "color_hex", "stock", "price_delta", "cost_delta")
-        read_only_fields = ("id",)
+        fields = ("id", "option_name", "color", "color_name", "color_hex", "variant_label", "stock", "price_delta", "cost_delta")
+
+    def validate_option_name(self, value: str) -> str:
+        return " ".join(value.split())
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        # A PATCH of the product skips field defaults of its nested rows, so they are applied here.
+        attrs = {"option_name": "", "color": None, **attrs}
+        if not attrs["option_name"] and attrs["color"] is None:
+            raise serializers.ValidationError({"option_name": "برای هر ردیف، نام تنوع یا رنگ را مشخص کنید."})
+        return attrs
 
 
 class ProductVariantPublicSerializer(serializers.ModelSerializer):
-    """Storefront color option; `stock` lets the UI cap the quantity picker."""
+    """Storefront choice: `name`/`hex_code` are the color (empty without one); `stock` lets the UI cap the quantity picker."""
 
-    name = serializers.CharField(source="color.name")
-    hex_code = serializers.CharField(source="color.hex_code")
+    name = serializers.CharField(source="color_name")
+    hex_code = serializers.CharField(source="color_hex")
     in_stock = serializers.SerializerMethodField()
     price = serializers.SerializerMethodField()
     final_price = serializers.SerializerMethodField()
 
     class Meta:
         model = ProductVariant
-        fields = ("id", "name", "hex_code", "stock", "in_stock", "price", "final_price")
+        fields = ("id", "option_name", "name", "hex_code", "stock", "in_stock", "price", "final_price")
 
     def _prices(self, obj: ProductVariant) -> tuple[int, int]:
         return variant_prices(self.context["product"], obj)

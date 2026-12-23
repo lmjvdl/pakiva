@@ -10,6 +10,7 @@ import { productItem } from "@/lib/analytics/items";
 import { cn } from "@/lib/cn";
 import { useDelayedFlag } from "@/lib/hooks/use-delayed-flag";
 import { strings } from "@/lib/strings";
+import { variantLabel } from "@/lib/variant-label";
 import { useCart } from "@/features/cart/components/cart-provider";
 import { CartSummary } from "@/features/cart/components/cart-summary";
 import { DiscountCodeField } from "@/features/checkout/components/discount-code-field";
@@ -37,7 +38,7 @@ function shippingState(outcome: QuoteOutcome | null, slow: boolean): ShippingSta
 const checkoutItems = (lines: Cart["items"]): AnalyticsItem[] =>
   lines.flatMap((line) =>
     line.product
-      ? [productItem({ ...line.product, final_price: line.unit_price ?? line.product.final_price }, { quantity: line.quantity ?? 1, variant: line.variant?.name })]
+      ? [productItem({ ...line.product, final_price: line.unit_price ?? line.product.final_price }, { quantity: line.quantity ?? 1, variant: line.variant ? variantLabel(line.variant.option_name, line.variant.name) : undefined })]
       : [],
   );
 
