@@ -133,4 +133,4 @@ Status legend: [ ] todo, [~] in progress, [x] done. A phase closes only when its
 - [x] Images can be pasted from the clipboard wherever they can be uploaded (`components/ui/paste-zone.tsx`).
 - [x] Admin lists reopen at the scroll position they were left at (`lib/use-list-scroll.ts`), with the page and filters they already kept.
 - [x] Shipping method is editable in the products table (mode and freight method in one pick); unit profit moved under the purchase price to make room.
-- [x] TV screen protectors carry material and thickness by sheet (catalog migration 0024); the brand DSP is written in English everywhere and its Persian spelling still finds it in search (migration 0025).
+- [x] TV screen protectors carry material and thickness by sheet (catalog migrations 0024 and 0026); the brand DSP is written in English everywhere and its Persian spelling still finds it in search (migration 0025).
