@@ -18,18 +18,21 @@ import { FilterSelect } from "@/features/admin/components/ui/filter-select";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { InlinePriceCell } from "@/features/admin/components/ui/inline-price-cell";
 import { StockCell, type StockChange, type StockUnit } from "@/features/admin/components/ui/stock-cell";
+import { ChoiceCell } from "@/features/admin/components/ui/choice-cell";
 import { ToggleCell } from "@/features/admin/components/ui/toggle-cell";
 import { DeleteProductButton, DuplicateProductButton } from "@/features/admin/components/product-actions";
 import { ViewOnSiteLink } from "@/features/admin/components/view-on-site";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
-import { brandSource, type FieldDef } from "@/features/admin/lib/fields";
-import { useListParam } from "@/features/admin/lib/list-url";
+import { brandSource, type FieldDef, type OptionsSource } from "@/features/admin/lib/fields";
+import { listHref, useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { profitHint, type PriceField } from "@/features/admin/lib/product-price-hint";
+import { SHIPPING_MODES, shippingChoice, shippingChoices, shippingFields, shortShippingLabel } from "@/features/admin/lib/shipping-choice";
+import { useOptions, type Option } from "@/features/admin/lib/use-options";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 
-const shippingModes = [{ value: "default", label: "پیش‌فرض (پست و تیپاکس)" }, { value: "tipax", label: "فقط تیپاکس (معمولی و پس‌کرایه)" }, { value: "freight_tipax", label: "باربری یا تیپاکس" }, { value: "special", label: "خاص (باربری، با هماهنگی)" }];
+const freightSource: OptionsSource = { path: "shipping/providers/", labelKey: "title", query: { kind: "freight" } };
 
 const productFields: FieldDef[] = [
   { name: "title", label: "عنوان محصول", kind: "text", required: true, span: 2 },
@@ -48,8 +51,8 @@ const productFields: FieldDef[] = [
   { name: "warranty_months", label: "گارانتی فروشگاه (ماه)", kind: "number", hint: "از تاریخ فروش حساب می‌شود. اگر گارانتی ندارد ۰ بگذارید." },
   { name: "warranty_info", label: "اطلاعات گارانتی", kind: "text", hint: "مثلاً «گارانتی ۲۴ ماهه شرکتی». اگر گارانتی ندارد خالی بگذارید؛ چیزی به مشتری نمایش داده نمی‌شود." },
   { name: "is_returnable", label: "قابل مرجوع باشد", kind: "checkbox", hint: "فقط برای شکستگی یا خرابی هنگام باز کردن بسته." },
-  { name: "shipping_mode", label: "روش ارسال محصول", kind: "select", required: true, options: shippingModes },
-  { name: "special_shipping_provider", label: "روش باربری (برای روش‌های شامل باربری)", kind: "select", optionsFrom: { path: "shipping/providers/", labelKey: "title", query: { kind: "freight" } } },
+  { name: "shipping_mode", label: "روش ارسال محصول", kind: "select", required: true, options: SHIPPING_MODES },
+  { name: "special_shipping_provider", label: "روش باربری (برای روش‌های شامل باربری)", kind: "select", optionsFrom: freightSource },
   { name: "weight_grams", label: "وزن (گرم)", kind: "number", hint: "برای محاسبه‌ی هزینه‌ی ارسال" },
   { name: "length_cm", label: "طول بسته‌بندی (سانتی‌متر)", kind: "number", required: true, hint: "ابعاد کالا داخل کارتن؛ برای محاسبه‌ی هزینه‌ی ارسال" },
   { name: "width_cm", label: "عرض بسته‌بندی (سانتی‌متر)", kind: "number", required: true },
@@ -73,13 +76,17 @@ function PriceCell({ row, field, onSaved }: { row: Row; field: PriceField; onSav
     return result.ok;
   };
   const discounted = field === "price" && num(row, "final_price") < num(row, "price");
+  const profit = num(row, "unit_profit");
+  const secondary = field === "cost_price"
+    ? <>سود واحد: <span className={profit < 0 ? "text-danger" : "text-success"}>{formatToman(profit)}</span></>
+    : discounted && <>نهایی: {formatToman(num(row, "final_price"))} ({formatNumber(num(row, "discount_percent"))}٪ تخفیف)</>;
   return (
     <InlinePriceCell
       value={num(row, field)}
       label={`${PRICE_LABELS[field]} ${str(row, "title")}`}
       onSave={save}
       hint={(draft) => profitHint(row, field, draft)}
-      secondary={discounted && <>نهایی: {formatToman(num(row, "final_price"))} ({formatNumber(num(row, "discount_percent"))}٪ تخفیف)</>}
+      secondary={secondary}
     />
   );
 }
@@ -109,6 +116,25 @@ function ActiveCell({ row, onSaved }: { row: Row; onSaved: () => void }) {
   return <ToggleCell value={bool(row, "is_active")} label={`نمایش ${str(row, "title")} در سایت`} onText="فعال" offText="غیرفعال" onSave={save} />;
 }
 
+/** Shipping method of a product row; one pick saves the mode and its freight method together. */
+function ShippingCell({ row, choices, onSaved }: { row: Row; choices: Option[]; onSaved: () => void }) {
+  const mode = str(row, "shipping_mode");
+  const save = async (choice: string): Promise<boolean> => {
+    const result = await adminAction("PATCH", `catalog/products/${str(row, "id")}/`, shippingFields(choice));
+    if (result.ok) onSaved();
+    return result.ok;
+  };
+  return (
+    <ChoiceCell
+      value={shippingChoice(mode, str(row, "special_shipping_provider"))}
+      options={choices}
+      label={`روش ارسال ${str(row, "title")}`}
+      selectedLabel={shortShippingLabel(mode)}
+      onSave={save}
+    />
+  );
+}
+
 /** Room for the view, copy and delete buttons of a row. */
 const ACTIONS_WIDTH = 156;
 
@@ -120,12 +146,14 @@ export function ProductsScreen() {
   const [low, setLow] = useListParam("low");
   const params = { brand: brand || undefined, category: category || undefined, is_active: active || undefined, stock__lte: low ? "5" : undefined };
 
+  const shipping = shippingChoices(useOptions(freightSource));
+
   const columns = (reload: () => void): Column[] => [
-    { key: "title", label: "محصول", width: "28%", render: (r) => <ProductCell row={r} /> },
+    { key: "title", label: "محصول", width: "26%", render: (r) => <ProductCell row={r} /> },
     { key: "price", label: "قیمت فروش", render: (r) => <PriceCell row={r} field="price" onSaved={reload} /> },
     { key: "cost_price", label: "قیمت خرید", render: (r) => <PriceCell row={r} field="cost_price" onSaved={reload} /> },
-    { key: "unit_profit", label: "سود واحد", render: (r) => <span className={num(r, "unit_profit") < 0 ? "text-danger" : "text-success"}>{formatToman(num(r, "unit_profit"))}</span> },
     { key: "stock", label: "موجودی", render: (r) => <ProductStockCell row={r} onSaved={reload} /> },
+    { key: "shipping_mode", label: "روش ارسال", width: "18%", render: (r) => <ShippingCell row={r} choices={shipping} onSaved={reload} /> },
     { key: "is_active", label: "وضعیت", render: (r) => <ActiveCell row={r} onSaved={reload} /> },
   ];
 
@@ -282,7 +310,7 @@ export function ProductEditor({ id }: { id: string | null }) {
       fields={hasVariants ? productFields.map((field) => (field.name === "stock" ? { ...field, readOnly: true } : field)) : productFields}
       row={row}
       onSaved={saved}
-      onDeleted={() => router.replace("/admin/products")}
+      onDeleted={() => router.replace(listHref("/admin/products"))}
       images={id && row ? <Card title="تصاویر"><ImagesManager productId={id} row={row} onChanged={() => void refreshImages()} /></Card> : null}
     />
   );
