@@ -131,3 +131,6 @@ Status legend: [ ] todo, [~] in progress, [x] done. A phase closes only when its
 - [x] Shipping with a phone-arranged cost shows the store number with one-tap calling at checkout, on the product page and on the paid order, and says that paying first and agreeing on the freight later is fine.
 - [x] Admin products: one-tap copy (`services/duplicate.py`, hidden and with zero stock), deletion only when nothing references the product (`services/deletion.py`), muted background for inactive rows and cards, square uncropped thumbnails, stock editable for variant products from the main form, and every option list loads all its rows (brands were cut at 30).
 - [x] Images can be pasted from the clipboard wherever they can be uploaded (`components/ui/paste-zone.tsx`).
+- [x] Admin lists reopen at the scroll position they were left at (`lib/use-list-scroll.ts`), with the page and filters they already kept.
+- [x] Shipping method is editable in the products table (mode and freight method in one pick); unit profit moved under the purchase price to make room.
+- [x] TV screen protectors carry material and thickness by sheet (catalog migration 0024); the brand DSP is written in English everywhere and its Persian spelling still finds it in search (migration 0025).

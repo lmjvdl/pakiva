@@ -8,6 +8,7 @@ import { Pager } from "@/features/admin/components/ui/pager";
 import type { Row } from "@/features/admin/lib/api";
 import { useListPage, useListParam } from "@/features/admin/lib/list-url";
 import { useLiveReload } from "@/features/admin/lib/realtime/use-live-version";
+import { useListScroll } from "@/features/admin/lib/use-list-scroll";
 import { useAdminList } from "@/features/admin/lib/use-admin-list";
 
 const PAGE_SIZE = 20;
@@ -35,6 +36,7 @@ export function ResourceList({ endpoint, columns, params, searchable, onRowClick
   const [page, setPage] = useListPage();
   const { rows, count, loading, reload } = useAdminList(endpoint, { search: search || undefined, page: page > 1 ? String(page) : undefined, ...params });
   useLiveReload(reload);
+  useListScroll(!loading);
   useEffect(() => {
     if (!loading) onLoaded?.();
   }, [loading, onLoaded]);
