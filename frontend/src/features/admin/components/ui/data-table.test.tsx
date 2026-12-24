@@ -43,3 +43,15 @@ it("falls back to cards when the container cannot fit every column", () => {
   expect(screen.queryByRole("table")).toBeNull();
   window.ResizeObserver = original;
 });
+
+it("greys out muted rows in the table and on the cards", () => {
+  const list = [...rows, { id: 2, name: "رضا", city: "یزد" }];
+  const table = render(<DataTable columns={columns} rows={list} isMuted={(row) => row.id === 2} />);
+  expect(screen.getByText("رضا").closest("tr")).toHaveClass("bg-fg-muted/15");
+  expect(screen.getByText("علی").closest("tr")).not.toHaveClass("bg-fg-muted/15");
+  table.unmount();
+  setDesktop(false);
+  render(<DataTable columns={columns} rows={list} isMuted={(row) => row.id === 2} />);
+  expect(screen.getByText("رضا").closest("li")).toHaveClass("bg-fg-muted/15");
+  expect(screen.getByText("علی").closest("li")).toHaveClass("bg-surface-raised");
+});

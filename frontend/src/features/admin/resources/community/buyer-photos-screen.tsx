@@ -1,5 +1,6 @@
 "use client";
 
+import { SquareImage } from "@/components/ui/square-image";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { rows as rowsOf, record, str } from "@/features/admin/lib/row";
 import { ModerationQueue, statusBadge } from "@/features/admin/resources/community/moderation-queue";
@@ -13,9 +14,8 @@ const columns: Column[] = [
       <ul className="flex flex-wrap gap-3">
         {rowsOf(r, "photos").map((photo) => (
           <li key={str(photo, "id")} className="flex w-28 flex-col gap-1">
-            <a href={mediaUrl(str(photo, "image")) ?? undefined} target="_blank" rel="noreferrer" className="block size-28 overflow-hidden rounded-xl border border-border">
-              {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of arbitrary backend media */}
-              <img src={mediaUrl(str(photo, "image")) ?? ""} alt={str(photo, "caption")} className="size-full object-cover" />
+            <a href={mediaUrl(str(photo, "image")) ?? undefined} target="_blank" rel="noreferrer" className="block">
+              <SquareImage src={mediaUrl(str(photo, "image"))} alt={str(photo, "caption")} className="size-28" />
             </a>
             <span className="line-clamp-3 text-xs text-fg-muted">{str(photo, "caption") || "—"}</span>
           </li>

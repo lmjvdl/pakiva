@@ -9,11 +9,13 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { formatNumber, formatToman } from "@/lib/format";
 import { FieldRenderer } from "@/features/admin/components/forms/field-renderer";
+import { DeleteProductButton, DuplicateProductButton } from "@/features/admin/components/product-actions";
 import { SpecsEditor } from "@/features/admin/components/specs-editor";
 import { Card } from "@/features/admin/components/ui/card";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { ListLink } from "@/features/admin/components/ui/list-link";
 import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
+import { UnitStockFields } from "@/features/admin/components/variants/unit-stock-fields";
 import { VariantsEditor } from "@/features/admin/components/variants/variants-editor";
 import { productSiteHref } from "@/features/admin/components/view-on-site";
 import { adminSubmit, type Row } from "@/features/admin/lib/api";
@@ -30,6 +32,7 @@ interface ProductFormProps {
   onSaved: (row: Row) => void;
   /** Gallery editor; its uploads are stored at once and never touch what is typed here. */
   images?: ReactNode;
+  onDeleted?: () => void;
 }
 
 const ENDPOINT = "catalog/products/";
@@ -65,7 +68,7 @@ const NEW_PRODUCT: Row = {};
  * One button saves every section together (fields, varieties and stock, specs) and only what was changed is sent, so
  * saving never drops something typed elsewhere on the page nor overwrites stock sold in the meantime.
  */
-export function ProductForm({ fields, row, onSaved, images }: ProductFormProps) {
+export function ProductForm({ fields, row, onSaved, images, onDeleted }: ProductFormProps) {
   const isEdit = row !== null;
   const schema = useMemo(() => buildSchema(fields, isEdit), [fields, isEdit]);
   const { register, control, handleSubmit, setError, reset, formState } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: toFormValues(fields, row) });
@@ -129,7 +132,6 @@ export function ProductForm({ fields, row, onSaved, images }: ProductFormProps) 
     </div>
   );
   const title = row ? str(row, "title") : "محصول جدید";
-  const hasVariants = row !== null && Array.isArray(row.variants) && row.variants.length > 0;
   const willBeActive = useWatch({ control, name: "is_active" }) === true;
   const serverError = formState.errors.root?.server?.message;
 
@@ -142,7 +144,9 @@ export function ProductForm({ fields, row, onSaved, images }: ProductFormProps) 
           {row && <p className="truncate text-xs text-fg-muted" dir="ltr">{str(row, "sku")}</p>}
         </div>
         {row && <ToneBadge tone={bool(row, "is_active") ? "success" : "neutral"}>{bool(row, "is_active") ? "فعال" : "غیرفعال"}</ToneBadge>}
-        {dirty && isEdit && <span className="hidden text-xs font-medium text-fg-muted sm:block">تغییرات ذخیره‌نشده</span>}
+        {row && <DuplicateProductButton row={row} disabled={dirty || isSubmitting} />}
+        {row && onDeleted && <DeleteProductButton row={row} onDeleted={onDeleted} />}
+        {dirty && isEdit && !variants.problem && <span className="hidden text-xs font-medium text-fg-muted sm:block">تغییرات ذخیره‌نشده</span>}
         {row && (
           <Button variant="soft" disabled={isSubmitting || !willBeActive} title={willBeActive ? undefined : "محصول غیرفعال در سایت نمایش داده نمی‌شود."} onClick={() => void view()} className="h-11 px-3 sm:px-4">
             <ExternalLink className="size-4" aria-hidden />
@@ -151,6 +155,7 @@ export function ProductForm({ fields, row, onSaved, images }: ProductFormProps) 
         )}
         <Button type="submit" disabled={isSubmitting || variants.problem !== null || (isEdit && !dirty)} className="h-11 px-5"><Save className="size-4" aria-hidden />ذخیره</Button>
       </div>
+      {variants.problem && <p role="alert" className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">ذخیره ممکن نیست: {variants.problem} (بخش «تنوع، رنگ و موجودی»)</p>}
       <FieldError message={serverError} />
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -167,8 +172,8 @@ export function ProductForm({ fields, row, onSaved, images }: ProductFormProps) 
             <div className="grid gap-3">
               {group(["price", "discount_percent", "cost_price"], "sm:grid-cols-3")}
               <MarginChip control={control} />
-              {group(["stock", "insurance_cost", "tracks_serials"], "sm:grid-cols-3")}
-              {hasVariants && <p className="text-xs text-fg-muted">موجودی این محصول جمع موجودی تنوع‌ها و رنگ‌هاست؛ از بخش «تنوع، رنگ و موجودی» تغییر دهید.</p>}
+              {row && variants.mode !== null && <UnitStockFields row={row} draft={variants} />}
+              {group([...(variants.mode === null ? ["stock"] : []), "insurance_cost", "tracks_serials"], "sm:grid-cols-3")}
               {group(["discount_starts_at", "discount_ends_at"])}
             </div>
           </Card>

@@ -18,6 +18,8 @@ export interface Column {
   primary?: boolean;
   /** Omit from the mobile card. */
   hideOnMobile?: boolean;
+  /** Table width such as `26%`, for a column that needs more than an equal share. */
+  width?: string;
 }
 
 interface DataTableProps {
@@ -28,12 +30,17 @@ interface DataTableProps {
   rowKey?: string;
   onRowClick?: (row: Row) => void;
   actions?: (row: Row) => ReactNode;
+  /** Width of the actions column in the table, for lists with several row actions. */
+  actionsWidth?: number;
+  /** Rows that are out of use (e.g. inactive products) get a grey background, in the table and on the cards. */
+  isMuted?: (row: Row) => boolean;
 }
 
 const SKELETON_ROWS = 6;
 /** Narrowest a column may get before the list switches to cards, so a table never needs horizontal scrolling. */
 const MIN_COLUMN_WIDTH = 128;
 const TRAILING_WIDTH = 72;
+const MUTED = "bg-fg-muted/15";
 
 const cellText = (value: unknown): ReactNode => {
   if (value === null || value === undefined || value === "") return <span className="text-fg-muted">—</span>;
@@ -67,14 +74,14 @@ function clickable(onRowClick: ((row: Row) => void) | undefined, row: Row) {
   };
 }
 
-function TableView({ columns, rows, rowKey, onRowClick, actions }: Required<Pick<DataTableProps, "rowKey">> & Omit<DataTableProps, "loading" | "empty" | "rowKey">) {
+function TableView({ columns, rows, rowKey, onRowClick, actions, actionsWidth, isMuted }: Required<Pick<DataTableProps, "rowKey">> & Omit<DataTableProps, "loading" | "empty" | "rowKey">) {
   const trailing = Boolean(actions) || Boolean(onRowClick);
   return (
     <table className="w-full table-fixed text-sm">
       <thead>
         <tr className="border-b border-border bg-surface-sunken/70 text-xs text-fg-muted">
-          {columns.map((column) => <th key={column.key} scope="col" className="px-4 py-3 text-start font-bold">{column.label}</th>)}
-          {trailing && <th scope="col" style={{ width: TRAILING_WIDTH }} className="px-2"><span className="sr-only">عملیات</span></th>}
+          {columns.map((column) => <th key={column.key} scope="col" style={{ width: column.width }} className="px-4 py-3 text-start font-bold">{column.label}</th>)}
+          {trailing && <th scope="col" style={{ width: actionsWidth }} className="px-2"><span className="sr-only">عملیات</span></th>}
         </tr>
       </thead>
       <tbody>
@@ -82,7 +89,7 @@ function TableView({ columns, rows, rowKey, onRowClick, actions }: Required<Pick
           <tr
             key={keyOf(row, rowKey, index)}
             {...clickable(onRowClick, row)}
-            className={cn("group transition-colors border-b border-border/60 last:border-b-0 hover:bg-primary-soft/40", onRowClick && "cursor-pointer outline-none focus-visible:bg-primary-soft/60")}
+            className={cn("group transition-colors border-b border-border/60 last:border-b-0 hover:bg-primary-soft/40", isMuted?.(row) && MUTED, onRowClick && "cursor-pointer outline-none focus-visible:bg-primary-soft/60")}
           >
             {columns.map((column, i) => (
               <td key={column.key} className={cn("break-words px-4 py-3.5 align-middle", i === 0 && "font-medium", column.className)}>{column.render ? column.render(row) : cellText(row[column.key])}</td>
@@ -102,7 +109,7 @@ function TableView({ columns, rows, rowKey, onRowClick, actions }: Required<Pick
   );
 }
 
-function CardView({ columns, rows, rowKey, onRowClick, actions }: Required<Pick<DataTableProps, "rowKey">> & Omit<DataTableProps, "loading" | "empty" | "rowKey">) {
+function CardView({ columns, rows, rowKey, onRowClick, actions, isMuted }: Required<Pick<DataTableProps, "rowKey">> & Omit<DataTableProps, "loading" | "empty" | "rowKey">) {
   const title = columns.find((column) => column.primary) ?? columns[0];
   const details = columns.filter((column) => column !== title && !column.hideOnMobile);
   return (
@@ -111,7 +118,7 @@ function CardView({ columns, rows, rowKey, onRowClick, actions }: Required<Pick<
         <li
           key={keyOf(row, rowKey, index)}
           {...clickable(onRowClick, row)}
-          className={cn("rounded-2xl border border-border bg-surface-raised p-4 shadow-card", onRowClick && "transition-smooth cursor-pointer outline-none active:scale-[0.99] focus-visible:border-primary")}
+          className={cn("rounded-2xl border border-border p-4 shadow-card", isMuted?.(row) ? MUTED : "bg-surface-raised", onRowClick && "transition-smooth cursor-pointer outline-none active:scale-[0.99] focus-visible:border-primary")}
         >
           {title && (
             <div className="flex items-start justify-between gap-3">
@@ -139,12 +146,12 @@ function CardView({ columns, rows, rowKey, onRowClick, actions }: Required<Pick<
 }
 
 /** Admin data list: a table when the container fits every column, stacked cards otherwise (never scrolls sideways); skeleton rows while loading and a friendly empty state. */
-export function DataTable({ columns, rows, loading, empty = "موردی یافت نشد.", rowKey = "id", onRowClick, actions }: DataTableProps) {
+export function DataTable({ columns, rows, loading, empty = "موردی یافت نشد.", rowKey = "id", onRowClick, actions, actionsWidth = TRAILING_WIDTH, isMuted }: DataTableProps) {
   const wide = useMediaQuery("(min-width: 768px)");
   const [containerRef, width] = useElementWidth<HTMLDivElement>();
-  const needed = columns.length * MIN_COLUMN_WIDTH + (actions || onRowClick ? TRAILING_WIDTH : 0);
+  const needed = columns.length * MIN_COLUMN_WIDTH + (actions || onRowClick ? actionsWidth : 0);
   const asTable = wide && (width === 0 || width >= needed);
-  const view = { columns, rows, rowKey, onRowClick, actions };
+  const view = { columns, rows, rowKey, onRowClick, actions, actionsWidth, isMuted };
   let body: ReactNode;
   if (loading && rows.length === 0) {
     body = (

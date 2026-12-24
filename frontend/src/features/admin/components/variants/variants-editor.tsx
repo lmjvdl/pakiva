@@ -10,7 +10,7 @@ import { VariantGroupCard } from "@/features/admin/components/variants/variant-g
 import { variantInput, type PaletteColor } from "@/features/admin/components/variants/variant-unit-row";
 import type { Row } from "@/features/admin/lib/api";
 import { adminListAll } from "@/features/admin/lib/api-all";
-import { num, str } from "@/features/admin/lib/row";
+import { num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import type { VariantsDraft } from "@/features/admin/lib/use-variants-draft";
 import { copyGroup, newGroup, totalStock, type VariantMode } from "@/features/admin/lib/variant-drafts";
 
@@ -34,11 +34,24 @@ function usePalette(): PaletteColor[] {
   return palette;
 }
 
+function ModeButton({ label, hint, checked, onSelect }: { label: string; hint: string; checked: boolean; onSelect: () => void }) {
+  return (
+    <button
+      type="button" role="radio" aria-checked={checked} onClick={onSelect}
+      className={cn("transition-smooth rounded-xl border p-2.5 text-center text-sm", checked ? "border-primary bg-primary-soft font-bold text-primary-ink" : "border-border hover:bg-surface-sunken")}
+    >
+      {label}
+      <span className="block text-xs font-normal text-fg-muted">{hint}</span>
+    </button>
+  );
+}
+
 /** Divide a product's stock by color, by variety (size, capacity, ...), or by the colors of each variety. */
 export function VariantsEditor({ row, draft }: { row: Row; draft: VariantsDraft }) {
   const palette = usePalette();
   const { groups, mode, title, errors, problem } = draft;
   const current = num(row, "stock");
+  const saved = rowsOf(row, "variants").length > 0;
   const total = totalStock(groups);
   const order = groups.flatMap((group) => group.units.map((unit) => unit.key));
   const update = draft.setGroups;
@@ -46,15 +59,10 @@ export function VariantsEditor({ row, draft }: { row: Row; draft: VariantsDraft 
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="radiogroup" aria-label="موجودی بر اساس" className="grid grid-cols-3 gap-2">
+      <div role="radiogroup" aria-label="موجودی بر اساس" className={cn("grid gap-2", saved ? "grid-cols-3" : "grid-cols-2 sm:grid-cols-4")}>
+        {!saved && <ModeButton label="بدون تنوع" hint="یک موجودی برای کل محصول" checked={mode === null} onSelect={draft.clear} />}
         {modes.map((item) => (
-          <button
-            key={item.value} type="button" role="radio" aria-checked={mode === item.value} onClick={() => choose(item.value)}
-            className={cn("transition-smooth rounded-xl border p-2.5 text-center text-sm", mode === item.value ? "border-primary bg-primary-soft font-bold text-primary-ink" : "border-border hover:bg-surface-sunken")}
-          >
-            {item.label}
-            <span className="block text-xs font-normal text-fg-muted">{item.hint}</span>
-          </button>
+          <ModeButton key={item.value} label={item.label} hint={item.hint} checked={mode === item.value} onSelect={() => choose(item.value)} />
         ))}
       </div>
       {mode === null && <p className="text-xs text-fg-muted">اگر این محصول چند مدل، سایز یا رنگ دارد، مشخص کنید موجودی آن بر چه اساسی جدا شود. در غیر این صورت این بخش را خالی بگذارید.</p>}

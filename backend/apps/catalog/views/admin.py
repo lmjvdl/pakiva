@@ -18,6 +18,8 @@ from apps.catalog.serializers.color import ColorAdminSerializer
 from apps.catalog.serializers.product_admin import ProductAdminSerializer
 from apps.catalog.serializers.product_public import ProductImageSerializer
 from apps.catalog.services.category import refresh_category_path
+from apps.catalog.services.deletion import delete_unused_product
+from apps.catalog.services.duplicate import duplicate_product
 from apps.catalog.services.product import set_cover_image
 from apps.common import messages
 from apps.common.exceptions import DomainError
@@ -97,6 +99,18 @@ class ProductAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
 
     def get_queryset(self):
         return with_pricing(Product.objects.select_related("brand", "category").prefetch_related("images", "attribute_values", "variants__color"))
+
+    def destroy(self, request: Request, *args: object, **kwargs: object) -> Response:
+        """Delete a product that nothing refers to; a used one can only be deactivated."""
+        delete_unused_product(self.get_object())
+        return success_response(message=messages.PRODUCT_DELETED)
+
+    @action(detail=True, methods=["post"])
+    def duplicate(self, request: Request, pk: str | None = None) -> Response:
+        """Create a hidden, out-of-stock copy to start a similar product from."""
+        copy = duplicate_product(self.get_object())
+        data = self.get_serializer(self.get_queryset().get(pk=copy.pk)).data
+        return success_response(data, messages.PRODUCT_DUPLICATED, status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["post"], url_path="images")
     def upload_image(self, request: Request, pk: str | None = None) -> Response:

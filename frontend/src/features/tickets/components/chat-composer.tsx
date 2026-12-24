@@ -3,6 +3,7 @@
 import { Paperclip, SendHorizontal, X } from "lucide-react";
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 
+import { PasteZone } from "@/components/ui/paste-zone";
 import { cn } from "@/lib/cn";
 import { formatFileSize } from "@/lib/format";
 import { strings } from "@/lib/strings";
@@ -75,6 +76,7 @@ export function ChatComposer({ disabled, onSend }: ChatComposerProps) {
         >
           <Paperclip className="size-5" />
         </button>
+        <PasteZone button={false} className="sr-only">
         <input
           ref={picker}
           type="file"
@@ -86,6 +88,7 @@ export function ChatComposer({ disabled, onSend }: ChatComposerProps) {
             event.target.value = "";
           }}
         />
+        </PasteZone>
         <textarea
           ref={area}
           value={body}

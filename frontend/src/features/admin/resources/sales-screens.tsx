@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { PasteZone } from "@/components/ui/paste-zone";
 import { variantLabel } from "@/lib/variant-label";
 import { notify } from "@/lib/api/client";
 import { formatDateTime, formatNumber, formatToman } from "@/lib/format";
@@ -291,7 +292,7 @@ export function TicketDetail({ id }: { id: string }) {
               <div className="flex items-center gap-4 text-sm">
                 <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={internal} onChange={(e) => setInternal(e.target.checked)} className="size-4 accent-primary" />یادداشت داخلی</label>
                 <div>
-                  <input name="attachments" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf" onChange={() => replyErrors.clear("attachments")} className="max-w-48 text-xs" />
+                  <PasteZone><input name="attachments" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf" onChange={() => replyErrors.clear("attachments")} className="max-w-48 text-xs" /></PasteZone>
                   <FieldError message={replyErrors.of("attachments")} />
                 </div>
               </div>

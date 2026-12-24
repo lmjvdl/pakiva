@@ -7,12 +7,12 @@ import { Button } from "@/components/ui/button";
 import { RemoteSelect } from "@/features/admin/components/forms/remote-select";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { adminAction, type Row } from "@/features/admin/lib/api";
+import { brandSource } from "@/features/admin/lib/fields";
 import { stocktakePayload, stocktakeSchema, type StocktakeValues } from "@/features/inventory/lib/schemas";
 import { serverErrorText } from "@/features/inventory/lib/server-message";
 
 const inputClass = "w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm outline-none transition-smooth focus:border-primary";
 const categorySource = { path: "catalog/categories/tree/", labelKey: "name", tree: true };
-const brandSource = { path: "catalog/brands/", labelKey: "name" };
 
 /** Start a counting session, optionally limited to one category (with its subcategories) and/or brand. */
 export function StocktakeNewForm({ onCreated }: { onCreated: (stocktake: Row) => void }) {
