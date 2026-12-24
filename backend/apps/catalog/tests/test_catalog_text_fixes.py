@@ -5,8 +5,8 @@ import pytest
 from apps.articles.models import Article
 from apps.catalog.models import AttributeDefinition, Product, ProductAttributeValue
 from apps.catalog.services.dsp_name import rename_dsp, with_dsp
-from apps.catalog.services.tv_protector_specs import add_protector_specs
-from apps.catalog.tests.factories import BrandFactory, ProductFactory
+from apps.catalog.services.tv_protector_specs import add_protector_specs, rename_protector_specs
+from apps.catalog.tests.factories import AttributeFactory, BrandFactory, ProductFactory
 
 
 @pytest.mark.parametrize(("text", "expected"), [
@@ -50,3 +50,15 @@ def test_protectors_get_material_and_thickness_of_their_sheet() -> None:
     assert specs(kumiko) == {"متریال": "ژاپن", "ضخامت": Decimal("2")}
     assert specs(marise) == {"متریال": "توکیو", "ضخامت": Decimal("1.8")}
     assert ProductAttributeValue.objects.count() == 4
+
+
+@pytest.mark.django_db
+def test_rows_under_older_attributes_with_the_same_slug_are_moved() -> None:
+    AttributeDefinition.objects.all().delete()
+    older = [AttributeFactory(name="جنس ورق", slug="sheet-material"), AttributeFactory(name="ضخامت ورق", slug="sheet-thickness")]
+    protector, other = ProductFactory(title="محافظ صفحه تلویزیون ورق Kumiko"), ProductFactory(title="سینی")
+    for product in (protector, other):
+        ProductAttributeValue.objects.create(product=product, attribute=older[0], value_text="ژاپن")
+    assert rename_protector_specs(AttributeDefinition.objects, Product.objects, ProductAttributeValue.objects) == 1
+    assert set(protector.attribute_values.values_list("attribute__name", flat=True)) == {"متریال", "ضخامت"}
+    assert list(other.attribute_values.values_list("attribute__name", flat=True)) == ["جنس ورق"]
