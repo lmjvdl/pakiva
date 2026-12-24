@@ -9,10 +9,15 @@ export interface OptionsSource {
   path: string;
   valueKey?: string;
   labelKey: string;
+  /** Second name shown under the label and searched too, e.g. the English name of a brand. */
+  detailKey?: string;
   /** Category tree endpoint rendered with depth indentation. */
   tree?: boolean;
   query?: Record<string, string>;
 }
+
+/** Every brand picker of the panel; searchable by the Persian and the English name. */
+export const brandSource: OptionsSource = { path: "catalog/brands/", labelKey: "name", detailKey: "english_name" };
 
 export interface FieldDef {
   name: string;

@@ -25,6 +25,8 @@ export function useVariantsDraft(row: Row) {
     setGroups: (next: GroupDraft[]) => edit({ groups: next }),
     setTitle: (next: string) => edit({ title: next }),
     setMode: (next: VariantMode, colorName: (id: number) => string) => edit({ mode: next, groups: changeMode(groups, mode, next, colorName) }),
+    /** Back to a product that is not divided; only offered while no variety has been saved. */
+    clear: () => setState(startFrom(row)),
     /** What to send with the product; empty while nothing was changed, so a save never overwrites stock sold meanwhile. */
     payload: () => (dirty && mode ? { option_title: mode === "color" ? "" : title.trim(), variants: variantsPayload(groups, mode) } : {}),
     showErrors: (serverErrors: unknown) => setState((current) => ({ ...current, errors: listErrors(serverErrors, "variants") })),

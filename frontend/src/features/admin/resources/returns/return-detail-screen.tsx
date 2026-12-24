@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { variantLabel } from "@/lib/variant-label";
+import { SquareImage } from "@/components/ui/square-image";
 import { Card } from "@/features/admin/components/ui/card";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { DataTable } from "@/features/admin/components/ui/data-table";
@@ -66,8 +67,7 @@ export function ReturnDetailScreen({ id }: { id: string }) {
                 {rowsOf(request, "photos").map((photo) => (
                   <li key={num(photo, "id")}>
                     <a href={adminPhotoHref(str(photo, "url"))} target="_blank" rel="noopener noreferrer">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- authenticated same-origin image */}
-                      <img src={adminPhotoHref(str(photo, "url"))} alt={str(photo, "original_name")} className="size-24 rounded-xl border border-border object-cover" />
+                      <SquareImage src={adminPhotoHref(str(photo, "url"))} alt={str(photo, "original_name")} className="size-24" />
                     </a>
                   </li>
                 ))}

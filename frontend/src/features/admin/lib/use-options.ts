@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 
-import { adminGet, adminGetAny, adminList, withQuery } from "@/features/admin/lib/api";
+import { adminGet, adminGetAny, adminList, withQuery, type Row } from "@/features/admin/lib/api";
 import type { OptionsSource } from "@/features/admin/lib/fields";
 import { z } from "zod";
 
 export interface Option {
   value: string;
   label: string;
+  description?: string;
 }
 
 interface TreeNode {
@@ -25,11 +26,32 @@ function flatten(nodes: TreeNode[], depth = 0): Option[] {
 
 interface OptionPage {
   options: Option[];
-  /** False when the server holds more matches than the loaded page. */
+  /** False when the server holds more matches than the loaded ones. */
   complete: boolean;
 }
 
 const EMPTY_PAGE: OptionPage = { options: [], complete: true };
+/** The largest page the API serves. */
+const PAGE_SIZE = 100;
+/** Lists up to this size are loaded whole, so nothing is ever missing from a picker; longer ones are searched on the server. */
+const MAX_LOADED = 500;
+
+/** First page of a list plus, when the list is not huge, all its other pages. */
+async function loadRows(path: string, query: Record<string, string | undefined>): Promise<{ rows: Row[]; complete: boolean }> {
+  const fetchPage = (page: number) => adminList(withQuery(path, { ...query, page_size: String(PAGE_SIZE), page: page > 1 ? String(page) : undefined }));
+  const first = await fetchPage(1);
+  if (!first.ok) return { rows: [], complete: true };
+  const { count, results } = first.data;
+  if (count <= results.length || count > MAX_LOADED) return { rows: results, complete: count <= results.length };
+  const rest = await Promise.all(Array.from({ length: Math.ceil(count / PAGE_SIZE) - 1 }, (_, index) => fetchPage(index + 2)));
+  return { rows: [...results, ...rest.flatMap((page) => (page.ok ? page.data.results : []))], complete: rest.every((page) => page.ok) };
+}
+
+function toOption(row: Row, valueKey: string, labelKey: string, detailKey?: string): Option {
+  const option = { value: String(row[valueKey]), label: String(row[labelKey]) };
+  const detail = detailKey ? row[detailKey] : undefined;
+  return typeof detail === "string" && detail !== "" && detail !== option.label ? { ...option, description: detail } : option;
+}
 
 /** Load select options from an admin endpoint (flat list or category tree) and tell whether they are all of them. */
 export function useOptionPage(source: OptionsSource | undefined, search = ""): OptionPage {
@@ -38,6 +60,7 @@ export function useOptionPage(source: OptionsSource | undefined, search = ""): O
   const tree = source?.tree ?? false;
   const valueKey = source?.valueKey ?? "id";
   const labelKey = source?.labelKey ?? "";
+  const detailKey = source?.detailKey;
   // Callers pass `source` as an inline object, so depend on its primitive parts; the object itself changes every render.
   const queryKey = JSON.stringify(source?.query ?? {});
   useEffect(() => {
@@ -45,16 +68,14 @@ export function useOptionPage(source: OptionsSource | undefined, search = ""): O
     let active = true;
     const load = tree
       ? adminGetAny(path, treeSchema).then((r) => (r.ok ? { options: flatten(r.data), complete: true } : EMPTY_PAGE))
-      : adminList(withQuery(path, { page_size: "30", search: search || undefined, ...(JSON.parse(queryKey) as Record<string, string>) })).then((r) =>
-          r.ok
-            ? { options: r.data.results.map((row) => ({ value: String(row[valueKey]), label: String(row[labelKey]) })), complete: r.data.count <= r.data.results.length }
-            : EMPTY_PAGE,
-        );
+      : loadRows(path, { search: search || undefined, ...(JSON.parse(queryKey) as Record<string, string>) }).then(({ rows, complete }) => ({
+          options: rows.map((row) => toOption(row, valueKey, labelKey, detailKey)), complete,
+        }));
     void load.then((next) => active && setPage(next));
     return () => {
       active = false;
     };
-  }, [path, tree, valueKey, labelKey, queryKey, search]);
+  }, [path, tree, valueKey, labelKey, detailKey, queryKey, search]);
   return page;
 }
 

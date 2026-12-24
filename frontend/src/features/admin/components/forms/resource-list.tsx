@@ -20,14 +20,17 @@ interface ResourceListProps {
   searchable?: boolean;
   onRowClick?: (row: Row) => void;
   /** Buttons at the end of each row. */
-  actions?: (row: Row) => ReactNode;
+  actions?: (row: Row, reload: () => void) => ReactNode;
+  actionsWidth?: number;
+  /** Rows shown with a grey background. */
+  isMuted?: (row: Row) => boolean;
   filters?: ReactNode;
   /** Called whenever a fetch has finished and the rows are on screen. */
   onLoaded?: () => void;
 }
 
 /** Search + table + pager over an admin list endpoint (no create/edit chrome). */
-export function ResourceList({ endpoint, columns, params, searchable, onRowClick, actions, filters, onLoaded }: ResourceListProps) {
+export function ResourceList({ endpoint, columns, params, searchable, onRowClick, actions, actionsWidth, isMuted, filters, onLoaded }: ResourceListProps) {
   const [search, setSearch] = useListParam("search");
   const [page, setPage] = useListPage();
   const { rows, count, loading, reload } = useAdminList(endpoint, { search: search || undefined, page: page > 1 ? String(page) : undefined, ...params });
@@ -41,7 +44,7 @@ export function ResourceList({ endpoint, columns, params, searchable, onRowClick
         {searchable && <ListSearch value={search} onChange={setSearch} />}
         {filters}
       </div>
-      <DataTable columns={typeof columns === "function" ? columns(reload) : columns} rows={rows} loading={loading} onRowClick={onRowClick} actions={actions} />
+      <DataTable columns={typeof columns === "function" ? columns(reload) : columns} rows={rows} loading={loading} onRowClick={onRowClick} actions={actions && ((row) => actions(row, reload))} actionsWidth={actionsWidth} isMuted={isMuted} />
       <Pager page={page} count={count} pageSize={PAGE_SIZE} onChange={setPage} />
     </div>
   );

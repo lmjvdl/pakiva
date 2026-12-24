@@ -9,7 +9,9 @@ import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
+import { PasteZone } from "@/components/ui/paste-zone";
 import { Sheet } from "@/components/ui/sheet";
+import { SquareImage } from "@/components/ui/square-image";
 import { ModerationNotice } from "@/features/community/components/moderation-notice";
 import { usePrivateData } from "@/features/community/lib/private-data";
 import { compressImage } from "@/features/buyer-photos/lib/compress-image";
@@ -74,10 +76,7 @@ function UploadForm({ slug, remaining, onDone }: { slug: string; remaining: numb
       <ul className="flex flex-col gap-3">
         {fields.map((field, index) => (
           <li key={field.id} className="flex items-start gap-3 rounded-card border border-border p-2">
-            <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-surface-sunken">
-              {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview, not optimisable by next/image */}
-              <img src={field.preview} alt="" className="size-full object-cover" />
-            </div>
+            <SquareImage src={field.preview} className="size-16" />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <input
                 aria-label={strings.buyerPhotoCaption}
@@ -94,11 +93,13 @@ function UploadForm({ slug, remaining, onDone }: { slug: string; remaining: numb
         ))}
       </ul>
       {fields.length < remaining && (
+        <PasteZone>
         <label className="transition-smooth flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-border text-sm text-fg-muted hover:border-primary hover:text-primary-ink">
           <ImagePlus className="size-5" aria-hidden />
           {strings.buyerPhotoPick}
           <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(event) => { pick(event.target.files); event.target.value = ""; }} />
         </label>
+        </PasteZone>
       )}
       <Button type="submit" disabled={fields.length === 0 || formState.isSubmitting}>{strings.buyerPhotoSubmit}</Button>
     </form>

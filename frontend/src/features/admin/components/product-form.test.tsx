@@ -5,26 +5,30 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProductForm } from "@/features/admin/components/product-form";
 import type { FieldDef } from "@/features/admin/lib/fields";
 
-const { adminSubmit, adminList } = vi.hoisted(() => ({ adminSubmit: vi.fn(), adminList: vi.fn() }));
-vi.mock("@/features/admin/lib/api", async (original) => ({ ...(await original<object>()), adminSubmit, adminList }));
-vi.mock("next/navigation", () => ({ usePathname: () => "/admin/products/5", useSearchParams: () => new URLSearchParams() }));
+const { adminSubmit, adminList, adminAction } = vi.hoisted(() => ({ adminSubmit: vi.fn(), adminList: vi.fn(), adminAction: vi.fn() }));
+vi.mock("@/features/admin/lib/api", async (original) => ({ ...(await original<object>()), adminSubmit, adminList, adminAction }));
+const push = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/admin/products/5", useSearchParams: () => new URLSearchParams() }));
 
 const fields: FieldDef[] = [
   { name: "title", label: "عنوان محصول", kind: "text", required: true },
   { name: "sku", label: "کد کالا", kind: "text", required: true },
   { name: "price", label: "قیمت فروش", kind: "price", required: true },
+  { name: "stock", label: "موجودی", kind: "number", required: true },
   { name: "is_active", label: "فعال", kind: "checkbox" },
 ];
 const row = {
   id: 5, title: "قاب", slug: "case", sku: "C-1", price: 1000, cost_price: 0, is_active: true, stock: 4, option_title: "",
-  variants: [{ id: 1, option_name: "بزرگ", color: null, stock: 4 }],
+  variants: [{ id: 1, option_name: "بزرگ", variant_label: "بزرگ", color: null, stock: 4 }],
   attribute_values: [{ attribute: 7, value_text: "چرم" }, { attribute: 8, value_text: "مشکی" }],
 };
 const attributes = [{ id: 7, name: "جنس", kind: "text", unit: "", options: [] }, { id: 8, name: "رنگ", kind: "text", unit: "", options: [] }];
 
-const setup = () => {
+const plain = { ...row, variants: [] };
+
+const setup = (product: typeof row | typeof plain = row) => {
   const onSaved = vi.fn();
-  render(<ProductForm fields={fields} row={row} onSaved={onSaved} />);
+  render(<ProductForm fields={fields} row={product} onSaved={onSaved} />);
   return { onSaved, user: userEvent.setup(), save: () => screen.getByRole("button", { name: "ذخیره" }) };
 };
 
@@ -73,6 +77,46 @@ describe("ProductForm", () => {
     expect(screen.getByLabelText(/عنوان محصول/)).toHaveValue("قاب نو");
     expect(screen.getByLabelText("موجودی بزرگ")).toHaveValue("40");
     expect(onSaved).not.toHaveBeenCalled();
+  });
+
+  it("saves the stock of a plain product from the price card", async () => {
+    const { user, save } = setup(plain);
+    const stock = screen.getByLabelText("موجودی *");
+    await user.clear(stock);
+    await user.type(stock, "12");
+    expect(save()).toBeEnabled();
+    await user.click(save());
+    await waitFor(() => expect(adminSubmit).toHaveBeenCalledWith("PATCH", "catalog/products/5/", { stock: 12 }));
+  });
+
+  it("offers the stock of every variety in the price card, so the save button wakes up there too", async () => {
+    const { user, save } = setup();
+    expect(screen.queryByLabelText("موجودی *")).toBeNull();
+    const stock = screen.getByLabelText("تعداد بزرگ");
+    await user.clear(stock);
+    await user.type(stock, "7");
+    expect(screen.getByLabelText("موجودی بزرگ")).toHaveValue("7");
+    await user.click(save());
+    await waitFor(() => expect(adminSubmit).toHaveBeenCalledTimes(1));
+    expect(adminSubmit.mock.lastCall?.[2]).toMatchObject({ variants: [{ id: 1, stock: 7 }] });
+  });
+
+  it("says why saving is blocked and lets an accidental division be undone", async () => {
+    const { user, save } = setup(plain);
+    await user.click(screen.getByRole("radio", { name: /^رنگ/ }));
+    expect(screen.getByRole("alert")).toHaveTextContent("رنگ همه‌ی ردیف‌ها را انتخاب کنید.");
+    expect(save()).toBeDisabled();
+    await user.click(screen.getByRole("radio", { name: /^بدون تنوع/ }));
+    await user.type(screen.getByLabelText("موجودی *"), "0");
+    expect(save()).toBeEnabled();
+  });
+
+  it("copies the product and opens the copy", async () => {
+    adminAction.mockResolvedValue({ ok: true, data: { id: 9 } });
+    const { user } = setup();
+    await user.click(screen.getByRole("button", { name: "کپی قاب" }));
+    expect(adminAction).toHaveBeenCalledWith("POST", "catalog/products/5/duplicate/");
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/admin/products/9"));
   });
 
   it("opens the public page, storing unsaved changes first", async () => {

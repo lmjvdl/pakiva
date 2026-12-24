@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Controller, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { PasteZone } from "@/components/ui/paste-zone";
 import { Select } from "@/components/ui/select";
 import { attachedFiles } from "@/lib/form-files";
 import { notify, requestJson } from "@/lib/api/client";
@@ -65,7 +66,7 @@ export function NewTicketForm({ departments }: { departments: Department[] }) {
       </div>
       <div>
         <label htmlFor="attachments" className="mb-1 block text-xs text-fg-muted">{strings.attachments}</label>
-        <input name="attachments" id="attachments" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf" className={fieldClass} />
+        <PasteZone><input name="attachments" id="attachments" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf" className={fieldClass} /></PasteZone>
       </div>
       <Button type="submit" disabled={formState.isSubmitting} className="sm:col-span-2">{strings.submitTicket}</Button>
     </form>

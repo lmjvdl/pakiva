@@ -1,10 +1,12 @@
 "use client";
 
-import { ImageOff, Plus, Star, Trash2 } from "lucide-react";
+import { Plus, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { PasteZone } from "@/components/ui/paste-zone";
+import { SquareImage } from "@/components/ui/square-image";
 import { notify } from "@/lib/api/client";
 import { formatNumber, formatToman } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
@@ -17,9 +19,10 @@ import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { InlinePriceCell } from "@/features/admin/components/ui/inline-price-cell";
 import { StockCell, type StockChange, type StockUnit } from "@/features/admin/components/ui/stock-cell";
 import { ToggleCell } from "@/features/admin/components/ui/toggle-cell";
+import { DeleteProductButton, DuplicateProductButton } from "@/features/admin/components/product-actions";
 import { ViewOnSiteLink } from "@/features/admin/components/view-on-site";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
-import type { FieldDef } from "@/features/admin/lib/fields";
+import { brandSource, type FieldDef } from "@/features/admin/lib/fields";
 import { useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { profitHint, type PriceField } from "@/features/admin/lib/product-price-hint";
@@ -33,7 +36,7 @@ const productFields: FieldDef[] = [
   { name: "slug", label: "نامک (slug)", kind: "text", required: true, ltr: true },
   { name: "sku", label: "کد کالا (SKU)", kind: "text", required: true, ltr: true },
   { name: "owner", label: "مالک", kind: "select", required: true, optionsFrom: { path: "catalog/owners/", labelKey: "name" } },
-  { name: "brand", label: "برند", kind: "select", hint: "اختیاری؛ برای کالای بدون برند خالی بگذارید.", optionsFrom: { path: "catalog/brands/", labelKey: "name" } },
+  { name: "brand", label: "برند", kind: "select", hint: "اختیاری؛ برای کالای بدون برند خالی بگذارید.", optionsFrom: brandSource },
   { name: "category", label: "دسته‌بندی", kind: "select", required: true, optionsFrom: { path: "catalog/categories/tree/", labelKey: "name", tree: true } },
   { name: "price", label: "قیمت فروش (تومان)", kind: "price", required: true },
   { name: "discount_percent", label: "درصد تخفیف", kind: "number", hint: "۰ تا ۱۰۰" },
@@ -106,6 +109,9 @@ function ActiveCell({ row, onSaved }: { row: Row; onSaved: () => void }) {
   return <ToggleCell value={bool(row, "is_active")} label={`نمایش ${str(row, "title")} در سایت`} onText="فعال" offText="غیرفعال" onSave={save} />;
 }
 
+/** Room for the view, copy and delete buttons of a row. */
+const ACTIONS_WIDTH = 156;
+
 export function ProductsScreen() {
   const router = useRouter();
   const [brand, setBrand] = useListParam("brand");
@@ -115,7 +121,7 @@ export function ProductsScreen() {
   const params = { brand: brand || undefined, category: category || undefined, is_active: active || undefined, stock__lte: low ? "5" : undefined };
 
   const columns = (reload: () => void): Column[] => [
-    { key: "title", label: "محصول", render: (r) => <ProductCell row={r} /> },
+    { key: "title", label: "محصول", width: "28%", render: (r) => <ProductCell row={r} /> },
     { key: "price", label: "قیمت فروش", render: (r) => <PriceCell row={r} field="price" onSaved={reload} /> },
     { key: "cost_price", label: "قیمت خرید", render: (r) => <PriceCell row={r} field="cost_price" onSaved={reload} /> },
     { key: "unit_profit", label: "سود واحد", render: (r) => <span className={num(r, "unit_profit") < 0 ? "text-danger" : "text-success"}>{formatToman(num(r, "unit_profit"))}</span> },
@@ -132,10 +138,18 @@ export function ProductsScreen() {
         params={params}
         searchable
         onRowClick={(row) => router.push(`/admin/products/${str(row, "id")}`)}
-        actions={(row) => <ViewOnSiteLink row={row} />}
+        isMuted={(row) => !bool(row, "is_active")}
+        actionsWidth={ACTIONS_WIDTH}
+        actions={(row, reload) => (
+          <>
+            <ViewOnSiteLink row={row} />
+            <DuplicateProductButton row={row} compact />
+            <DeleteProductButton row={row} compact onDeleted={reload} />
+          </>
+        )}
         filters={
           <>
-            <FilterSelect label="برند" value={brand} source={{ path: "catalog/brands/", labelKey: "name" }} onChange={setBrand} />
+            <FilterSelect label="برند" value={brand} source={brandSource} onChange={setBrand} />
             <FilterSelect label="دسته" value={category} source={{ path: "catalog/categories/tree/", labelKey: "name", tree: true }} onChange={setCategory} />
             <FilterSelect label="وضعیت" value={active} options={[{ value: "true", label: "فعال" }, { value: "false", label: "غیرفعال" }]} onChange={setActive} />
             <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={low === "true"} onChange={(e) => setLow(e.target.checked ? "true" : "")} className="size-4 accent-primary" />کم‌موجود</label>
@@ -151,14 +165,7 @@ function ProductCell({ row }: { row: Row }) {
   const cover = mediaUrl(str(rowsOf(row, "images")[0] ?? {}, "image"));
   return (
     <span className="flex items-center gap-3">
-      <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-surface-sunken text-fg-muted">
-        {cover ? (
-          // eslint-disable-next-line @next/next/no-img-element -- admin thumbnail of arbitrary backend media
-          <img src={cover} alt="" loading="lazy" className="size-full object-cover" />
-        ) : (
-          <ImageOff aria-hidden className="size-5" />
-        )}
-      </span>
+      <SquareImage src={cover} className="size-14" />
       <span className="min-w-0">
         <span className="block font-medium">{str(row, "title")}</span>
         <span className="block font-mono text-xs text-fg-muted">{str(row, "sku")}</span>
@@ -195,12 +202,11 @@ function ImageGroup({ productId, row, kind, onChanged }: { productId: string; ro
     if (result.ok) onChanged();
   };
   return (
-    <div>
+    <PasteZone>
     <div className="flex flex-wrap gap-3">
       {images.map((image, index) => (
-        <div key={num(image, "id")} className="relative size-20 overflow-hidden rounded-xl border border-border">
-          {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of arbitrary backend media */}
-          <img src={mediaUrl(str(image, "image")) ?? ""} alt="" className="size-full object-cover" />
+        <div key={num(image, "id")} className="relative size-28 overflow-hidden rounded-xl">
+          <SquareImage src={mediaUrl(str(image, "image"))} className="size-28" />
           {kind === "journal" && index === 0 && <span className="absolute inset-x-0 bottom-0 bg-primary py-0.5 text-center text-[0.65rem] text-primary-fg">تصویر اصلی</span>}
           {kind === "journal" && index > 0 && (
             <button type="button" onClick={() => void makeCover(num(image, "id"))} className="transition-smooth absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-scrim py-1 text-[0.65rem] text-surface hover:bg-primary hover:text-primary-fg">
@@ -210,13 +216,13 @@ function ImageGroup({ productId, row, kind, onChanged }: { productId: string; ro
           <button type="button" aria-label="حذف تصویر" onClick={async () => { const r = await adminAction("DELETE", `catalog/products/${productId}/images/${num(image, "id")}/`); if (r.ok) onChanged(); }} className="absolute end-1 top-1 rounded-full bg-scrim p-1 text-surface"><Trash2 className="size-3.5" /></button>
         </div>
       ))}
-      <label className="transition-smooth flex size-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-xs text-fg-muted hover:border-primary hover:text-primary-ink">
+      <label className="transition-smooth flex size-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-xs text-fg-muted hover:border-primary hover:text-primary-ink">
         <Plus className="size-5" />افزودن تصویر
         <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { void upload(e.target.files); e.target.value = ""; }} />
       </label>
     </div>
     <FieldError message={serverErrors.of("image") ?? serverErrors.general} />
-    </div>
+    </PasteZone>
   );
 }
 
@@ -276,6 +282,7 @@ export function ProductEditor({ id }: { id: string | null }) {
       fields={hasVariants ? productFields.map((field) => (field.name === "stock" ? { ...field, readOnly: true } : field)) : productFields}
       row={row}
       onSaved={saved}
+      onDeleted={() => router.replace("/admin/products")}
       images={id && row ? <Card title="تصاویر"><ImagesManager productId={id} row={row} onChanged={() => void refreshImages()} /></Card> : null}
     />
   );

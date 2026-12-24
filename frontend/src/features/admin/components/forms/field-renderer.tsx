@@ -8,6 +8,7 @@ import { RichTextEditor } from "@/components/rich-text/rich-text-editor";
 import { PriceInput } from "@/components/ui/price-input";
 import { cn } from "@/lib/cn";
 import { FieldError } from "@/features/admin/components/ui/field-error";
+import { ImageField } from "@/features/admin/components/forms/image-field";
 import { MultiSelectField } from "@/features/admin/components/forms/multi-select-field";
 import { RemoteSelect } from "@/features/admin/components/forms/remote-select";
 import { VariantField } from "@/features/admin/components/forms/variant-field";
@@ -84,12 +85,7 @@ export function FieldRenderer({ field, register, control, errors, currentImage, 
       );
       break;
     case "image":
-      control_ = (
-        <div className="flex items-center gap-3">
-          {currentImage && <span className="text-xs text-fg-muted">فایل فعلی ثبت شده است</span>}
-          <input id={id} type="file" accept="image/*" {...register(field.name)} className={inputClass} />
-        </div>
-      );
+      control_ = <ImageField id={id} name={field.name} register={register} control={control} currentImage={currentImage} className={inputClass} />;
       break;
     case "file":
       control_ = <input id={id} type="file" accept=".jsx,.tsx,.js,.txt" {...register(field.name)} className={inputClass} />;

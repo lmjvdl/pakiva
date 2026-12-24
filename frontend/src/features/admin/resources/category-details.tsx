@@ -58,7 +58,7 @@ export function CategoryDetails({ category, onClose, onEdit }: CategoryDetailsPr
       {category && ready && (
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-3">
-            <span className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-border bg-surface-sunken"><MediaImage src={str(row, "image") || str(row, "icon") || null} alt="" sizes="56px" /></span>
+            <span className="relative size-14 shrink-0 overflow-hidden rounded-xl border border-border bg-surface-sunken"><MediaImage src={str(row, "image") || str(row, "icon") || null} alt="" sizes="56px" fit="contain" /></span>
             <div className="min-w-0">
               <p className="font-bold">{str(row, "name")}</p>
               <p dir="ltr" className="text-start font-mono text-xs text-fg-muted">{str(row, "slug")}</p>
