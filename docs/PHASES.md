@@ -138,3 +138,4 @@ Status legend: [ ] todo, [~] in progress, [x] done. A phase closes only when its
 - [x] Admin login and dashboard redesign: kitchen line drawing and a to-do list first dashboard; login fields are left to right with a show-password button.
 - [x] Editor: dragging a text selection to the screen edge scrolls the page, and the page no longer jumps on focus. Installment box shows the amounts once with gateway logos; the empty "write a review" link under the product name is gone; printed documents fall back to the brand logo.
 - [x] Fix: live admin sockets were closed after about 5 idle seconds, because redis-py's default read timeout equals the blocking read of the channel layer; the layer now has its own 30 s `socket_timeout`.
+- [x] Products are soft-deleted (`deleted_at`, separate from `is_active`): only purchase or sale history blocks it, and the «حذف‌شده‌ها» checkbox of the products list shows deleted ones with a restore button.

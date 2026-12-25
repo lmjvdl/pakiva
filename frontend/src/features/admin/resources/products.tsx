@@ -20,7 +20,7 @@ import { InlinePriceCell } from "@/features/admin/components/ui/inline-price-cel
 import { StockCell, type StockChange, type StockUnit } from "@/features/admin/components/ui/stock-cell";
 import { ChoiceCell } from "@/features/admin/components/ui/choice-cell";
 import { ToggleCell } from "@/features/admin/components/ui/toggle-cell";
-import { DeleteProductButton, DuplicateProductButton } from "@/features/admin/components/product-actions";
+import { DeleteProductButton, DuplicateProductButton, RestoreProductButton } from "@/features/admin/components/product-actions";
 import { ViewOnSiteLink } from "@/features/admin/components/view-on-site";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
 import { brandSource, type FieldDef, type OptionsSource } from "@/features/admin/lib/fields";
@@ -138,6 +138,14 @@ function ShippingCell({ row, choices, onSaved }: { row: Row; choices: Option[]; 
   );
 }
 
+/** Read-only columns of the deleted products, which can only be restored. */
+const DELETED_COLUMNS: Column[] = [
+  { key: "title", label: "محصول", width: "45%", render: (r) => <ProductCell row={r} /> },
+  { key: "price", label: "قیمت فروش", render: (r) => formatToman(num(r, "price")) },
+  { key: "stock", label: "موجودی", render: (r) => formatNumber(num(r, "stock")) },
+  { key: "is_active", label: "وضعیت", render: (r) => (bool(r, "is_active") ? "فعال" : "غیرفعال") },
+];
+
 /** Room for the view, copy and delete buttons of a row. */
 const ACTIONS_WIDTH = 156;
 
@@ -148,7 +156,9 @@ export function ProductsScreen() {
   const [category, setCategory] = useListParam("category");
   const [active, setActive] = useListParam("active");
   const [low, setLow] = useListParam("low");
-  const params = { brand: brand || undefined, category: category || undefined, is_active: active || undefined, stock__lte: low ? "5" : undefined };
+  const [deletedParam, setDeletedParam] = useListParam("deleted");
+  const showsDeleted = deletedParam === "true";
+  const params = { deleted: showsDeleted ? "true" : undefined, brand: brand || undefined, category: category || undefined, is_active: active || undefined, stock__lte: low ? "5" : undefined };
 
   const shipping = shippingChoices(useOptions(freightSource));
 
@@ -170,13 +180,13 @@ export function ProductsScreen() {
       <PageHeader title="محصولات" actions={<Link href="/admin/products/new" className="transition-smooth flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-medium text-primary-fg hover:bg-primary-strong"><Plus className="size-4" />محصول جدید</Link>} />
       <ResourceList
         endpoint="catalog/products/"
-        columns={columns}
+        columns={showsDeleted ? DELETED_COLUMNS : columns}
         params={params}
         searchable
-        onRowClick={(row) => router.push(`/admin/products/${str(row, "id")}`)}
+        onRowClick={showsDeleted ? undefined : (row) => router.push(`/admin/products/${str(row, "id")}`)}
         isMuted={(row) => !bool(row, "is_active")}
         actionsWidth={ACTIONS_WIDTH}
-        actions={(row, reload) => (
+        actions={(row, reload) => showsDeleted ? <RestoreProductButton row={row} onRestored={reload} /> : (
           <>
             <ViewOnSiteLink row={row} />
             <DuplicateProductButton row={row} compact />
@@ -189,6 +199,7 @@ export function ProductsScreen() {
             <FilterSelect label="دسته" value={category} source={{ path: "catalog/categories/tree/", labelKey: "name", tree: true }} onChange={setCategory} />
             <FilterSelect label="وضعیت" value={active} options={[{ value: "true", label: "فعال" }, { value: "false", label: "غیرفعال" }]} onChange={setActive} />
             <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={low === "true"} onChange={(e) => setLow(e.target.checked ? "true" : "")} className="size-4 accent-primary" />کم‌موجود</label>
+            <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={showsDeleted} onChange={(e) => setDeletedParam(e.target.checked ? "true" : "")} className="size-4 accent-primary" />حذف‌شده‌ها</label>
           </>
         }
       />

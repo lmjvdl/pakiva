@@ -1,50 +1,37 @@
+from django.apps import apps
 from django.db import transaction
+from django.utils import timezone
 
-from apps.catalog.models import Product, ProductAttributeValue, ProductImage, ProductVariant
+from apps.catalog.models import Product
 from apps.common import messages
 from apps.common.exceptions import DomainError
 
-# Rows that are part of the product itself and go away with it.
-OWN_PARTS = (ProductImage, ProductAttributeValue, ProductVariant)
-OTHER_USAGE = "بخش‌های دیگر"
-USAGE_LABELS = {
+# Purchase and sale records; a product that has any of them can never be deleted.
+TRADE_LABELS = {
     "orders.orderitem": "سفارش‌ها",
-    "inventory.stockmovement": "گردش موجودی انبار",
     "inventory.instoresale": "فروش حضوری",
-    "inventory.stockunit": "سریال‌ها",
     "inventory.stockreceiptline": "رسید خرید",
-    "inventory.stocktakeline": "انبارگردانی",
-    "cart.cartitem": "سبد خرید مشتریان",
-    "articles.article": "مقالات",
-    "qa.question": "پرسش‌ها",
-    "alerts.productalert": "اطلاع‌رسانی به مشتریان",
-    "buyerphotos.photosubmission": "عکس خریداران",
-    "reviews.review": "نظرات",
+    "inventory.stockunit": "سریال‌های خریداری‌شده",
 }
 
 
-def product_usages(product: Product) -> list[str]:
-    """Persian names of the sections that refer to the product.
-
-    Walks every relation of the model, hidden ones included, so a new app that points at products is covered by itself.
-    """
-    labels: list[str] = []
-    for relation in Product._meta.get_fields(include_hidden=True):
-        if not relation.is_relation or not relation.auto_created or relation.concrete or relation.related_model in OWN_PARTS:
-            continue
-        model = relation.related_model
-        if model._meta.auto_created:
-            continue  # the join table of a many-to-many relation that is checked by itself
-        if model._base_manager.filter(**{relation.field.name: product}).exists():
-            labels.append(USAGE_LABELS.get(model._meta.label_lower, OTHER_USAGE))
-    return list(dict.fromkeys(labels))
+def trade_history(product: Product) -> list[str]:
+    """Persian names of the purchase and sale sections that have a record of the product."""
+    return [label for model, label in TRADE_LABELS.items() if apps.get_model(model)._base_manager.filter(product=product).exists()]
 
 
 @transaction.atomic
-def delete_unused_product(product: Product) -> None:
-    """Delete a product nothing refers to; the row lock keeps new references out while checking."""
+def delete_product(product: Product) -> None:
+    """Soft-delete a product that was never bought or sold; the row lock keeps new orders out while checking."""
     locked = Product.objects.select_for_update().get(pk=product.pk)
-    usages = product_usages(locked)
-    if usages:
-        raise DomainError(messages.PRODUCT_IN_USE.format(places="، ".join(usages)))
-    locked.delete()
+    history = trade_history(locked)
+    if history:
+        raise DomainError(messages.PRODUCT_HAS_TRADES.format(places="، ".join(history)))
+    locked.deleted_at = timezone.now()
+    locked.save(update_fields=["deleted_at", "updated_at"])
+
+
+def restore_product(product: Product) -> None:
+    """Bring a soft-deleted product back exactly as it was, its active state included."""
+    product.deleted_at = None
+    product.save(update_fields=["deleted_at", "updated_at"])
