@@ -36,7 +36,7 @@ def is_existing_unit(product_id: int | None, variant_id: int | None, variant_lab
 
     False when its product or variant was deleted, or when the product was split into variants after the line was recorded.
     """
-    if product_id is None:
+    if product_id is None or not Product.objects.filter(pk=product_id).exists():
         return False
     if variant_id is not None:
         return True

@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Loader2, Trash2 } from "lucide-react";
+import { Copy, Loader2, RotateCcw, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -34,7 +34,26 @@ export function DuplicateProductButton({ row, disabled = false, compact = false 
   );
 }
 
-/** Deletes a product after a confirmation; the backend refuses (and says where) when it is used anywhere. */
+/** Brings a deleted product back to the list. */
+export function RestoreProductButton({ row, onRestored }: { row: Row; onRestored: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const restore = async () => {
+    setBusy(true);
+    const result = await adminAction("POST", `${productPath(row)}restore/`);
+    setBusy(false);
+    if (result.ok) onRestored();
+  };
+  return (
+    <button
+      type="button" disabled={busy} onClick={() => void restore()} title="بازگردانی محصول" aria-label={`بازگردانی ${str(row, "title")}`}
+      className={cn(ICON_BUTTON, "text-primary-ink hover:bg-primary-soft")}
+    >
+      <RotateCcw aria-hidden className="size-4" />
+    </button>
+  );
+}
+
+/** Soft-deletes a product after a confirmation; the backend refuses (and says where) when it was ever bought or sold. */
 export function DeleteProductButton({ row, onDeleted, compact = false }: { row: Row; onDeleted: () => void; compact?: boolean }) {
   const remove = async () => {
     const result = await adminAction("DELETE", productPath(row));
@@ -44,7 +63,7 @@ export function DeleteProductButton({ row, onDeleted, compact = false }: { row: 
     <ConfirmButton
       label={<><Trash2 aria-hidden className="size-4" /><span className="sr-only">{`حذف ${str(row, "title")}`}</span></>}
       title="حذف محصول"
-      message={`«${str(row, "title")}» برای همیشه حذف می‌شود. محصولی که جایی استفاده شده باشد حذف نمی‌شود.`}
+      message={`«${str(row, "title")}» از سایت، فهرست محصولات و انبار برداشته می‌شود و از «حذف‌شده‌ها» قابل بازگردانی است. محصولی که سابقه‌ی خرید یا فروش دارد حذف نمی‌شود.`}
       onConfirm={remove}
       className={cn(ICON_BUTTON, "text-danger hover:bg-danger/10", !compact && "border border-border")}
     />

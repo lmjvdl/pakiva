@@ -1,3 +1,4 @@
+from django.db.models import QuerySet
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status, viewsets
@@ -18,7 +19,7 @@ from apps.catalog.serializers.color import ColorAdminSerializer
 from apps.catalog.serializers.product_admin import ProductAdminSerializer
 from apps.catalog.serializers.product_public import ProductImageSerializer
 from apps.catalog.services.category import refresh_category_path
-from apps.catalog.services.deletion import delete_unused_product
+from apps.catalog.services.deletion import delete_product, restore_product
 from apps.catalog.services.duplicate import duplicate_product
 from apps.catalog.services.product import set_cover_image
 from apps.common import messages
@@ -52,6 +53,8 @@ class CategoryAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
             raise DomainError(messages.CATEGORY_HAS_CHILDREN)
         if instance.products.exists():
             raise DomainError(messages.CATEGORY_HAS_PRODUCTS)
+        if Product.deleted_objects.filter(category=instance).exists():
+            raise DomainError(messages.CATEGORY_HAS_DELETED_PRODUCTS)
         instance.delete()
 
     @action(detail=False, methods=["get"], pagination_class=None)
@@ -99,12 +102,23 @@ class ProductAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
     permission_map = {name: [has_permission(PRODUCT_VIEW)] for name in ("list", "retrieve", "freight_methods")}
 
     def get_queryset(self):
-        return with_pricing(Product.objects.select_related("brand", "category").prefetch_related("images", "attribute_values", "variants__color"))
+        return with_pricing(self._products().select_related("brand", "category").prefetch_related("images", "attribute_values", "variants__color"))
+
+    def _products(self) -> QuerySet[Product]:
+        """Deleted products are reachable only through `?deleted=true` on the list and through restore."""
+        wants_deleted = self.action == "restore" or (self.action == "list" and self.request.query_params.get("deleted") == "true")
+        return Product.deleted_objects.all() if wants_deleted else Product.objects.all()
 
     def destroy(self, request: Request, *args: object, **kwargs: object) -> Response:
-        """Delete a product that nothing refers to; a used one can only be deactivated."""
-        delete_unused_product(self.get_object())
+        """Soft-delete a product; one with purchase or sale history can only be deactivated."""
+        delete_product(self.get_object())
         return success_response(message=messages.PRODUCT_DELETED)
+
+    @action(detail=True, methods=["post"])
+    def restore(self, request: Request, pk: str | None = None) -> Response:
+        """Bring a soft-deleted product back to the lists."""
+        restore_product(self.get_object())
+        return success_response(message=messages.PRODUCT_RESTORED)
 
     @action(detail=False, methods=["get"], url_path="freight-methods", pagination_class=None)
     def freight_methods(self, request: Request) -> Response:

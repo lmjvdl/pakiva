@@ -1,6 +1,7 @@
 from typing import Any
 
 from rest_framework import serializers
+from rest_framework.validators import UniqueValidator
 
 from apps.accounts.models import User
 from apps.catalog.models import FREIGHT_MODES, AttributeDefinition, AttributeKind, AttributeOption, Product, ProductAttributeValue, ShippingMode
@@ -10,6 +11,7 @@ from apps.catalog.serializers.product_public import ProductImageSerializer
 from apps.catalog.services.product import save_product
 from apps.catalog.services.variant import variant_key
 from apps.catalog.services.warranty import clean_warranty_info
+from apps.common import messages
 
 
 class ProductAttributeInputSerializer(serializers.Serializer):
@@ -40,6 +42,11 @@ class ProductAttributeOutputSerializer(serializers.ModelSerializer):
         fields = ("attribute", "option", "value_text", "value_number", "value_bool")
 
 
+def _unique_validators() -> list[UniqueValidator]:
+    """A deleted product keeps its slug and SKU so it can be restored; the message says so."""
+    return [UniqueValidator(Product.objects.all()), UniqueValidator(Product.deleted_objects.all(), message=messages.PRODUCT_VALUE_OF_DELETED)]
+
+
 class ProductAdminSerializer(CostFieldsMixin, serializers.ModelSerializer):
     """Admin product serializer; cost_price and profit are only for staff who may see purchase prices."""
 
@@ -61,6 +68,7 @@ class ProductAdminSerializer(CostFieldsMixin, serializers.ModelSerializer):
             "meta_description", "final_price", "unit_profit", "attributes", "attribute_values", "images", "variants",
         )
         read_only_fields = ("sold_count",)
+        extra_kwargs = {"slug": {"validators": _unique_validators()}, "sku": {"validators": _unique_validators()}}
 
     def get_unit_profit(self, obj: Product) -> int:
         return getattr(obj, "final_price", obj.price) - obj.cost_price

@@ -14,7 +14,7 @@ def _free_value(field: str, base: str, suffix: str) -> str:
     while True:
         ending = suffix if number == 1 else f"{suffix}-{number}"
         value = f"{base[: limit - len(ending)]}{ending}"
-        if not Product.objects.filter(**{field: value}).exists():
+        if not Product.all_objects.filter(**{field: value}).exists():
             return value
         number += 1
 
