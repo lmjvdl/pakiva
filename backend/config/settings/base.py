@@ -174,7 +174,8 @@ CACHES = {"default": {"BACKEND": "django_redis.cache.RedisCache", "LOCATION": RE
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
-        "CONFIG": {"hosts": [env("CHANNELS_REDIS_URL", default=REDIS_URL.replace("/0", "/2"))]},
+        # The layer blocks up to 5 s waiting for a message; redis-py's own 5 s read timeout would close every idle socket.
+        "CONFIG": {"hosts": [{"address": env("CHANNELS_REDIS_URL", default=REDIS_URL.replace("/0", "/2")), "socket_timeout": 30}]},
     }
 }
 
