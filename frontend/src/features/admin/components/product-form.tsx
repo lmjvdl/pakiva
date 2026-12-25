@@ -18,6 +18,8 @@ import { ToneBadge } from "@/features/admin/components/ui/tone-badge";
 import { UnitStockFields } from "@/features/admin/components/variants/unit-stock-fields";
 import { VariantsEditor } from "@/features/admin/components/variants/variants-editor";
 import { productSiteHref } from "@/features/admin/components/view-on-site";
+import { useCan } from "@/features/admin/lib/access-context";
+import { PERMISSIONS } from "@/features/admin/lib/permissions";
 import { adminSubmit, type Row } from "@/features/admin/lib/api";
 import { applyServerErrors } from "@/features/admin/lib/apply-server-errors";
 import { buildSchema, toFormValues, toPayload, type FieldDef, type FormValues } from "@/features/admin/lib/fields";
@@ -68,7 +70,9 @@ const NEW_PRODUCT: Row = {};
  * One button saves every section together (fields, varieties and stock, specs) and only what was changed is sent, so
  * saving never drops something typed elsewhere on the page nor overwrites stock sold in the meantime.
  */
-export function ProductForm({ fields, row, onSaved, images, onDeleted }: ProductFormProps) {
+export function ProductForm({ fields: allFields, row, onSaved, images, onDeleted }: ProductFormProps) {
+  const showsCost = useCan()(PERMISSIONS.costView);
+  const fields = useMemo(() => (showsCost ? allFields : allFields.filter((field) => field.name !== "cost_price")), [allFields, showsCost]);
   const isEdit = row !== null;
   const schema = useMemo(() => buildSchema(fields, isEdit), [fields, isEdit]);
   const { register, control, handleSubmit, setError, reset, formState } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: toFormValues(fields, row) });
@@ -170,8 +174,8 @@ export function ProductForm({ fields, row, onSaved, images, onDeleted }: Product
 
           <Card title="قیمت و موجودی">
             <div className="grid gap-3">
-              {group(["price", "discount_percent", "cost_price"], "sm:grid-cols-3")}
-              <MarginChip control={control} />
+              {group(["price", "discount_percent", "cost_price"], showsCost ? "sm:grid-cols-3" : "sm:grid-cols-2")}
+              {showsCost && <MarginChip control={control} />}
               {row && variants.mode !== null && <UnitStockFields row={row} draft={variants} />}
               {group([...(variants.mode === null ? ["stock"] : []), "insurance_cost", "tracks_serials"], "sm:grid-cols-3")}
               {group(["discount_starts_at", "discount_ends_at"])}
@@ -219,8 +223,7 @@ export function ProductForm({ fields, row, onSaved, images, onDeleted }: Product
               <dl className="grid grid-cols-2 gap-x-3 gap-y-3 text-sm">
                 {[
                   ["قیمت نهایی", formatToman(num(row, "final_price"))],
-                  ["قیمت خرید", formatToman(num(row, "cost_price"))],
-                  ["سود هر واحد", formatToman(num(row, "unit_profit"))],
+                  ...(showsCost ? [["قیمت خرید", formatToman(num(row, "cost_price"))], ["سود هر واحد", formatToman(num(row, "unit_profit"))]] : []),
                   ["موجودی", formatNumber(num(row, "stock"))],
                   ["تعداد فروش", formatNumber(num(row, "sold_count"))],
                 ].map(([label, value]) => (

@@ -23,6 +23,8 @@ import { PageHeader } from "@/features/admin/components/ui/page-header";
 import { ToneBadge, type Tone } from "@/features/admin/components/ui/tone-badge";
 import { adminAction, adminGet, downloadUrl, type Row } from "@/features/admin/lib/api";
 import type { FieldDef } from "@/features/admin/lib/fields";
+import { useCan } from "@/features/admin/lib/access-context";
+import { PERMISSIONS } from "@/features/admin/lib/permissions";
 import { listHref, useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { useLiveVersion } from "@/features/admin/lib/realtime/use-live-version";
@@ -71,6 +73,7 @@ const ORDER_STATUS_FIELDS = ["status", "tracking_code"];
 const TICKET_REPLY_FIELDS = ["body", "internal", "attachments"];
 
 export function OrderDetail({ id }: { id: string }) {
+  const showsCost = useCan()(PERMISSIONS.costView);
   const router = useRouter();
   const [order, setOrder] = useState<Row | null>(null);
   const [status, setStatus] = useState("");
@@ -107,8 +110,12 @@ export function OrderDetail({ id }: { id: string }) {
   const columns: Column[] = [
     { key: "title", label: "محصول", render: (r) => [str(r, "title"), variantLabel(str(r, "option_name"), str(r, "color_name"))].filter(Boolean).join(" — ") }, { key: "quantity", label: "تعداد", render: (r) => formatNumber(num(r, "quantity")) },
     { key: "unit_price", label: "قیمت واحد", render: (r) => formatToman(num(r, "unit_price")) },
-    { key: "cost_price", label: "قیمت خرید", render: (r) => formatToman(num(r, "cost_price")) },
-    { key: "profit", label: "سود", render: (r) => formatToman(lineProfit(r)) },
+    ...(showsCost
+      ? [
+          { key: "cost_price", label: "قیمت خرید", render: (r: Row) => formatToman(num(r, "cost_price")) },
+          { key: "profit", label: "سود", render: (r: Row) => formatToman(lineProfit(r)) },
+        ]
+      : []),
   ];
   const input = "h-11 rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary";
   return (
@@ -167,7 +174,7 @@ export function OrderDetail({ id }: { id: string }) {
           {[
             ["جمع کالاها", formatToman(num(order, "items_total"))], ["بیمه", formatToman(num(order, "insurance_total"))],
             [`ارسال (${str(order, "shipping_provider")})`, bool(order, "shipping_pay_on_delivery") ? "کرایه در مقصد، پرداخت مشتری به پیک" : formatToman(num(order, "shipping_cost"))],
-            ["مبلغ کل", formatToman(num(order, "total"))], ["سود ناخالص", formatToman(totalProfit)],
+            ["مبلغ کل", formatToman(num(order, "total"))], ...(showsCost ? [["سود ناخالص", formatToman(totalProfit)]] : []),
           ].map(([label, value]) => (
             <div key={label}><dt className="text-xs text-fg-muted">{label}</dt><dd className="font-bold">{value}</dd></div>
           ))}
@@ -220,7 +227,7 @@ export function TicketsScreen() {
 const manageFields: FieldDef[] = [
   { name: "priority", label: "اولویت", kind: "select", required: true, options: priorityOptions },
   { name: "department", label: "دپارتمان", kind: "select", required: true, optionsFrom: { path: "support/departments/", labelKey: "name" } },
-  { name: "assigned_to", label: "ارجاع به", kind: "select", optionsFrom: { path: "users/", labelKey: "username", query: { is_superuser: "true" } } },
+  { name: "assigned_to", label: "ارجاع به", kind: "select", optionsFrom: { path: "support/tickets/assignees/", labelKey: "name" } },
 ];
 
 export function TicketDetail({ id }: { id: string }) {

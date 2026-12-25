@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { notify, postJson } from "@/lib/api/client";
+import { PasswordInput } from "@/features/admin/components/password-input";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { splitServerErrors } from "@/features/admin/lib/server-errors";
 
@@ -17,9 +18,10 @@ const schema = z.object({
 const LOGIN_FIELDS = ["username", "password"];
 type Values = z.infer<typeof schema>;
 
-const inputClass = "h-12 w-full rounded-xl border border-border bg-surface px-4 text-sm outline-none transition-smooth focus:border-primary";
+/** Latin credentials: written and aligned from the left, whatever the page direction. */
+const inputClass = "h-12 w-full px-4 text-left text-base outline-none transition-smooth rounded-xl border border-border bg-surface-raised focus:border-primary";
 
-/** Superuser login. Errors/successes are the backend's messages. */
+/** Staff login. Errors/successes are the backend's messages. */
 export function AdminLoginForm() {
   const router = useRouter();
   const { register, handleSubmit, setError, formState } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { username: "", password: "" } });
@@ -37,18 +39,18 @@ export function AdminLoginForm() {
     router.refresh();
   });
   return (
-    <form onSubmit={onSubmit} noValidate className="flex w-full max-w-sm flex-col gap-4 rounded-card border border-border bg-surface-raised p-6 shadow-card">
+    <form onSubmit={onSubmit} noValidate className="flex w-full flex-col gap-4">
       <div>
         <label htmlFor="username" className="mb-1 block text-xs text-fg-muted">نام کاربری</label>
-        <input id="username" dir="ltr" autoComplete="username" autoFocus {...register("username")} className={inputClass} />
+        <input id="username" dir="ltr" autoCapitalize="none" spellCheck={false} autoComplete="username" autoFocus {...register("username")} className={inputClass} />
         <FieldError message={formState.errors.username?.message} />
       </div>
       <div>
         <label htmlFor="password" className="mb-1 block text-xs text-fg-muted">رمز عبور</label>
-        <input id="password" type="password" dir="ltr" autoComplete="current-password" {...register("password")} className={inputClass} />
+        <PasswordInput id="password" autoComplete="current-password" {...register("password")} className={`${inputClass} pr-12`} />
         <FieldError message={formState.errors.password?.message} />
       </div>
-      <Button type="submit" disabled={formState.isSubmitting} className="h-12">ورود</Button>
+      <Button type="submit" disabled={formState.isSubmitting} className="mt-1 h-12">ورود</Button>
     </form>
   );
 }

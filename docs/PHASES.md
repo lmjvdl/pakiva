@@ -134,3 +134,6 @@ Status legend: [ ] todo, [~] in progress, [x] done. A phase closes only when its
 - [x] Admin lists reopen at the scroll position they were left at (`lib/use-list-scroll.ts`), with the page and filters they already kept.
 - [x] Shipping method is editable in the products table (mode and freight method in one pick); unit profit moved under the purchase price to make room.
 - [x] TV screen protectors carry material and thickness by sheet (catalog migrations 0024 and 0026); the brand DSP is written in English everywhere and its Persian spelling still finds it in search (migration 0025).
+- [x] Staff roles: `seller` and `shop-owner` are created after migrate (`rbac/services/default_roles.py`) and accounts with `create_staff` (no password; set it with `changepassword`). Permissions apply to the menu, pages, API, dashboard numbers, live events, badges and notifications; cost and profit are hidden without the cost permission.
+- [x] Admin login and dashboard redesign: kitchen line drawing and a to-do list first dashboard; login fields are left to right with a show-password button.
+- [x] Editor: dragging a text selection to the screen edge scrolls the page, and the page no longer jumps on focus. Installment box shows the amounts once with gateway logos; the empty "write a review" link under the product name is gone; printed documents fall back to the brand logo.

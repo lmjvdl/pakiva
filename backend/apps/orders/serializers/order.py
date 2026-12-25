@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from apps.common import messages
+from apps.catalog.serializers.cost import CostFieldsMixin
 from apps.common.iban import RefundAccountSerializer
 from apps.orders.models import Order, OrderCancellation, OrderItem, OrderStatus, OrderStatusEvent
 from apps.orders.services.status import CANCELLABLE_STATUSES
@@ -101,7 +102,9 @@ class OrderSerializer(serializers.ModelSerializer):
         return {"eligible": state.eligible, "message": state.message, "deadline": state.deadline, "window_days": policy.window_days}
 
 
-class AdminOrderItemSerializer(OrderItemSerializer):
+class AdminOrderItemSerializer(CostFieldsMixin, OrderItemSerializer):
+    cost_fields = ("cost_price",)
+
     class Meta(OrderItemSerializer.Meta):
         fields = (*OrderItemSerializer.Meta.fields, "cost_price")
 

@@ -10,3 +10,11 @@ class OwnerSerializer(serializers.ModelSerializer):
     class Meta:
         model = Owner
         fields = ("id", "name", "mobile", "note", "is_active")
+
+
+class OwnerNameSerializer(serializers.ModelSerializer):
+    """What the product form needs to pick an owner, without the owner's contact details."""
+
+    class Meta:
+        model = Owner
+        fields = ("id", "name")

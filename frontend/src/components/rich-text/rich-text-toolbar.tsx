@@ -12,35 +12,38 @@ interface ToolButton {
   run: (editor: Editor) => void;
 }
 
+/** Start a command with the cursor back in the text, without the page jumping to it. */
+const edit = (editor: Editor) => editor.chain().focus(null, { scrollIntoView: false });
+
 const BUTTONS: ToolButton[] = [
-  { label: "عنوان", title: "عنوان بخش", active: (e) => e.isActive("heading", { level: 2 }), run: (e) => e.chain().focus().toggleHeading({ level: 2 }).run() },
-  { label: "زیرعنوان", title: "زیرعنوان", active: (e) => e.isActive("heading", { level: 3 }), run: (e) => e.chain().focus().toggleHeading({ level: 3 }).run() },
-  { label: "پررنگ", title: "متن پررنگ", active: (e) => e.isActive("bold"), run: (e) => e.chain().focus().toggleBold().run() },
-  { label: "مورب", title: "متن مورب", active: (e) => e.isActive("italic"), run: (e) => e.chain().focus().toggleItalic().run() },
-  { label: "فهرست", title: "فهرست نقطه‌ای", active: (e) => e.isActive("bulletList"), run: (e) => e.chain().focus().toggleBulletList().run() },
-  { label: "شماره‌دار", title: "فهرست شماره‌دار", active: (e) => e.isActive("orderedList"), run: (e) => e.chain().focus().toggleOrderedList().run() },
-  { label: "نکته", title: "کادر نکته", active: (e) => e.isActive("blockquote"), run: (e) => e.chain().focus().toggleBlockquote().run() },
-  { label: "جدول", title: "درج جدول", active: (e) => e.isActive("table"), run: (e) => e.chain().focus().insertTable({ rows: 3, cols: 2, withHeaderRow: true }).run() },
+  { label: "عنوان", title: "عنوان بخش", active: (e) => e.isActive("heading", { level: 2 }), run: (e) => edit(e).toggleHeading({ level: 2 }).run() },
+  { label: "زیرعنوان", title: "زیرعنوان", active: (e) => e.isActive("heading", { level: 3 }), run: (e) => edit(e).toggleHeading({ level: 3 }).run() },
+  { label: "پررنگ", title: "متن پررنگ", active: (e) => e.isActive("bold"), run: (e) => edit(e).toggleBold().run() },
+  { label: "مورب", title: "متن مورب", active: (e) => e.isActive("italic"), run: (e) => edit(e).toggleItalic().run() },
+  { label: "فهرست", title: "فهرست نقطه‌ای", active: (e) => e.isActive("bulletList"), run: (e) => edit(e).toggleBulletList().run() },
+  { label: "شماره‌دار", title: "فهرست شماره‌دار", active: (e) => e.isActive("orderedList"), run: (e) => edit(e).toggleOrderedList().run() },
+  { label: "نکته", title: "کادر نکته", active: (e) => e.isActive("blockquote"), run: (e) => edit(e).toggleBlockquote().run() },
+  { label: "جدول", title: "درج جدول", active: (e) => e.isActive("table"), run: (e) => edit(e).insertTable({ rows: 3, cols: 2, withHeaderRow: true }).run() },
   { label: "لینک", title: "افزودن یا حذف لینک", active: (e) => e.isActive("link"), run: toggleLink },
-  { label: "بازگردانی", title: "بازگردانی", active: () => false, run: (e) => e.chain().focus().undo().run() },
+  { label: "بازگردانی", title: "بازگردانی", active: () => false, run: (e) => edit(e).undo().run() },
 ];
 
 /** Only useful with the cursor inside a table, so they appear there. */
 const TABLE_BUTTONS: ToolButton[] = [
-  { label: "+ ردیف", title: "افزودن ردیف زیر این ردیف", active: () => false, run: (e) => e.chain().focus().addRowAfter().run() },
-  { label: "حذف ردیف", title: "حذف همین ردیف", active: () => false, run: (e) => e.chain().focus().deleteRow().run() },
-  { label: "+ ستون", title: "افزودن ستون بعد از این ستون", active: () => false, run: (e) => e.chain().focus().addColumnAfter().run() },
-  { label: "حذف ستون", title: "حذف همین ستون", active: () => false, run: (e) => e.chain().focus().deleteColumn().run() },
-  { label: "حذف جدول", title: "حذف کل جدول", active: () => false, run: (e) => e.chain().focus().deleteTable().run() },
+  { label: "+ ردیف", title: "افزودن ردیف زیر این ردیف", active: () => false, run: (e) => edit(e).addRowAfter().run() },
+  { label: "حذف ردیف", title: "حذف همین ردیف", active: () => false, run: (e) => edit(e).deleteRow().run() },
+  { label: "+ ستون", title: "افزودن ستون بعد از این ستون", active: () => false, run: (e) => edit(e).addColumnAfter().run() },
+  { label: "حذف ستون", title: "حذف همین ستون", active: () => false, run: (e) => edit(e).deleteColumn().run() },
+  { label: "حذف جدول", title: "حذف کل جدول", active: () => false, run: (e) => edit(e).deleteTable().run() },
 ];
 
 function toggleLink(editor: Editor): void {
   if (editor.isActive("link")) {
-    editor.chain().focus().unsetLink().run();
+    edit(editor).unsetLink().run();
     return;
   }
   const href = window.prompt("نشانی لینک (https://...)");
-  if (href) editor.chain().focus().setLink({ href }).run();
+  if (href) edit(editor).setLink({ href }).run();
 }
 
 /** Formatting buttons for the product description editor. */
@@ -54,6 +57,7 @@ export function RichTextToolbar({ editor }: { editor: Editor }) {
           type="button"
           title={button.title}
           aria-pressed={button.active(editor)}
+          onMouseDown={(event) => event.preventDefault()} // the text keeps its focus and selection
           onClick={() => button.run(editor)}
           className={cn(
             "min-h-9 rounded-lg px-2.5 text-xs transition-smooth",

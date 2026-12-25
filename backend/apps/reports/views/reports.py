@@ -7,11 +7,14 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.common.responses import success_response
+from apps.orders.codenames import ORDER_VIEW
 from apps.rbac.permissions import has_permission
+from apps.rbac.services.access import permission_check
 from apps.reports.codenames import REPORT_PROFIT_VIEW, REPORT_VIEW
 from apps.reports.selectors import others, sales
 from apps.reports.services.csv_export import csv_response
 from apps.reports.services.periods import DateRange, RangeSerializer
+from apps.reviews.codenames import REVIEW_MODERATE
 
 Column = dict[str, str]
 
@@ -55,13 +58,16 @@ class OverviewReportView(ProfitReportView):
     filename = "overview"
 
     def build(self, date_range: DateRange, granularity: str) -> dict[str, Any]:
+        allowed = permission_check(self.request.user)
         current, previous = sales.totals(date_range), sales.totals(date_range.previous())
         current["aov"] = round(current["revenue"] / current["orders"]) if current["orders"] else 0
         deltas = {key: _delta(current[key], previous[key]) for key in ("revenue", "profit", "orders", "units")}
         series = sales.timeseries(date_range, granularity)
         return {
             "summary": current, "previous": previous, "deltas": deltas, "series": series,
-            "live": others.live_counters(), "orders": others.orders_report(date_range), "community": others.community_overview(),
+            "live": others.live_counters(allowed),
+            "orders": others.orders_report(date_range) if allowed(ORDER_VIEW) else {},
+            "community": others.community_overview() if allowed(REVIEW_MODERATE) else {},
             "table": {"columns": [{"key": "label", "label": "بازه"}, *MONEY_COLUMNS], "rows": series},
         }
 

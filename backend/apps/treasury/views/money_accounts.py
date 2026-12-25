@@ -8,7 +8,8 @@ from rest_framework.response import Response
 
 from apps.accounting.models import Account, JournalLine
 from apps.common.responses import success_response
-from apps.rbac.permissions import has_permission
+from apps.inventory.codenames import COUNTER_SALE
+from apps.rbac.permissions import has_any_permission, has_permission
 from apps.treasury import messages
 from apps.treasury.codenames import TREASURY_MANAGE, TREASURY_VIEW
 from apps.treasury.models import BankAccount, CashBox, PosTerminal
@@ -81,8 +82,10 @@ class PosTerminalViewSet(MoneyAccountViewSet):
     serializer_class = PosTerminalSerializer
 
 
-class MoneyAccountListView(TreasuryPermission, APIView):
-    """Every cash box, bank account and POS as one list of `{account, name, kind}` (pick-list for vouchers)."""
+class MoneyAccountListView(APIView):
+    """Every cash box, bank account and POS as one list of `{account, name, kind}` (pick-list for vouchers and the counter)."""
+
+    permission_classes = [has_any_permission(TREASURY_VIEW, COUNTER_SALE)]
 
     def get(self, request: Request) -> Response:
         data = [

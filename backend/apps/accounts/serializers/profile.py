@@ -3,13 +3,21 @@ from rest_framework import serializers
 from apps.accounts.models import Address, User
 from apps.accounts.validators.mobile import validate_iranian_mobile
 from apps.accounts.validators.postal_code import validate_postal_code
+from apps.rbac.selectors.permission_selectors import user_codenames
 
 
 class ProfileSerializer(serializers.ModelSerializer):
+    """`permissions` holds the panel codenames of a staff member (empty for customers; a superuser may do everything)."""
+
+    permissions = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ("id", "mobile", "first_name", "last_name", "email", "is_superuser")
+        fields = ("id", "mobile", "first_name", "last_name", "email", "is_superuser", "permissions")
         read_only_fields = ("id", "mobile", "is_superuser")
+
+    def get_permissions(self, obj: User) -> list[str]:
+        return [] if obj.is_superuser else sorted(user_codenames(obj))
 
 
 class AddressSerializer(serializers.ModelSerializer):

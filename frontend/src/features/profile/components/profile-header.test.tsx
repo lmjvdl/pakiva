@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { ProfileHeader } from "./profile-header";
 
-const user = { id: 1, mobile: "09121234567", first_name: "علی", last_name: "رضایی", email: "", is_superuser: false };
+const user = { id: 1, mobile: "09121234567", first_name: "علی", last_name: "رضایی", email: "", is_superuser: false, permissions: [] };
 
 describe("ProfileHeader", () => {
   it("shows the full name, Persian mobile and initial", () => {

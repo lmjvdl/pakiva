@@ -8,6 +8,7 @@ import { useState, type ReactNode } from "react";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { cn } from "@/lib/cn";
 import { OnlineVisitors } from "@/features/admin/components/online-visitors";
+import { AccessGate } from "@/features/admin/components/access-gate";
 import { AdminBreadcrumbs } from "@/features/admin/components/admin-breadcrumbs";
 import { AdminSidebar } from "@/features/admin/components/admin-sidebar";
 import { NotificationBell } from "@/features/admin/components/notifications/notification-bell";
@@ -153,7 +154,7 @@ export function AdminShell({
             </header>
             <main className="animate-fade-up mx-auto max-w-[120rem] p-4 sm:p-6">
               <AdminBreadcrumbs />
-              <TooltipHost>{children}</TooltipHost>
+              <TooltipHost><AccessGate>{children}</AccessGate></TooltipHost>
             </main>
           </div>
         </div>

@@ -2,11 +2,24 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from django.db import transaction
+
+from apps.auditlog.codenames import AUDIT_VIEW
+from apps.buyerphotos.codenames import BUYER_PHOTO_MODERATE
+from apps.comments.codenames import COMMENT_MODERATE
+from apps.errorlog.codenames import ERROR_VIEW
+from apps.feedback.codenames import FEEDBACK_MANAGE
+from apps.inventory.codenames import INVENTORY_VIEW
+from apps.orders.codenames import ORDER_VIEW
+from apps.qa.codenames import QA_MODERATE
+from apps.returns.codenames import RETURN_VIEW
+from apps.reviews.codenames import REVIEW_MODERATE
+from apps.tickets.codenames import TICKET_VIEW
 
 if TYPE_CHECKING:
     from apps.notifications.models import AdminNotification
@@ -32,6 +45,29 @@ EVENT_DEFS: dict[str, dict[str, str]] = {
     "service_error": {"title": "خطای سرویس خارجی", "url": "/admin/errors", "sound": "stock", "category": "system", "severity": "danger"},
     "admin_login_locked": {"title": "تلاش مشکوک برای ورود", "url": "/admin", "sound": "stock", "category": "system", "severity": "danger"},
 }
+
+
+# The panel permission that opens each event's section: whoever lacks it never receives the event, live or stored.
+EVENT_PERMISSIONS: dict[str, str] = {
+    "order_placed": ORDER_VIEW,
+    "orders_to_process": ORDER_VIEW,
+    "open_tickets": TICKET_VIEW,
+    "pending_reviews": REVIEW_MODERATE,
+    "pending_buyer_photos": BUYER_PHOTO_MODERATE,
+    "pending_questions": QA_MODERATE,
+    "pending_comments": COMMENT_MODERATE,
+    "low_stock": INVENTORY_VIEW,
+    "new_feedback": FEEDBACK_MANAGE,
+    "pending_returns": RETURN_VIEW,
+    "cancellations_to_refund": ORDER_VIEW,
+    "service_error": ERROR_VIEW,
+    "admin_login_locked": AUDIT_VIEW,
+}
+
+
+def visible_event_keys(allowed: Callable[[str], bool]) -> list[str]:
+    """Event keys a staff member may see, given their permission test."""
+    return [key for key, codename in EVENT_PERMISSIONS.items() if allowed(codename)]
 
 
 def _store(key: str, message: str, definition: dict[str, str]) -> AdminNotification | None:

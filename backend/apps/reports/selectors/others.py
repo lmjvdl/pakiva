@@ -1,11 +1,21 @@
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from datetime import datetime, time, timedelta
 from typing import Any
 
 from django.conf import settings
-from django.db.models import Avg, BigIntegerField, Count, ExpressionWrapper, F, Max, Min, Q, Sum
+from django.db.models import Avg, BigIntegerField, Count, ExpressionWrapper, F, Max, Min, Q, QuerySet, Sum
 from django.utils import timezone
 
+from apps.buyerphotos.codenames import BUYER_PHOTO_MODERATE
+from apps.comments.codenames import COMMENT_MODERATE
+from apps.feedback.codenames import FEEDBACK_MANAGE
+from apps.inventory.codenames import INVENTORY_VIEW
+from apps.orders.codenames import ORDER_VIEW
+from apps.qa.codenames import QA_MODERATE
+from apps.returns.codenames import RETURN_VIEW
+from apps.reviews.codenames import REVIEW_MODERATE
+from apps.tickets.codenames import TICKET_VIEW
 from apps.accounts.models import User
 from apps.catalog.models import Product, ProductVariant
 from apps.inventory.selectors.stock import with_low_level
@@ -135,24 +145,28 @@ def tickets_report(date_range: DateRange) -> dict[str, Any]:
     }
 
 
-def live_counters() -> dict[str, int]:
-    """Not period-bound: what needs attention right now (tickets and feedback count only until staff answer)."""
+def live_counters(allowed: Callable[[str], bool] = lambda codename: True) -> dict[str, int]:
+    """Not period-bound: what needs attention right now (tickets and feedback count only until staff answer).
+
+    Only the counters of sections `allowed` (a permission test) opens are computed and returned.
+    """
     from apps.tickets.selectors.tickets import with_overdue
 
-    return {
-        "orders_to_process": Order.objects.filter(status=OrderStatus.PAID).count(),
-        "open_tickets": Ticket.objects.filter(status__in=(TicketStatus.OPEN, TicketStatus.CUSTOMER_REPLY)).count(),
-        "overdue_tickets": with_overdue(Ticket.objects.all()).filter(is_overdue=True).count(),
-        "low_stock": with_low_level(Product.objects.filter(is_active=True)).filter(stock__lte=F("low_level")).count(),
-        "pending_reviews": Review.objects.filter(status=ModerationStatus.PENDING).count(),
-        "pending_buyer_photos": PhotoSubmission.objects.filter(status=ModerationStatus.PENDING).count(),
-        "pending_questions": Question.objects.filter(status=ModerationStatus.PENDING).count(),
-        "pending_comments": ArticleComment.objects.filter(status=ModerationStatus.PENDING).count(),
-        "new_feedback": Feedback.objects.filter(status=FeedbackStatus.NEW, responded_at__isnull=True).count(),
-        "pending_returns": ReturnRequest.objects.filter(status=ReturnStatus.REQUESTED).count(),
-        "cancellations_to_refund": OrderCancellation.objects.filter(refund_status=CancellationRefundStatus.PENDING).count(),
-        "returns_to_refund": ReturnRequest.objects.filter(status=ReturnStatus.RECEIVED).count(),
+    counters: dict[str, tuple[str, QuerySet[Any]]] = {
+        "orders_to_process": (ORDER_VIEW, Order.objects.filter(status=OrderStatus.PAID)),
+        "open_tickets": (TICKET_VIEW, Ticket.objects.filter(status__in=(TicketStatus.OPEN, TicketStatus.CUSTOMER_REPLY))),
+        "overdue_tickets": (TICKET_VIEW, with_overdue(Ticket.objects.all()).filter(is_overdue=True)),
+        "low_stock": (INVENTORY_VIEW, with_low_level(Product.objects.filter(is_active=True)).filter(stock__lte=F("low_level"))),
+        "pending_reviews": (REVIEW_MODERATE, Review.objects.filter(status=ModerationStatus.PENDING)),
+        "pending_buyer_photos": (BUYER_PHOTO_MODERATE, PhotoSubmission.objects.filter(status=ModerationStatus.PENDING)),
+        "pending_questions": (QA_MODERATE, Question.objects.filter(status=ModerationStatus.PENDING)),
+        "pending_comments": (COMMENT_MODERATE, ArticleComment.objects.filter(status=ModerationStatus.PENDING)),
+        "new_feedback": (FEEDBACK_MANAGE, Feedback.objects.filter(status=FeedbackStatus.NEW, responded_at__isnull=True)),
+        "pending_returns": (RETURN_VIEW, ReturnRequest.objects.filter(status=ReturnStatus.REQUESTED)),
+        "cancellations_to_refund": (ORDER_VIEW, OrderCancellation.objects.filter(refund_status=CancellationRefundStatus.PENDING)),
+        "returns_to_refund": (RETURN_VIEW, ReturnRequest.objects.filter(status=ReturnStatus.RECEIVED)),
     }
+    return {key: queryset.count() for key, (codename, queryset) in counters.items() if allowed(codename)}
 
 
 def community_overview() -> dict[str, Any]:

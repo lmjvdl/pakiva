@@ -19,3 +19,13 @@ it("submits the admin login with Enter from the password field", async () => {
   await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
   expect(String(fetchMock.mock.calls[0]?.[0])).toContain("/admin-session/login");
 });
+
+it("writes both fields from the left and can show the password", async () => {
+  render(<AdminLoginForm />);
+  for (const label of ["نام کاربری", "رمز عبور"]) {
+    expect(screen.getByLabelText(label)).toHaveAttribute("dir", "ltr");
+    expect(screen.getByLabelText(label)).toHaveClass("text-left");
+  }
+  await userEvent.click(screen.getByRole("button", { name: "نمایش رمز" }));
+  expect(screen.getByLabelText("رمز عبور")).toHaveAttribute("type", "text");
+});

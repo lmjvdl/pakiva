@@ -8,7 +8,8 @@ from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.common.responses import success_response
 from apps.rbac.mixins import PermissionByActionMixin
-from apps.rbac.permissions import has_permission
+from apps.rbac.permissions import has_any_permission, has_permission
+from apps.rbac.selectors.permission_selectors import staff_with_permission
 from apps.rbac.services.access import user_has_permission
 from apps.tickets.codenames import DEPARTMENT_MANAGE, TICKET_MANAGE, TICKET_REPLY, TICKET_VIEW
 from apps.tickets.models import Department, TicketStatus
@@ -42,6 +43,11 @@ class AdminTicketViewSet(PermissionByActionMixin, viewsets.ReadOnlyModelViewSet)
         fresh = admin_tickets().get(pk=ticket.pk)
         return success_response(AdminTicketDetailSerializer(fresh, context={"request": request}).data, message)
 
+    @action(detail=False, methods=["get"], pagination_class=None, filterset_fields=(), search_fields=())
+    def assignees(self, request: Request) -> Response:
+        """Staff who can answer tickets, as a pick-list."""
+        return success_response([{"id": user.pk, "name": user.get_full_name() or user.username} for user in staff_with_permission(TICKET_REPLY)])
+
     @action(detail=True, methods=["post"])
     def reply(self, request: Request, pk: str | None = None) -> Response:
         serializer = ReplySerializer(data=request.data)
@@ -72,10 +78,11 @@ class AdminTicketViewSet(PermissionByActionMixin, viewsets.ReadOnlyModelViewSet)
         return self._detail(request, ticket, messages.TICKET_UPDATED)
 
 
-class DepartmentAdminViewSet(viewsets.ModelViewSet):
+class DepartmentAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
     """Admin CRUD for departments."""
 
     queryset = Department.objects.all()
     serializer_class = DepartmentSerializer
     permission_classes = [has_permission(DEPARTMENT_MANAGE)]
+    permission_map = {name: [has_any_permission(DEPARTMENT_MANAGE, TICKET_VIEW)] for name in ("list", "retrieve")}
     pagination_class = None

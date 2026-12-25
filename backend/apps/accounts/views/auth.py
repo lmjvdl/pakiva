@@ -19,6 +19,7 @@ from apps.accounts.services.tokens import issue_tokens, revoke_refresh, rotate_r
 from apps.common import messages
 from apps.common.responses import success_response
 from apps.common.realtime import publish_event
+from apps.rbac.services.access import is_admin_staff
 from apps.sms.services.send import send_admin_template
 
 
@@ -68,7 +69,7 @@ class OtpVerifyView(APIView):
 
 @method_decorator(sensitive_post_parameters("code", "password"), name="dispatch")
 class AdminLoginView(APIView):
-    """Username/password login restricted to superusers (admin panel)."""
+    """Username/password login for the admin panel: superusers and staff holding a role."""
 
     permission_classes = [AllowAny]
     throttle_classes = [ScopedRateThrottle]
@@ -84,7 +85,7 @@ class AdminLoginView(APIView):
                 status=status.HTTP_429_TOO_MANY_REQUESTS,
             )
         user = authenticate(request, **serializer.validated_data)
-        if user is None or not user.is_superuser:
+        if user is None or not is_admin_staff(user):
             failures = cache.get(lock_key, 0) + 1
             cache.set(lock_key, failures, settings.ADMIN_LOGIN_LOCK_SECONDS)
             if failures == settings.ADMIN_LOGIN_MAX_FAILURES:

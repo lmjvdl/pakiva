@@ -5,6 +5,7 @@ from rest_framework import serializers
 from apps.accounts.models import User
 from apps.catalog.models import FREIGHT_MODES, AttributeDefinition, AttributeKind, AttributeOption, Product, ProductAttributeValue, ShippingMode
 from apps.catalog.serializers.color import ProductVariantAdminSerializer
+from apps.catalog.serializers.cost import CostFieldsMixin
 from apps.catalog.serializers.product_public import ProductImageSerializer
 from apps.catalog.services.product import save_product
 from apps.catalog.services.variant import variant_key
@@ -39,8 +40,10 @@ class ProductAttributeOutputSerializer(serializers.ModelSerializer):
         fields = ("attribute", "option", "value_text", "value_number", "value_bool")
 
 
-class ProductAdminSerializer(serializers.ModelSerializer):
-    """Admin product serializer: includes cost_price and profit data."""
+class ProductAdminSerializer(CostFieldsMixin, serializers.ModelSerializer):
+    """Admin product serializer; cost_price and profit are only for staff who may see purchase prices."""
+
+    cost_fields = ("cost_price", "unit_profit")
 
     attributes = ProductAttributeInputSerializer(many=True, write_only=True, required=False)
     attribute_values = ProductAttributeOutputSerializer(many=True, read_only=True)

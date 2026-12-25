@@ -19,7 +19,8 @@ function subscribe(notify: () => void): () => void {
   };
 }
 
-function currentInset(): number {
+/** Height in px covered by the on-screen keyboard right now; 0 when it is closed. */
+export function currentInset(): number {
   const viewport = window.visualViewport;
   if (!viewport) return 0;
   const covered = Math.round(window.innerHeight - viewport.height - viewport.offsetTop);

@@ -52,7 +52,11 @@ class AdminEventsConsumer(AsyncJsonWebsocketConsumer):
         await self._send_snapshot()
 
     async def admin_event(self, event: dict) -> None:
-        """Relay a `group_send` payload (apps.common.realtime.publish_event) to this socket as JSON."""
+        """Relay a `group_send` payload (apps.common.realtime.publish_event) to this socket, if its user may see that section."""
+        from apps.common.live import may_receive
+
+        if self.user_id is None or not await database_sync_to_async(may_receive)(self.user_id, event["key"]):
+            return
         await self.send_json({**event, "type": "event"})
 
     async def _snapshot(self) -> dict[str, Any] | None:

@@ -6,16 +6,18 @@ from django.db.models import Count, Exists, OuterRef, QuerySet
 from django.utils import timezone
 
 from apps.accounts.models import User
+from apps.common.realtime import visible_event_keys
 from apps.notifications.models import AdminNotification, AdminNotificationRead
+from apps.rbac.services.access import permission_check
 
 RETENTION_DAYS = 30
 
 
 def recent_for(user: User) -> QuerySet[AdminNotification]:
-    """Notifications inside the retention window, annotated with this user's read state."""
+    """Notifications of the sections this user may open, inside the retention window, annotated with their read state."""
     since = timezone.now() - timedelta(days=RETENTION_DAYS)
     read = AdminNotificationRead.objects.filter(user=user, notification=OuterRef("pk"))
-    return AdminNotification.objects.filter(created_at__gte=since).annotate(is_read=Exists(read))
+    return AdminNotification.objects.filter(created_at__gte=since, key__in=visible_event_keys(permission_check(user))).annotate(is_read=Exists(read))
 
 
 def unread_summary(user: User) -> dict[str, Any]:

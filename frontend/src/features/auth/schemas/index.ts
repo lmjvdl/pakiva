@@ -36,6 +36,8 @@ export const userSchema = z.object({
   last_name: z.string(),
   email: z.string(),
   is_superuser: z.boolean(),
+  /** Codenames held through roles; empty for customers and for superusers, who need none. */
+  permissions: z.array(z.string()).default([]),
 });
 
 export const sessionResponseSchema = z.object({ user: userSchema });

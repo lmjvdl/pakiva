@@ -24,6 +24,8 @@ import { DeleteProductButton, DuplicateProductButton } from "@/features/admin/co
 import { ViewOnSiteLink } from "@/features/admin/components/view-on-site";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
 import { brandSource, type FieldDef, type OptionsSource } from "@/features/admin/lib/fields";
+import { useCan } from "@/features/admin/lib/access-context";
+import { PERMISSIONS } from "@/features/admin/lib/permissions";
 import { listHref, useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { profitHint, type PriceField } from "@/features/admin/lib/product-price-hint";
@@ -32,7 +34,7 @@ import { useOptions, type Option } from "@/features/admin/lib/use-options";
 import { FieldError } from "@/features/admin/components/ui/field-error";
 import { useServerErrors } from "@/features/admin/lib/use-server-errors";
 
-const freightSource: OptionsSource = { path: "shipping/providers/", labelKey: "title", query: { kind: "freight" } };
+const freightSource: OptionsSource = { path: "catalog/products/freight-methods/", labelKey: "title" };
 
 const productFields: FieldDef[] = [
   { name: "title", label: "عنوان محصول", kind: "text", required: true, span: 2 },
@@ -75,6 +77,7 @@ function PriceCell({ row, field, onSaved }: { row: Row; field: PriceField; onSav
     if (result.ok) onSaved();
     return result.ok;
   };
+  const showsCost = useCan()(PERMISSIONS.costView);
   const discounted = field === "price" && num(row, "final_price") < num(row, "price");
   const profit = num(row, "unit_profit");
   const secondary = field === "cost_price"
@@ -85,7 +88,7 @@ function PriceCell({ row, field, onSaved }: { row: Row; field: PriceField; onSav
       value={num(row, field)}
       label={`${PRICE_LABELS[field]} ${str(row, "title")}`}
       onSave={save}
-      hint={(draft) => profitHint(row, field, draft)}
+      hint={showsCost ? (draft) => profitHint(row, field, draft) : undefined}
       secondary={secondary}
     />
   );
@@ -139,6 +142,7 @@ function ShippingCell({ row, choices, onSaved }: { row: Row; choices: Option[]; 
 const ACTIONS_WIDTH = 156;
 
 export function ProductsScreen() {
+  const showsCost = useCan()(PERMISSIONS.costView);
   const router = useRouter();
   const [brand, setBrand] = useListParam("brand");
   const [category, setCategory] = useListParam("category");
@@ -151,7 +155,11 @@ export function ProductsScreen() {
   const columns = (reload: () => void): Column[] => [
     { key: "title", label: "محصول", width: "26%", render: (r) => <ProductCell row={r} /> },
     { key: "price", label: "قیمت فروش", render: (r) => <PriceCell row={r} field="price" onSaved={reload} /> },
-    { key: "cost_price", label: "قیمت خرید", render: (r) => <PriceCell row={r} field="cost_price" onSaved={reload} /> },
+    ...(showsCost
+      ? [
+          { key: "cost_price", label: "قیمت خرید", render: (r: Row) => <PriceCell row={r} field="cost_price" onSaved={reload} /> },
+        ]
+      : []),
     { key: "stock", label: "موجودی", render: (r) => <ProductStockCell row={r} onSaved={reload} /> },
     { key: "shipping_mode", label: "روش ارسال", width: "18%", render: (r) => <ShippingCell row={r} choices={shipping} onSaved={reload} /> },
     { key: "is_active", label: "وضعیت", render: (r) => <ActiveCell row={r} onSaved={reload} /> },

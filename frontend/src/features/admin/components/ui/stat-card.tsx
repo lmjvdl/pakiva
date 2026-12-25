@@ -11,20 +11,28 @@ interface StatCardProps {
   hint?: string;
 }
 
+/** Percent change versus the previous period; nothing when the two cannot be compared. */
+export function Delta({ value }: { value: number | null | undefined }) {
+  if (value === null || value === undefined) return null;
+  const up = value >= 0;
+  const Icon = up ? ArrowUpRight : ArrowDownLeft;
+  return (
+    <span title="نسبت به بازه‌ی قبل" className={cn("inline-flex items-center gap-0.5 text-xs font-medium tracking-normal", up ? "text-success" : "text-danger")}>
+      <Icon aria-hidden className="size-3" />
+      <span className="sr-only">{up ? "افزایش" : "کاهش"}</span>
+      <span dir="ltr">{formatNumber(Math.abs(value))}٪</span>
+    </span>
+  );
+}
+
 /** KPI tile with an optional change indicator. */
 export function StatCard({ label, value, delta, hint }: StatCardProps) {
-  const up = (delta ?? 0) >= 0;
   return (
     <div className="rounded-card border border-border bg-surface-raised p-4">
       <p className="text-xs text-fg-muted">{label}</p>
       <p className="mt-2 text-xl font-black">{value}</p>
       <div className="mt-1 flex items-center gap-2 text-xs">
-        {delta !== undefined && delta !== null && (
-          <span className={cn("flex items-center gap-0.5 font-medium", up ? "text-success" : "text-danger")}>
-            {up ? <ArrowUpRight className="size-3" /> : <ArrowDownLeft className="size-3" />}
-            <span dir="ltr">{formatNumber(Math.abs(delta))}٪</span>
-          </span>
-        )}
+        <Delta value={delta} />
         {hint && <span className="text-fg-muted">{hint}</span>}
       </div>
     </div>

@@ -75,7 +75,9 @@ def sync_variants(product: Product, rows: list[dict[str, Any]], actor: User | No
     variants: list[ProductVariant] = []
     for index, (row, old) in enumerate(zip(rows, matched, strict=True)):
         option_name, color_id = variant_key(row)
-        fields = {"option_name": option_name, "color_id": color_id, "price_delta": row.get("price_delta", 0), "cost_delta": row.get("cost_delta", 0), "sort_order": index}
+        fields = {"option_name": option_name, "color_id": color_id, "price_delta": row.get("price_delta", 0), "sort_order": index}
+        if old is None or "cost_delta" in row:  # staff who may not see purchase prices send none; the stored one stays
+            fields["cost_delta"] = row.get("cost_delta", 0)
         if old is None:
             variants.append(ProductVariant.objects.create(product=product, stock=0, **fields))
         else:

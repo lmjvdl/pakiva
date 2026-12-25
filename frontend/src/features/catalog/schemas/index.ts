@@ -42,7 +42,7 @@ export const colorSwatchSchema = z.object({ name: z.string(), hex_code: z.string
 
 /** Buying on credit through one gateway: what is paid now and every month (Toman). */
 export const installmentOfferSchema = z.object({
-  gateway: z.string(), kind: z.string(), down_payment: z.number(), monthly: z.number(), months: z.number(), total: z.number(),
+  gateway: z.string(), kind: z.string(), icon: z.string().default(""), down_payment: z.number(), monthly: z.number(), months: z.number(), total: z.number(),
 });
 export type InstallmentOffer = z.infer<typeof installmentOfferSchema>;
 

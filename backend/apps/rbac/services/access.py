@@ -1,3 +1,5 @@
+from collections.abc import Callable
+
 from django.contrib.auth.models import AbstractBaseUser
 
 from apps.rbac.selectors.permission_selectors import user_codenames
@@ -10,6 +12,16 @@ def user_has_permission(user: AbstractBaseUser, codename: str) -> bool:
     if user.is_superuser:
         return True
     return codename in user_codenames(user)
+
+
+def permission_check(user: AbstractBaseUser) -> Callable[[str], bool]:
+    """A `codename -> allowed` test that reads the user's permissions once, for payloads built from many sections."""
+    if not user or not user.is_authenticated or not user.is_active:
+        return lambda codename: False
+    if user.is_superuser:
+        return lambda codename: True
+    granted = user_codenames(user)
+    return lambda codename: codename in granted
 
 
 def is_admin_staff(user: AbstractBaseUser) -> bool:

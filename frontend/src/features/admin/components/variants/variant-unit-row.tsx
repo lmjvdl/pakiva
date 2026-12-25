@@ -5,6 +5,8 @@ import { NumericInput } from "@/components/ui/numeric-input";
 import { PriceInput } from "@/components/ui/price-input";
 import { Select } from "@/components/ui/select";
 import { formatToman } from "@/lib/format";
+import { useCan } from "@/features/admin/lib/access-context";
+import { PERMISSIONS } from "@/features/admin/lib/permissions";
 import { noDelta, type DeltaDraft, type UnitDraft } from "@/features/admin/lib/variant-drafts";
 
 export interface PaletteColor {
@@ -54,6 +56,7 @@ interface VariantUnitRowProps {
 
 /** Stock of one sellable unit, its color when there is one, and optional own prices. */
 export function VariantUnitRow({ unit, name, colors, basePrice, baseCost, error, onChange, onRemove }: VariantUnitRowProps) {
+  const showsCost = useCan()(PERMISSIONS.costView);
   const color = colors?.find((item) => item.id === unit.color);
   const label = [name, color?.name].filter(Boolean).join(" · ");
   return (
@@ -72,11 +75,11 @@ export function VariantUnitRow({ unit, name, colors, basePrice, baseCost, error,
       </div>
       <div className="flex flex-wrap items-center gap-1">
         {!unit.price.open && <button type="button" onClick={() => onChange({ price: { ...noDelta, open: true } })} className={linkButton}>قیمت متفاوت</button>}
-        {!unit.cost.open && <button type="button" onClick={() => onChange({ cost: { ...noDelta, open: true } })} className={linkButton}>بهای خرید متفاوت</button>}
+        {showsCost && !unit.cost.open && <button type="button" onClick={() => onChange({ cost: { ...noDelta, open: true } })} className={linkButton}>بهای خرید متفاوت</button>}
         {onRemove && <button type="button" aria-label={`حذف ${label || "ردیف"}`} onClick={onRemove} className="ms-auto rounded-lg p-2 text-danger"><Trash2 className="size-4" /></button>}
       </div>
       {unit.price.open && <DeltaFields noun="قیمت" base={basePrice} delta={unit.price} onChange={(price) => onChange({ price })} />}
-      {unit.cost.open && <DeltaFields noun="بهای خرید" base={baseCost} delta={unit.cost} onChange={(cost) => onChange({ cost })} />}
+      {showsCost && unit.cost.open && <DeltaFields noun="بهای خرید" base={baseCost} delta={unit.cost} onChange={(cost) => onChange({ cost })} />}
       {error && <p role="alert" className="text-xs text-danger">{error}</p>}
     </div>
   );
