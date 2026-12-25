@@ -7,11 +7,12 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.catalog.filters import NormalizedSearchFilter
+from apps.catalog.codenames import PRODUCT_COST_VIEW, PRODUCT_MANAGE
 from apps.catalog.models import Product
 from apps.common import messages as common_messages
 from apps.common.responses import success_response
 from apps.inventory import messages
-from apps.inventory.codenames import INVENTORY_MANAGE, INVENTORY_VIEW
+from apps.inventory.codenames import COUNTER_SALE, INVENTORY_MANAGE, INVENTORY_VIEW
 from apps.inventory.filters.stock import MovementFilter, StockFilter
 from apps.inventory.models import MovementKind, StockMovement
 from apps.inventory.selectors.stock import stock_overview, stock_queryset
@@ -19,7 +20,8 @@ from apps.inventory.serializers.stock import AdjustInputSerializer, AdjustUnitsI
 from apps.inventory.services.audit import find_mismatches, fix_mismatches
 from apps.inventory.services.stock import change_stock
 from apps.rbac.mixins import PermissionByActionMixin
-from apps.rbac.permissions import has_permission
+from apps.rbac.permissions import has_any_permission, has_permission
+from apps.rbac.services.access import user_has_permission
 
 VIEW = [has_permission(INVENTORY_VIEW)]
 MANAGE = [has_permission(INVENTORY_MANAGE)]
@@ -34,7 +36,11 @@ class StockViewSet(PermissionByActionMixin, mixins.ListModelMixin, mixins.Retrie
     search_fields = ("title", "sku", "variants__option_name")
     ordering_fields = ("stock", "title", "created_at", "sold_count")
     permission_classes = VIEW
-    permission_map = {"adjust": MANAGE, "adjust_units": MANAGE, "reorder_level": MANAGE, "audit_fix": MANAGE}
+    permission_map = {
+        "list": [has_any_permission(INVENTORY_VIEW, COUNTER_SALE)],  # the counter searches products here
+        "adjust_units": [has_any_permission(INVENTORY_MANAGE, PRODUCT_MANAGE)],  # quick stock edit of the product list
+        "adjust": MANAGE, "reorder_level": MANAGE, "audit_fix": MANAGE,
+    }
 
     def get_queryset(self):
         return stock_queryset()
@@ -42,7 +48,10 @@ class StockViewSet(PermissionByActionMixin, mixins.ListModelMixin, mixins.Retrie
     @action(detail=False, methods=["get"])
     def overview(self, request: Request) -> Response:
         """Headline numbers shown above the list."""
-        return success_response(stock_overview())
+        overview = stock_overview()
+        if not user_has_permission(request.user, PRODUCT_COST_VIEW):
+            overview.pop("cost_value")
+        return success_response(overview)
 
     @action(detail=False, methods=["post"])
     def adjust(self, request: Request) -> Response:

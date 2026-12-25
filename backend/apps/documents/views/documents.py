@@ -12,14 +12,11 @@ from apps.documents.serializers.store import StoreProfileSerializer
 from apps.documents.services import printing
 from apps.common.responses import success_response
 from apps.installments.models import InstallmentContract
+from apps.inventory.codenames import COUNTER_SALE
 from apps.inventory.models import InStoreSale
+from apps.orders.codenames import ORDER_VIEW
 from apps.orders.models import Order
-from apps.rbac.permissions import has_permission
-
-
-class PrintPermission:
-    def get_permissions(self) -> list[BasePermission]:
-        return [has_permission(DOCUMENTS_PRINT)()]
+from apps.rbac.permissions import has_any_permission, has_permission
 
 
 class StoreProfileView(APIView):
@@ -41,9 +38,13 @@ class StoreProfileView(APIView):
         return success_response(serializer.data, message=messages.PROFILE_SAVED)
 
 
-class _DocumentView(PrintPermission, APIView):
+class _DocumentView(APIView):
+    permission_classes = [has_permission(DOCUMENTS_PRINT)]
+
     def respond(self, request: Request, data: dict[str, object]) -> Response:
-        data["store"]["logo"] = request.build_absolute_uri(StoreProfile.load().logo.url) if StoreProfile.load().logo else ""
+        """Add the logo as a media path: this API answers an internal host name, so an absolute URL would not open in a browser."""
+        logo = StoreProfile.load().logo
+        data["store"]["logo"] = logo.url if logo else ""
         return success_response(data)
 
 
@@ -54,10 +55,14 @@ class ContractDocumentView(_DocumentView):
 
 
 class OrderDocumentView(_DocumentView):
+    permission_classes = [has_any_permission(DOCUMENTS_PRINT, ORDER_VIEW)]
+
     def get(self, request: Request, pk: int) -> Response:
         return self.respond(request, printing.order_document(get_object_or_404(Order.objects.prefetch_related("items"), pk=pk)))
 
 
 class InStoreSaleDocumentView(_DocumentView):
+    permission_classes = [has_any_permission(DOCUMENTS_PRINT, COUNTER_SALE)]
+
     def get(self, request: Request, pk: int) -> Response:
         return self.respond(request, printing.in_store_sale_document(get_object_or_404(InStoreSale, pk=pk)))

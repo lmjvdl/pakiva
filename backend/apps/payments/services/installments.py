@@ -11,6 +11,7 @@ class InstallmentOffer:
 
     gateway: str
     kind: str
+    icon: str
     down_payment: int
     monthly: int
     months: int
@@ -27,4 +28,4 @@ def installment_offer(gateway: PaymentGateway, price: int) -> InstallmentOffer |
         return None
     total = price + gateway_fee(gateway, price)
     down_payment = math.ceil(total * gateway.installment_down_percent / 100)
-    return InstallmentOffer(gateway.title, gateway.kind, down_payment, math.ceil((total - down_payment) / months), months, total)
+    return InstallmentOffer(gateway.title, gateway.kind, gateway.icon.url if gateway.icon else "", down_payment, math.ceil((total - down_payment) / months), months, total)

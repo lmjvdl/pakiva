@@ -143,7 +143,7 @@ class AdminOrderViewSet(PermissionByActionMixin, viewsets.ReadOnlyModelViewSet):
         order = self.get_object()
         data = serializer.validated_data
         updated = change_status(order, data.get("status", order.status), data.get("tracking_code"))
-        return success_response(AdminOrderSerializer(updated).data, messages.ORDER_UPDATED)
+        return success_response(self.get_serializer(updated).data, messages.ORDER_UPDATED)
 
     @action(detail=True, methods=["post"])
     def refund(self, request: Request, pk: str | None = None) -> Response:

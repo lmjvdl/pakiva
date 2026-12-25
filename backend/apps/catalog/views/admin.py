@@ -26,6 +26,7 @@ from apps.common.exceptions import DomainError
 from apps.common.responses import success_response
 from apps.rbac.mixins import PermissionByActionMixin
 from apps.rbac.permissions import has_permission
+from apps.shipping.models import ShippingProvider, ShippingProviderKind
 
 
 class CategoryAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
@@ -95,7 +96,7 @@ class ProductAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
     search_fields = ("title", "sku", "slug", "variants__option_name")
     ordering_fields = ("created_at", "price", "stock", "sold_count")
     permission_classes = [has_permission(PRODUCT_MANAGE)]
-    permission_map = {"list": [has_permission(PRODUCT_VIEW)], "retrieve": [has_permission(PRODUCT_VIEW)]}
+    permission_map = {name: [has_permission(PRODUCT_VIEW)] for name in ("list", "retrieve", "freight_methods")}
 
     def get_queryset(self):
         return with_pricing(Product.objects.select_related("brand", "category").prefetch_related("images", "attribute_values", "variants__color"))
@@ -104,6 +105,11 @@ class ProductAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
         """Delete a product that nothing refers to; a used one can only be deactivated."""
         delete_unused_product(self.get_object())
         return success_response(message=messages.PRODUCT_DELETED)
+
+    @action(detail=False, methods=["get"], url_path="freight-methods", pagination_class=None)
+    def freight_methods(self, request: Request) -> Response:
+        """Names of the freight methods a product can be sent with (the methods themselves belong to the settings)."""
+        return success_response(list(ShippingProvider.objects.filter(kind=ShippingProviderKind.FREIGHT).values("id", "title")))
 
     @action(detail=True, methods=["post"])
     def duplicate(self, request: Request, pk: str | None = None) -> Response:

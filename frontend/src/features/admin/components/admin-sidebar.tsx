@@ -3,14 +3,15 @@
 import { ChevronDown, Search } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 
 import { cn } from "@/lib/cn";
 import {
-  adminNavigation,
+  visibleNavigation,
   type NavGroup,
   type NavItem,
 } from "@/features/admin/lib/navigation";
+import { useCan } from "@/features/admin/lib/access-context";
 import { groupBadge, itemBadge } from "@/features/admin/lib/realtime/badges";
 import { useRealtime } from "@/features/admin/lib/realtime/context";
 
@@ -291,17 +292,19 @@ function MenuSearch({
 }
 
 function SearchResults({
+  groups,
   query,
   pathname,
   onNavigate,
 }: {
+  groups: NavGroup[];
   query: string;
   pathname: string;
   onNavigate: () => void;
 }): ReactNode {
   const { counts } = useRealtime();
   const needle = query.trim();
-  const matches = adminNavigation.flatMap((group) => [
+  const matches = groups.flatMap((group) => [
     ...(group.href && group.label.includes(needle)
       ? [{ item: { href: group.href, label: group.label }, parent: "" }]
       : []),
@@ -347,13 +350,15 @@ export function AdminSidebar({
 }: AdminSidebarProps) {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
+  const can = useCan();
+  const groups = useMemo(() => visibleNavigation(can), [can]);
   if (collapsed) {
     return (
       <nav
         aria-label="منوی مدیریت"
         className="flex flex-col items-center gap-1"
       >
-        {adminNavigation.map((group) => (
+        {groups.map((group) => (
           <RailGroup key={group.label} group={group} pathname={pathname} />
         ))}
       </nav>
@@ -364,6 +369,7 @@ export function AdminSidebar({
       <MenuSearch value={query} onChange={setQuery} />
       {query.trim() ? (
         <SearchResults
+          groups={groups}
           query={query}
           pathname={pathname}
           onNavigate={() => {
@@ -373,7 +379,7 @@ export function AdminSidebar({
         />
       ) : (
         <div className="flex flex-col gap-1">
-          {adminNavigation.map((group) => (
+          {groups.map((group) => (
             <ExpandedGroup
               key={group.label}
               group={group}

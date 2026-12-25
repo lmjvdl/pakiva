@@ -10,7 +10,7 @@ import { formatDay } from "@/lib/format";
 export function NegativePointsCard({ community }: { community: Row }) {
   const items = rows(community, "recent_negative_points");
   return (
-    <Card title="نکات منفی اخیر کاربران" className="lg:col-span-3">
+    <Card title="نکات منفی اخیر کاربران">
       {items.length === 0 ? (
         <p className="py-6 text-center text-sm text-fg-muted">هنوز نکته‌ی منفی‌ای در دیدگاه‌ها ثبت نشده است.</p>
       ) : (

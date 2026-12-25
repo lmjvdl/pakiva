@@ -1,9 +1,13 @@
 import type { ReactNode } from "react";
 
 import { formatDay, toPersianDigits } from "@/lib/format";
+import { mediaUrl } from "@/lib/media";
 import { usePaper } from "@/features/documents/components/paper-context";
 import { columnsFor } from "@/features/documents/lib/paper";
 import type { BankInfo, StoreInfo } from "@/features/documents/lib/schemas";
+
+/** Used until a logo is uploaded in the store profile. */
+const BRAND_LOGO = "/brand/logo.png";
 
 const hasText = (value: string): boolean => value.trim() !== "";
 
@@ -15,8 +19,8 @@ export function Letterhead({ store }: { store: StoreInfo }) {
   ];
   return (
     <header className={`flex gap-4 border-b-4 border-double border-fg pb-3 ${stacked ? "flex-col items-center text-center" : "items-center"}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- the logo is a user upload on the API host; print needs a plain <img> */}
-      {hasText(store.logo) && <img src={store.logo} alt={store.name} className={`shrink-0 object-contain grayscale contrast-125 ${stacked ? "size-14" : "size-20"}`} />}
+      {/* eslint-disable-next-line @next/next/no-img-element -- print needs a plain <img>, loaded at once */}
+      <img src={mediaUrl(store.logo) ?? BRAND_LOGO} alt={store.name} className={`shrink-0 object-contain grayscale contrast-125 ${stacked ? "size-14" : "size-20"}`} />
       <div className="min-w-0 flex-1">
         <h1 className="text-2xl font-black leading-tight [overflow-wrap:anywhere]">{store.legal_name || store.name || "فروشگاه"}</h1>
         {hasText(store.legal_name) && hasText(store.name) && <p className="text-sm font-semibold">{store.name}</p>}

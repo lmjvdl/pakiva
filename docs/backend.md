@@ -46,7 +46,7 @@ backend/
 |---|---|
 | مشتری | ورود با **OTP موبایل** (`/api/accounts/otp/request|verify/`)، توکن JWT (۱۵ دقیقه) + refresh چرخشی |
 | ادمین | `POST /api/admin/auth/login/` با نام‌کاربری/رمز؛ **فقط سوپریوزر**؛ بعد از ۵ تلاش ناموفق برای هر جفت IP+نام‌کاربری، ۱۵ دقیقه قفل |
-| دسترسی | هر app فایل `codenames.py` دارد؛ بعد از `migrate` به‌صورت خودکار در جدول `Permission` ثبت می‌شود. نقش‌ها (`Role`) مجموعه‌ای از codenameها هستند. سوپریوزر همه‌چیز را دارد. |
+| دسترسی | هر app فایل `codenames.py` دارد؛ بعد از `migrate` به‌صورت خودکار در جدول `Permission` ثبت می‌شود. نقش‌ها (`Role`) مجموعه‌ای از codenameها هستند. سوپریوزر همه‌چیز را دارد. نقش‌های آماده‌ی `seller` و `shop-owner` در `rbac/services/default_roles.py` تعریف و بعد از `migrate` فقط اگر وجود نداشته باشند ساخته می‌شوند. رویدادهای زنده (`common/realtime.py`: `EVENT_PERMISSIONS`)، شمارنده‌ها، فید اعلان‌ها و گزارش کلی داشبورد هم بر اساس دسترسی کاربر فیلتر می‌شوند؛ رویداد جدید باید در همین نگاشت ثبت شود. |
 
 OTP: کد ۵ رقمی، hash شده در cache، TTL ۱۲۰ ثانیه، فاصله‌ی ۶۰ ثانیه بین دو درخواست، حداکثر ۵ درخواست در ساعت و ۵ تلاش تأیید (همه از env).
 
@@ -128,6 +128,8 @@ DRF throttling، CORS allowlist، هدرهای امنیتی (CSP محدود بر
 python manage.py migrate
 python manage.py seed_superuser     # از SEED_SUPERUSER_* می‌خواند
 python manage.py seed_defaults      # قالب پیامک، ارسال پیش‌فرض، دپارتمان‌ها
+python manage.py create_staff <username> --role seller|shop-owner --first-name ... --last-name ...  # حساب مدیر بدون رمز
+python manage.py changepassword <username>  # تعیین رمز همان حساب
 python manage.py seed_demo          # داده‌ی نمونه (فقط توسعه)
 ```
 

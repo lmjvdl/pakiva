@@ -1,17 +1,11 @@
 from rest_framework import serializers
 
 from apps.catalog.models import Product, ProductVariant
-from apps.catalog.codenames import PRODUCT_COST_VIEW
 from apps.catalog.selectors.products import variant_prices
+from apps.catalog.serializers.cost import can_see_cost
 from apps.inventory.models import MovementKind, StockMovement
-from apps.rbac.services.access import user_has_permission
 
 ADJUST_KINDS = (MovementKind.ADJUSTMENT, MovementKind.DAMAGE, MovementKind.LOSS, MovementKind.RETURN)
-
-
-def can_see_cost(serializer: serializers.Serializer) -> bool:
-    request = serializer.context.get("request")
-    return bool(request) and user_has_permission(request.user, PRODUCT_COST_VIEW)
 
 
 class StockVariantSerializer(serializers.ModelSerializer):

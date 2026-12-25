@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { adminGetAny, adminSend, withQuery } from "@/features/admin/lib/api";
+import type { Can } from "@/features/admin/lib/permissions";
 
 export const CATEGORIES = ["orders", "support", "community", "inventory", "system"] as const;
 export type NotificationCategory = (typeof CATEGORIES)[number];
@@ -12,6 +13,18 @@ export const CATEGORY_LABELS: Record<NotificationCategory, string> = {
   inventory: "موجودی",
   system: "سیستم",
 };
+
+/** Sections behind each category; one of them is enough for the category to concern a staff member. */
+const CATEGORY_PERMISSIONS: Record<NotificationCategory, readonly string[]> = {
+  orders: ["orders.order.view", "returns.request.view", "wallet.wallet.view"],
+  support: ["tickets.ticket.view", "feedback.feedback.manage"],
+  community: ["reviews.review.moderate", "buyerphotos.photo.moderate", "qa.question.moderate", "comments.comment.moderate", "feedback.feedback.manage"],
+  inventory: ["inventory.stock.view"],
+  system: ["errorlog.event.view", "auditlog.action.view"],
+};
+
+export const visibleCategories = (can: Can): NotificationCategory[] =>
+  CATEGORIES.filter((category) => CATEGORY_PERMISSIONS[category].some(can));
 
 export const SEVERITIES = ["info", "success", "warning", "danger"] as const;
 export type NotificationSeverity = (typeof SEVERITIES)[number];

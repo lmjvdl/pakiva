@@ -7,7 +7,8 @@ import { useMemo, useState } from "react";
 import { Modal } from "@/features/admin/components/ui/modal";
 import { NotificationItem } from "@/features/admin/components/notifications/notification-item";
 import { useNotificationFeed } from "@/features/admin/components/notifications/use-notification-feed";
-import { CATEGORIES, CATEGORY_LABELS, type AppNotification, type NotificationCategory } from "@/features/admin/lib/notifications/api";
+import { useCan } from "@/features/admin/lib/access-context";
+import { CATEGORY_LABELS, visibleCategories, type AppNotification, type NotificationCategory } from "@/features/admin/lib/notifications/api";
 import { useNotifications } from "@/features/admin/lib/notifications/context";
 import { dayLabel } from "@/features/admin/lib/notifications/relative-time";
 import { toPersianDigits } from "@/lib/format";
@@ -30,6 +31,8 @@ export function NotificationCenter({ open, onClose }: { open: boolean; onClose: 
   const router = useRouter();
   const { unread, byCategory, markRead, markUnread, markAllRead } = useNotifications();
   const [category, setCategory] = useState<NotificationCategory | "">("");
+  const can = useCan();
+  const categories = useMemo(() => visibleCategories(can), [can]);
   const [unreadOnly, setUnreadOnly] = useState(false);
   const { items, hasMore, loading, loadMore } = useNotificationFeed(open, category, unreadOnly);
   const groups = useMemo(() => groupByDay(items), [items]);
@@ -57,7 +60,7 @@ export function NotificationCenter({ open, onClose }: { open: boolean; onClose: 
           </div>
           <div className="flex gap-2 overflow-x-auto pb-1">
             <button type="button" onClick={() => setCategory("")} className={chip(category === "")}>همه</button>
-            {CATEGORIES.map((value) => (
+            {categories.map((value) => (
               <button key={value} type="button" onClick={() => setCategory(value)} className={chip(category === value)}>
                 {CATEGORY_LABELS[value]}
                 {(byCategory[value] ?? 0) > 0 && <span className="ms-1.5 opacity-80">{toPersianDigits(String(byCategory[value]))}</span>}

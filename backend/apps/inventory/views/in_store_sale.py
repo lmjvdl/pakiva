@@ -5,12 +5,12 @@ from rest_framework.response import Response
 
 from apps.common.responses import success_response
 from apps.inventory import messages
-from apps.inventory.codenames import INVENTORY_MANAGE, INVENTORY_VIEW
+from apps.inventory.codenames import COUNTER_SALE, INVENTORY_MANAGE, INVENTORY_VIEW
 from apps.inventory.models import InStoreSale
 from apps.inventory.serializers.in_store_sale import InStoreSaleInputSerializer, InStoreSaleSerializer
 from apps.inventory.services.in_store_sale import record_in_store_sale, undo_in_store_sale
 from apps.rbac.mixins import PermissionByActionMixin
-from apps.rbac.permissions import has_permission
+from apps.rbac.permissions import has_any_permission
 
 
 class InStoreSaleViewSet(PermissionByActionMixin, mixins.ListModelMixin, viewsets.GenericViewSet):
@@ -20,8 +20,8 @@ class InStoreSaleViewSet(PermissionByActionMixin, mixins.ListModelMixin, viewset
     serializer_class = InStoreSaleSerializer
     filterset_fields = ("product",)
     search_fields = ("title", "option_name", "sku")
-    permission_classes = [has_permission(INVENTORY_MANAGE)]
-    permission_map = {"list": [has_permission(INVENTORY_VIEW)]}
+    permission_classes = [has_any_permission(COUNTER_SALE, INVENTORY_MANAGE)]
+    permission_map = {"list": [has_any_permission(COUNTER_SALE, INVENTORY_VIEW)]}
 
     def create(self, request: Request) -> Response:
         serializer = InStoreSaleInputSerializer(data=request.data)

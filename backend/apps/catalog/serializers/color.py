@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from apps.catalog.models import Color, ProductVariant
 from apps.catalog.selectors.products import variant_prices
+from apps.catalog.serializers.cost import CostFieldsMixin
 from apps.catalog.serializers.installments import InstallmentsMixin
 
 
@@ -13,11 +14,13 @@ class ColorAdminSerializer(serializers.ModelSerializer):
         fields = ("id", "name", "hex_code", "sort_order", "is_active")
 
 
-class ProductVariantAdminSerializer(serializers.ModelSerializer):
+class ProductVariantAdminSerializer(CostFieldsMixin, serializers.ModelSerializer):
     """Admin view/input of one variant: a variety name and/or a color, with its stock.
 
     A sent `id` keeps an existing variant (and the carts and orders pointing at it) when its name or color changes.
     """
+
+    cost_fields = ("cost_delta",)
 
     id = serializers.IntegerField(required=False)
     option_name = serializers.CharField(max_length=60, required=False, allow_blank=True, default="")
