@@ -26,6 +26,7 @@ import { ProductRatingLink } from "@/features/reviews/components/product-rating-
 import { ReviewsSection } from "@/features/reviews/components/reviews-section";
 import { ProductSpotlights, isShortRow } from "@/features/catalog/components/product-spotlights";
 import { ProductSpecs } from "@/features/catalog/components/product-specs";
+import { torobMeta } from "@/features/catalog/lib/torob-meta";
 import { routeSlug } from "@/lib/route-slug";
 import { absoluteUrl, pageAlternates, productJsonLd } from "@/lib/seo";
 import { mediaUrl } from "@/lib/media";
@@ -45,7 +46,8 @@ async function loadProduct(slug: string) {
   }
 }
 
-export async function generateMetadata({ params }: Pick<PageProps, "params">): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+  const { variant } = await searchParams;
   const slug = await routeSlug(params);
   const product = await loadProduct(slug);
   if (!product) return {};
@@ -58,6 +60,7 @@ export async function generateMetadata({ params }: Pick<PageProps, "params">): P
     description,
     alternates: pageAlternates(`/product/${slug}`),
     other: {
+      ...torobMeta(product, Number(variant)),
       "product:price:amount": String(tomanToRial(product.final_price)),
       "product:price:currency": "IRR",
       "product:availability": product.in_stock ? "instock" : "oos",
