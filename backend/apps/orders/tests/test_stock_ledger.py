@@ -7,6 +7,7 @@ from apps.inventory.services.stock import change_stock
 from apps.orders.models import Order
 from apps.orders.services.status import cancel_pending_order, change_status, expire_pending_orders
 from apps.payments.models import Payment
+from apps.payments.services.payment import callback_url
 
 
 def checkout(api, address, product, quantity: int = 2) -> Order:
@@ -32,7 +33,7 @@ def test_checkout_reserves_through_the_ledger(api, address, product, shipping, g
 def test_failed_payment_releases_through_the_ledger(api, address, product, shipping, gateway) -> None:
     order = checkout(api, address, product, 2)
     payment = Payment.objects.get(order=order)
-    api.get(f"/api/payments/callback/{payment.pk}/?Status=NOK")
+    api.get(f"{callback_url(payment)}?Status=NOK")
     release = StockMovement.objects.filter(kind=MovementKind.ORDER_RELEASE).get()
     assert release.delta == 2 and release.balance_after == 10 and release.reference == order.number
     assert StockMovement.objects.filter(product=product).aggregate(t=Sum("delta"))["t"] == 10

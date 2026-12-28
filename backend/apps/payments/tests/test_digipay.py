@@ -6,6 +6,7 @@ from django.core.cache import cache
 from apps.payments.models import GatewayKind, PaymentGateway
 from apps.payments.services.digipay import TOKEN_CACHE_KEY, DigipayGateway
 from apps.payments.services.types import GatewayError
+from apps.payments.services.payment import callback_url
 
 HTTP = "apps.payments.services.digipay.httpx"
 
@@ -122,7 +123,7 @@ def test_callback_accepts_a_post_body_and_redirects_with_see_other(client, setti
     order = Order.objects.create(number="PK9", user=user, receiver_mobile="09120000000", items_total=1, total=1)
     fake = PaymentGateway.objects.create(kind=GatewayKind.FAKE, title="f")
     payment = Payment.objects.create(order=order, gateway=fake, amount=1)
-    response = client.post(f"/api/payments/callback/{payment.pk}/", {"Status": "NOK"}, content_type="application/json")
+    response = client.post(callback_url(payment), {"Status": "NOK"}, content_type="application/json")
     assert response.status_code == 303 and "order=PK9" in response["Location"]
 
 

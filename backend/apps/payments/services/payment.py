@@ -3,6 +3,7 @@ from datetime import timedelta
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
+from django.utils.crypto import constant_time_compare, salted_hmac
 
 from apps.common import messages
 from apps.common.exceptions import DomainError
@@ -15,10 +16,20 @@ from apps.payments.services.gateways import build_gateway
 from apps.payments.services.types import GatewayError
 
 PAYMENT_SYNC_WINDOW = timedelta(hours=6)
+CALLBACK_TOKEN_CHARS = 32
+
+
+def callback_token(payment_id: int) -> str:
+    """Unguessable part of a payment's return URL: payment ids are sequential, so the id alone proves nothing."""
+    return salted_hmac("payments.callback", str(payment_id), algorithm="sha256").hexdigest()[:CALLBACK_TOKEN_CHARS]
+
+
+def is_callback_token(payment_id: int, token: str) -> bool:
+    return constant_time_compare(token, callback_token(payment_id))
 
 
 def callback_url(payment: Payment) -> str:
-    return f"{settings.BACKEND_PUBLIC_URL.rstrip('/')}/api/payments/callback/{payment.pk}/"
+    return f"{settings.BACKEND_PUBLIC_URL.rstrip('/')}/api/payments/callback/{payment.pk}/{callback_token(payment.pk)}/"
 
 
 def result_url(order: Order) -> str:
@@ -64,8 +75,12 @@ def _settle_order(payment: Payment) -> Order:
 
 
 @transaction.atomic
-def handle_callback(payment_id: int, params: dict[str, str]) -> Order:
-    """Verify with the gateway and settle the order (idempotent)."""
+def handle_callback(payment_id: int, params: dict[str, str], *, trusted: bool = True) -> Order:
+    """Verify with the gateway and settle the order (idempotent).
+
+    An untrusted call (no callback token) can only settle a payment the gateway confirms, never fail it: otherwise anyone
+    could cancel other customers' orders while they are still on the bank page.
+    """
     payment = Payment.objects.select_for_update().select_related("gateway", "order").get(pk=payment_id)
     if payment.status != PaymentStatus.PENDING:
         return payment.order
@@ -80,7 +95,7 @@ def handle_callback(payment_id: int, params: dict[str, str]) -> Order:
         payment.paid_at = timezone.now()
         payment.save()
         return _settle_order(payment)
-    if result.pending:
+    if result.pending or not trusted:
         return payment.order
     payment.status = PaymentStatus.FAILED
     payment.save(update_fields=["status", "updated_at"])

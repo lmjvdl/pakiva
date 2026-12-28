@@ -6,6 +6,7 @@ from apps.payments.views.payments import PaymentAdminViewSet, PaymentCallbackVie
 urlpatterns = [
     path("gateways/", SelectableGatewaysView.as_view(), name="payment-gateways"),
     path("callback/<int:payment_id>/", PaymentCallbackView.as_view(), name="payment-callback"),
+    path("callback/<int:payment_id>/<str:token>/", PaymentCallbackView.as_view(), name="payment-callback-signed"),
 ]
 
 router = DefaultRouter()

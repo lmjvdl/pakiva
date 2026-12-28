@@ -7,6 +7,7 @@ from apps.catalog.models import Product
 from apps.orders.models import Order, OrderStatus
 from apps.orders.services.status import expire_pending_orders
 from apps.payments.models import Payment, PaymentStatus
+from apps.payments.services.payment import callback_url
 from apps.sms.models import SmsLog
 
 
@@ -54,7 +55,7 @@ def test_failed_payment_restocks(api, address, product, shipping, gateway) -> No
     fill_cart(api, product, 2)
     data = api.post("/api/shop/checkout/", {"address_id": address.pk}, format="json").json()["data"]
     payment = Payment.objects.get(order__number=data["order_number"])
-    api.get(f"/api/payments/callback/{payment.pk}/?Status=NOK")
+    api.get(f"{callback_url(payment)}?Status=NOK")
     order = Order.objects.get(number=data["order_number"])
     assert order.status == OrderStatus.CANCELLED and Product.objects.get(pk=product.pk).stock == 10
 
@@ -148,7 +149,7 @@ def test_cancelled_order_gives_the_code_use_back(api, address, product, shipping
     fill_cart(api, product)
     data = api.post("/api/shop/checkout/", {"address_id": address.pk, "discount_code": "OFF10"}, format="json").json()["data"]
     payment = Payment.objects.get(order__number=data["order_number"])
-    api.get(f"/api/payments/callback/{payment.pk}/?Status=NOK")
+    api.get(f"{callback_url(payment)}?Status=NOK")
     code.refresh_from_db()
     assert code.used_count == 0
     fill_cart(api, product)

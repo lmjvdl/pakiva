@@ -7,6 +7,7 @@ from apps.catalog.tests.factories import ProductFactory
 from apps.orders.models import Order, OrderStatus
 from apps.orders.tests.conftest import *  # noqa: F401,F403
 from apps.payments.models import Payment
+from apps.payments.services.payment import callback_url
 
 
 @pytest.fixture
@@ -83,7 +84,7 @@ def test_checkout_reserves_color_stock_snapshots_color_and_restocks_on_failure(a
     order = Order.objects.get(number=data["order_number"])
     assert {(i.color_name, i.color_hex) for i in order.items.all()} == {("قرمز", "#D32F2F"), ("آبی", "#1976D2")}
 
-    api.get(f"/api/payments/callback/{Payment.objects.get(order=order).pk}/?Status=NOK")
+    api.get(f"{callback_url(Payment.objects.get(order=order))}?Status=NOK")
     order.refresh_from_db(), red.refresh_from_db(), blue.refresh_from_db(), product.refresh_from_db()
     assert order.status == OrderStatus.CANCELLED and (red.stock, blue.stock, product.stock) == (3, 5, 8)
 
