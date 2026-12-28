@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "brand": "node scripts/generate-brand.mjs",
+    "og": "node scripts/generate-og.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -26,6 +27,7 @@
     "react-dom": "19.3.1",
     "react-hook-form": "^7.93.0",
     "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
     "sonner": "^2.0.8",
     "zod": "^4.6.7"
   },
@@ -43,7 +45,6 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "jsdom": "^31.3.0",
-    "sharp": "^0.35.6",
     "tailwindcss": "4.3.5",
     "typescript": "~5.9.3",
     "vitest": "^5.1.2"

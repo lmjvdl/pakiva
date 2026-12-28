@@ -27,9 +27,10 @@ import { ReviewsSection } from "@/features/reviews/components/reviews-section";
 import { ProductSpotlights, isShortRow } from "@/features/catalog/components/product-spotlights";
 import { ProductSpecs } from "@/features/catalog/components/product-specs";
 import { torobMeta } from "@/features/catalog/lib/torob-meta";
+import { ogCard, productOgImage } from "@/lib/og/cards";
+import { socialMetadata } from "@/lib/og/metadata";
 import { routeSlug } from "@/lib/route-slug";
-import { absoluteUrl, pageAlternates, productJsonLd } from "@/lib/seo";
-import { mediaUrl } from "@/lib/media";
+import { pageAlternates, productJsonLd } from "@/lib/seo";
 import { strings } from "@/lib/strings";
 
 interface PageProps {
@@ -54,7 +55,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   const title = product.meta_title || `خرید ${product.title}`;
   const description =
     product.meta_description || product.short_description || `خرید ${product.title}${product.brand ? ` از برند ${product.brand.name}` : ""} با بهترین قیمت.`;
-  const image = mediaUrl(product.images[0]?.image ?? product.cover);
+  const hasPhoto = Boolean(product.images[0]?.image ?? product.cover);
   return {
     title,
     description,
@@ -65,7 +66,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
       "product:price:currency": "IRR",
       "product:availability": product.in_stock ? "instock" : "oos",
     },
-    openGraph: { type: "website", title, description, url: absoluteUrl(`/product/${slug}`), images: image ? [image] : undefined },
+    ...socialMetadata({ title, description, path: `/product/${slug}`, image: hasPhoto ? productOgImage(slug) : ogCard("products") }),
   };
 }
 

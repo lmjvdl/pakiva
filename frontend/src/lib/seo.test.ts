@@ -37,20 +37,26 @@ describe("productJsonLd", () => {
 
 describe("listing pagination metadata", () => {
   it("makes page 2+ self-canonical with a unique title", () => {
-    const meta = listingMetadata("لوازم", "توضیح", "/products", false, 3);
+    const meta = listingMetadata("لوازم", "توضیح", "/products", "/og/products.jpg", false, 3);
     expect(meta.alternates?.canonical).toBe("/products?page=3");
     expect(meta.title).toBe("لوازم - صفحه ۳");
     expect(meta.robots).toBeUndefined();
   });
 
+  it("carries the share picture, which the layout's one never reaches", () => {
+    const meta = listingMetadata("لوازم", "توضیح", "/products", "/og/products.jpg");
+    expect(meta.openGraph).toMatchObject({ title: "لوازم", url: "/products", locale: "fa_IR", images: [{ url: "/og/products.jpg", width: 1200, height: 630 }] });
+    expect(meta.twitter).toMatchObject({ card: "summary_large_image", images: [{ url: "/og/products.jpg" }] });
+  });
+
   it("keeps page 1 on the bare path", () => {
-    const meta = listingMetadata("لوازم", "توضیح", "/products", false, 1);
+    const meta = listingMetadata("لوازم", "توضیح", "/products", "/og/products.jpg", false, 1);
     expect(meta.alternates?.canonical).toBe("/products");
     expect(meta.title).toBe("لوازم");
   });
 
   it("noindexes filtered views and points them at the base listing", () => {
-    const meta = listingMetadata("لوازم", "توضیح", "/products", true, 2);
+    const meta = listingMetadata("لوازم", "توضیح", "/products", "/og/products.jpg", true, 2);
     expect(meta.alternates?.canonical).toBe("/products");
     expect(meta.robots).toEqual({ index: false, follow: true });
   });

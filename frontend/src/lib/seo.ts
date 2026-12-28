@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { formatNumber, tomanToRial } from "@/lib/format";
 import { publicEnv } from "@/lib/env/public";
 import { mediaUrl } from "@/lib/media";
+import { socialMetadata } from "@/lib/og/metadata";
 import type { ArticleDetail } from "@/features/articles/schemas";
 import type { FaqEntry } from "@/features/articles/lib/tree";
 import type { ProductDetail } from "@/features/catalog/schemas";
@@ -157,9 +158,9 @@ export function listingPage(raw: string | undefined): number {
 /**
  * Metadata for listings. Every page of an unfiltered listing is indexable and canonical to itself
  * (`?page=N`, with "صفحه N" in the title so titles stay unique); sorting is ignored. Filtered views are
- * noindex and canonical to the base listing URL.
+ * noindex and canonical to the base listing URL. `image` is the share picture (see lib/og/cards).
  */
-export function listingMetadata(title: string, description: string, path: string, filtered: boolean, page = 1): Metadata {
+export function listingMetadata(title: string, description: string, path: string, image: string, filtered = false, page = 1): Metadata {
   const canonical = !filtered && page > 1 ? `${path}?page=${page}` : path;
   const pageTitle = !filtered && page > 1 ? `${title} - صفحه ${formatNumber(page)}` : title;
   return {
@@ -167,7 +168,7 @@ export function listingMetadata(title: string, description: string, path: string
     description,
     alternates: pageAlternates(canonical),
     robots: filtered ? { index: false, follow: true } : undefined,
-    openGraph: { title: pageTitle, description, url: absoluteUrl(canonical) },
+    ...socialMetadata({ title: pageTitle, description, path: canonical, image }),
   };
 }
 

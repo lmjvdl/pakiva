@@ -1,6 +1,8 @@
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import type { Metadata } from "next";
 
+import { ogCard } from "@/lib/og/cards";
+import { socialMetadata } from "@/lib/og/metadata";
 import { pageAlternates } from "@/lib/seo";
 
 import { getBrands, getCategoryTree } from "@/features/catalog/api";
@@ -10,6 +12,7 @@ import { strings } from "@/lib/strings";
 export const metadata: Metadata = {
   title: "دسته‌بندی کالاها",
   alternates: pageAlternates("/categories"),
+  ...socialMetadata({ title: "دسته‌بندی کالاها", path: "/categories", image: ogCard("categories") }),
 };
 
 export default async function CategoriesPage() {

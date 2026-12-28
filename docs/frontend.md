@@ -105,7 +105,8 @@ npm run dev          # توسعه
 npm run lint && npm run typecheck
 npm test             # vitest (۴۸ تست: schemaها، فرم‌ها، CSP، کامپوننت‌ها، parserهای کمکی)
 npm run build        # بیلد production (standalone)
-npm run brand        # ساخت دوباره‌ی لوگو/آیکن‌ها/تصویر OG از public/brand/logo.svg
+npm run brand        # ساخت دوباره‌ی لوگو و آیکن‌ها
+npm run og           # ساخت دوباره‌ی کارت‌های Open Graph در public/og (به Google Chrome نصب‌شده نیاز دارد)
 ```
 
 قواعد کدنویسی: کامپوننت‌های کوچک و reusable، کامنت فقط انگلیسی، بدون رنگ ثابت، بدون `any`، پیام کاربر فقط از بک‌اند.
@@ -125,3 +126,7 @@ npm run brand        # ساخت دوباره‌ی لوگو/آیکن‌ها/تص�
 ## ۱۴. ویرایشگر متن
 
 `components/rich-text/drag-auto-scroll.ts` هنگام انتخاب متن با ماوس، نزدیک لبه‌ی بالا یا پایین صفحه را حرکت می‌دهد. `keep-focused-field-visible.tsx` فقط وقتی صفحه را جابه‌جا می‌کند که کیبورد گوشی باز باشد.
+
+## ۱۵. تصاویر اشتراک‌گذاری (Open Graph)
+
+همه‌ی کارت‌ها ۱۲۰۰×۶۳۰ و JPEG هستند. کارت‌های ثابت (صفحه‌ها و همه‌ی دسته‌ها) در `public/og` قرار دارند و با `npm run og` از متن‌های `scripts/og/cards.mjs`، فهرست `scripts/og/categories.json`، قالب `scripts/og/template.mjs` و تصویرهای `frontend/brand-src/og` ساخته می‌شوند. عکس محصول و کاور مقاله هنگام درخواست روی قاب برند قرار می‌گیرد (`/og/product/<slug>` و `/og/article/<slug>`، در `lib/og/compose.ts`). برای دسته‌ی جدید یک سطر به `categories.json` و یک تصویر هم‌نام اضافه و دستور را اجرا کنید؛ تا آن زمان کارت دسته‌ی والد نمایش داده می‌شود. متادیتای هر صفحه باید از `listingMetadata` یا `socialMetadata` ساخته شود، چون Next.js شیء `openGraph` صفحه را جایگزین نسخه‌ی layout می‌کند و تصویر پیش‌فرض از دست می‌رود.

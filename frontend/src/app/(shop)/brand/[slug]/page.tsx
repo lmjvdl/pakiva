@@ -5,6 +5,7 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { getBrands } from "@/features/catalog/api";
 import { ProductListing } from "@/features/catalog/components/product-listing";
 import { hasActiveFilters, pickListingParams, type RawSearchParams } from "@/features/catalog/lib/listing-params";
+import { ogCard } from "@/lib/og/cards";
 import { routeSlug } from "@/lib/route-slug";
 import { listingMetadata, listingPage } from "@/lib/seo";
 import { strings } from "@/lib/strings";
@@ -27,6 +28,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     brand.meta_title || `خرید محصولات ${brand.name}`,
     brand.meta_description || `خرید آنلاین محصولات ${brand.name} با بهترین قیمت.`,
     `/brand/${slug}`,
+    ogCard("brands"),
     hasActiveFilters(listing),
     listingPage(listing.page),
   );

@@ -8,12 +8,18 @@ import { SupportSection } from "@/features/home/components/support-section";
 import { HeroSection } from "@/features/home/components/hero-section";
 import { defaultHeroSlides } from "@/features/home/hero-slides";
 import { publicEnv } from "@/lib/env/public";
+import { ogCard } from "@/lib/og/cards";
+import { socialMetadata } from "@/lib/og/metadata";
 import { navigationJsonLd, pageAlternates, siteJsonLd } from "@/lib/seo";
 
+const title = `${publicEnv.NEXT_PUBLIC_SITE_NAME} | فروشگاه لوازم خانگی`;
+const description = `${publicEnv.NEXT_PUBLIC_SITE_NAME}؛ فروشگاه اینترنتی لوازم خانگی و لوازم آشپزخانه با بهترین قیمت و ارسال سریع.`;
+
 export const metadata: Metadata = {
-  title: { absolute: `${publicEnv.NEXT_PUBLIC_SITE_NAME} | فروشگاه لوازم خانگی` },
-  description: `${publicEnv.NEXT_PUBLIC_SITE_NAME}؛ فروشگاه اینترنتی لوازم خانگی و لوازم آشپزخانه با بهترین قیمت و ارسال سریع.`,
+  title: { absolute: title },
+  description,
   alternates: pageAlternates("/"),
+  ...socialMetadata({ title, description, path: "/", image: ogCard("default") }),
 };
 
 export default async function HomePage() {

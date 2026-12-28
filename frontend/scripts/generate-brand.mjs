@@ -18,12 +18,6 @@ for (const [path, size] of squares) {
   await sharp(logo).resize(size, size).png().toFile(path);
 }
 
-// Open Graph (1200x630) and Twitter (1200x600): logo centered on a plain light canvas.
-const canvas = (h) => ({ create: { width: 1200, height: h, channels: 4, background: "#fafafa" } });
-for (const [name, h] of [["og-image", 630], ["twitter-image", 600]]) {
-  const mark = await sharp(logo).resize(420, 420).png().toBuffer();
-  await sharp(canvas(h)).composite([{ input: mark, gravity: "center" }]).png().toFile(`${out}/${name}.png`);
-}
 console.log("brand assets generated");
 
 // PWA: maskable icon (logo inside the 80% safe zone on a solid canvas) and app-shortcut icons.

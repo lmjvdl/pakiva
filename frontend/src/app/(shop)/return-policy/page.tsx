@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 
 import { getReturnPolicy } from "@/features/returns/api";
 import { ReturnTerms } from "@/features/returns/components/return-terms";
+import { ogCard } from "@/lib/og/cards";
 import { listingMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return listingMetadata("شرایط مرجوعی کالا", "مهلت، شرایط و روش مرجوع کردن کالا و دریافت وجه.", "/return-policy", false);
+  return listingMetadata("شرایط مرجوعی کالا", "مهلت، شرایط و روش مرجوع کردن کالا و دریافت وجه.", "/return-policy", ogCard("return-policy"));
 }
 
 const STEPS = [
