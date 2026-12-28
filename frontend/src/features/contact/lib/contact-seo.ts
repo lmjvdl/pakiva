@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { publicEnv } from "@/lib/env/public";
+import { ogCard } from "@/lib/og/cards";
 import { absoluteUrl, listingMetadata } from "@/lib/seo";
 import type { ContactChannel, ContactPage } from "@/features/contact/schemas";
 
@@ -11,7 +12,7 @@ const truncate = (text: string): string => (text.length > DESCRIPTION_LIMIT ? `$
 
 export function contactMetadata(page: ContactPage): Metadata {
   const description = truncate(page.intro || `راه‌های ارتباط با ${publicEnv.NEXT_PUBLIC_SITE_NAME}؛ تلفن، آدرس، ایتا، روبیکا، تلگرام و سایر پیام‌رسان‌ها.`);
-  return listingMetadata(`${page.title} | ${publicEnv.NEXT_PUBLIC_SITE_NAME}`, description, CONTACT_PATH, false);
+  return listingMetadata(`${page.title} | ${publicEnv.NEXT_PUBLIC_SITE_NAME}`, description, CONTACT_PATH, ogCard("contact"));
 }
 
 const byAction = (page: ContactPage, action: ContactChannel["action"]) => page.channels.filter((channel) => channel.action === action);

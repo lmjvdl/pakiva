@@ -5,6 +5,8 @@ import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { ApiError } from "@/lib/api/server";
 import { getSurvey } from "@/features/surveys/api";
 import { SurveyRunner } from "@/features/surveys/components/survey-runner";
+import { ogCard } from "@/lib/og/cards";
+import { socialMetadata } from "@/lib/og/metadata";
 import { routeSlug } from "@/lib/route-slug";
 import { pageAlternates } from "@/lib/seo";
 import { strings } from "@/lib/strings";
@@ -26,7 +28,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const slug = await routeSlug(params);
   const survey = await loadSurvey(slug);
   if (!survey) return {};
-  return { title: survey.title, description: survey.description || strings.surveysIntro, alternates: pageAlternates(`/surveys/${slug}`) };
+  const description = survey.description || strings.surveysIntro;
+  const path = `/surveys/${slug}`;
+  return { title: survey.title, description, alternates: pageAlternates(path), ...socialMetadata({ title: survey.title, description, path, image: ogCard("surveys") }) };
 }
 
 export default async function SurveyPage({ params }: PageProps) {

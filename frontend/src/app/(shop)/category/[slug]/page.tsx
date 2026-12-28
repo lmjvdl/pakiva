@@ -8,6 +8,7 @@ import { ProductListing } from "@/features/catalog/components/product-listing";
 import { findCategoryPath } from "@/features/catalog/lib/category-path";
 import { hasActiveFilters, pickListingParams, type RawSearchParams } from "@/features/catalog/lib/listing-params";
 import { publicEnv } from "@/lib/env/public";
+import { categoryOgCard } from "@/lib/og/cards";
 import { routeSlug } from "@/lib/route-slug";
 import { listingMetadata, listingPage } from "@/lib/seo";
 import { strings } from "@/lib/strings";
@@ -27,6 +28,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     `خرید ${category.name}`,
     `خرید آنلاین ${category.name} با بهترین قیمت از ${publicEnv.NEXT_PUBLIC_SITE_NAME}؛ مقایسه، فیلتر و ارسال سریع.`,
     `/category/${slug}`,
+    categoryOgCard(path ?? []),
     hasActiveFilters(listing),
     listingPage(listing.page),
   );

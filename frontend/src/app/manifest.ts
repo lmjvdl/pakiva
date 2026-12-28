@@ -31,7 +31,7 @@ export default function manifest(): MetadataRoute.Manifest {
       { name: "پیگیری سفارش‌ها", url: "/orders?source=shortcut", icons: [{ src: "/icons/shortcut-orders.png", sizes: "192x192", type: "image/png" }] },
     ],
     screenshots: [
-      { src: "/brand/og-image.png", sizes: "1200x630", type: "image/png", form_factor: "wide", label: "فروشگاه لوازم خانگی هوم‌پلاس" },
+      { src: "/og/default.jpg", sizes: "1200x630", type: "image/jpeg", form_factor: "wide", label: "فروشگاه لوازم خانگی هوم‌پلاس" },
     ],
     share_target: { action: "/search", method: "GET", params: { text: "search", title: "search" } },
     prefer_related_applications: false,

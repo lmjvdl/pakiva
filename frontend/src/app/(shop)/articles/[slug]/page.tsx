@@ -14,9 +14,10 @@ import { CommentsSection } from "@/features/comments/components/comments-section
 import { getProducts } from "@/features/catalog/api";
 import { ProductGrid } from "@/features/catalog/components/product-grid";
 import { formatDateTime, formatNumber } from "@/lib/format";
-import { mediaUrl } from "@/lib/media";
+import { articleOgImage, ogCard } from "@/lib/og/cards";
+import { socialMetadata } from "@/lib/og/metadata";
 import { routeSlug } from "@/lib/route-slug";
-import { absoluteUrl, articleJsonLd, faqJsonLd, pageAlternates } from "@/lib/seo";
+import { articleJsonLd, faqJsonLd, pageAlternates } from "@/lib/seo";
 import { strings } from "@/lib/strings";
 
 interface PageProps {
@@ -38,21 +39,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!article) return {};
   const title = article.meta_title || article.title;
   const description = article.meta_description || article.excerpt;
-  const image = mediaUrl(article.cover);
   return {
     title,
     description,
     keywords: article.tags,
     alternates: pageAlternates(`/articles/${slug}`),
-    openGraph: {
-      type: "article",
+    ...socialMetadata({
       title,
       description,
-      url: absoluteUrl(`/articles/${slug}`),
-      publishedTime: article.published_at ?? undefined,
-      modifiedTime: article.updated_at,
-      images: image ? [image] : undefined,
-    },
+      path: `/articles/${slug}`,
+      image: article.cover ? articleOgImage(slug) : ogCard("articles"),
+      article: { publishedTime: article.published_at ?? undefined, modifiedTime: article.updated_at },
+    }),
   };
 }
 

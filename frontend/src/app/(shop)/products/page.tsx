@@ -6,6 +6,7 @@ import { RootCategoryTiles } from "@/features/catalog/components/root-category-t
 import { ProductListing } from "@/features/catalog/components/product-listing";
 import { hasActiveFilters, pickListingParams, type RawSearchParams } from "@/features/catalog/lib/listing-params";
 import { publicEnv } from "@/lib/env/public";
+import { ogCard } from "@/lib/og/cards";
 import { listingMetadata, listingPage } from "@/lib/seo";
 import { strings } from "@/lib/strings";
 
@@ -19,6 +20,7 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     "خرید آنلاین لوازم خانگی",
     `همه‌ی محصولات ${publicEnv.NEXT_PUBLIC_SITE_NAME}: لوازم خانگی و لوازم آشپزخانه با فیلتر برند، قیمت و ویژگی‌ها.`,
     "/products",
+    ogCard("products"),
     hasActiveFilters(params),
     listingPage(params.page),
   );

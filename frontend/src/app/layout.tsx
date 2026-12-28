@@ -11,6 +11,7 @@ import { PwaProvider } from "@/features/pwa/pwa-provider";
 import { Toaster } from "@/components/ui/toaster";
 import { isOutsideIran } from "@/lib/geo";
 import { publicEnv } from "@/lib/env/public";
+import { OG_SIZE, ogCard } from "@/lib/og/cards";
 import { PWA_THEME_COLORS } from "@/lib/pwa/theme-colors";
 import "@/styles/theme.css";
 import "@/styles/rich-content.css";
@@ -53,9 +54,9 @@ export const metadata: Metadata = {
     type: "website",
     locale: "fa_IR",
     siteName: publicEnv.NEXT_PUBLIC_SITE_NAME,
-    images: ["/brand/og-image.png"],
+    images: [{ url: ogCard("default"), ...OG_SIZE, type: "image/jpeg" }],
   },
-  twitter: { card: "summary_large_image", images: ["/brand/twitter-image.png"] },
+  twitter: { card: "summary_large_image", images: [ogCard("default")] },
   verification: publicEnv.NEXT_PUBLIC_GSC_VERIFICATION ? { google: publicEnv.NEXT_PUBLIC_GSC_VERIFICATION } : undefined,
 };
 

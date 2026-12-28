@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { SurveyCard } from "@/features/surveys/components/survey-card";
 import { getSurveys } from "@/features/surveys/api";
+import { ogCard } from "@/lib/og/cards";
+import { socialMetadata } from "@/lib/og/metadata";
 import { pageAlternates } from "@/lib/seo";
 import { strings } from "@/lib/strings";
 
@@ -10,6 +12,7 @@ export const metadata: Metadata = {
   title: strings.surveysTitle,
   description: strings.surveysIntro,
   alternates: pageAlternates("/surveys"),
+  ...socialMetadata({ title: strings.surveysTitle, description: strings.surveysIntro, path: "/surveys", image: ogCard("surveys") }),
 };
 
 export default async function SurveysPage() {
