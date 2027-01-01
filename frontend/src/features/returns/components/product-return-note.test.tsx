@@ -8,9 +8,9 @@ it("shows the return window for a returnable product", () => {
   expect(screen.getByRole("link")).toHaveTextContent("شکستگی یا خرابی");
 });
 
-it("says so when the product cannot be returned", () => {
-  render(<ProductReturnNote enabled returnable={false} windowDays={7} />);
-  expect(screen.getByRole("link")).toHaveTextContent("مشمول مرجوعی نمی‌شود");
+it("shows nothing when the product cannot be returned", () => {
+  const { container } = render(<ProductReturnNote enabled returnable={false} windowDays={7} />);
+  expect(container).toBeEmptyDOMElement();
 });
 
 it("hides when the store turned returns off", () => {
