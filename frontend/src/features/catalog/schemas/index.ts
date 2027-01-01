@@ -127,6 +127,7 @@ const rangeSchema = z.object({ min: z.number().nullable(), max: z.number().nulla
 export const facetsSchema = z.object({
   price: rangeSchema,
   brands: z.array(brandMiniSchema.extend({ count: z.number() })),
+  colors: z.array(z.object({ id: z.number(), name: z.string(), hex_code: z.string(), count: z.number() })).default([]),
   attributes: z.array(
     z.object({
       slug: z.string(),
@@ -135,6 +136,8 @@ export const facetsSchema = z.object({
       unit: z.string(),
       options: z.array(z.object({ value: z.string(), count: z.number() })).optional(),
       range: rangeSchema.optional(),
+      /** Products that have a yes/no attribute. */
+      count: z.number().optional(),
     }),
   ),
 });

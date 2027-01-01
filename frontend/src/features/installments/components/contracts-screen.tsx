@@ -47,7 +47,7 @@ export function ContractsScreen() {
   const path = (row: Row, action: string) => `installments/contracts/${str(row, "id")}/${action}/`;
   return (
     <div>
-      <PageHeader title="قراردادهای اقساطی" description="فروش اقساطی با سود ثابت یا کاهشی؛ سود هر قسط هنگام وصول به درآمد منتقل می‌شود." actions={<><TourHelpButton tour={tour} /><Button data-tour="contract-new" onClick={() => setDialog({ type: "new" })}>قرارداد جدید</Button></>} />
+      <PageHeader title="قراردادهای اقساطی" actions={<><TourHelpButton tour={tour} /><Button data-tour="contract-new" onClick={() => setDialog({ type: "new" })}>قرارداد جدید</Button></>} />
       <div data-tour="contracts-table">
       <ResourceList
         key={version} endpoint="installments/contracts/" columns={columns} searchable params={{ status: status || undefined }}

@@ -13,6 +13,11 @@ from apps.utils.helper_functions import normalize_persian, persian_digits
 ATTR_PREFIX = "attr."
 
 
+def in_category(queryset: QuerySet[Product], category: Category | None) -> QuerySet[Product]:
+    """Products of a category and everything below it; none when the category does not exist."""
+    return queryset.filter(category__path__startswith=category.path) if category else queryset.none()
+
+
 class CharInFilter(django_filters.BaseInFilter, django_filters.CharFilter):
     """Comma-separated list filter."""
 
@@ -35,10 +40,7 @@ class ProductFilterSet(django_filters.FilterSet):
         fields: list[str] = []
 
     def filter_category(self, queryset: QuerySet[Product], name: str, value: str) -> QuerySet[Product]:
-        category = Category.objects.filter(slug=value).first()
-        if category is None:
-            return queryset.none()
-        return queryset.filter(category__path__startswith=category.path)
+        return in_category(queryset, Category.objects.filter(slug=value).first())
 
     def filter_color(self, queryset: QuerySet[Product], name: str, value: list[str]) -> QuerySet[Product]:
         """Products offered in any of the given color ids with units left."""
@@ -47,6 +49,19 @@ class ProductFilterSet(django_filters.FilterSet):
 
     def filter_in_stock(self, queryset: QuerySet[Product], name: str, value: bool) -> QuerySet[Product]:
         return queryset.filter(stock__gt=0) if value else queryset.filter(stock=0)
+
+
+class StaffProductFilterSet(ProductFilterSet):
+    """The storefront filters for staff lists, where the category is picked by id from the category tree."""
+
+    def filter_category(self, queryset: QuerySet[Product], name: str, value: str) -> QuerySet[Product]:
+        return in_category(queryset, Category.objects.filter(pk=value).first() if value.isdecimal() else None)
+
+
+class AdminProductFilterSet(StaffProductFilterSet):
+    class Meta:
+        model = Product
+        fields = {"is_active": ["exact"], "tracks_serials": ["exact"], "stock": ["lte", "gte"]}
 
 
 class InStockFirstOrderingFilter(OrderingFilter):

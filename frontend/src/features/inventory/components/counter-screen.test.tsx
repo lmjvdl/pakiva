@@ -8,9 +8,11 @@ import { CounterScreen } from "./counter-screen";
 
 const adminList = vi.fn();
 const adminAction = vi.fn();
+const adminGetAny = vi.fn();
 vi.mock("@/features/admin/lib/api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/admin/lib/api")>()),
   adminList: (url: string) => adminList(url),
+  adminGetAny: (url: string) => adminGetAny(url),
   adminAction: (method: string, path: string, body: unknown) => adminAction(method, path, body),
 }));
 vi.mock("@/lib/api/client", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/api/client")>()), notify: vi.fn() }));
@@ -27,6 +29,7 @@ const unitRow = (name: string) => screen.getByText(name).closest("li") as HTMLEl
 describe("CounterScreen", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    adminGetAny.mockResolvedValue({ ok: false, message: "", errors: null, status: 500 });
     window.localStorage.clear();
     markTourSeen("inventory-counter");
     adminList.mockImplementation((url: string) =>
@@ -40,6 +43,17 @@ describe("CounterScreen", () => {
     expect(await screen.findByText("خردکن کاخلر")).toBeInTheDocument();
     expect(screen.getByText("پرفروش‌ترین کالاها")).toBeInTheDocument();
     expect(adminList.mock.calls.some((call) => String(call[0]).includes("ordering=-sold_count"))).toBe(true);
+  });
+
+  it("shows the product pictures and filters by what is chosen", async () => {
+    adminGetAny.mockImplementation((url: string) => Promise.resolve({ ok: true, data: url.includes("facets") ? { price: { min: 1, max: 2 }, brands: [{ id: 1, name: "کاخلر", slug: "kachler", icon: null, count: 1 }], colors: [], attributes: [] } : [] }));
+    adminList.mockImplementation((url: string) => Promise.resolve({ ok: true, data: url.startsWith("inventory/in-store-sales") ? { count: 0, results: [] } : { count: 1, results: [{ ...kettle, image: "/media/products/kettle.webp" }] } }));
+    const { container } = render(<CounterScreen />);
+    await screen.findByRole("button", { name: /کتری برقی/ });
+    expect(container.querySelector('img[src$="/media/products/kettle.webp"]')).not.toBeNull();
+    fireEvent.click(await screen.findByLabelText(/کاخلر/));
+    await waitFor(() => expect(adminList.mock.calls.some(([url]) => String(url).includes("brand=kachler"))).toBe(true));
+    expect(screen.getByRole("button", { name: "حذف فیلتر کاخلر" })).toBeInTheDocument();
   });
 
   it("shows each color at its own price", async () => {

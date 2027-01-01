@@ -32,7 +32,6 @@ export function SuppliersScreen() {
     <>
       <ResourceCrud
         title="تأمین‌کنندگان"
-        description="فروشندگانی که کالا را از آن‌ها می‌خرید."
         endpoint="inventory/suppliers/"
         columns={columns}
         fields={fields}

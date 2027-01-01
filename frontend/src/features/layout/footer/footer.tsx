@@ -1,14 +1,13 @@
 import Link from "next/link";
 
-import { publicEnv } from "@/lib/env/public";
-import type { CategoryNode, ProductListItem } from "@/features/catalog/schemas";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { BackToTop } from "@/features/layout/footer/back-to-top";
-import { FooterBrand } from "@/features/layout/footer/footer-brand";
-import { FooterColumn } from "@/features/layout/footer/footer-column";
+import type { CategoryNode, ProductListItem } from "@/features/catalog/schemas";
 import { buildFooterColumns, legalLinks, parseEnamadUrl } from "@/features/layout/footer/footer-data";
-import { FooterBadges } from "@/features/layout/footer/footer-badges";
-import { FooterTrust } from "@/features/layout/footer/footer-trust";
+import { FooterBand } from "@/features/layout/footer/footer-band";
+import { FooterMarks } from "@/features/layout/footer/footer-marks";
+import { FooterRoofline } from "@/features/layout/footer/footer-roofline";
+import { FooterRow } from "@/features/layout/footer/footer-row";
+import { publicEnv } from "@/lib/env/public";
 
 const yearFormat = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { year: "numeric", timeZone: "Asia/Tehran" });
 
@@ -17,41 +16,32 @@ interface FooterProps {
   bestSellers: ProductListItem[];
 }
 
-/** Site footer: value props, brand/contact, category/best-seller/service links, legal bar. */
+/** Low site footer: rooftops over a gold contact band, then one line of links per subject and the legal line. */
 export function Footer({ categories, bestSellers }: FooterProps) {
-  const columns = buildFooterColumns(categories, bestSellers);
   const enamad = publicEnv.NEXT_PUBLIC_ENAMAD_URL;
-  const badge = parseEnamadUrl(enamad);
+  const email = publicEnv.NEXT_PUBLIC_CONTACT_EMAIL;
   return (
-    <footer className="mt-12 border-t border-border bg-surface-raised">
-      <div className="page-container flex flex-col gap-8 pt-8 pb-28 lg:gap-6 lg:pt-8 lg:pb-5">
-        <FooterTrust />
-        <div className="grid gap-8 lg:grid-cols-[1.4fr_3fr] lg:gap-12">
-          <FooterBrand />
-          <nav aria-label="پیوندهای فروشگاه" className="grid border-t border-border md:grid-cols-4 md:gap-8 md:border-0">
-            {columns.map((column) => <FooterColumn key={column.id} column={column} />)}
-          </nav>
-        </div>
-        <FooterBadges enamad={enamad} badge={badge} />
-        <div className="flex flex-col gap-4 border-t border-border pt-4 lg:flex-row-reverse lg:items-center lg:justify-between">
-        <nav aria-label="قوانین و مقررات">
-          <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs text-fg-muted lg:justify-start">
-            {legalLinks.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className="transition-smooth inline-flex min-h-9 items-center hover:text-primary-ink">{link.label}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="flex flex-col items-center justify-between gap-4 text-xs text-fg-muted sm:flex-row lg:flex-row-reverse lg:justify-end">
-          <p>© {yearFormat.format(new Date())} {publicEnv.NEXT_PUBLIC_SITE_NAME} — تمامی حقوق محفوظ است.</p>
-          <div className="flex items-center gap-3">
-            <div className="lg:hidden">
-              <ThemeToggle />
-            </div>
-            <BackToTop />
+    <footer className="mt-10">
+      <FooterRoofline />
+      <FooterBand />
+      <div className="bg-surface-raised">
+        <div className="page-container pt-1 pb-24 lg:pb-2">
+          <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-8 lg:py-2">
+            <nav aria-label="پیوندهای فروشگاه" className="min-w-0">
+              {buildFooterColumns(categories, bestSellers).map((row) => <FooterRow key={row.id} row={row} />)}
+            </nav>
+            <FooterMarks enamad={enamad} badge={parseEnamadUrl(enamad)} />
           </div>
-        </div>
+          <div className="mt-2 flex flex-wrap items-center gap-x-5 border-t border-border text-[0.7rem] text-fg-muted">
+            <p className="py-2">© {yearFormat.format(new Date())} {publicEnv.NEXT_PUBLIC_SITE_NAME} — تمامی حقوق محفوظ است.</p>
+            <div className="ms-auto lg:hidden"><ThemeToggle /></div>
+            {email && <a href={`mailto:${email}`} dir="ltr" className="py-2 hover:text-primary-ink">{email}</a>}
+            <nav aria-label="قوانین و مقررات" className="lg:ms-auto">
+              <ul className="flex flex-wrap gap-x-4">
+                {legalLinks.map((link) => <li key={link.href}><Link href={link.href} className="transition-smooth inline-flex min-h-9 items-center hover:text-primary-ink">{link.label}</Link></li>)}
+              </ul>
+            </nav>
+          </div>
         </div>
       </div>
     </footer>

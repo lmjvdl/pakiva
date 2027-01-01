@@ -63,7 +63,6 @@ export function ReviewsAdminScreen() {
   return (
     <ModerationQueue
       title="دیدگاه و امتیاز محصولات" endpoint="community/reviews/" columns={columns}
-      description="دیدگاه‌ها پس از تأیید شما در صفحه‌ی محصول نمایش داده می‌شوند و در امتیاز میانگین حساب می‌شوند. می‌توانید به دیدگاه‌ها پاسخ عمومی بدهید."
       rowActions={(row, reload) => <ReplyAction row={row} onChanged={reload} />}
     />
   );

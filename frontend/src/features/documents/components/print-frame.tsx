@@ -8,7 +8,7 @@ import { PaperContext } from "@/features/documents/components/paper-context";
 import { usePaperChoice } from "@/features/documents/lib/use-paper-choice";
 import { findPaper, pageRule, PAPER_SIZES, paperGeometry, rollHeight } from "@/features/documents/lib/paper";
 
-const CONTROL = "h-10 border-2 border-fg bg-surface px-3 text-sm font-bold";
+const CONTROL = "h-10 border-2 border-fg px-3 text-sm font-bold";
 
 /** Measures a roll's content so its page is exactly as tall as the document. */
 function useContentHeight(active: boolean) {
@@ -53,7 +53,7 @@ export function PrintFrame({ children, hint }: { children: ReactNode; hint?: str
         <div className="flex flex-wrap items-center gap-2">
           <label className="flex items-center gap-2 text-sm font-bold">
             اندازه‌ی کاغذ
-            <select aria-label="اندازه‌ی کاغذ" value={geometry.size.id} onChange={(event) => setPaperId(findPaper(event.target.value).id)} className={CONTROL}>
+            <select aria-label="اندازه‌ی کاغذ" value={geometry.size.id} onChange={(event) => setPaperId(findPaper(event.target.value).id)} className={`${CONTROL} bg-surface`}>
               {PAPER_SIZES.map((size) => <option key={size.id} value={size.id}>{size.label}</option>)}
             </select>
           </label>
@@ -65,7 +65,7 @@ export function PrintFrame({ children, hint }: { children: ReactNode; hint?: str
                   type="button"
                   aria-pressed={orientation === value}
                   onClick={() => setOrientation(value)}
-                  className={`${CONTROL} inline-flex items-center gap-1 first:border-e-0 ${orientation === value ? "bg-fg text-surface" : ""}`}
+                  className={`${CONTROL} inline-flex items-center gap-1 first:border-e-0 ${orientation === value ? "bg-fg text-surface" : "bg-surface"}`}
                 >
                   <Icon className="size-4" aria-hidden />{label}
                 </button>

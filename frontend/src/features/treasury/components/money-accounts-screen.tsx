@@ -11,15 +11,13 @@ export type MoneyAccountKind = "cash-boxes" | "bank-accounts" | "pos-terminals";
 
 const active: FieldDef = { name: "is_active", label: "فعال", kind: "checkbox" };
 
-const config: Record<MoneyAccountKind, { title: string; description: string; fields: FieldDef[] }> = {
+const config: Record<MoneyAccountKind, { title: string; fields: FieldDef[] }> = {
   "cash-boxes": {
     title: "صندوق‌ها",
-    description: "هر صندوق یک سرفصل حسابداری جدا دارد و مانده‌اش از اسناد محاسبه می‌شود.",
     fields: [{ name: "name", label: "نام صندوق", kind: "text", required: true }, active],
   },
   "bank-accounts": {
     title: "حساب‌های بانکی",
-    description: "حساب‌های بانکی فروشگاه؛ برای هرکدام تطبیق بانکی انجام می‌شود.",
     fields: [
       { name: "name", label: "نام حساب", kind: "text", required: true },
       { name: "bank_name", label: "بانک", kind: "text" },
@@ -33,7 +31,6 @@ const config: Record<MoneyAccountKind, { title: string; description: string; fie
   },
   "pos-terminals": {
     title: "کارتخوان‌ها",
-    description: "فروش کارتی تا زمان واریز بانک در حساب «وجوه در راه» همان کارتخوان می‌ماند.",
     fields: [
       { name: "name", label: "نام کارتخوان", kind: "text", required: true },
       { name: "bank_account", label: "حساب بانکی واریز", kind: "select", required: true, optionsFrom: { path: "treasury/bank-accounts/", labelKey: "name" } },
@@ -52,6 +49,6 @@ const columns: Column[] = [
 
 /** Cash boxes, bank accounts and POS terminals share one CRUD shape. */
 export function MoneyAccountsScreen({ kind }: { kind: MoneyAccountKind }) {
-  const { title, description, fields } = config[kind];
-  return <ResourceCrud title={title} description={description} endpoint={`treasury/${kind}/`} columns={columns} fields={fields} searchable />;
+  const { title, fields } = config[kind];
+  return <ResourceCrud title={title}  endpoint={`treasury/${kind}/`} columns={columns} fields={fields} searchable />;
 }

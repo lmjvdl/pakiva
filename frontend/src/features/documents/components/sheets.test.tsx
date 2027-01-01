@@ -23,6 +23,7 @@ const contract: ContractDoc = {
 };
 
 const invoice: InvoiceDoc = {
+  kind: "in_store_sale",
   store, banks: [], tax: { enabled: true, percent: "10" },
   invoice: { number: "N1", date: "2026-05-01T10:00:00Z", discount: 1_000, shipping: 30_000, total: 129_000, vat: 11_727 },
   buyer: { name: "", mobile: "", address: "", postal_code: "" },
@@ -53,5 +54,20 @@ describe("InvoiceSheet", () => {
     expect(screen.getByText(/صد و بیست و نه هزار تومان/)).toBeInTheDocument();
     expect(screen.getByText(/مالیات بر ارزش افزوده/)).toBeInTheDocument();
     expect(screen.getByText("نام و نشانی خریدار:")).toBeInTheDocument();
+  });
+
+  it("names the seller on an online order and asks for no signatures", () => {
+    render(<InvoiceSheet doc={{ ...invoice, kind: "order", store: { ...store, address: "خیابان ولیعصر" } }} />);
+    const seller = screen.getByText("مشخصات فروشنده").closest("section") as HTMLElement;
+    expect(within(seller).getByText(store.name)).toBeInTheDocument();
+    expect(within(seller).getByText("خیابان ولیعصر")).toBeInTheDocument();
+    expect(within(seller).getByText("۰۲۱")).toBeInTheDocument();
+    expect(screen.queryByText("امضا و مهر")).not.toBeInTheDocument();
+  });
+
+  it("keeps the signatures of an over-the-counter sale", () => {
+    render(<InvoiceSheet doc={invoice} />);
+    expect(screen.getAllByText("امضا و مهر")).toHaveLength(2);
+    expect(screen.queryByText("مشخصات فروشنده")).not.toBeInTheDocument();
   });
 });

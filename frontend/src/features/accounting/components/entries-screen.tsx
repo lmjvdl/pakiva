@@ -74,7 +74,7 @@ export function EntriesScreen() {
   };
   return (
     <div>
-      <PageHeader title="اسناد حسابداری" description="اسناد ثبت‌شده قابل ویرایش یا حذف نیستند؛ اشتباه را با «برگشت سند» اصلاح کنید." actions={<><TourHelpButton tour={tour} /><Button data-tour="entry-new" onClick={() => setCreating(true)}><Plus className="size-4" />سند دستی</Button></>} />
+      <PageHeader title="اسناد حسابداری" actions={<><TourHelpButton tour={tour} /><Button data-tour="entry-new" onClick={() => setCreating(true)}><Plus className="size-4" />سند دستی</Button></>} />
       <div data-tour="entries-table"><ResourceList key={version} endpoint="accounting/entries/" columns={columns} searchable onRowClick={setViewing} /></div>
       <Tour tour={tour} />
       <Modal open={creating} onClose={() => setCreating(false)} title="سند حسابداری دستی" wide>

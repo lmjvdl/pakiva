@@ -142,3 +142,12 @@ Status legend: [ ] todo, [~] in progress, [x] done. A phase closes only when its
 - [x] Products are soft-deleted (`deleted_at`, separate from `is_active`): only purchase or sale history blocks it, and the «حذف‌شده‌ها» checkbox of the products list shows deleted ones with a restore button.
 - [x] Payment return URLs carry an unguessable token (`/api/payments/callback/<id>/<token>/`). Without it a callback can only settle a payment the gateway confirms, so nobody can cancel other customers' waiting orders by walking the sequential ids.
 - [x] Open Graph: every public page has its own 1200x630 card in `public/og` (`npm run og`), one per category; product photos and article covers are framed on request (`/og/product/<slug>`, `/og/article/<slug>`). Listing pages used to lose the share picture because Next.js replaces the layout's `openGraph`.
+- [x] Filters, invoices and admin polish (2027-01):
+  - Faceted filters on every product list: `GET /api/catalog/facets/` (and `facets/` on the staff product and stock lists) takes the same params as the list and counts each group (brand, color, price, attributes) under all the other filters, with a fixed number of queries. Attributes come from the products of the set, so they also show on "all products", search and brand pages. Storefront: accordion panel, search inside long lists, removable chips, result count in the mobile sheet. Staff: the same filters (`ProductFilters`) on the counter, stock and products screens; category filters of staff lists include sub-categories.
+  - Mobile filter sheet fixed: an open `Sheet` stayed below the screen because two translate utilities were applied together.
+  - Counter: product pictures and prices, category/order/filters, own top-level menu entry.
+  - Online-order invoice names the seller (name, phone, address from the store letterhead) and has no signature boxes; all printed sheets use thin lines and no filled blocks to save ink.
+  - New product form: attributes of the chosen category and the varieties are available before the first save.
+  - Guided tours are remembered per account (`SeenTour`, `/api/admin/tours/`) from the moment they appear, so each shows once on any device.
+  - Page descriptions removed from the panel; charts are drawn at the container's real width; the sales report lists periods as comparable bars instead of a table.
+  - New low footer: rooftops over a gold contact band, one line of links per subject.

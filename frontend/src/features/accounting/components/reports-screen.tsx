@@ -95,7 +95,7 @@ export function ReportsScreen() {
   const year = selected || years[0]?.value || "";
   return (
     <div>
-      <PageHeader title="گزارش‌های مالی" description="همه‌ی گزارش‌ها از اسناد ثبت‌شده ساخته می‌شوند و نیازی به ورود اطلاعات جدید نیست." />
+      <PageHeader title="گزارش‌های مالی" />
       <div className="mb-4 grid max-w-xl gap-3 sm:grid-cols-2">
         <Select label="گزارش" value={report} onChange={setReport} options={reportOptions} />
         {report !== "aging" && report !== "ledger" && <Select label="سال مالی" value={year} onChange={setSelected} options={years} placeholder="انتخاب سال" />}

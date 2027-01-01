@@ -128,7 +128,6 @@ export function MarketplacesScreen() {
   return (
     <ResourceCrud
       title="اتصال به مارکت‌پلیس‌ها"
-      description="برای هر مارکت‌پلیس (ترب، اسنپ، ...) یک فید محافظت‌شده با توکن بسازید و آدرس آن را در پنل آن‌ها ثبت کنید. قیمت خرید هرگز در فید نیست."
       endpoint="marketplace/marketplaces/"
       columns={columns}
       fields={fields}
@@ -151,7 +150,7 @@ export function FeedLogsScreen() {
     { key: "duration_ms", label: "زمان پاسخ (ms)", render: (r) => formatNumber(num(r, "duration_ms")) }, { key: "ip", label: "IP", className: "font-mono text-xs" },
     { key: "user_agent", label: "User-Agent", className: "max-w-48 truncate text-xs text-fg-muted" },
   ];
-  return <ResourceCrud title="لاگ دریافت فید" description="هر بار که مارکت‌پلیس فید را می‌خواند اینجا ثبت می‌شود." endpoint="marketplace/feed-logs/" columns={columns} fields={[]} readOnly />;
+  return <ResourceCrud title="لاگ دریافت فید" endpoint="marketplace/feed-logs/" columns={columns} fields={[]} readOnly />;
 }
 
 export function PushLogsScreen() {

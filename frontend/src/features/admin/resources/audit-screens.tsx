@@ -24,7 +24,6 @@ export function AuditLogScreen() {
   return (
     <ResourceCrud
       title="گزارش فعالیت مدیران"
-      description="هر تغییری که از پنل مدیریت انجام می‌شود (ایجاد، ویرایش، حذف و ورود) اینجا ثبت می‌شود. محتوای فرم‌ها ذخیره نمی‌شود."
       endpoint="audit/actions/"
       columns={columns}
       fields={[]}

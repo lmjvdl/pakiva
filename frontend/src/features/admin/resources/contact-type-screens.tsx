@@ -42,7 +42,7 @@ export function ContactTypesScreen() {
     { key: "link_template", label: "قالب لینک", render: (row) => <span dir="ltr" className="text-xs text-fg-muted">{str(row, "link_template") || "—"}</span> },
     { key: "is_active", label: "وضعیت", render: status },
   ];
-  return <ResourceCrud title="انواع راه‌های ارتباطی" description="هر پیام‌رسان، شبکه‌ی اجتماعی یا راه تماس با لوگو، گروه و قالب لینک خودش. نوع تازه (مثلاً یک پیام‌رسان جدید) را همین‌جا اضافه کنید." endpoint="content/contact-channel-types/" columns={columns} fields={fields} wide />;
+  return <ResourceCrud title="انواع راه‌های ارتباطی" endpoint="content/contact-channel-types/" columns={columns} fields={fields} wide />;
 }
 
 export function ContactGroupsScreen() {
@@ -56,5 +56,5 @@ export function ContactGroupsScreen() {
     { key: "title", label: "عنوان" }, { key: "description", label: "توضیح", className: "text-fg-muted" },
     { key: "sort_order", label: "ترتیب" }, { key: "is_active", label: "وضعیت", render: status },
   ];
-  return <ResourceCrud title="گروه‌های صفحه‌ی ارتباط با ما" description="بخش‌هایی که راه‌های ارتباطی زیر آن‌ها دسته‌بندی می‌شوند (مثل تماس مستقیم یا پیام‌رسان‌های ایرانی)." endpoint="content/contact-groups/" columns={columns} fields={fields} />;
+  return <ResourceCrud title="گروه‌های صفحه‌ی ارتباط با ما" endpoint="content/contact-groups/" columns={columns} fields={fields} />;
 }

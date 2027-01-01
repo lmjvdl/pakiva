@@ -120,7 +120,7 @@ export function OrderDetail({ id }: { id: string }) {
   const input = "h-11 rounded-xl border border-border bg-surface px-3 text-sm outline-none focus:border-primary";
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={`سفارش ${str(order, "number")}`} description={formatDateTime(str(order, "created_at"))} actions={<ListLink href="/admin/orders" className="text-sm text-primary-ink">بازگشت به لیست</ListLink>} />
+      <PageHeader title={`سفارش ${str(order, "number")}`} meta={formatDateTime(str(order, "created_at"))} actions={<ListLink href="/admin/orders" className="text-sm text-primary-ink">بازگشت به لیست</ListLink>} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <Card title="وضعیت سفارش" className="lg:col-span-1">
           <div className="flex flex-col gap-3">
@@ -276,7 +276,7 @@ export function TicketDetail({ id }: { id: string }) {
   const closed = str(ticket, "status") === "closed";
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title={str(ticket, "subject")} description={`${str(ticket, "number")} — ${str(ticket, "customer_mobile")} — ${str(ticket, "department")}`} actions={<ListLink href="/admin/tickets" className="text-sm text-primary-ink">بازگشت به لیست</ListLink>} />
+      <PageHeader title={str(ticket, "subject")} meta={`${str(ticket, "number")} — ${str(ticket, "customer_mobile")} — ${str(ticket, "department")}`} actions={<ListLink href="/admin/tickets" className="text-sm text-primary-ink">بازگشت به لیست</ListLink>} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="flex flex-col gap-3 lg:col-span-2">
           {messages.map((message) => {

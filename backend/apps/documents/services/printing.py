@@ -60,9 +60,9 @@ def contract_document(contract: InstallmentContract) -> dict[str, object]:
     }
 
 
-def _invoice(number: str, issued_at, buyer: dict[str, str], lines: list[dict[str, object]], *, discount: int = 0, shipping: int = 0, total: int) -> dict[str, object]:
+def _invoice(kind: str, number: str, issued_at, buyer: dict[str, str], lines: list[dict[str, object]], *, discount: int = 0, shipping: int = 0, total: int) -> dict[str, object]:
     return {
-        "store": store_data(), "banks": [bank_data(b) for b in printable_banks()], "tax": _tax(),
+        "kind": kind, "store": store_data(), "banks": [bank_data(b) for b in printable_banks()], "tax": _tax(),
         "invoice": {"number": number, "date": issued_at, "discount": discount, "shipping": shipping, "total": total, "vat": _tax_amount(total)},
         "buyer": buyer, "lines": lines,
     }
@@ -74,11 +74,11 @@ def order_document(order: Order) -> dict[str, object]:
         for i in order.items.all()
     ]
     buyer = {"name": order.receiver_name, "mobile": order.receiver_mobile, "address": f"{order.province}، {order.city}، {order.address_line}", "postal_code": order.postal_code}
-    return _invoice(order.number, order.paid_at or order.created_at, buyer, lines, discount=order.discount_amount, shipping=order.shipping_cost, total=order.total)
+    return _invoice("order", order.number, order.paid_at or order.created_at, buyer, lines, discount=order.discount_amount, shipping=order.shipping_cost, total=order.total)
 
 
 def in_store_sale_document(sale: InStoreSale) -> dict[str, object]:
     total = sale.quantity * sale.unit_price
     line = {"title": sale.title, "color": sale.variant_label, "quantity": sale.quantity, "unit_price": sale.unit_price, "total": total, "insurance": 0}
-    return _invoice(f"S{sale.pk:07d}", sale.sold_at or timezone.now(), {"name": "", "mobile": "", "address": "", "postal_code": ""}, [line], total=total)
+    return _invoice("in_store_sale", f"S{sale.pk:07d}", sale.sold_at or timezone.now(), {"name": "", "mobile": "", "address": "", "postal_code": ""}, [line], total=total)
 

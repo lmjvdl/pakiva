@@ -55,7 +55,7 @@ export function PartiesScreen() {
   return (
     <>
       <ResourceCrud
-        title="طرف‌حساب‌ها" description="مشتریان و تأمین‌کنندگانی که مانده‌ی حساب دارند (حساب تفصیلی)." endpoint="accounting/parties/"
+        title="طرف‌حساب‌ها" endpoint="accounting/parties/"
         columns={columns} fields={fields} searchable
         extraActions={(row) => <Button variant="ghost" className="h-8 px-2 text-xs" onClick={() => setViewing(row)}>صورت‌حساب</Button>}
       />

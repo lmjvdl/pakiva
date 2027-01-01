@@ -33,7 +33,6 @@ export function QuestionsAdminScreen() {
     <>
       <ModerationQueue
         title="پرسش و پاسخ محصولات" endpoint="community/questions/" columns={columns} refreshKey={version}
-        description="روی هر پرسش بزنید تا پاسخ‌ها را مدیریت کنید یا پاسخ رسمی فروشگاه را ثبت کنید. پاسخ رسمی، پرسش را هم منتشر می‌کند."
         onRowClick={(row) => setOpen(str(row, "id"))}
       />
       <QuestionDetailModal questionId={open} onClose={() => setOpen(null)} onChanged={() => setVersion((v) => v + 1)} />

@@ -24,7 +24,7 @@ export function TaxSettingsScreen() {
   }, []);
   return (
     <div>
-      <PageHeader title="مالیات بر ارزش افزوده" description="با روشن شدن این گزینه، از فروش‌های بعدی سهم مالیات در دفتر حسابداری جدا ثبت می‌شود." />
+      <PageHeader title="مالیات بر ارزش افزوده" />
       {row && <ResourceForm fields={fields} endpoint="accounting/tax-settings/" row={row} submit={{ method: "PUT", path: "accounting/tax-settings/" }} onSaved={setRow} />}
     </div>
   );

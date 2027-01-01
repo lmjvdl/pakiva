@@ -90,7 +90,6 @@ export function ReceiptsScreen() {
     <div>
       <PageHeader
         title="رسید ورود کالا"
-        description="خرید از تأمین‌کننده را ثبت کنید. با تأیید رسید، موجودی افزایش می‌یابد و قیمت خرید کالا به‌روز می‌شود."
         actions={
           <>
             <TourHelpButton tour={tour} />

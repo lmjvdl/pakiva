@@ -90,7 +90,7 @@ export function StocktakeCountScreen({ id }: { id: string }) {
     <div>
       <PageHeader
         title={`انبارگردانی ${str(stocktake, "number")}${str(stocktake, "title") ? ` — ${str(stocktake, "title")}` : ""}`}
-        description={str(stocktake, "note") || "تعداد واقعی هر کالا را وارد کنید. ردیف‌های خالی دست‌نخورده می‌مانند."}
+        meta={str(stocktake, "note")}
         actions={
           <>
             {open && <TourHelpButton tour={tour} />}

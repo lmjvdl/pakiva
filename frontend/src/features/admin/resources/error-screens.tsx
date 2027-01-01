@@ -135,7 +135,6 @@ export function ErrorsScreen() {
     <div>
       <PageHeader
         title="خطاها"
-        description="هر خطایی که از سرویس‌های بیرونی مثل پستکس دریافت شود، با زمان، کاربر و پاسخ دریافتی اینجا ثبت می‌شود."
         actions={<ConfirmButton label="همه را بررسی‌شده کن" title="علامت‌گذاری همه" message="همه‌ی خطاهای بررسی‌نشده به‌عنوان بررسی‌شده علامت می‌خورند." onConfirm={async () => { await adminAction("POST", "errors/events/resolve-all/"); refresh(); }} className="rounded-xl border border-border px-3 py-2 text-sm hover:bg-surface-sunken" />}
       />
       <ErrorsSummary version={version} />

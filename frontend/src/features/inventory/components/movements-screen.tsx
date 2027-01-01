@@ -43,7 +43,7 @@ export function MovementsScreen() {
   const tour = useTour({ ...movementsTour, ready });
   return (
     <div>
-      <PageHeader title="تاریخچه‌ی حرکات انبار" description="همه‌ی ورودها، خروج‌ها، فروش‌ها و تعدیل‌ها به‌ترتیب زمان. این فهرست فقط خواندنی است." actions={<TourHelpButton tour={tour} />} />
+      <PageHeader title="تاریخچه‌ی حرکات انبار" actions={<TourHelpButton tour={tour} />} />
       {product && (
         <p className="mb-3 flex items-center gap-2 text-sm">
           <ToneBadge tone="primary">فقط یک کالا نمایش داده می‌شود</ToneBadge>

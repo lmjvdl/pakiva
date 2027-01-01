@@ -77,7 +77,7 @@ export function UnitsScreen() {
   };
   return (
     <div>
-      <PageHeader title="دستگاه‌های سریال‌دار" description="هر دستگاه با سریال/IMEI، قیمت خرید و گارانتی خودش. برای بررسی گارانتی، سریال یا موبایل خریدار را جستجو کنید." actions={<Button onClick={() => setTrading(true)}>خرید گوشی از مشتری</Button>} />
+      <PageHeader title="دستگاه‌های سریال‌دار" actions={<Button onClick={() => setTrading(true)}>خرید گوشی از مشتری</Button>} />
       <ResourceList
         key={version} endpoint="inventory/units/" columns={columns} searchable onRowClick={setViewing} params={{ status: status || undefined }}
         filters={<FilterSelect label="وضعیت" value={status} options={unitStatusOptions} onChange={setStatus} />}

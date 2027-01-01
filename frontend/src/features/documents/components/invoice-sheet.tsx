@@ -31,10 +31,10 @@ function Totals({ doc }: { doc: InvoiceDoc }) {
   rows.push(["مبلغ قابل پرداخت", invoice.total, true]);
   return (
     <div className={`mt-2 flex break-inside-avoid gap-3 ${stacked ? "flex-col" : "items-start"}`}>
-      <p className="min-w-0 flex-1 border border-fg px-3 py-2 text-sm [overflow-wrap:anywhere]">مبلغ به حروف: <b>{tomanInWords(invoice.total)}</b></p>
-      <dl className={`border-2 border-fg text-sm ${stacked ? "w-full" : "w-72 shrink-0"}`}>
+      <p className="min-w-0 flex-1 border border-border px-3 py-2 text-sm [overflow-wrap:anywhere]">مبلغ به حروف: <b>{tomanInWords(invoice.total)}</b></p>
+      <dl className={`border border-fg text-sm ${stacked ? "w-full" : "w-72 shrink-0"}`}>
         {rows.map(([label, value, strong]) => (
-          <div key={label} className={`flex justify-between gap-2 border-b border-border px-3 py-1 last:border-b-0 ${strong ? "bg-fg font-black text-surface" : ""}`}>
+          <div key={label} className={`flex justify-between gap-2 border-b border-border px-3 py-1 last:border-b-0 ${strong ? "border-t border-t-fg text-base font-black" : ""}`}>
             <dt className="min-w-0 [overflow-wrap:anywhere]">{label}</dt><dd className="shrink-0">{formatNumber(value)}</dd>
           </div>
         ))}
@@ -43,13 +43,19 @@ function Totals({ doc }: { doc: InvoiceDoc }) {
   );
 }
 
-/** Sales invoice for an online order or an over-the-counter sale. */
+/** Sales invoice. An online order names the seller and needs no signatures; an over-the-counter sale is signed by both sides. */
 export function InvoiceSheet({ doc }: { doc: InvoiceDoc }) {
   const { buyer, store } = doc;
+  const online = doc.kind === "order";
   return (
     <>
       <Letterhead store={store} />
       <TitleBar title={doc.tax.enabled ? "صورت‌حساب فروش کالا" : "فاکتور فروش"} number={doc.invoice.number} date={doc.invoice.date} />
+      {online && (
+        <Section title="مشخصات فروشنده">
+          <Facts columns={2} rows={[["نام فروشگاه", store.name || store.legal_name], ["تلفن", toPersianDigits(store.phone)], ["نشانی", toPersianDigits(store.address)], ["کد پستی", toPersianDigits(store.postal_code)]]} />
+        </Section>
+      )}
       <Section title="مشخصات خریدار">
         <Facts columns={2} rows={[["نام", buyer.name], ["شماره موبایل", toPersianDigits(buyer.mobile)], ["نشانی", buyer.address], ["کد پستی", toPersianDigits(buyer.postal_code)]]} />
         {buyer.name === "" && <p className="mt-1 h-10 border border-fg px-2 text-xs text-fg-muted">نام و نشانی خریدار:</p>}
@@ -57,7 +63,7 @@ export function InvoiceSheet({ doc }: { doc: InvoiceDoc }) {
       <Section title="اقلام"><Lines doc={doc} /></Section>
       <Totals doc={doc} />
       <Banks banks={doc.banks} />
-      <Signatures labels={["فروشنده", "خریدار"]} />
+      {!online && <Signatures labels={["فروشنده", "خریدار"]} />}
       <PaperFooter note={store.footer_note} website={store.website} />
     </>
   );

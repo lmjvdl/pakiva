@@ -6,11 +6,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.catalog.filters import AttributeFilterBackend, InStockFirstOrderingFilter, NormalizedSearchFilter, ProductFilterSet
-from apps.catalog.models import Category
 from apps.catalog.selectors.categories import category_tree
-from apps.catalog.selectors.facets import build_facets
 from apps.catalog.selectors.products import amazing_offers, best_sellers, public_products
 from apps.catalog.serializers.product_public import ProductDetailSerializer, ProductListSerializer
+from apps.catalog.views.facets import FacetsActionMixin
 from apps.common.responses import success_response
 from django.conf import settings
 from django_filters.rest_framework import DjangoFilterBackend
@@ -25,7 +24,7 @@ class CategoryTreeView(APIView):
         return success_response(category_tree())
 
 
-class ProductViewSet(viewsets.ReadOnlyModelViewSet):
+class ProductViewSet(FacetsActionMixin, viewsets.ReadOnlyModelViewSet):
     """Storefront products: filter, search, sort and paginate."""
 
     permission_classes = [AllowAny]
@@ -55,18 +54,3 @@ class ProductViewSet(viewsets.ReadOnlyModelViewSet):
         limit = settings.BEST_SELLERS_LIMIT
         data = ProductListSerializer(best_sellers(limit), many=True, context={"request": request}).data
         return success_response(data)
-
-
-class FacetsView(APIView):
-    """Available filters for a category/search context."""
-
-    permission_classes = [AllowAny]
-
-    def get(self, request: Request) -> Response:
-        queryset = public_products()
-        category = Category.objects.filter(slug=request.query_params.get("category", "")).first()
-        category_ids: list[int] = []
-        if category:
-            queryset = queryset.filter(category__path__startswith=category.path)
-            category_ids = [int(p) for p in category.path.strip("/").split("/")]
-        return success_response(build_facets(queryset, category_ids))

@@ -1,6 +1,8 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCallback, useEffect } from "react";
 
+import { isFilterKey, type FilterChanges, type FilterValues } from "@/features/catalog/lib/facet-params";
+
 const PAGE_KEY = "page";
 const storageKey = (path: string) => `admin-list:${path}`;
 
@@ -23,6 +25,15 @@ export function useListParam(name: string, fallback = ""): [string, (value: stri
   const value = useSearchParams().get(name) ?? fallback;
   const setValue = useCallback((next: string) => writeListQuery({ [name]: next === fallback ? null : next, [PAGE_KEY]: null }), [name, fallback]);
   return [value, setValue];
+}
+
+/** The product filters (brand, color, price, attributes...) kept in the list's URL. */
+export function useListFilters(): [FilterValues, (changes: FilterChanges) => void] {
+  const entries = Array.from(useSearchParams()).filter(([key]) => isFilterKey(key));
+  const setValues = useCallback((changes: FilterChanges) => {
+    writeListQuery({ ...Object.fromEntries(Object.entries(changes).map(([key, value]) => [key, value || null])), [PAGE_KEY]: null });
+  }, []);
+  return [Object.fromEntries(entries), setValues];
 }
 
 const writePage = (page: number) => writeListQuery({ [PAGE_KEY]: page > 1 ? String(page) : null });

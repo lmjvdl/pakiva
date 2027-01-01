@@ -54,7 +54,7 @@ export function ReturnDetailScreen({ id }: { id: string }) {
   return (
     <div className="flex flex-col gap-4">
       <PageHeader
-        title={`مرجوعی ${str(request, "number")}`} description={formatDateTime(str(request, "created_at"))}
+        title={`مرجوعی ${str(request, "number")}`} meta={formatDateTime(str(request, "created_at"))}
         actions={<ListLink href="/admin/returns" className="text-sm text-primary-ink">بازگشت به لیست</ListLink>}
       />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">

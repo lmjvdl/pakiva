@@ -19,17 +19,15 @@ describe("Footer", () => {
     expect(container.querySelector("footer")).not.toBeNull();
     expect(screen.getByRole("link", { name: "یخچال" })).toHaveAttribute("href", "/category/cups");
     expect(screen.getByRole("link", { name: /یخچال آریا/ })).toHaveAttribute("href", "/product/arya-fridge");
-    expect(screen.getByText("۹۰٬۰۰۰ تومان")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "همه محصولات" })).toHaveAttribute("href", "/products");
     expect(screen.getByRole("link", { name: "پیگیری سفارش" })).toHaveAttribute("href", "/orders");
     expect(container.querySelector('a[href^="tel:"]')).toBeNull();
     expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
     expect(screen.getByText(/تمامی حقوق محفوظ است/)).toBeInTheDocument();
   });
-  it("groups navigation links under accessible accordion headings", () => {
+  it("keeps every link group visible under its own heading, with the installment gateways beside them", () => {
     render(<Footer categories={categories} bestSellers={bestSellers} />);
-    const toggle = screen.getByRole("button", { name: "دسته‌بندی‌ها" });
-    expect(toggle).toHaveAttribute("aria-expanded", "false");
-    expect(toggle).toHaveAttribute("aria-controls");
+    expect(screen.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toEqual(["دسته‌بندی‌ها", "پرفروش‌ها", "خدمات", "حساب من"]);
+    expect(screen.getByRole("img", { name: "دیجی‌پی" }).closest("a")).toHaveAttribute("href", "/payment-methods");
   });
 });

@@ -50,7 +50,7 @@ export function TrialBalanceScreen() {
   }, [yearId]);
   return (
     <div>
-      <PageHeader title="تراز آزمایشی" description="مجموع بدهکار و بستانکار باید همیشه برابر باشد." actions={<><TourHelpButton tour={tour} />{yearId && <a href={downloadUrl("accounting/reports/export/trial-balance/", { fiscal_year: yearId })}><Button variant="soft"><Download className="size-4" aria-hidden />خروجی اکسل (CSV)</Button></a>}</>} />
+      <PageHeader title="تراز آزمایشی" actions={<><TourHelpButton tour={tour} />{yearId && <a href={downloadUrl("accounting/reports/export/trial-balance/", { fiscal_year: yearId })}><Button variant="soft"><Download className="size-4" aria-hidden />خروجی اکسل (CSV)</Button></a>}</>} />
       <div data-tour="trial-year" className="mb-3 max-w-xs"><Select label="سال مالی" value={yearId} onChange={setSelected} options={years} placeholder="انتخاب سال" /></div>
       <div data-tour="trial-table"><DataTable columns={columns} rows={report?.rows ?? []} loading={yearId !== "" && report === null} /></div>
       <Tour tour={tour} />

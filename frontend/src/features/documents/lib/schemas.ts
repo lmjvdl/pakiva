@@ -22,6 +22,7 @@ export const contractDocSchema = z.object({
 
 export const invoiceDocSchema = z.object({
   ...common,
+  kind: z.enum(["order", "in_store_sale"]),
   tax: z.object({ enabled: z.boolean(), percent: z.string() }),
   invoice: z.object({ number: z.string(), date: z.string(), discount: z.number(), shipping: z.number(), total: z.number(), vat: z.number() }),
   buyer: z.object({ name: z.string(), mobile: z.string(), address: z.string(), postal_code: z.string() }),

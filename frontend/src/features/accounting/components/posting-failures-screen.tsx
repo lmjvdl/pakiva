@@ -28,7 +28,7 @@ export function PostingFailuresScreen() {
   ];
   return (
     <div>
-      <PageHeader title="رویدادهای ثبت‌نشده" description="فروش، رسید یا مرجوعی‌ای که سند حسابداری‌اش ساخته نشد (مثلاً سال مالی یا صندوق تعریف نشده بود). علت را رفع کنید و دوباره تلاش کنید؛ فروش فروشگاه هیچ‌وقت به‌خاطر حسابداری متوقف نمی‌شود." />
+      <PageHeader title="رویدادهای ثبت‌نشده" />
       <ResourceList key={version} endpoint="accounting/posting-failures/" columns={columns} />
     </div>
   );

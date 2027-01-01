@@ -69,7 +69,7 @@ export function CategoryDetails({ category, onClose, onEdit }: CategoryDetailsPr
             <Item label="جایگاه در درخت">{category.trail.join(" ‹ ")}</Item>
             <Item label="سطح">{formatNumber(num(row, "depth") + 1)}</Item>
             <Item label="زیرمجموعه‌ها">{formatNumber(category.subcategories)}</Item>
-            <Item label="محصولات مستقیم این دسته">{formatNumber(ready.products)}</Item>
+            <Item label="محصولات (با زیرمجموعه‌ها)">{formatNumber(ready.products)}</Item>
             <Item label="ترتیب نمایش">{formatNumber(num(row, "sort_order"))}</Item>
           </dl>
           <dl className="flex flex-col gap-4">

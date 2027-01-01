@@ -9,7 +9,7 @@ from rest_framework.request import Request
 from rest_framework.response import Response
 
 from apps.catalog.codenames import ATTRIBUTE_MANAGE, CATEGORY_MANAGE, PRODUCT_MANAGE, PRODUCT_VIEW
-from apps.catalog.filters import NormalizedSearchFilter
+from apps.catalog.filters import AdminProductFilterSet, AttributeFilterBackend, NormalizedSearchFilter
 from apps.catalog.models import AttributeDefinition, Category, Color, Product, ProductImage, ProductImageKind
 from apps.catalog.selectors.categories import category_tree
 from apps.catalog.selectors.products import with_pricing
@@ -22,6 +22,7 @@ from apps.catalog.services.category import refresh_category_path
 from apps.catalog.services.deletion import delete_product, restore_product
 from apps.catalog.services.duplicate import duplicate_product
 from apps.catalog.services.product import set_cover_image
+from apps.catalog.views.facets import FacetsActionMixin
 from apps.common import messages
 from apps.common.exceptions import DomainError
 from apps.common.responses import success_response
@@ -89,17 +90,17 @@ class ColorAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
         instance.delete()
 
 
-class ProductAdminViewSet(PermissionByActionMixin, viewsets.ModelViewSet):
+class ProductAdminViewSet(FacetsActionMixin, PermissionByActionMixin, viewsets.ModelViewSet):
     """Admin CRUD for products, including cost price and gallery upload."""
 
     serializer_class = ProductAdminSerializer
     parser_classes = [JSONParser, MultiPartParser, FormParser]
-    filterset_fields = {"brand": ["exact"], "category": ["exact"], "is_active": ["exact"], "is_featured": ["exact"], "tracks_serials": ["exact"], "stock": ["lte", "gte"]}
-    filter_backends = [DjangoFilterBackend, NormalizedSearchFilter, OrderingFilter]
+    filterset_class = AdminProductFilterSet
+    filter_backends = [DjangoFilterBackend, AttributeFilterBackend, NormalizedSearchFilter, OrderingFilter]
     search_fields = ("title", "sku", "slug", "variants__option_name")
     ordering_fields = ("created_at", "price", "stock", "sold_count")
     permission_classes = [has_permission(PRODUCT_MANAGE)]
-    permission_map = {name: [has_permission(PRODUCT_VIEW)] for name in ("list", "retrieve", "freight_methods")}
+    permission_map = {name: [has_permission(PRODUCT_VIEW)] for name in ("list", "retrieve", "facets", "freight_methods")}
 
     def get_queryset(self):
         return with_pricing(self._products().select_related("brand", "category").prefetch_related("images", "attribute_values", "variants__color"))

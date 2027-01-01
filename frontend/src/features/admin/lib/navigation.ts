@@ -1,4 +1,4 @@
-import { Warehouse, Calculator, BarChart3, FileText, MessagesSquare, Headset, LayoutDashboard, Package, Receipt, Settings, Megaphone, Store, TriangleAlert, ScrollText, type LucideIcon } from "lucide-react";
+import { HandCoins, Warehouse, Calculator, BarChart3, FileText, MessagesSquare, Headset, LayoutDashboard, Package, Receipt, Settings, Megaphone, Store, TriangleAlert, ScrollText, type LucideIcon } from "lucide-react";
 
 import type { Can } from "@/features/admin/lib/permissions";
 
@@ -20,6 +20,7 @@ export interface NavGroup {
 
 export const adminNavigation: NavGroup[] = [
   { label: "داشبورد", icon: LayoutDashboard, href: "/admin" },
+  { label: "فروش حضوری", icon: HandCoins, href: "/admin/inventory/counter", permission: "inventory.counter.sell" },
   {
     label: "کاتالوگ", icon: Package,
     items: [
@@ -34,7 +35,6 @@ export const adminNavigation: NavGroup[] = [
   {
     label: "انبار", icon: Warehouse,
     items: [
-      { href: "/admin/inventory/counter", permission: "inventory.counter.sell", label: "فروش حضوری" },
       { href: "/admin/inventory/stock", permission: "inventory.stock.view", label: "موجودی کالاها" },
       { href: "/admin/inventory/movements", permission: "inventory.stock.view", label: "تاریخچه حرکات" },
       { href: "/admin/inventory/receipts", permission: "inventory.purchase.manage", label: "رسید ورود کالا" },

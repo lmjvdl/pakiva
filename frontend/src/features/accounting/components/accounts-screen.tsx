@@ -30,7 +30,6 @@ export function AccountsScreen() {
   return (
     <ResourceCrud
       title="سرفصل‌های حسابداری"
-      description="درخت حساب‌ها. فقط سرفصل‌های سطح آخر (معین) سند می‌گیرند و سرفصل‌های سیستمی قابل حذف نیستند."
       endpoint="accounting/accounts/"
       columns={columns}
       fields={fields}

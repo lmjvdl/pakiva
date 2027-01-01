@@ -125,7 +125,7 @@ export function CategoriesScreen() {
 
   return (
     <div>
-      <PageHeader title="دسته‌بندی‌ها" description="درخت دسته‌بندی با هر تعداد سطح؛ برای هر دسته می‌توانید زیرمجموعه بسازید." actions={<Button onClick={() => setDialog({ row: null })}><Plus className="size-4" />دسته‌ی اصلی جدید</Button>} />
+      <PageHeader title="دسته‌بندی‌ها" actions={<Button onClick={() => setDialog({ row: null })}><Plus className="size-4" />دسته‌ی اصلی جدید</Button>} />
       <div className="rounded-card border border-border bg-surface-raised p-3">
         {tree.length === 0 ? <p className="p-6 text-center text-sm text-fg-muted">هنوز دسته‌بندی‌ای ساخته نشده است.</p> : (
           <ul>{tree.map((node) => <TreeItem key={node.id} node={node} onAdd={(parent) => setDialog({ row: null, defaults: { parent: parent.id, is_active: true } })} onView={setViewing} onEdit={edit} onToggle={toggleActive} onDelete={setDeleting} />)}</ul>
@@ -165,5 +165,5 @@ export function AttributesScreen() {
     { key: "is_filterable", label: "فیلتر", render: (r) => (bool(r, "is_filterable") ? "بله" : "خیر") },
     { key: "sort_order", label: "ترتیب", render: (r) => formatNumber(num(r, "sort_order")) },
   ];
-  return <ResourceCrud title="ویژگی‌های محصول" description="ویژگی‌ها در فیلتر فروشگاه و جدول مشخصات محصول استفاده می‌شوند." endpoint="catalog/attributes/" columns={columns} fields={fields} searchable wide />;
+  return <ResourceCrud title="ویژگی‌های محصول" endpoint="catalog/attributes/" columns={columns} fields={fields} searchable wide />;
 }

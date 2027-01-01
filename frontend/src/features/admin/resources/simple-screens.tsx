@@ -55,7 +55,7 @@ export function BrandsScreen() {
     { key: "name", label: "برند" }, { key: "slug", label: "نامک", className: "text-fg-muted" },
     { key: "sort_order", label: "ترتیب" }, { key: "is_active", label: "وضعیت", render: active },
   ];
-  return <ResourceCrud title="برندها" description="برندها در اسلایدر داشبورد و فیلتر محصولات نمایش داده می‌شوند." endpoint="catalog/brands/" columns={columns} fields={fields} searchable />;
+  return <ResourceCrud title="برندها" endpoint="catalog/brands/" columns={columns} fields={fields} searchable />;
 }
 
 export function ColorsScreen() {
@@ -70,7 +70,7 @@ export function ColorsScreen() {
     { key: "name", label: "رنگ" }, { key: "hex_code_text", label: "کد", className: "font-mono text-xs", render: (r) => <span dir="ltr">{str(r, "hex_code")}</span> },
     { key: "sort_order", label: "ترتیب" }, { key: "is_active", label: "وضعیت", render: active },
   ];
-  return <ResourceCrud title="رنگ‌ها" description="فهرست رنگ‌های اصلی که هنگام ثبت محصول می‌توانید برای آن انتخاب کنید و برای هر رنگ موجودی جدا بزنید." endpoint="catalog/colors/" columns={columns} fields={fields} searchable />;
+  return <ResourceCrud title="رنگ‌ها" endpoint="catalog/colors/" columns={columns} fields={fields} searchable />;
 }
 
 export function OwnersScreen() {
@@ -84,7 +84,7 @@ export function OwnersScreen() {
     { key: "name", label: "مالک" }, { key: "mobile", label: "موبایل", className: "font-mono text-left [direction:ltr]" },
     { key: "is_active", label: "وضعیت", render: active },
   ];
-  return <ResourceCrud title="مالکان" description="هر محصول به یک مالک تعلق دارد و فروش و سود هر مالک در گزارش‌ها نمایش داده می‌شود." endpoint="catalog/owners/" columns={columns} fields={fields} searchable />;
+  return <ResourceCrud title="مالکان" endpoint="catalog/owners/" columns={columns} fields={fields} searchable />;
 }
 
 export function BannersScreen() {
@@ -103,7 +103,7 @@ export function BannersScreen() {
     { key: "title", label: "عنوان" }, { key: "href", label: "لینک", className: "text-fg-muted" },
     { key: "sort_order", label: "ترتیب" }, { key: "is_active", label: "وضعیت", render: active },
   ];
-  return <ResourceCrud title="بنرهای صفحه اصلی" description="اسلایدهای بالای داشبورد؛ بدون بنر فعال، اسلایدهای پیش‌فرض نمایش داده می‌شود." endpoint="content/banners/" columns={columns} fields={fields} />;
+  return <ResourceCrud title="بنرهای صفحه اصلی" endpoint="content/banners/" columns={columns} fields={fields} />;
 }
 
 export function HomeSectionsScreen() {
@@ -119,7 +119,7 @@ export function HomeSectionsScreen() {
     { key: "limit", label: "تعداد", render: (r) => formatNumber(num(r, "limit")) },
     { key: "sort_order", label: "ترتیب" }, { key: "is_active", label: "وضعیت", render: active },
   ];
-  return <ResourceCrud title="ردیف دسته‌ها در صفحه اصلی" description="زیر «پرفروش‌ترین‌ها» برای هر دسته‌ی انتخابی یک ردیف محصول نمایش داده می‌شود؛ ردیف بدون محصول نشان داده نمی‌شود." endpoint="content/home-sections/" columns={columns} fields={fields} />;
+  return <ResourceCrud title="ردیف دسته‌ها در صفحه اصلی" endpoint="content/home-sections/" columns={columns} fields={fields} />;
 }
 
 export function DepartmentsScreen() {
@@ -165,7 +165,7 @@ export function SmsProvidersScreen() {
     ) : null;
   return (
     <ResourceCrud
-      title="سرویس پیامک" description="کلیدها فقط نوشتنی‌اند و پس از ذخیره نمایش داده نمی‌شوند. برای آی‌پی‌پنل، کلید API و شماره خط ارسال را وارد کنید."
+      title="سرویس پیامک"
       endpoint="sms/providers/" columns={columns} fields={fields} extraActions={credit}
     />
   );
@@ -181,7 +181,7 @@ export function SmsAdminRecipientsScreen() {
     { key: "title", label: "عنوان" }, { key: "mobile", label: "موبایل", className: "font-mono text-left [direction:ltr]" },
     { key: "is_active", label: "وضعیت", render: active },
   ];
-  return <ResourceCrud title="دریافت‌کنندگان پیامک مدیران" description="هشدارهای مدیریتی (تیکت جدید، سفارش، کمبود موجودی، خطاها) به این شماره‌ها پیامک می‌شود." endpoint="sms/admin-recipients/" columns={columns} fields={fields} />;
+  return <ResourceCrud title="دریافت‌کنندگان پیامک مدیران" endpoint="sms/admin-recipients/" columns={columns} fields={fields} />;
 }
 
 export function SmsTemplatesScreen() {
@@ -265,7 +265,7 @@ export function SmsLogsScreen() {
   return (
     <>
       <ResourceCrud
-        title="گزارش پیامک‌ها" description="برای دیدن جزئیات کامل هر پیام، روی ردیف آن بزنید. «سیستمی» یعنی پیام فقط ثبت شده و به پنل پیامکی داده نشده است."
+        title="گزارش پیامک‌ها"
         endpoint="sms/logs/" columns={columns} fields={[]} readOnly searchable onRowOpen={setOpen} filterParams={{ delivery: delivery || undefined }}
         filters={<FilterSelect label="وضعیت" value={delivery} onChange={setDelivery} options={Object.entries(deliveryShort).map(([value, label]) => ({ value, label }))} />}
       />
@@ -299,7 +299,7 @@ export function GatewaysScreen() {
     { key: "is_default", label: "پیش‌فرض", render: (r) => (bool(r, "is_default") ? <ToneBadge tone="primary">پیش‌فرض</ToneBadge> : "—") },
     { key: "is_active", label: "وضعیت", render: active },
   ];
-  return <ResourceCrud title="درگاه‌های پرداخت" description="مرچنت‌کد پس از ذخیره نمایش داده نمی‌شود. درگاه آزمایشی در محیط production فقط برای شماره‌های مجاز کار می‌کند." endpoint="payments/gateways/" columns={columns} fields={fields} />;
+  return <ResourceCrud title="درگاه‌های پرداخت" endpoint="payments/gateways/" columns={columns} fields={fields} />;
 }
 
 export function PaymentsScreen() {
@@ -398,7 +398,7 @@ export function ShippingProvidersScreen() {
     { key: "is_default", label: "پیش‌فرض", render: (r) => (bool(r, "is_default") ? <ToneBadge tone="primary">پیش‌فرض</ToneBadge> : "—") },
     { key: "is_active", label: "وضعیت", render: active },
   ];
-  return <ResourceCrud title="روش‌های ارسال" description="هزینه‌ی ارسال هنگام تأیید سفارش از روش پیش‌فرض محاسبه می‌شود." endpoint="shipping/providers/" columns={columns} fields={fields} wide header={<ShippingOriginCard />} />;
+  return <ResourceCrud title="روش‌های ارسال" endpoint="shipping/providers/" columns={columns} fields={fields} wide header={<ShippingOriginCard />} />;
 }
 
 export function RolesScreen() {
@@ -411,5 +411,5 @@ export function RolesScreen() {
     { key: "title", label: "نقش" }, { key: "slug", label: "نامک", className: "font-mono text-xs" },
     { key: "permissions", label: "تعداد دسترسی", render: (r) => formatNumber(Array.isArray(r.permissions) ? r.permissions.length : 0) },
   ];
-  return <ResourceCrud title="نقش‌ها و دسترسی‌ها" description="نقش‌هایی مثل پشتیبان یا کارشناس محتوا بسازید و دسترسی‌هایشان را مشخص کنید. سوپریوزر همیشه دسترسی کامل دارد." endpoint="rbac/roles/" columns={columns} fields={fields} wide />;
+  return <ResourceCrud title="نقش‌ها و دسترسی‌ها" endpoint="rbac/roles/" columns={columns} fields={fields} wide />;
 }

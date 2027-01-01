@@ -65,7 +65,7 @@ export function ArticlesScreen() {
   ];
   return (
     <div>
-      <PageHeader title="مقالات" description="مقاله‌های سئو را با کد JSX بنویسید یا فایل آن را بارگذاری کنید." actions={<Link href="/admin/articles/new" className="transition-smooth flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-medium text-primary-fg hover:bg-primary-strong"><Plus className="size-4" />مقاله‌ی جدید</Link>} />
+      <PageHeader title="مقالات" actions={<Link href="/admin/articles/new" className="transition-smooth flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-medium text-primary-fg hover:bg-primary-strong"><Plus className="size-4" />مقاله‌ی جدید</Link>} />
       <ResourceList endpoint="content/articles/" columns={columns} searchable onRowClick={(row) => router.push(`/admin/articles/${str(row, "id")}`)} />
     </div>
   );
@@ -129,7 +129,7 @@ function ArticleForm({ id, row, onChanged, onSaved }: { id: string | null; row: 
     <div className="flex flex-col gap-4">
       <PageHeader
         title={isEdit ? "ویرایش مقاله" : "مقاله‌ی جدید"}
-        description={row ? `زمان مطالعه: ${formatNumber(num(row, "reading_minutes"))} دقیقه` : undefined}
+        meta={row ? `زمان مطالعه: ${formatNumber(num(row, "reading_minutes"))} دقیقه` : undefined}
         actions={
           <>
             <ListLink href="/admin/articles" className="text-sm text-primary-ink">بازگشت</ListLink>

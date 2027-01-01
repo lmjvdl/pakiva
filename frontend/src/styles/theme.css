@@ -239,7 +239,7 @@
   --surface: oklch(1 0 0);
   --surface-raised: oklch(1 0 0);
   --surface-sunken: oklch(0.94 0 0);
-  --border: oklch(0.45 0 0);
+  --border: oklch(0.72 0 0);
   --fg: oklch(0 0 0);
   --fg-muted: oklch(0.32 0 0);
   --primary: oklch(0 0 0);
@@ -277,7 +277,7 @@
 }
 
 .paper-framed {
-  border: 4px double var(--fg);
+  border: 1px solid var(--border);
   padding: calc(1rem * var(--s));
 }
 

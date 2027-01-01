@@ -19,6 +19,9 @@ export interface OptionsSource {
 /** Every brand picker of the panel; searchable by the Persian and the English name. */
 export const brandSource: OptionsSource = { path: "catalog/brands/", labelKey: "name", detailKey: "english_name" };
 
+/** The category tree, for pickers and list filters. */
+export const categoryTreeSource: OptionsSource = { path: "catalog/categories/tree/", labelKey: "name", tree: true };
+
 export interface FieldDef {
   name: string;
   label: string;

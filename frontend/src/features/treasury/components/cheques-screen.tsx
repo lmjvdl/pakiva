@@ -55,7 +55,6 @@ export function ChequesScreen() {
     <div>
       <PageHeader
         title="چک و سفته"
-        description="هر تغییر وضعیت (واگذاری به بانک، وصول، برگشت، خرج...) خودکار سند حسابداری می‌سازد."
         actions={<><TourHelpButton tour={tour} /><Button data-tour="cheque-new" onClick={() => setDialog({ type: "new", direction: "received" })}>ثبت چک دریافتی</Button><Button variant="soft" onClick={() => setDialog({ type: "new", direction: "issued" })}>ثبت چک پرداختی</Button></>}
       />
       <div data-tour="cheques-table">

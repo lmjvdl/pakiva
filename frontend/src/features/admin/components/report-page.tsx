@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Donut } from "@/features/admin/components/charts/donut";
 import { LineChart } from "@/features/admin/components/charts/line-chart";
 import { DateRangeBar } from "@/features/admin/components/date-range-bar";
+import { SalesPeriods } from "@/features/admin/components/sales-periods";
 import { Card } from "@/features/admin/components/ui/card";
 import { DataTable, type Column } from "@/features/admin/components/ui/data-table";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
@@ -39,7 +40,6 @@ export function ReportPage({ config }: { config: ReportConfig }) {
     <div>
       <PageHeader
         title={config.title}
-        description={config.description}
         actions={
           <a href={downloadUrl(`reports/${config.id}/`, { ...params, export: "csv" })} className="transition-smooth flex h-11 items-center gap-2 rounded-xl bg-primary-soft px-4 text-sm font-medium text-primary-ink hover:bg-surface-sunken">
             <Download className="size-4" />خروجی CSV
@@ -67,7 +67,7 @@ export function ReportPage({ config }: { config: ReportConfig }) {
             <Donut slices={byStatus.map((row) => ({ label: str(row, "label"), value: num(row, "count") }))} />
           </Card>
         )}
-        <DataTable columns={columns} rows={tableRows} loading={loading} rowKey="__none" />
+        {config.chart === "timeseries" && data ? <SalesPeriods rows={series} /> : <DataTable columns={columns} rows={tableRows} loading={loading} rowKey="__none" />}
         {data && bool(data, "truncated") && <p className="mt-2 text-xs text-fg-muted">{formatNumber(tableRows.length)} ردیف نخست نمایش داده شد.</p>}
       </div>
     </div>

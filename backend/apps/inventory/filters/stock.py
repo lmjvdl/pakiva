@@ -1,18 +1,19 @@
 import django_filters
 from django.db.models import F, QuerySet
 
+from apps.catalog.filters import StaffProductFilterSet
 from apps.catalog.models import Product
 from apps.inventory.models import StockMovement
 
 STATUS_CHOICES = (("out", "ناموجود"), ("low", "کم‌موجودی"), ("ok", "موجود"))
 
 
-class StockFilter(django_filters.FilterSet):
+class StockFilter(StaffProductFilterSet):
     status = django_filters.ChoiceFilter(choices=STATUS_CHOICES, method="filter_status")
 
     class Meta:
         model = Product
-        fields = ("category", "brand", "is_active")
+        fields = ("is_active",)
 
     def filter_status(self, queryset: QuerySet[Product], name: str, value: str) -> QuerySet[Product]:
         if value == "out":

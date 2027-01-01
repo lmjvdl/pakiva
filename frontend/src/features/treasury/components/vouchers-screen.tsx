@@ -54,7 +54,6 @@ export function VouchersScreen() {
     <div>
       <PageHeader
         title="دریافت و پرداخت"
-        description="همه‌ی حرکت‌های پول: دریافت، پرداخت، انتقال بین حساب‌ها و تسویه کارتخوان. هر سند خودکار سند حسابداری می‌سازد."
         actions={
           <>
             <TourHelpButton tour={tour} />

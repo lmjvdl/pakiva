@@ -5,7 +5,7 @@ import { flows, glossary, tips } from "@/features/accounting/lib/guide-content";
 export function GuideScreen() {
   return (
     <div>
-      <PageHeader title="راهنمای حسابداری" description="بدون نیاز به دانش حسابداری: بیشتر کارها خودکار انجام می‌شود و شما فقط اتفاق‌های روزمره را ثبت می‌کنید." />
+      <PageHeader title="راهنمای حسابداری" />
       <section className="mb-8">
         <h2 className="mb-3 text-lg font-semibold">قبل از شروع</h2>
         <ul className="grid gap-2 text-sm">
