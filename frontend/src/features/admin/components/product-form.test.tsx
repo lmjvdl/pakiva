@@ -5,8 +5,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ProductForm } from "@/features/admin/components/product-form";
 import type { FieldDef } from "@/features/admin/lib/fields";
 
-const { adminSubmit, adminList, adminAction } = vi.hoisted(() => ({ adminSubmit: vi.fn(), adminList: vi.fn(), adminAction: vi.fn() }));
-vi.mock("@/features/admin/lib/api", async (original) => ({ ...(await original<object>()), adminSubmit, adminList, adminAction }));
+const { adminSubmit, adminList, adminAction, adminGetAny } = vi.hoisted(() => ({ adminGetAny: vi.fn(), adminSubmit: vi.fn(), adminList: vi.fn(), adminAction: vi.fn() }));
+vi.mock("@/features/admin/lib/api", async (original) => ({ ...(await original<object>()), adminSubmit, adminList, adminAction, adminGetAny }));
 const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/admin/products/5", useSearchParams: () => new URLSearchParams() }));
 
@@ -35,6 +35,7 @@ const setup = (product: typeof row | typeof plain = row) => {
 describe("ProductForm", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    adminGetAny.mockResolvedValue({ ok: false, message: "", errors: null, status: 500 });
     Element.prototype.scrollIntoView = vi.fn();
     adminList.mockImplementation((url: string) => Promise.resolve({ ok: true, data: url.includes("attributes") ? { count: 2, results: attributes } : { count: 0, results: [] } }));
     adminSubmit.mockImplementation((_method: string, _path: string, body: { title?: string }) => Promise.resolve({ ok: true, data: { ...row, ...body, variants: [{ ...row.variants[0], stock: 9 }], attribute_values: [row.attribute_values[1]] } }));
@@ -138,5 +139,27 @@ describe("ProductForm", () => {
     await user.click(screen.getByRole("combobox", { name: /افزودن مشخصه/ }));
     await user.click(within(await screen.findByRole("listbox")).getByText("رنگ"));
     expect(screen.getByRole("textbox", { name: "رنگ" })).toHaveValue("");
+  });
+
+  it("offers the category's own attributes and the varieties while the product is still being created", async () => {
+    const category: FieldDef = { name: "category", label: "دسته", kind: "text" };
+    adminList.mockImplementation((url: string) => Promise.resolve({ ok: true, data: url.includes("attributes") ? { count: 2, results: [{ ...attributes[0], categories: [1] }, { ...attributes[1], categories: [9] }] } : { count: 0, results: [] } }));
+    adminGetAny.mockResolvedValue({ ok: true, data: [{ id: 1, name: "گوشی", children: [{ id: 2, name: "سامسونگ", children: [] }] }] });
+    const user = userEvent.setup();
+    render(<ProductForm fields={[...fields, category]} row={null} onSaved={vi.fn()} />);
+    await user.type(screen.getByLabelText(/عنوان محصول/), "نو");
+    await user.type(screen.getByLabelText(/کد کالا/), "N-1");
+    await user.type(screen.getByLabelText(/قیمت فروش/), "1000");
+    await user.type(screen.getByLabelText(/دسته/), "2");
+    await user.type(await screen.findByRole("textbox", { name: "جنس" }), "چرم");
+    expect(screen.queryByRole("textbox", { name: "رنگ" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: /^تنوعمدل/ }));
+    await user.type(screen.getByLabelText("نام تنوع"), "الف");
+    await user.click(screen.getByRole("button", { name: "ذخیره" }));
+    await waitFor(() => expect(adminSubmit).toHaveBeenCalledTimes(1));
+    const [method, path, body] = adminSubmit.mock.calls[0]!;
+    expect([method, path]).toEqual(["POST", "catalog/products/"]);
+    expect(body).toMatchObject({ title: "نو", attributes: [{ attribute: 7, value_text: "چرم" }], variants: [{ option_name: "الف" }] });
+    expect(body).not.toHaveProperty("stock");
   });
 });

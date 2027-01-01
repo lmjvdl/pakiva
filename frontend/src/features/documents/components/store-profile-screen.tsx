@@ -34,7 +34,7 @@ export function StoreProfileScreen() {
   }, []);
   return (
     <div>
-      <PageHeader title="مشخصات فروشگاه (سربرگ)" description="این اطلاعات بالای فاکتور و برگه‌ی قرارداد اقساطی چاپ می‌شود. حساب‌های بانکی چاپی را از صفحه‌ی «حساب‌های بانکی» انتخاب کنید." />
+      <PageHeader title="مشخصات فروشگاه (سربرگ)" />
       {row && <ResourceForm fields={fields} endpoint="documents/store-profile/" row={row} submit={{ method: "PUT", path: "documents/store-profile/" }} onSaved={setRow} />}
     </div>
   );

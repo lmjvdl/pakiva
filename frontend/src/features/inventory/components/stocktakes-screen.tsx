@@ -40,7 +40,6 @@ export function StocktakesScreen() {
     <div>
       <PageHeader
         title="انبارگردانی"
-        description="تعداد واقعی کالاها را بشمارید و فقط اختلاف با موجودی سیستم را در انبار ثبت کنید."
         actions={
           <>
             <TourHelpButton tour={tour} />

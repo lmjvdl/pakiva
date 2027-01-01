@@ -23,25 +23,24 @@ interface DataTableProps<Row> {
   rowKey: (row: Row, index: number) => string;
   /** Totals row: a `<tr>` for the table, any block for the stacked cards. */
   footer?: (stacked: boolean) => ReactNode;
-  headerClassName?: string;
 }
 
-const cell = "border border-fg px-2 py-1 align-middle [overflow-wrap:anywhere]";
+const cell = "border border-border px-2 py-1 align-middle [overflow-wrap:anywhere]";
 
 /** A table that turns into bordered cards on narrow paper so nothing is squeezed or cut off. */
-export function DataTable<Row>({ columns, rows, rowKey, footer, headerClassName = "bg-fg text-surface" }: DataTableProps<Row>) {
+export function DataTable<Row>({ columns, rows, rowKey, footer }: DataTableProps<Row>) {
   const { stacked } = usePaper();
   if (stacked) return <StackedRows columns={columns} rows={rows} rowKey={rowKey} footer={footer} />;
   return (
-    <table className="w-full border-collapse border-2 border-fg text-sm">
+    <table className="w-full border-collapse border border-fg text-sm">
       <thead>
-        <tr className={headerClassName}>
+        <tr className="font-black">
           {columns.map((column) => <th key={column.header} className={`${cell} text-center ${column.compact ? "w-px whitespace-nowrap" : ""}`}>{column.header}</th>)}
         </tr>
       </thead>
       <tbody>
         {rows.map((row, index) => (
-          <tr key={rowKey(row, index)} className={`break-inside-avoid ${index % 2 === 1 ? "bg-surface-sunken" : ""}`}>
+          <tr key={rowKey(row, index)} className="break-inside-avoid">
             {columns.map((column) => (
               <td key={column.header} className={`${cell} ${column.primary ? "text-start font-bold" : "text-center"} ${column.bold ? "font-bold" : ""} ${column.compact ? "w-px whitespace-nowrap" : ""} ${column.blank ? "h-9 min-w-24" : ""}`}>
                 {column.blank ? null : column.cell(row, index)}
@@ -55,15 +54,15 @@ export function DataTable<Row>({ columns, rows, rowKey, footer, headerClassName 
   );
 }
 
-function StackedRows<Row>({ columns, rows, rowKey, footer }: Omit<DataTableProps<Row>, "headerClassName">) {
+function StackedRows<Row>({ columns, rows, rowKey, footer }: DataTableProps<Row>) {
   const primary = columns.find((column) => column.primary) ?? columns[0];
   if (!primary) return null;
   const details = columns.filter((column) => column !== primary && !column.tableOnly);
   return (
-    <div className="border-2 border-fg text-sm">
+    <div className="border border-fg text-sm">
       <ul>
         {rows.map((row, index) => (
-          <li key={rowKey(row, index)} className={`break-inside-avoid border-b border-fg ${index % 2 === 1 ? "bg-surface-sunken" : ""}`}>
+          <li key={rowKey(row, index)} className="break-inside-avoid border-b border-border">
             <p className="flex gap-2 border-b border-border px-2 py-1 font-bold [overflow-wrap:anywhere]"><span>{formatNumber(index + 1)}.</span><span className="min-w-0 flex-1">{primary.cell(row, index)}</span></p>
             <dl className="px-2 py-1">
               {details.map((column) => (

@@ -51,7 +51,7 @@ export function FiscalYearsScreen() {
   ];
   return (
     <div>
-      <PageHeader title="سال مالی" description="هر سند در سال مالی تاریخ خودش شماره‌گذاری می‌شود." actions={<Button onClick={() => setCreating(true)}><Plus className="size-4" />سال مالی جدید</Button>} />
+      <PageHeader title="سال مالی" actions={<Button onClick={() => setCreating(true)}><Plus className="size-4" />سال مالی جدید</Button>} />
       <ResourceList key={version} endpoint="accounting/fiscal-years/" columns={columns} />
       <Modal open={creating} onClose={() => setCreating(false)} title="سال مالی جدید">
         <ResourceForm fields={createFields} endpoint="accounting/fiscal-years/" row={null} onSaved={done} submitLabel="ایجاد" />

@@ -6,13 +6,17 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ColorDot } from "@/components/ui/color-dot";
+import { SquareImage } from "@/components/ui/square-image";
 import { formatNumber } from "@/lib/format";
+import { mediaUrl } from "@/lib/media";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
+import { ProductFilters } from "@/features/admin/components/product-filters";
 import type { Column } from "@/features/admin/components/ui/data-table";
 import { FilterSelect } from "@/features/admin/components/ui/filter-select";
 import { PageHeader } from "@/features/admin/components/ui/page-header";
 import type { Row } from "@/features/admin/lib/api";
-import { useListParam } from "@/features/admin/lib/list-url";
+import { categoryTreeSource } from "@/features/admin/lib/fields";
+import { useListFilters, useListParam } from "@/features/admin/lib/list-url";
 import { num, rows, str } from "@/features/admin/lib/row";
 import { AdjustStockModal } from "@/features/inventory/components/adjust-stock-modal";
 import { AuditModal } from "@/features/inventory/components/audit-modal";
@@ -48,6 +52,9 @@ const LABEL = "sr-only 2xl:not-sr-only";
 
 export function StockScreen() {
   const [status, setStatus] = useListParam("status");
+  const [category, setCategory] = useListParam("category");
+  const [search] = useListParam("search");
+  const [filters, setFilters] = useListFilters();
   const [version, setVersion] = useState(0);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [listReady, setListReady] = useState(false);
@@ -61,7 +68,12 @@ export function StockScreen() {
   const columns: Column[] = [
     {
       key: "title", label: "کالا", primary: true,
-      render: (row) => <span className="block"><span className="font-medium">{str(row, "title")}</span><span className="block text-xs text-fg-muted" dir="ltr">{str(row, "sku")}</span><VariantChips row={row} /></span>,
+      render: (row) => (
+        <span className="flex items-start gap-3">
+          <SquareImage src={mediaUrl(str(row, "image"))} className="size-12" />
+          <span className="min-w-0"><span className="font-medium">{str(row, "title")}</span><span className="block text-xs text-fg-muted"><bdi dir="ltr">{str(row, "sku")}</bdi></span><VariantChips row={row} /></span>
+        </span>
+      ),
     },
     { key: "category_name", label: "دسته", hideOnMobile: true },
     { key: "stock", label: "موجودی", render: (row) => <span className="font-bold">{formatNumber(num(row, "stock"))}</span> },
@@ -83,7 +95,6 @@ export function StockScreen() {
     <div>
       <PageHeader
         title="موجودی کالاها"
-        description="موجودی همه‌ی کالاها، تنوع‌ها و رنگ‌ها. هر تغییر در تاریخچه‌ی حرکات ثبت می‌شود."
         actions={
           <>
             <TourHelpButton tour={tour} />
@@ -96,9 +107,15 @@ export function StockScreen() {
         endpoint="inventory/stock/"
         columns={columns}
         searchable
-        params={{ status: status || undefined, v: String(version) }}
+        params={{ ...filters, status: status || undefined, category: category || undefined, v: String(version) }}
         onLoaded={() => setListReady(true)}
-        filters={<span data-tour="stock-filters" className="flex items-center"><FilterSelect label="وضعیت" value={status} options={statusOptions} onChange={setStatus} /></span>}
+        filters={
+          <div data-tour="stock-filters" className="flex flex-wrap items-center gap-3">
+            <FilterSelect label="وضعیت" value={status} options={statusOptions} onChange={setStatus} />
+            <FilterSelect label="دسته" value={category} source={categoryTreeSource} onChange={setCategory} />
+            <ProductFilters endpoint="inventory/stock/" context={{ search, category, status }} values={filters} onChange={setFilters} />
+          </div>
+        }
       />
       {dialog?.kind === "adjust" && <AdjustStockModal product={dialog.product} onClose={() => setDialog(null)} onSaved={saved} />}
       {dialog?.kind === "reorder" && <ReorderLevelModal product={dialog.product} onClose={() => setDialog(null)} onSaved={saved} />}

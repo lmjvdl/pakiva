@@ -1,3 +1,12 @@
-from .product import AttributeFilterBackend, InStockFirstOrderingFilter, NormalizedSearchFilter, ProductFilterSet
+from .product import (
+    AdminProductFilterSet,
+    AttributeFilterBackend,
+    InStockFirstOrderingFilter,
+    NormalizedSearchFilter,
+    ProductFilterSet,
+    StaffProductFilterSet,
+)
 
-__all__ = ("AttributeFilterBackend", "InStockFirstOrderingFilter", "NormalizedSearchFilter", "ProductFilterSet")
+__all__ = (
+    "AdminProductFilterSet", "AttributeFilterBackend", "InStockFirstOrderingFilter", "NormalizedSearchFilter", "ProductFilterSet", "StaffProductFilterSet",
+)

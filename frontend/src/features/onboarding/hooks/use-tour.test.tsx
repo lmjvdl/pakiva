@@ -1,10 +1,15 @@
 import { act, renderHook } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { SeenToursProvider } from "@/features/onboarding/lib/seen-tours-context";
 import { hasSeenTour, markTourSeen } from "@/features/onboarding/lib/tour-store";
 import type { TourStep } from "@/features/onboarding/lib/types";
 
 import { useTour } from "./use-tour";
+
+const adminSend = vi.hoisted(() => vi.fn());
+vi.mock("@/features/admin/lib/api", () => ({ adminSend }));
 
 const steps: TourStep[] = [
   { target: "one", title: "اول", body: "الف" },
@@ -66,6 +71,26 @@ describe("useTour", () => {
     rerender({});
     act(() => vi.advanceTimersByTime(2000));
     expect(result.current.active).toBe(false);
+  });
+
+  it("is not shown again when the page was left half-way", () => {
+    const first = render();
+    act(() => vi.advanceTimersByTime(600));
+    expect(first.result.current.active).toBe(true);
+    first.unmount();
+    const second = render();
+    act(() => vi.advanceTimersByTime(2000));
+    expect(second.result.current.active).toBe(false);
+  });
+
+  it("is not shown to an account that saw it on another device, and tells the account when it is", () => {
+    const wrapper = ({ children }: { children: ReactNode }) => <SeenToursProvider initial={{ t: 1 }}>{children}</SeenToursProvider>;
+    const old = renderHook(() => useTour({ id: "t", steps }), { wrapper });
+    const fresh = renderHook(() => useTour({ id: "new", steps }), { wrapper });
+    act(() => vi.advanceTimersByTime(2000));
+    expect(old.result.current.active).toBe(false);
+    expect(fresh.result.current.active).toBe(true);
+    expect(adminSend).toHaveBeenCalledExactlyOnceWith("POST", "tours/", { tour: "new", version: 1 });
   });
 
   it("skipping also counts as seen", () => {

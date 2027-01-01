@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 
-import type { Row } from "@/features/admin/lib/api";
+import { adminGetAny, type Row } from "@/features/admin/lib/api";
 import { adminListAll } from "@/features/admin/lib/api-all";
+import { categoryBranch } from "@/features/admin/lib/category-trail";
 import { num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { listErrors } from "@/features/admin/lib/server-errors";
+import { treeSchema, type TreeNode } from "@/features/admin/lib/use-options";
 
 export interface AttributeDef {
   id: number;
@@ -13,6 +15,8 @@ export interface AttributeDef {
   kind: string;
   unit: string;
   options: { id: number; value: string }[];
+  /** Categories it was made for (their sub-categories included); empty for an attribute of every product. */
+  categories: number[];
 }
 
 /** One row of the specs table: an attribute and its value as typed. */
@@ -23,6 +27,7 @@ export interface SpecDraft {
 
 const toDef = (row: Row): AttributeDef => ({
   id: num(row, "id"), name: str(row, "name"), kind: str(row, "kind"), unit: str(row, "unit"),
+  categories: Array.isArray(row.categories) ? row.categories.map(Number) : [],
   options: rowsOf(row, "options").map((option) => ({ id: num(option, "id"), value: str(option, "value") })),
 });
 
@@ -45,12 +50,14 @@ function toPayload(def: AttributeDef, value: string): Record<string, number | st
 /** Unsaved specs table of a product. Rows left empty are dropped on save, like rows removed with the delete button. */
 export function useAttributesDraft(row: Row) {
   const [defs, setDefs] = useState<AttributeDef[] | null>(null);
+  const [tree, setTree] = useState<TreeNode[]>([]);
   const [specs, setSpecs] = useState<SpecDraft[]>(() => specsFrom(row));
   const [errors, setErrors] = useState<Record<number, string>>({});
   const [dirty, setDirty] = useState(false);
   useEffect(() => {
     let active = true;
     void adminListAll("catalog/attributes/").then((list) => active && list && setDefs(list.map(toDef)));
+    void adminGetAny("catalog/categories/tree/", treeSchema).then((result) => active && result.ok && setTree(result.data));
     return () => {
       active = false;
     };
@@ -67,7 +74,16 @@ export function useAttributesDraft(row: Row) {
   });
   return {
     defs, specs, errors, dirty,
-    setValue: (attribute: number, value: string) => change(specs.map((spec) => (spec.attribute === attribute ? { attribute, value } : spec))),
+    setValue: (attribute: number, value: string) => change(
+      specs.some((spec) => spec.attribute === attribute)
+        ? specs.map((spec) => (spec.attribute === attribute ? { attribute, value } : spec))
+        : [...specs, { attribute, value }],
+    ),
+    /** Attributes made for this category or one above it. */
+    defsOf: (category: number): AttributeDef[] => {
+      const branch = new Set(categoryBranch(tree, category).map((node) => node.id));
+      return (defs ?? []).filter((def) => def.categories.some((id) => branch.has(id)));
+    },
     add: (attribute: number) => change([...specs, { attribute, value: "" }]),
     remove: (attribute: number) => change(specs.filter((spec) => spec.attribute !== attribute)),
     payload: () => (dirty ? { attributes: filled.map(({ def, value }) => toPayload(def, value)) } : {}),

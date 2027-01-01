@@ -54,6 +54,7 @@ def test_custom_terms_replace_defaults(admin, contract):
 def test_order_invoice(admin, db):
     order = pending_order()
     data = admin.get(f"{BASE}/orders/{order.pk}/").json()["data"]
+    assert data["kind"] == "order"
     assert data["invoice"]["number"] == order.number and data["invoice"]["total"] == order.total
     assert data["buyer"]["name"] == order.receiver_name and data["tax"]["enabled"] is False
 

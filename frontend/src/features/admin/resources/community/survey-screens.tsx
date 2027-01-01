@@ -33,7 +33,7 @@ export function SurveysAdminScreen() {
   ];
   return (
     <div>
-      <PageHeader title="نظرسنجی‌ها" description="نظرسنجی بسازید، منتشر کنید و نتایج را ببینید. هر کاربر فقط یک‌بار شرکت می‌کند."
+      <PageHeader title="نظرسنجی‌ها"
         actions={<Link href="/admin/surveys/new"><Button><Plus className="size-4" aria-hidden />نظرسنجی جدید</Button></Link>} />
       <DataTable columns={columns} rows={rows} loading={loading} actions={(row) => (
         <div className="flex flex-wrap items-center gap-1">

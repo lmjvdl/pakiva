@@ -33,7 +33,6 @@ export function BuyerPhotosAdminScreen() {
   return (
     <ModerationQueue
       title="تصاویر ارسالی خریداران" endpoint="community/buyer-photos/" columns={columns}
-      description="خریداران تا ۴ تصویر همراه با توضیح برای هر محصول ارسال می‌کنند. پس از تأیید شما در بخش «خریداران» گالری محصول نمایش داده می‌شود."
     />
   );
 }

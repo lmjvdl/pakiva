@@ -29,7 +29,6 @@ export const statusBadge = (row: Row): ReactNode => {
 
 interface ModerationQueueProps {
   title: string;
-  description: string;
   /** Collection endpoint with a trailing slash, e.g. `community/reviews/`. */
   endpoint: string;
   columns: Column[];
@@ -43,7 +42,7 @@ interface ModerationQueueProps {
 }
 
 /** Moderation inbox shared by reviews, questions and comments: status tabs with live counts, search, paged table. */
-export function ModerationQueue({ title, description, endpoint, columns, rowActions, onRowClick, filters, params, refreshKey = 0 }: ModerationQueueProps) {
+export function ModerationQueue({ title, endpoint, columns, rowActions, onRowClick, filters, params, refreshKey = 0 }: ModerationQueueProps) {
   const [statusParam, setStatus] = useListParam("status", DEFAULT_STATUS);
   const status = STATUSES.find((value) => value === statusParam) ?? DEFAULT_STATUS;
   const [search, setSearch] = useListParam("search");
@@ -65,7 +64,7 @@ export function ModerationQueue({ title, description, endpoint, columns, rowActi
 
   return (
     <div>
-      <PageHeader title={title} description={description} />
+      <PageHeader title={title} />
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <ChipGroup label="وضعیت" value={status} options={tabs} onChange={setStatus} />
       </div>

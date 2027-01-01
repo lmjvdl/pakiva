@@ -6,6 +6,11 @@ const numberFormat = new Intl.NumberFormat("fa-IR");
 /** Format a number with Persian digits and grouping. */
 export const formatNumber = (value: number): string => numberFormat.format(value);
 
+const compactFormat = new Intl.NumberFormat("fa-IR", { notation: "compact", maximumFractionDigits: 1 });
+
+/** Short form for chart axes, e.g. «۱۲ میلیون». */
+export const formatCompact = (value: number): string => compactFormat.format(value);
+
 /** Replaces ASCII digits with Persian digits (keeps leading zeros, unlike number formatting). */
 export const toPersianDigits = (value: string): string => value.replace(/\d/g, (digit) => "۰۱۲۳۴۵۶۷۸۹"[Number(digit)] ?? digit);
 

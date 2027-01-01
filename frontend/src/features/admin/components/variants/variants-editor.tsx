@@ -87,7 +87,7 @@ export function VariantsEditor({ row, draft }: { row: Row; draft: VariantsDraft 
         <div className="flex flex-wrap items-center gap-3">
           {(mode !== "color" || groups.length === 0) && <Button variant="soft" onClick={() => update([...groups, newGroup()])}><Plus className="size-4" />{mode === "color" ? "افزودن رنگ" : "افزودن تنوع"}</Button>}
           <span className="text-sm text-fg-muted">مجموع موجودی: <b className="text-fg">{formatNumber(total)}</b></span>
-          {total !== current && <span className="text-xs text-fg-muted">(موجودی ثبت‌شده‌ی فعلی: {formatNumber(current)})</span>}
+          {saved && total !== current && <span className="text-xs text-fg-muted">(موجودی ثبت‌شده‌ی فعلی: {formatNumber(current)})</span>}
         </div>
       )}
       {problem && <p role="status" className="text-xs text-danger">{problem}</p>}

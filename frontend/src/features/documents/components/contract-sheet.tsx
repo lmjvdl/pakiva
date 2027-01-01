@@ -39,7 +39,7 @@ function Schedule({ doc }: { doc: ContractDoc }) {
 }
 
 function Goods({ doc }: { doc: ContractDoc }) {
-  return <DataTable columns={goodsColumns} rows={doc.items} rowKey={(item, index) => `${item.title}${index}`} headerClassName="bg-surface-sunken" />;
+  return <DataTable columns={goodsColumns} rows={doc.items} rowKey={(item, index) => `${item.title}${index}`} />;
 }
 
 function Summary({ doc }: { doc: ContractDoc }) {

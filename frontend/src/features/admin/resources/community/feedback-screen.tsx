@@ -42,7 +42,7 @@ export function FeedbackAdminScreen() {
   return (
     <div>
       <PageHeader
-        title="انتقادات و پیشنهادات" description="پیام‌های مشتریان و بازدیدکنندگان؛ وضعیت، یادداشت داخلی و پاسخ عمومی را ثبت کنید."
+        title="انتقادات و پیشنهادات"
         actions={<a href={downloadUrl("community/feedback/export/", params)}><Button variant="soft"><Download className="size-4" aria-hidden />خروجی CSV</Button></a>}
       />
       <ResourceList

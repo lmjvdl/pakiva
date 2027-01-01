@@ -12,13 +12,13 @@ export interface Option {
   description?: string;
 }
 
-interface TreeNode {
+export interface TreeNode {
   id: number;
   name: string;
   children: TreeNode[];
 }
 
-const treeSchema: z.ZodType<TreeNode[]> = z.array(z.lazy((): z.ZodType<TreeNode> => z.object({ id: z.number(), name: z.string(), children: treeSchema })));
+export const treeSchema: z.ZodType<TreeNode[]> = z.array(z.lazy((): z.ZodType<TreeNode> => z.object({ id: z.number(), name: z.string(), children: treeSchema })));
 
 function flatten(nodes: TreeNode[], depth = 0): Option[] {
   return nodes.flatMap((node) => [{ value: String(node.id), label: `${"— ".repeat(depth)}${node.name}` }, ...flatten(node.children, depth + 1)]);

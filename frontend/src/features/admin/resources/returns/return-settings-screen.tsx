@@ -46,7 +46,7 @@ function PolicyCard() {
 export function ReturnSettingsScreen() {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="تنظیمات مرجوعی" description="مهلت، شرایط و دلایلی که مشتری هنگام ثبت درخواست می‌بیند." />
+      <PageHeader title="تنظیمات مرجوعی" />
       <PolicyCard />
       <ResourceCrud title="دلایل مرجوعی" endpoint="returns/reasons/" columns={reasonColumns} fields={reasonFields} />
     </div>

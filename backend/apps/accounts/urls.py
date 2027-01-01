@@ -4,6 +4,7 @@ from rest_framework.routers import DefaultRouter
 from apps.accounts.views.admin import AdminUserViewSet
 from apps.accounts.views.auth import AdminLoginView, LogoutView, OtpRequestView, OtpVerifyView, TokenRefreshView
 from apps.accounts.views.profile import AddressViewSet, MeView
+from apps.accounts.views.tours import SeenToursView
 
 router = DefaultRouter()
 router.register("addresses", AddressViewSet, basename="address")
@@ -20,4 +21,8 @@ urlpatterns = [
 admin_router = DefaultRouter()
 admin_router.register("users", AdminUserViewSet, basename="admin-user")
 
-admin_urlpatterns = [path("auth/login/", AdminLoginView.as_view(), name="admin-login"), *admin_router.urls]
+admin_urlpatterns = [
+    path("auth/login/", AdminLoginView.as_view(), name="admin-login"),
+    path("tours/", SeenToursView.as_view(), name="admin-seen-tours"),
+    *admin_router.urls,
+]

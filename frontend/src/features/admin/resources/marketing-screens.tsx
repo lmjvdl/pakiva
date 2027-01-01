@@ -71,7 +71,7 @@ export function SmsCampaignsScreen() {
     ) : null;
   return (
     <ResourceCrud
-      title="کمپین‌های پیامکی" description="فقط برای مشتریانی ارسال می‌شود که دریافت پیامک تبلیغاتی را از پروفایل خود فعال کرده‌اند."
+      title="کمپین‌های پیامکی"
       endpoint="marketing/sms-campaigns/" columns={columns} fields={fields} extraActions={send}
     />
   );

@@ -21,7 +21,6 @@ const PAGE_SIZE = 20;
 
 interface ResourceCrudProps {
   title: string;
-  description?: string;
   endpoint: string;
   columns: Column[];
   fields: FieldDef[];
@@ -45,7 +44,7 @@ interface ResourceCrudProps {
 
 /** List + modal create/edit + delete for any admin collection endpoint. */
 export function ResourceCrud({
-  title, description, endpoint, columns, fields, searchable, extraActions, readOnly, onRowOpen, canCreate = true, canDelete = true,
+  title, endpoint, columns, fields, searchable, extraActions, readOnly, onRowOpen, canCreate = true, canDelete = true,
   filters, filterParams, wide, header, actionsBefore, addTourId,
 }: ResourceCrudProps) {
   const [search, setSearch] = useListParam("search");
@@ -67,7 +66,6 @@ export function ResourceCrud({
     <div>
       <PageHeader
         title={title}
-        description={description}
         actions={
           <>
             {actionsBefore}

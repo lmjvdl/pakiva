@@ -96,7 +96,6 @@ export function ContactScreen() {
   return (
     <ResourceCrud
       title="صفحه‌ی ارتباط با ما"
-      description="متن‌ها، نشانی و راه‌های ارتباطی که در صفحه‌ی /contact نمایش داده می‌شود. لوگو، گروه و قالب لینک هر نوع در «انواع راه‌های ارتباطی» تنظیم می‌شود."
       endpoint="content/contact-channels/" columns={columns} fields={fields} header={<PageSettingsCard />}
     />
   );

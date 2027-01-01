@@ -74,11 +74,14 @@ export function ProductForm({ fields: allFields, row, onSaved, images, onDeleted
   const showsCost = useCan()(PERMISSIONS.costView);
   const fields = useMemo(() => (showsCost ? allFields : allFields.filter((field) => field.name !== "cost_price")), [allFields, showsCost]);
   const isEdit = row !== null;
-  const schema = useMemo(() => buildSchema(fields, isEdit), [fields, isEdit]);
+  const variants = useVariantsDraft(row ?? NEW_PRODUCT);
+  // A new product that is divided has no stock of its own: each variety and color brings its stock.
+  const ownsStock = isEdit || variants.mode === null;
+  const active = useMemo(() => (ownsStock ? fields : fields.filter((field) => field.name !== "stock")), [fields, ownsStock]);
+  const schema = useMemo(() => buildSchema(active, isEdit), [active, isEdit]);
   const { register, control, handleSubmit, setError, reset, formState } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: toFormValues(fields, row) });
   const byName = useMemo(() => new Map(fields.map((field) => [field.name, field])), [fields]);
 
-  const variants = useVariantsDraft(row ?? NEW_PRODUCT);
   const attributes = useAttributesDraft(row ?? NEW_PRODUCT);
   const { dirtyFields, isSubmitting } = formState;
   const dirty = Object.keys(dirtyFields).length > 0 || variants.dirty || attributes.dirty;
@@ -87,7 +90,7 @@ export function ProductForm({ fields: allFields, row, onSaved, images, onDeleted
   /** Store the changes; resolves to the saved product, or null when something has to be corrected first. */
   const save = async (values: FormValues): Promise<Row | null> => {
     if (variants.problem) return null;
-    const changed = isEdit ? fields.filter((field) => dirtyFields[field.name] && !field.readOnly) : fields;
+    const changed = isEdit ? fields.filter((field) => dirtyFields[field.name] && !field.readOnly) : active;
     const payload = { ...toPayload(changed, values, isEdit), ...variants.payload(), ...attributes.payload() };
     const result = await adminSubmit(isEdit ? "PATCH" : "POST", isEdit ? `${ENDPOINT}${String(row.id)}/` : ENDPOINT, payload);
     if (!result.ok) {
@@ -136,6 +139,7 @@ export function ProductForm({ fields: allFields, row, onSaved, images, onDeleted
     </div>
   );
   const title = row ? str(row, "title") : "محصول جدید";
+  const [category, price, cost] = useWatch({ control, name: ["category", "price", "cost_price"] });
   const willBeActive = useWatch({ control, name: "is_active" }) === true;
   const serverError = formState.errors.root?.server?.message;
 
@@ -183,7 +187,8 @@ export function ProductForm({ fields: allFields, row, onSaved, images, onDeleted
           </Card>
 
           {images}
-          {row && <Card title="تنوع، رنگ و موجودی"><VariantsEditor row={row} draft={variants} /></Card>}
+          <Card title="تنوع، رنگ و موجودی"><VariantsEditor row={row ?? { price, cost_price: cost }} draft={variants} /></Card>
+          <Card title="ویژگی‌ها و جدول مشخصات (برای مشتری و فیلترها)"><SpecsEditor draft={attributes} category={Number(category) || 0} /></Card>
 
           <Card title="ارسال و بسته‌بندی">
             <div className="grid gap-3">
@@ -198,8 +203,6 @@ export function ProductForm({ fields: allFields, row, onSaved, images, onDeleted
               {group(["description"], "grid-cols-1")}
             </div>
           </Card>
-
-          {row && <Card title="جدول مشخصات (برای مشتری و فیلترها)"><SpecsEditor draft={attributes} /></Card>}
 
           <Card title="گارانتی و مرجوعی">
             <div className="grid gap-3">

@@ -46,7 +46,6 @@ export function CommentsAdminScreen() {
   return (
     <ModerationQueue
       title="دیدگاه‌های مقالات" endpoint="community/comments/" columns={columns}
-      description="دیدگاه خوانندگان زیر مقالات؛ پس از تأیید منتشر می‌شود. پاسخ تیم هوم‌پلاس بلافاصله منتشر می‌شود."
       rowActions={(row, reload) => <ReplyAction row={row} onChanged={reload} />}
     />
   );

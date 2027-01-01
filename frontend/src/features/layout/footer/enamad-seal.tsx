@@ -11,13 +11,7 @@ export const ENAMAD_FALLBACK_IMAGE = "/images/enamad.png";
 const MIN_SEAL_SIDE = 10;
 
 /** Trust seal linking to the enamad.ir verification page; falls back to a bundled image when the official one fails. */
-const SIZES = {
-  small: { width: 52, height: 56, className: "h-14 w-auto" },
-  large: { width: 94, height: 100, className: "h-24 w-auto" },
-} as const;
-
-export function EnamadSeal({ badge, size = "small" }: { badge: EnamadBadge; size?: keyof typeof SIZES }) {
-  const { width, height, className } = SIZES[size];
+export function EnamadSeal({ badge }: { badge: EnamadBadge }) {
   const [failed, setFailed] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
 
@@ -36,10 +30,10 @@ export function EnamadSeal({ badge, size = "small" }: { badge: EnamadBadge; size
         src={failed ? ENAMAD_FALLBACK_IMAGE : badge.image}
         alt="نماد اعتماد الکترونیکی"
         referrerPolicy="origin"
-        width={width}
-        height={height}
+        width={52}
+        height={56}
         loading="lazy"
-        className={className}
+        className="h-14 w-auto"
         onError={() => setFailed(true)}
         onLoad={(event) => {
           const { naturalWidth, naturalHeight } = event.currentTarget;

@@ -1,7 +1,7 @@
 export type RawSearchParams = Record<string, string | string[] | undefined>;
 
 const ALLOWED_KEYS = new Set([
-  "page", "ordering", "search", "brand", "category", "min_price", "max_price", "in_stock", "has_discount",
+  "page", "ordering", "search", "brand", "color", "category", "min_price", "max_price", "in_stock", "has_discount",
 ]);
 
 /** Keep only the query params the products API understands (incl. attr.* filters). */

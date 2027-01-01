@@ -57,7 +57,7 @@ export function ReconciliationScreen() {
   ];
   return (
     <div>
-      <PageHeader title="تطبیق بانکی" description="ردیف‌هایی را که در صورت‌حساب بانک دیده‌اید علامت بزنید؛ «مانده تطبیق‌شده» باید با مانده بانک برابر شود." />
+      <PageHeader title="تطبیق بانکی" />
       <div className="mb-3 max-w-xs"><Select label="حساب بانکی" value={bankId} onChange={setSelected} options={banks} placeholder="انتخاب حساب" /></div>
       {data && (
         <p className="mb-3 flex flex-wrap gap-4 text-sm">

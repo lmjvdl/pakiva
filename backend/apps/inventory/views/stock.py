@@ -6,9 +6,10 @@ from rest_framework.filters import OrderingFilter
 from rest_framework.request import Request
 from rest_framework.response import Response
 
-from apps.catalog.filters import NormalizedSearchFilter
+from apps.catalog.filters import AttributeFilterBackend, NormalizedSearchFilter
 from apps.catalog.codenames import PRODUCT_COST_VIEW, PRODUCT_MANAGE
 from apps.catalog.models import Product
+from apps.catalog.views.facets import FacetsActionMixin
 from apps.common import messages as common_messages
 from apps.common.responses import success_response
 from apps.inventory import messages
@@ -27,17 +28,18 @@ VIEW = [has_permission(INVENTORY_VIEW)]
 MANAGE = [has_permission(INVENTORY_MANAGE)]
 
 
-class StockViewSet(PermissionByActionMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
+class StockViewSet(FacetsActionMixin, PermissionByActionMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet):
     """Admin: the warehouse list with quick actions (adjust, reorder level, consistency check)."""
 
     serializer_class = StockUnitSerializer
     filterset_class = StockFilter
-    filter_backends = [DjangoFilterBackend, NormalizedSearchFilter, OrderingFilter]
+    filter_backends = [DjangoFilterBackend, AttributeFilterBackend, NormalizedSearchFilter, OrderingFilter]
     search_fields = ("title", "sku", "variants__option_name")
     ordering_fields = ("stock", "title", "created_at", "sold_count")
     permission_classes = VIEW
     permission_map = {
-        "list": [has_any_permission(INVENTORY_VIEW, COUNTER_SALE)],  # the counter searches products here
+        # The counter searches and filters products here.
+        "list": [has_any_permission(INVENTORY_VIEW, COUNTER_SALE)], "facets": [has_any_permission(INVENTORY_VIEW, COUNTER_SALE)],
         "adjust_units": [has_any_permission(INVENTORY_MANAGE, PRODUCT_MANAGE)],  # quick stock edit of the product list
         "adjust": MANAGE, "reorder_level": MANAGE, "audit_fix": MANAGE,
     }

@@ -23,7 +23,7 @@ export function PlansScreen() {
   return (
     <>
       <ResourceCrud
-        title="طرح‌های اقساطی" description="شرایط سود، پیش‌پرداخت و جریمه دیرکرد؛ هر قرارداد نسخه‌ای از شرایط طرح را نگه می‌دارد."
+        title="طرح‌های اقساطی"
         endpoint="installments/plans/" columns={columns} fields={planFields} searchable actionsBefore={<TourHelpButton tour={tour} />} addTourId="plan-new"
       />
       <Tour tour={tour} />

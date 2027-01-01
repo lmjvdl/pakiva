@@ -10,6 +10,7 @@ import { SquareImage } from "@/components/ui/square-image";
 import { notify } from "@/lib/api/client";
 import { formatNumber, formatToman } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
+import { ProductFilters } from "@/features/admin/components/product-filters";
 import { ProductForm } from "@/features/admin/components/product-form";
 import { ResourceList } from "@/features/admin/components/forms/resource-list";
 import { Card } from "@/features/admin/components/ui/card";
@@ -23,10 +24,10 @@ import { ToggleCell } from "@/features/admin/components/ui/toggle-cell";
 import { DeleteProductButton, DuplicateProductButton, RestoreProductButton } from "@/features/admin/components/product-actions";
 import { ViewOnSiteLink } from "@/features/admin/components/view-on-site";
 import { adminAction, adminGet, type Row } from "@/features/admin/lib/api";
-import { brandSource, type FieldDef, type OptionsSource } from "@/features/admin/lib/fields";
+import { brandSource, categoryTreeSource, type FieldDef, type OptionsSource } from "@/features/admin/lib/fields";
 import { useCan } from "@/features/admin/lib/access-context";
 import { PERMISSIONS } from "@/features/admin/lib/permissions";
-import { listHref, useListParam } from "@/features/admin/lib/list-url";
+import { listHref, useListFilters, useListParam } from "@/features/admin/lib/list-url";
 import { bool, num, rows as rowsOf, str } from "@/features/admin/lib/row";
 import { profitHint, type PriceField } from "@/features/admin/lib/product-price-hint";
 import { SHIPPING_MODES, shippingChoice, shippingChoices, shippingFields, shortShippingLabel } from "@/features/admin/lib/shipping-choice";
@@ -42,7 +43,7 @@ const productFields: FieldDef[] = [
   { name: "sku", label: "کد کالا (SKU)", kind: "text", required: true, ltr: true },
   { name: "owner", label: "مالک", kind: "select", required: true, optionsFrom: { path: "catalog/owners/", labelKey: "name" } },
   { name: "brand", label: "برند", kind: "select", hint: "اختیاری؛ برای کالای بدون برند خالی بگذارید.", optionsFrom: brandSource },
-  { name: "category", label: "دسته‌بندی", kind: "select", required: true, optionsFrom: { path: "catalog/categories/tree/", labelKey: "name", tree: true } },
+  { name: "category", label: "دسته‌بندی", kind: "select", required: true, optionsFrom: categoryTreeSource },
   { name: "price", label: "قیمت فروش (تومان)", kind: "price", required: true },
   { name: "discount_percent", label: "درصد تخفیف", kind: "number", hint: "۰ تا ۱۰۰" },
   { name: "discount_starts_at", label: "شروع تخفیف", kind: "datetime" },
@@ -152,13 +153,14 @@ const ACTIONS_WIDTH = 156;
 export function ProductsScreen() {
   const showsCost = useCan()(PERMISSIONS.costView);
   const router = useRouter();
-  const [brand, setBrand] = useListParam("brand");
+  const [search] = useListParam("search");
+  const [filters, setFilters] = useListFilters();
   const [category, setCategory] = useListParam("category");
   const [active, setActive] = useListParam("active");
   const [low, setLow] = useListParam("low");
   const [deletedParam, setDeletedParam] = useListParam("deleted");
   const showsDeleted = deletedParam === "true";
-  const params = { deleted: showsDeleted ? "true" : undefined, brand: brand || undefined, category: category || undefined, is_active: active || undefined, stock__lte: low ? "5" : undefined };
+  const params = { deleted: showsDeleted ? "true" : undefined, ...filters, category: category || undefined, is_active: active || undefined, stock__lte: low ? "5" : undefined };
 
   const shipping = shippingChoices(useOptions(freightSource));
 
@@ -195,11 +197,11 @@ export function ProductsScreen() {
         )}
         filters={
           <>
-            <FilterSelect label="برند" value={brand} source={brandSource} onChange={setBrand} />
-            <FilterSelect label="دسته" value={category} source={{ path: "catalog/categories/tree/", labelKey: "name", tree: true }} onChange={setCategory} />
+            <FilterSelect label="دسته" value={category} source={categoryTreeSource} onChange={setCategory} />
             <FilterSelect label="وضعیت" value={active} options={[{ value: "true", label: "فعال" }, { value: "false", label: "غیرفعال" }]} onChange={setActive} />
             <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={low === "true"} onChange={(e) => setLow(e.target.checked ? "true" : "")} className="size-4 accent-primary" />کم‌موجود</label>
             <label className="flex cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={showsDeleted} onChange={(e) => setDeletedParam(e.target.checked ? "true" : "")} className="size-4 accent-primary" />حذف‌شده‌ها</label>
+            {!showsDeleted && <ProductFilters endpoint="catalog/products/" context={{ search, category, is_active: active }} values={filters} onChange={setFilters} />}
           </>
         }
       />

@@ -26,7 +26,7 @@ export function ReturnsScreen() {
   const [status, setStatus] = useListParam("status");
   return (
     <div>
-      <PageHeader title="مرجوعی‌ها" description="درخواست‌های مرجوعی مشتریان؛ از بررسی تا بازپرداخت." />
+      <PageHeader title="مرجوعی‌ها" />
       <ResourceList
         endpoint="returns/requests/" columns={columns} params={{ status: status || undefined }} searchable
         onRowClick={(row) => router.push(`/admin/returns/${str(row, "id")}`)}

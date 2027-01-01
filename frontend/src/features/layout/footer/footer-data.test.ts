@@ -20,9 +20,9 @@ describe("footer data", () => {
     expect(columns.find((c) => c.id === "best-sellers")?.links).toHaveLength(4);
     expect(columns.map((c) => c.id)).toEqual(["categories", "best-sellers", "service", "account"]);
   });
-  it("describes best sellers with link, thumbnail and final price", () => {
+  it("describes best sellers with link and thumbnail", () => {
     const [first] = buildFooterColumns([], [product(1)]).find((c) => c.id === "best-sellers")?.links ?? [];
-    expect(first).toEqual({ label: "کالا 1", href: "/product/p1", image: "/media/p1.webp", caption: "۱٬۵۰۰ تومان" });
+    expect(first).toEqual({ label: "کالا 1", href: "/product/p1", image: "/media/p1.webp" });
   });
   it("drops the best-sellers column when there are none", () => {
     expect(buildFooterColumns([], []).map((c) => c.id)).not.toContain("best-sellers");

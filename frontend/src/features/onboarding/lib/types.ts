@@ -6,7 +6,7 @@ export interface TourStep {
 }
 
 export interface TourConfig {
-  /** Stable identifier; once a user finishes or skips it, the tour is not shown again. */
+  /** Stable identifier; once a user has been shown the tour, it does not open by itself again. */
   id: string;
   /** Bump to show an updated tour again to users who already saw the old one. */
   version?: number;

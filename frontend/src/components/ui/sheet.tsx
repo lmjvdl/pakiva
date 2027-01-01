@@ -40,9 +40,9 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
         style={keyboardSheetStyle(keyboardInset)}
         {...{ [KEYBOARD_SAFE_ATTRIBUTE]: "" }}
         className={cn(
-          "transition-smooth absolute inset-x-0 bottom-0 flex max-h-[85dvh] translate-y-full flex-col rounded-t-3xl",
+          "transition-smooth absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-3xl",
           "border-t border-border bg-surface-raised shadow-card",
-          open && "translate-y-0",
+          open ? "translate-y-0" : "translate-y-full",
         )}
       >
         <header className="flex items-center justify-between border-b border-border px-4 py-3">
